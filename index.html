@@ -17,7 +17,7 @@ const EN={
 "오른손":"Right hand","왼손":"Left hand","이름만 정하면 바로 들어가요.":"Pick a name and you're in.","입장":"Enter","입장하기":"Let's go","자동 발사":"Auto fire","참가자":"Players","출동!":"Roll out!","탈것 고르고, 링크로 친구 불러서 쾅!":"Pick a ride, send a link, and bump!",
 "파랑 · 위 기지":"Blue · top base","화면을 끌어서 이동":"Drag to move","🎮 나도 하기":"🎮 Join in","🎮 다른 게임":"🎮 Other mode","🎮 혼자 하기":"🎮 Play solo","🎲를 누르면 다른 이름이 나와요.":"Tap 🎲 for another name.","🏠 방 만들고 친구 부르기":"🏠 Make a room, invite friends",
 "👥 인원":"👥 Players","📋 링크 복사":"📋 Copy link","🔁 한 판 더":"🔁 Again","🔗 받은 코드로 들어가기":"🔗 Join with a code","🚩 깃발뺏기":"🚩 Flag Grab",
-"가는 방향으로 가볍게 껑충 뛰어요. 공중에선 안 맞고, 수풀·물·바리케이드도 넘어가요. 6초마다 다시 써요.":"A quick, light hop the way you're moving. Can't be hit mid-air, clears bushes, water and barricades. Ready every 6s.","껑충 회피":"Hop Dodge",
+"가는 방향으로 가볍게 껑충 뛰어요. 공중에선 안 맞고, 수풀·물·바리케이드도 넘어가요. 3초마다 다시 써요.":"A quick, light hop the way you're moving. Can't be hit mid-air, clears bushes, water and barricades. Ready every 3s.","껑충 회피":"Hop Dodge",
 "10초마다 보호막, 깨지면 잠깐 무적":"Shield every 10s, brief invincibility when it breaks","3초마다 하트 1 회복":"Heals 1 heart every 3s","1등":"1st","2 / 3 · 탈것":"2 / 3 · Ride","3 / 3 · 캐릭터":"3 / 3 · Driver",
 "3초 동안 땅속으로 숨어 안 보이고 맞지도 않아요. 탄창이 가득 차고, 쏘는 순간 튀어나와요.":"Hide underground for 3s: unseen and untouchable. Refills ammo and pops out when you fire.",
 "5초 무적":"5s invincible","5초마다 2배 불꽃탄(그동안 10% 느림), 격파하면 탄창·체력 가득":"2x fire shot every 5s (10% slower meanwhile), full ammo and hearts on KO","5초마다 눈에 모래(느리게 + 자동 조준 풀림), 위기 땐 줄행랑":"Sand in the eyes every 5s (slow + no auto-aim), dashes off when low","눈에 모래! 조준이 풀렸어요":"Sand in your eyes! Auto-aim lost","줄행랑!":"Run away!",
@@ -680,7 +680,7 @@ const MAXHP=c=>U(c).hp;
 const UNITS={
   tank:{label:"탱크",desc:"꾹 눌러 충전 포격, 앞은 단단 뒤는 약함",tr:"충전 포격 · 앞 장갑",info:"튼튼하고, 꾹 눌러 꽉 채워 쏘면 한 방이 2칸이에요. 포탄이 벽에 한 번 튕겨서 모퉁이 뒤를 노릴 수 있어요. 대신 몸도 포탑도 느리게 돌아서 옆이나 뒤로 돌아 들어오는 적에 약해요.",bars:[4,2,2,3,2,2],aim:1.9,sk:{k:"bigshell",n:"거대 포탄",d:"느리고 커다란 포탄이 떨어진 자리에서 크게 터져요. 범위 안 모두에게 3칸 피해."},hp:6,speed:56,ammo:3,reload:1.2,cool:.4,range:100,lift:5,dl:7,turn:2.6,
     shot:{speed:118,life:.85,bounce:1,dmg:.8,count:1,spread:0,size:3,col:"#fff3b0"},snd:300,base:hull,top:turret},
-  mech:{label:"메카 크랩",desc:"옆으로 사사삭 게걸음, 조준선 뒤 꿰뚫는 레이저",tr:"게걸음 · 관통 레이저",info:"다리 넷 달린 게 모양 메카예요. 몸은 옆으로 둔 채 사사삭 게걸음으로 다니고, 한 걸음마다 쑥 나갔다 멈칫하는 리듬이라 조금 느려요. 쏘면 빨간 조준선이 0.5초 보인 뒤, 적을 줄줄이 꿰뚫는 레이저가 나가요. 벽과 건물엔 막혀요.",bars:[3,3,5,4,4,4],aim:3.2,sk:{k:"leap",n:"껑충 회피",d:"가는 방향으로 가볍게 껑충 뛰어요. 공중에선 안 맞고, 수풀·물·바리케이드도 넘어가요. 6초마다 다시 써요."},hp:5,speed:62,ammo:1,reload:1.2,cool:.15,range:120,lift:6,dl:7,turn:3.2,
+  mech:{label:"메카 크랩",desc:"옆으로 사사삭 게걸음, 조준선 뒤 꿰뚫는 레이저",tr:"게걸음 · 관통 레이저",info:"다리 넷 달린 게 모양 메카예요. 몸은 옆으로 둔 채 사사삭 게걸음으로 다니고, 한 걸음마다 쑥 나갔다 멈칫하는 리듬이라 조금 느려요. 쏘면 빨간 조준선이 0.5초 보인 뒤, 적을 줄줄이 꿰뚫는 레이저가 나가요. 벽과 건물엔 막혀요.",bars:[3,3,5,4,4,4],aim:3.2,sk:{k:"leap",n:"껑충 회피",d:"가는 방향으로 가볍게 껑충 뛰어요. 공중에선 안 맞고, 수풀·물·바리케이드도 넘어가요. 3초마다 다시 써요."},hp:5,speed:62,ammo:1,reload:1.2,cool:.15,range:120,lift:6,dl:7,turn:3.2,
     shot:{speed:0,life:1,bounce:0,dmg:2,count:1,spread:0,size:2,col:"#ff5d6c"},snd:700,base:c=>mech(c,0),top:laserGun},
   buggy:{label:"물풍선 버기",desc:"벽 너머로 던지는 물풍선, 맞으면 젖어서 느려져요",tr:"젖음 + 웅덩이",info:"물풍선을 포물선으로 던져요. 터지면 주변 적이 젖어서 느려지고, 그 자리에 미끄러운 웅덩이가 남아요. 기술 물대포로 붙은 적을 밀어낼 수 있어요.",bars:[2,5,4,2,4,4],aim:3.2,sk:{k:"rain",n:"물대포",d:"넓고 센 물줄기로 적을 멀리 밀어내요. 2칸 피해에 잠깐 멈칫, 벽에 부딪히면 1칸 더."},hp:4,speed:74,ammo:3,reload:.8,cool:.35,range:85,lift:4,dl:3,turn:4.5,
     shot:{speed:108,life:.8,bounce:0,dmg:1,count:3,spread:.22,size:3,col:"#7fd8ff"},snd:200,base:buggy,top:launcher}};
@@ -1054,7 +1054,7 @@ function useSkill(c){if(!c||c.dead>0||c.ride>0||(c.sp||0)<1)return;c.sp=0;const 
   else if(k==='slam'){blast(c.id,c.x,c.y,42,2,2,'#c9f27a');ev={k,x:Math.round(c.x),y:Math.round(c.y)}}
   else if(k==='wall'){const a=c.t,x=c.x+Math.cos(a)*16,y=c.y+Math.sin(a)*16;addVWall(c.id,x,y,a);ev={k,x:Math.round(x),y:Math.round(y),a:Math.round(a*100)/100}}
   if(isMe)banner={t:1,s:U(c).sk.n+'!'};{if(ev&&NID){ch&&ch.send({type:'broadcast',event:'sk',payload:{id:NID,...ev}})}}}
-function stepSkills(dt){for(const c of tanks()){c.dash=Math.max(0,(c.dash||0)-dt);if(c.isBot||c===me){const was=c.bur>0;c.bur=Math.max(0,(c.bur||0)-dt);if(was&&!c.bur)puff(c.x,c.y,'#8a6a3a');if(c.dead<=0)c.sp=Math.min(1,(c.sp||0)+dt/(c.u==='mech'?6:c.u==='mortar'?16:25))}
+function stepSkills(dt){for(const c of tanks()){c.dash=Math.max(0,(c.dash||0)-dt);if(c.isBot||c===me){const was=c.bur>0;c.bur=Math.max(0,(c.bur||0)-dt);if(was&&!c.bur)puff(c.x,c.y,'#8a6a3a');if(c.dead<=0)c.sp=Math.min(1,(c.sp||0)+dt/(c.u==='mech'?3:c.u==='mortar'?16:25))}
   c.ramT=Math.max(0,(c.ramT||0)-dt);const ram=c.u==='kart'&&c.dead<=0&&!(c.dash>0)&&c.ramT<=0&&((c.rev||0)>.85||c.rv);
   if(ram)for(const v of[me,...bots]){if(!v||v===c||v.dead>0||v.bur>0||ally(v,c))continue;if(Math.hypot(v.x-c.x,v.y-c.y)<14){c.ramT=1;if(c.rev)c.rev=.3;puff(v.x,v.y,'#fff');damage(v,c.id,1);gain(c.id,.2);const ka=Math.atan2(v.y-c.y,v.x-c.x);for(let i=0;i<6;i++){const bx=v.x+Math.cos(ka)*2,by=v.y+Math.sin(ka)*2;if(hitWall(bx,by,TR))break;v.x=bx;v.y=by}if(v===me||c===me){shake=4;SND('hit',v.x,v.y)}break}}
   if(c.dash>0&&c.dead<=0){if(Math.random()<.6)fx.push({x:c.x,y:c.y,vx:-Math.cos(c.a)*40,vy:-Math.sin(c.a)*40,life:.25,col:'#fff'});
