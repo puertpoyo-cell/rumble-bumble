@@ -336,7 +336,7 @@ body.playing #mini{height:min(118px,16vh)}#sndBtn{position:absolute;z-index:6;le
         <button class="ghost" id="mkRoom" type="button">🏠 방 만들고 친구 부르기</button>
         <label for="joinCode">🔗 받은 코드로 들어가기</label>
         <div class="row"><input type="text" id="joinCode" maxlength="8" autocomplete="off" placeholder="코드 5자리"><button class="ghost" id="joinGo" type="button" style="margin:0;flex:0 0 90px">입장</button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.06-밤</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.06-리젠</p>
       </div>
     </div>
     <div class="over" id="lobby" hidden>
@@ -1179,7 +1179,7 @@ function stepSkills(dt){for(const c of tanks()){c.dash=Math.max(0,(c.dash||0)-dt
   if(c.dash>0&&c.dead<=0){if(Math.random()<.6)fx.push({x:c.x,y:c.y,vx:-Math.cos(c.a)*40,vy:-Math.sin(c.a)*40,life:.25,col:'#fff'});
     for(const v of[me,...bots]){if(!v||v===c||v.dead>0||v.bur>0||ally(v,c)||c.rm&&c.rm.has(v.id))continue;if(Math.hypot(v.x-c.x,v.y-c.y)<15){c.rm&&c.rm.add(v.id);puff(v.x,v.y,'#fff');damage(v,c.id,2);gain(c.id,.3);SND('hit',v.x,v.y)}}}}}
 function damage(c,by,dmg){if(c.inv>0||c.dead>0||c.jump>0||c.ride>0)return;if(c.bur>0){c.bur=0;for(let i=0;i<3;i++)puff(c.x,c.y,'#8a6a3a');if(c===me)banner={t:.8,s:'들켰어요! 튀어나옴'}}{const at=by!=null?tankById(by):null;dmg=dmg||1;if(at&&at.sup>0)dmg*=SUP_DMG;if(c.sup>0)dmg*=SUP_TAKE;if(c.slow>0&&c.wetN>0)dmg*=1+WET_DMG*c.wetN;if(c.u==='buggy'&&onWet(c))dmg*=BUG_WDEF;dmg=Math.max(.2,Math.round(dmg*5)/5)}if(c.god>0){puff(c.x,c.y,'#b98cff');return}c.calm=0;if(c.shield){c.shield=0;c.god=Math.max(c.god||0,.8);puff(c.x,c.y,'#7fd8ff');puff(c.x,c.y,'#ffffff');SND('shield_break',c.x,c.y);return}c.hp=Math.round((c.hp-(dmg||1))*10)/10;c.wob=.5;hitFx(c.x,c.y,dmg||1,(dmg||1)>=2);dmgTxt(c.x,c.y,dmg||1,c);if(c.u==='van')c.sp=Math.min(1,(c.sp||0)+.15*(dmg||1));if(c===me){shake=Math.max(shake,Math.min(9,3+2*(dmg||1)));SND('hurt')}
-  if(c.hp<=0){const lead=clutch()&&by!=null&&by!==c.id&&isLeader(c);c.dead=2.2;if(CTF)dropFlagOf(c);boom(c.x,c.y,c.ci,D(c));if(c.dv==='sand'&&(c===me||c.isBot))startVest(c);if(c===me){banner={t:2,s:CTF?"격파당했어요!":"격파당했어요! -1"};ch&&ch.send({type:'broadcast',event:'die',payload:{id:myId,by,lead:lead?1:0}})}else if(c.ai&&ch)ch.send({type:'broadcast',event:'die',payload:{id:c.id,by,lead:lead?1:0}});
+  if(c.hp<=0){const lead=clutch()&&by!=null&&by!==c.id&&isLeader(c);c.dead=1.5;c.mk=1;if(CTF)dropFlagOf(c);boom(c.x,c.y,c.ci,D(c));if(c.dv==='sand'&&(c===me||c.isBot))startVest(c);if(c===me){banner={t:2,s:CTF?"격파당했어요!":"격파당했어요! -1"};ch&&ch.send({type:'broadcast',event:'die',payload:{id:myId,by,lead:lead?1:0}})}else if(c.ai&&ch)ch.send({type:'broadcast',event:'die',payload:{id:c.id,by,lead:lead?1:0}});
     if(!CTF)c.s=(c.s||0)-1;if(by===myId&&c!==me)gotKill(lead);else{const o=bots.find(x=>x.id===by);if(o){o.s+=(CTF?1:3)+(lead?CLUTCH_PTS:0);if(o.dv==='power'){o.ammo=U(o).ammo;if(o.hp<MAXHP(o))o.hp=MAXHP(o)}}}}}
 // 막판뒤집기: in the last 15s of a free-for-all, taking out the current #1 is worth +10 more
 const CLUTCH=15,CLUTCH_PTS=10;const clutch=()=>!CTF&&roomState.phase==='play'&&endAt-performance.now()<=CLUTCH*1000&&endAt>performance.now();
@@ -1188,7 +1188,7 @@ let bigT=0;const annK={};function bigMsg(t,sub,dur){$('bigT').textContent=tr(t);
 function gotKill(lead){me.s+=CTF?1:3;if(lead){me.s+=CLUTCH_PTS;bigMsg('1등 격파!','막판뒤집기 +10점',2);SND('score_us')}if(me.dv==='power'){me.ammo=U(me).ammo;me.cool=0;if(me.hp<MAXHP(me))me.hp=MAXHP(me);me.hpl=1;for(let i=0;i<10;i++)fx.push({star:1,x:me.x+(Math.random()-.5)*16,y:me.y+(Math.random()-.5)*10,z:6,vz:25,s:3,life:.6,L:.6,col:'#ff7a1a'})}if(!lead)banner={t:1.2,s:CTF?"격파! +1":"격파! +3"};SND('kill')}
 // 쫑's last trick: when his vehicle is destroyed he jumps out in a bomb vest and runs at an enemy for up to 2.5s; touching a vehicle = 1 heart, otherwise he just pops
 const VEST_T=2.5,VEST_SP=56,VEST_R=26,VEST_DMG=1.6;let ZM=1;
-function startVest(c){c.vest={x:c.x,y:c.y,t:VEST_T,a:c.t,ph:0};c.dead=Math.max(c.dead,VEST_T+.9);if(c===me)banner={t:1.4,s:'폭탄 조끼! 적에게 붙어요!'};SND('flame',c.x,c.y)}
+function startVest(c){c.vest={x:c.x,y:c.y,t:VEST_T,a:c.t,ph:0};c.dead=Math.max(c.dead,VEST_T+.9);c.mk=1;if(c===me)banner={t:1.4,s:'폭탄 조끼! 적에게 붙어요!'};SND('flame',c.x,c.y)}
 function stepVest(c,dt,mx,my){const v=c.vest;if(!v)return;v.t-=dt;
   if(c.isBot){let t=null,bd=1e9;for(const o of tanks()){if(o===c||o.dead>0||ally(o,c))continue;const d=Math.hypot(o.x-v.x,o.y-v.y);if(d<bd){bd=d;t=o}}if(t){const s2=steer(v,t.x,t.y);mx=s2[0];my=s2[1]}}
   const m=Math.hypot(mx,my);if(m>.1){const k=Math.min(1,m),nx=v.x+mx/m*VEST_SP*k*dt,ny=v.y+my/m*VEST_SP*k*dt;v.a=Math.atan2(my,mx);if(!hitWall(nx,v.y,4)&&canStep(v.x,v.y,nx,v.y))v.x=nx;if(!hitWall(v.x,ny,4)&&canStep(v.x,v.y,v.x,ny))v.y=ny;v.ph+=dt*14}
@@ -1197,7 +1197,8 @@ function stepVest(c,dt,mx,my){const v=c.vest;if(!v)return;v.t-=dt;
 function vestBoom(c,x,y,send){c.vest=null;fx.push({ring:1,x,y,r:3,R:20,life:.4,col:'#ff7a1a'});for(let i=0;i<16;i++)fx.push({x,y,vx:(Math.random()-.5)*120,vy:(Math.random()-.5)*120,life:.45,col:i%2?'#ff9a2a':'#3a352a'});SND('boom_s',x,y);if(me&&Math.hypot(me.x-x,me.y-y)<120)shake=Math.max(shake,4);
   fx.push({ring:1,x,y,r:3,R:VEST_R,life:.45,col:'#ffd23a'});fx.push({flash:1,x,y,z:4,r:12,life:.14,L:.14,col:'#fff3b0'});sparks(x,y,12,110);for(const o of[me,...bots]){if(!o||o===c||o.dead>0||o.ride>0||ally(o,c))continue;const d=Math.hypot(o.x-x,o.y-y);if(d<VEST_R+TR)damage(o,c.id,ringDmg(VEST_DMG,Math.max(0,d-TR),VEST_R))}
   if(send&&c===me&&ch)ch.send({type:'broadcast',event:'vboom',payload:{id:myId,x:Math.round(x),y:Math.round(y)}})}
-function revive(c,dt){if(c.dead>0){c.dead-=dt;if(c.dead<=0){const p=spawnPt(c.team);Object.assign(c,{x:p[0],y:p[1],hp:MAXHP(c),ammo:U(c).ammo,inv:1.5,dead:0,abT:0,shield:0,pow:0,slow:0,bur:0,dash:0,god:0})}}}
+const SPAWN_WARN=3;
+function revive(c,dt){if(c.dead>0){c.dead-=dt;if(c.spT>0)c.spT=Math.max(.001,c.spT-dt);if(c.dead<=0){if(c.mk&&!(c.spT>0)&&!(c.vest)){c.mk=0;const q=spawnPt(c.team);c.x=q[0];c.y=q[1];c.spT=SPAWN_WARN;c.dead=SPAWN_WARN;if(c===me)banner={t:1.4,s:'곧 여기서 다시 나와요'};return}c.mk=0;const p=c.spT>0?[c.x,c.y]:spawnPt(c.team);c.spT=0;Object.assign(c,{x:p[0],y:p[1],hp:MAXHP(c),ammo:U(c).ammo,inv:1.5,dead:0,abT:0,shield:0,pow:0,slow:0,bur:0,dash:0,god:0})}}}
 // juicier effects: impact flash + star + falling sparks, floating damage numbers, smoke, debris, scorch marks
 const SCORCH=[],WRECKS=[],DIRT=[];
 function fxCap(){if(fx.length>700)fx.splice(0,fx.length-700)}
@@ -1523,6 +1524,7 @@ function render(dt){b.setTransform(Z,0,0,Z,0,0);tm+=dt;shx=shake>0?(Math.random(
   drawNight(dt);
   const s=SC;ctx.imageSmoothingEnabled=false;ctx.fillStyle='#0b1020';if(W*s<cv.width||H*s<cv.height)ctx.fillRect(0,0,cv.width,cv.height);const ox=Math.max(0,Math.floor((cv.width-W*s)/2)),oy=Math.max(0,Math.floor((cv.height-H*s)/2));ctx.save();ctx.translate(ox,oy);if(ZM>1.01){const f=me&&me.vest?P(me.vest.x,me.vest.y):[W/2,H/2],cw=W/ZM,chh=H/ZM,sx=Math.max(0,Math.min(W-cw,f[0]-cw/2)),sy=Math.max(0,Math.min(H-chh,f[1]-chh/2));ctx.drawImage(buf,sx*Z,sy*Z,cw*Z,chh*Z,0,0,W*s,H*s)}else ctx.drawImage(buf,0,0,W*s,H*s);
   ctx.font=`${Math.max(Math.round(12*DPR),Math.round(4.2*s))}px "Noto Sans KR",sans-serif`;ctx.textAlign='center';ctx.lineWidth=3;
+  spawnMarks(s);
   for(const c of tanks()){if(ZM>1.05||c.dead>0||(me&&mode==='play'&&hiddenFrom(c,me)))continue;const p=P(c.x,c.y),x=p[0]*s,y=(p[1]-24)*s;ctx.strokeStyle='rgba(0,0,0,.75)';ctx.strokeText(c.name,x,y);ctx.fillStyle=c===me?'#8fd4ff':CTF&&me?(ally(c,me)?ALLYC:'#ff9a8a'):'#fff';ctx.fillText(c.name,x,y);
     const hw=7*s,hy=y+3*s;const HPm=Math.max(MAXHP(c),Math.ceil(c.hp));for(let i=0;i<HPm;i++){const sw=hw*2/HPm-2,sx=x-hw+i*(hw*2/HPm)+1,f=Math.max(0,Math.min(1,c.hp-i)),sh=Math.max(3,1.4*s);ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(sx,hy,sw,sh);if(f>0){ctx.fillStyle='#5ee05a';ctx.fillRect(sx,hy,sw*f,sh)}}
     const am=c.u==='mech'?5:U(c).ammo,ay=hy+Math.max(4,2*s),aw=hw*2/am,amn=c.u==='mech'?Math.round((c.en==null?1:c.en)*5):c.ammo==null?am:c.ammo;for(let i=0;i<am;i++){ctx.fillStyle=i<amn?'#f4ecd8':'rgba(0,0,0,.5)';ctx.fillRect(x-hw+i*aw+1,ay,aw-2,Math.max(2,s))}}
@@ -1552,6 +1554,12 @@ function drawNight(dt){const tg=__nightForce!=null?__nightForce:nightTarget();ni
   b.save();b.setTransform(1,0,0,1,0,0);b.imageSmoothingEnabled=false;b.drawImage(NC,0,0,nw*k,nh*k);
   b.globalCompositeOperation='lighter';for(const[x,y,r,a]of L){if(a<1)continue;const X=x*Z,Y=y*Z,R=r*.8*Z;const g=b.createRadialGradient(X,Y,0,X,Y,R);g.addColorStop(0,`rgba(255,150,60,${.32*e})`);g.addColorStop(1,'rgba(255,120,40,0)');b.fillStyle=g;b.beginPath();b.ellipse(X,Y,R,R*.72,0,0,7);b.fill()}
   b.restore()}
+// respawn warning: everyone sees where a knocked-out tank will reappear, with a 3-2-1 count
+function spawnMarks(s){const now=performance.now();for(const c of tanks()){if(!(c.dead>0))continue;let x,y,left;const rem=remotes.has(c.id);if(rem){if(!c.sp)continue;x=c.tx;y=c.ty;left=SPAWN_WARN-(now-(c.spAt||now))/1000}else{if(!(c.spT>0))continue;x=c.x;y=c.y;left=c.spT}left=Math.max(0,left);
+  const p=P(x,y),X=p[0]*s,Y=p[1]*s,col=CTF&&c.team!=null?TEAMS[c.team].col:COLORS[c.ci%COLORS.length][0],ph=(now/1000*3)%1,R=(14+ph*10)*s;
+  ctx.save();ctx.globalAlpha=.9-ph*.6;ctx.strokeStyle=col;ctx.lineWidth=Math.max(2,s*.9);ctx.beginPath();ctx.ellipse(X,Y,R,R*SQ,0,0,7);ctx.stroke();ctx.globalAlpha=.85;ctx.setLineDash([3*s,2*s]);ctx.beginPath();ctx.ellipse(X,Y,12*s,12*SQ*s,0,0,7);ctx.stroke();ctx.setLineDash([]);
+  const by=Y-(22+Math.sin(now/150)*2)*s;ctx.fillStyle=col;ctx.strokeStyle='#0b0a07';ctx.lineWidth=Math.max(2,s*.8);ctx.beginPath();ctx.moveTo(X-5*s,by-6*s);ctx.lineTo(X+5*s,by-6*s);ctx.lineTo(X,by);ctx.closePath();ctx.stroke();ctx.fill();
+  ctx.globalAlpha=1;ctx.font=`700 ${Math.round(9*s)}px Galmuri11,monospace`;ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeText(String(Math.ceil(left)||1),X,by-8*s);ctx.fillStyle='#fff';ctx.fillText(String(Math.ceil(left)||1),X,by-8*s);ctx.font=`${Math.max(Math.round(12*DPR),Math.round(4.2*s))}px "Noto Sans KR",sans-serif`;ctx.lineWidth=3;ctx.strokeText(c.name||'',X,Y+10*s);ctx.fillStyle=col;ctx.fillText(c.name||'',X,Y+10*s);ctx.restore()}}
 let DPR=1,miniT=0,SC=1;function fit(){const r=box.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);DPR=d;cv.width=Math.max(1,Math.round(r.width*d));cv.height=Math.max(1,Math.round(r.height*d));
   // adaptive: one art set, scaled by a whole number so every dot is a crisp square; the short side always shows ~120 dots of world,
   // so tablets and unfolded phones see about the same play area as a phone, just bigger and sharper
@@ -1590,7 +1598,7 @@ function connect(code){roomCode=code;if(!window.supabase){ui();return}
   ch.on('broadcast',{event:'ai'},({payload:p})=>{if(!p||!Array.isArray(p.l))return;for(const q of p.l.slice(0,16))if(q&&typeof q.id==='string'&&q.id.startsWith('ai-')&&!bots.some(b=>b.id===q.id))applySt(q)});
   function applySt(p){
     let r=remotes.get(p.id);if(!r){r={id:p.id,x:num(p.x,0,WW),y:num(p.y,0,WH),a:0,t:0,s:0};remotes.set(p.id,r);syncBots()}
-    r.vest=Array.isArray(p.vs)?{x:num(p.vs[0],0,WW),y:num(p.vs[1],0,WH),a:num(p.vs[2],-7,7),ph:((r.vest&&r.vest.ph)||0)+.4,t:1}:null;Object.assign(r,{tx:num(p.x,0,WW),ty:num(p.y,0,WH),a:num(p.a,-7,7),tt:num(p.t,-7,7),u:UNITS[p.u]?p.u:"tank",dv:DRIVERS[p.dv]?p.dv:"shield",shield:p.sh?1:0,pow:p.pw?1:0,slow:p.sl?1:0,wetN:p.sl>1?Math.min(3,(p.sl|0)-1):0,frz:p.fz?.25:0,hp:Math.max(0,Math.min(20,Math.round((+p.hp||0)*10)/10)),god:p.gd?1:0,sup:p.su?1:0,ride:p.rd?1:0,drn:p.dr?1:0,bur:p.bu?1:0,rv:p.rv?1:0,team:CTF&&(p.tm===0||p.tm===1)?p.tm:null,ammo:p.am==null?null:Math.max(0,Math.min(9,p.am|0)),inv:p.i?1:0,name:clean(p.n,10)||"플레이어",ci:Math.abs(p.c|0)%COLORS.length,s:Math.max(-999,Math.min(9999,p.s|0)),ry:p.ry?1:0,seen:performance.now()});
+    r.vest=Array.isArray(p.vs)?{x:num(p.vs[0],0,WW),y:num(p.vs[1],0,WH),a:num(p.vs[2],-7,7),ph:((r.vest&&r.vest.ph)||0)+.4,t:1}:null;Object.assign(r,{tx:num(p.x,0,WW),ty:num(p.y,0,WH),a:num(p.a,-7,7),tt:num(p.t,-7,7),u:UNITS[p.u]?p.u:"tank",dv:DRIVERS[p.dv]?p.dv:"shield",shield:p.sh?1:0,pow:p.pw?1:0,slow:p.sl?1:0,wetN:p.sl>1?Math.min(3,(p.sl|0)-1):0,frz:p.fz?.25:0,hp:Math.max(0,Math.min(20,Math.round((+p.hp||0)*10)/10)),god:p.gd?1:0,sup:p.su?1:0,ride:p.rd?1:0,drn:p.dr?1:0,bur:p.bu?1:0,rv:p.rv?1:0,team:CTF&&(p.tm===0||p.tm===1)?p.tm:null,ammo:p.am==null?null:Math.max(0,Math.min(9,p.am|0)),inv:p.i?1:0,name:clean(p.n,10)||"플레이어",ci:Math.abs(p.c|0)%COLORS.length,s:Math.max(-999,Math.min(9999,p.s|0)),ry:p.ry?1:0,sp:p.sp?1:0,spAt:p.sp?(r.spAt||performance.now()):0,seen:performance.now()});
     if(r.lastHp!=null&&r.hp<r.lastHp){r.wob=.5;const dd=Math.round((r.lastHp-r.hp)*10)/10;hitFx(r.x,r.y,dd,dd>=2);dmgTxt(r.x,r.y,dd,r)}r.lastHp=r.hp;const wasDead=r.dead>0;r.dead=p.dd?1:0;if(r.dead&&!wasDead)boom(r.x,r.y,r.ci,D(r));if(!r.dead&&wasDead){r.x=r.tx;r.y=r.ty}}
   ch.on('broadcast',{event:'flag'},({payload:p})=>{if(!p||!CTF||!['take','drop','ret','cap'].includes(p.k))return;flagEv({k:p.k,f:(p.f|0)&1,by:typeof p.by==='string'?p.by:null,x:p.x,y:p.y,ts:Array.isArray(p.ts)?p.ts:null},false)});
   ch.on('broadcast',{event:'brk'},({payload:p})=>{if(p)ruin(p.x|0,p.y|0,false)});
@@ -1612,12 +1620,12 @@ function connect(code){roomCode=code;if(!window.supabase){ui();return}
 function roomLocal(){const ph=roomState.phase;
     if(mode==='play'&&ph==='count'&&cntSeen!==roomState.round){cntSeen=roomState.round;cntEnd=performance.now()+(HOST?Math.max(0,cntAt-performance.now()):roomState.left);cntN=-1;lobbyOff=true;if(!$('result').hidden){show(null);RES=null}}
     if(mode==="play"&&ph==="play")syncBots();
-    if(mode==="play"&&ph==="play"&&roomState.round!==roundSeen){roundSeen=roomState.round;CRATES.length=0;MINES.length=0;TAKEN.clear();heliSeen=-1;heliLand=-1;if(!$('result').hidden){show(null);RES=null}if(CTF)resetFlags();me.s=0;me.ry=0;me.dead=.01;for(const b of bots)if(b.ai){b.s=0;respawn(b)}banner={t:1.6,s:"경기 시작!"};SND('start')}
+    if(mode==="play"&&ph==="play"&&roomState.round!==roundSeen){roundSeen=roomState.round;CRATES.length=0;MINES.length=0;TAKEN.clear();heliSeen=-1;heliLand=-1;if(!$('result').hidden){show(null);RES=null}if(CTF)resetFlags();me.s=0;me.ry=0;me.mk=0;me.spT=0;me.dead=.01;for(const b of bots)if(b.ai){b.s=0;respawn(b)}banner={t:1.6,s:"경기 시작!"};SND('start')}
     if(mode==="play"&&ph==="end"&&resRound!==roomState.round){resRound=roomState.round;showResult()}
     if(mode==="play"&&ph==="end"&&banner.s.indexOf("우승")<0&&banner.s.indexOf("승리")<0){if(CTF){if(KOTH)TS=TS.map(Math.floor);banner={t:4,s:TS[0]===TS[1]?`무승부 ${TS[0]} : ${TS[1]}`:`${TEAMS[TS[0]>TS[1]?0:1].n} 팀 승리! ${TS[0]} : ${TS[1]}`}}else{const w=rows()[0];if(w)banner={t:4,s:`우승: ${w.n}`}}}
 }
 let fullChecked=false;
-function stP(me,id){const q=v=>Math.round(v*10)/10;return{id,n:me.name,c:me.ci,u:me.u,dv:me.dv,sh:me.shield?1:0,pw:me.pow?1:0,sl:me.slow>0?1+(me.wetN||0):0,fz:me.frz>0?1:0,x:q(me.x),y:q(me.y),a:q(Math.atan2(Math.sin(me.a),Math.cos(me.a))),t:q(Math.atan2(Math.sin(me.t),Math.cos(me.t))),hp:me.hp,am:me.ammo,gd:me.god>0?1:0,bu:me.bur>0?1:0,rv:(me.rev||0)>.85?1:0,tm:me.team,i:me.inv>0?1:0,dd:me.dead>0?1:0,su:me.sup>0?1:0,rd:me.ride>0?1:0,dr:me.drn>0?1:0,s:me.s,ry:me.ry?1:0,vs:me.vest?[q(me.vest.x),q(me.vest.y),q(me.vest.a)]:0}}
+function stP(me,id){const q=v=>Math.round(v*10)/10;return{id,n:me.name,c:me.ci,u:me.u,dv:me.dv,sh:me.shield?1:0,pw:me.pow?1:0,sl:me.slow>0?1+(me.wetN||0):0,fz:me.frz>0?1:0,x:q(me.x),y:q(me.y),a:q(Math.atan2(Math.sin(me.a),Math.cos(me.a))),t:q(Math.atan2(Math.sin(me.t),Math.cos(me.t))),hp:me.hp,am:me.ammo,gd:me.god>0?1:0,bu:me.bur>0?1:0,rv:(me.rev||0)>.85?1:0,tm:me.team,i:me.inv>0?1:0,dd:me.dead>0?1:0,su:me.sup>0?1:0,rd:me.ride>0?1:0,dr:me.drn>0?1:0,s:me.s,ry:me.ry?1:0,sp:me.dead>0&&me.spT>0?1:0,vs:me.vest?[q(me.vest.x),q(me.vest.y),q(me.vest.a)]:0}}
 function sendState(dt){if(!ch||!me)return;sendT-=dt;if(sendT>0)return;sendT=1/SEND_HZ;
   ch.send({type:'broadcast',event:'st',payload:stP(me,myId)});const ai=bots.filter(b=>b.ai);if(ai.length)ch.send({type:'broadcast',event:'ai',payload:{l:ai.map(b=>stP(b,b.id))}})}
 let hostT=0;setInterval(()=>{if(mode==="host"||HOST&&ch)hostTick(.25)},250);
@@ -1670,7 +1678,7 @@ function cyc(arr,v){const i=arr.indexOf(v);return arr[(i+1)%arr.length]}
 const lenTxt=v=>v>=60?`${v/60}분`:`${v}초`;
 function lobbyUI(){const inRoom=mode==='play'&&(!!solo||!!ch)&&!!me,ph=roomState.phase;if(solo&&ph==='count'&&performance.now()>=cntAt){soloStart();return}
   if(inRoom&&ph==='count'){const n=Math.ceil((cntEnd-performance.now())/1000);if(n!==cntN&&n>=0){cntN=n;if(n>0){bigMsg(String(n),n>=5?'5초 뒤 시작!':'곧 시작해요',1);SND('ping')}}}
-  if(inRoom&&ISLE&&ph!=='play'&&$('result').hidden){if(me.dead<=0&&!onIsle(me))me.dead=.01;for(const b of bots)if(b.ai&&b.dead<=0&&!onIsle(b))respawn(b);
+  if(inRoom&&ISLE&&ph!=='play'&&$('result').hidden){if(me.dead<=0&&!onIsle(me)){me.mk=0;me.dead=.01}for(const b of bots)if(b.ai&&b.dead<=0&&!onIsle(b))respawn(b);
     if(CTF){const n=[0,0];for(const h of[me,...live().filter(r=>!String(r.id).startsWith('ai-'))])if(h.team===0||h.team===1)n[h.team]++;for(const b of bots.filter(b=>b.ai)){const t=n[0]<=n[1]?0:1;n[t]++;if(b.team!==t){b.team=t;b.ci=TEAMS[t].ci}}}}
   if(inRoom&&CTF&&!solo&&!lbFirst){lbFirst=1;lobbyOff=false}
   const showL=inRoom&&(ph==='lobby'||ph==='end'&&$('result').hidden)&&$('joinForm').hidden&&$('hpanel').hidden;
@@ -1802,7 +1810,7 @@ function drawPv(id,showDrv,uk,dk,ci){uk=uk||upick;dk=dk||dpick;ci=ci==null?pick:
   if(S.tt>0&&S.txt){g.font='700 11px Galmuri11, sans-serif';g.textAlign='center';const y=Math.round(h*.18-(1-Math.min(1,S.tt))*4);g.lineWidth=3;g.strokeStyle='#0b0a07';g.strokeText(S.txt,w/2,y);g.fillStyle=S.txt==='+♥'?'#ff5c8a':'#fff';g.fillText(S.txt,w/2,y)}}
 $('nick').value=suggestName();
 function soloStart(){roomState.phase="play";bots=[];MINES.length=0;heliEl=0;heliSeen=-1;heliLand=-1;CRATES.length=0;TAKEN.clear();VWALLS.length=0;if(CTF)resetFlags();makeBots(solo.n);me.s=0;respawn(me);for(const c of bots){c.s=0;respawn(c)}roomState={phase:"play",left:0,len:CTF?240:120,max:8,title:"혼자 하기",round:1};endAt=performance.now()+(CTF?240000:120000);banner={t:1.5,s:"경기 시작!"};show(null)}
-function respawn(c){c.dead=.001;revive(c,1)}
+function respawn(c){c.mk=0;c.spT=0;c.dead=.001;revive(c,1)}
 function soloLobby(){bots=[];MINES.length=0;CRATES.length=0;TAKEN.clear();VWALLS.length=0;roomState={phase:'lobby',left:0,len:CTF?240:120,max:8,title:'혼자 하기',round:0,ai:0};makeBots(solo.n);me.s=0;respawn(me);for(const c of bots){c.s=0;respawn(c)}lobbyOff=true;show(null)}
 function soloEnd(){roomState.phase="end";showResult()}
 // results: winner (or winning team with its MVP in the middle) on a little stage with confetti
