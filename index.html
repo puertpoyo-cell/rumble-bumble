@@ -316,15 +316,15 @@ body.playing #mini{height:min(118px,16vh)}#sndBtn{position:absolute;z-index:6;le
 body.playing #topbar{display:grid;grid-template-columns:auto 1fr auto;align-items:start;gap:6px;position:absolute;z-index:4;top:0;left:0;right:0;padding:calc(6px + env(safe-area-inset-top)) calc(6px + env(safe-area-inset-right)) 6px calc(6px + env(safe-area-inset-left));background:rgba(12,16,36,.9);border-bottom:3px solid var(--ol);box-shadow:0 2px 0 var(--line),0 6px 10px rgba(0,0,0,.25);pointer-events:none}
 body.playing #topbar .tbm,body.playing #topbar .tbc{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
 body.playing #topbar #mini,body.playing #topbar #timer,body.playing #topbar #hearts,body.playing #topbar #board{position:static!important;transform:none!important;margin:0!important;top:auto!important;left:auto!important;right:auto!important}
-body.playing #topbar #mini{height:84px!important;width:auto;max-width:30vw;object-fit:contain;padding:2px!important}
-body.playing #topbar #timer{font-size:20px;padding:2px 10px}
-body.playing #topbar #hearts{max-width:100%;padding:4px 6px;gap:2px}
+body.playing #topbar #mini{height:62px!important;width:auto;max-width:28vw;object-fit:contain;padding:2px!important}
+body.playing #topbar #timer{font-size:18px;padding:1px 9px}
+body.playing #topbar #hearts{max-width:100%;padding:3px 5px;gap:2px}
 body.playing #topbar #hearts i{width:17px;height:15px}
 body.playing #topbar #board{width:37vw;max-width:170px!important;font-size:11px;padding:3px 6px}
 body.playing #topbar #board ol.rank .nm{max-width:none}
-body.playing #topbar #rank li:nth-child(n+6):not(.me){display:none}
+body.playing #topbar #rank li{padding:0}body.playing #topbar #board:not(.open) #rank li:nth-child(n+4){display:none}body.playing #topbar #board{pointer-events:auto;cursor:pointer;position:relative}body.playing #topbar #board::after{content:'▾';position:absolute;right:3px;bottom:0;font-size:9px;color:#9fb4e0}body.playing #topbar #board.open::after{content:'▴'}body.playing #topbar #board.open{position:absolute!important;right:calc(6px + env(safe-area-inset-right))!important;top:calc(6px + env(safe-area-inset-top))!important;z-index:6;max-width:60vw!important;width:auto;min-width:37vw}body.playing #topbar #board.open+.bph{display:block}
 body.wide.playing #topbar #mini{height:120px!important}body.wide.playing #topbar #board{max-width:220px!important;font-size:14px}body.wide.playing #topbar #hearts i{width:24px;height:21px}body.wide.playing #topbar #timer{font-size:26px}
-body.playing #sndBtn{top:calc(env(safe-area-inset-top) + 108px)!important}body.playing #gearBtn{top:calc(env(safe-area-inset-top) + 150px)!important}#lbBar{top:calc(env(safe-area-inset-top) + 108px)!important}
+body.playing #sndBtn{top:calc(env(safe-area-inset-top) + 86px)!important}body.playing #gearBtn{top:calc(env(safe-area-inset-top) + 126px)!important}#lbBar{top:calc(env(safe-area-inset-top) + 86px)!important}
 body.wide.playing #sndBtn{top:calc(env(safe-area-inset-top) + 150px)!important}body.wide.playing #gearBtn{top:calc(env(safe-area-inset-top) + 196px)!important}body.wide #lbBar{top:calc(env(safe-area-inset-top) + 150px)!important}
 </style>
 </head>
@@ -333,7 +333,7 @@ body.wide.playing #sndBtn{top:calc(env(safe-area-inset-top) + 150px)!important}b
 <div class="wrap" id="wrap">
   <div class="box" id="box">
     <canvas id="cv"></canvas>
-    <div id="topbar"><div class="tbm" id="tbMini"><canvas id="mini" hidden></canvas></div><div class="tbc"><div id="timer"></div><div id="hearts" aria-label="체력"></div></div><div id="board"><h2>점수 순위</h2><ol class="rank" id="rank"></ol></div></div>
+    <div id="topbar"><div class="tbm" id="tbMini"><canvas id="mini" hidden></canvas></div><div class="tbc"><div id="timer"></div><div id="hearts" aria-label="체력"></div></div><div id="board"><h2>점수 순위</h2><ol class="rank" id="rank"></ol></div><div class="bph" hidden></div></div>
     <div id="ammoHud" aria-label="탄환"></div>
     <button id="fireBtn" class="rb" type="button" aria-label="발사"><span><em>발사</em><small id="fireAm"></small></span></button>
     <button id="skBtn" class="rb" type="button" aria-label="특수기술"><span id="skName">기술</span></button>
@@ -350,7 +350,7 @@ body.wide.playing #sndBtn{top:calc(env(safe-area-inset-top) + 150px)!important}b
         <button class="ghost" id="mkRoom" type="button">🏠 방 만들고 친구 부르기</button>
         <label for="joinCode">🔗 받은 코드로 들어가기</label>
         <div class="row"><input type="text" id="joinCode" maxlength="8" autocomplete="off" placeholder="코드 5자리"><button class="ghost" id="joinGo" type="button" style="margin:0;flex:0 0 90px">입장</button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.06-확대방지</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.06-컴팩트</p>
       </div>
     </div>
     <div class="over" id="lobby" hidden>
@@ -1407,7 +1407,7 @@ function stepAudio(dt){if(!ac)return;music(mode==='play'&&VOL>0);if(!AMB)return;
 
 /* ---------- render ---------- */
 // quarter view: world rotated 45° and squashed, sprite slices stacked upward
-function P(x,y){const dx=x-cam.x,dy=y-cam.y;return[W/2+dx*QC-dy*QS+shx+SNX,H/2+(dx*QS+dy*QC)*SQ+shy+SNY]}
+function P(x,y){const dx=x-cam.x,dy=y-cam.y;return[W/2+dx*QC-dy*QS+shx+SNX,H/2+CAMY+(dx*QS+dy*QC)*SQ+shy+SNY]}
 function toWorld(sx,sy){const ry=sy/SQ;return[sx*QC+ry*QS,-sx*QS+ry*QC]}
 // ?lit test: colour grade (shadows lean blue-violet, lights lean warm, a touch more saturation) and rim light on baked objects
 function gradePx(D,o){const r=D[o],g=D[o+1],b=D[o+2],l=(r*.3+g*.59+b*.11)/255,ws=Math.max(0,Math.min(1,(.52-l)/.52))*.24,wh=Math.max(0,Math.min(1,(l-.6)/.4))*.16,m=(r+g+b)/3;
@@ -1421,7 +1421,7 @@ function shimmer(){const c=[toWorld(-W/2,-H/2),toWorld(W/2,-H/2),toWorld(-W/2,H/
   x0=Math.floor((x0+cam.x)/S)-1;x1=Math.ceil((x1+cam.x)/S)+1;y0=Math.floor((y0+cam.y)/S)-1;y1=Math.ceil((y1+cam.y)/S)+1;
   for(let gy=y0;gy<=y1;gy++)for(let gx=x0;gx<=x1;gx++){let h=Math.sin(gx*127.1+gy*311.7)*43758.5;h-=Math.floor(h);if(h>.16)continue;const wx=gx*S+(h*97%1)*S,wy=gy*S+(h*61%1)*S,q=groundAt(wx,wy);if(q!==' '&&q!=='r'&&q!==undefined)continue;
     const f=Math.floor(tm*(3+h*8)+h*40)%7;if(f>2)continue;const p=P(wx,wy),x=RZ(p[0]),y=RZ(p[1]),d=1/Z;b.fillStyle=f===1?'#ffffff':'#bfe8ff';b.fillRect(x,y,d,d);if(f===1){b.fillStyle='#d8f0ff';b.fillRect(x-d,y,d,d);b.fillRect(x+d,y,d,d);b.fillRect(x,y-d,d,d);b.fillRect(x,y+d,d,d)}}}
-let shx=0,shy=0,SNX=0,SNY=0;const RZ=v=>Math.round(v*Z)/Z;
+let shx=0,shy=0,SNX=0,SNY=0,CAMY=0,TBH=0;$('board').addEventListener('click',()=>{const b=$('board'),o=!b.classList.contains('open'),ph=document.querySelector('#topbar .bph');if(o){ph.style.width=b.offsetWidth+'px';ph.style.height=b.offsetHeight+'px'}ph.hidden=!o;b.classList.toggle('open',o)});new ResizeObserver(()=>{TBH=$('topbar').getBoundingClientRect().height}).observe($('topbar'));const RZ=v=>Math.round(v*Z)/Z;
 // the whole ground (floor + its rim) is turned into quarter view once, so scrolling only shifts it by whole dots instead of re-sampling every frame
 let GIMG=null;function groundImg(){if(GIMG)return GIMG;const d=WW*Math.SQRT2,gw=Math.ceil(d*Z/2)*2+8,gh=Math.ceil(d*SQ*Z/2)*2+Math.ceil(6*Z)+8,ox=gw/2,oy=Math.ceil(d*SQ*Z/2)+4;
   GIMG=mk(gw,gh,g=>{g.imageSmoothingEnabled=false;for(let k=4;k>=1;k--){g.save();g.translate(ox,oy+Math.round(k*Z));g.scale(Z,Z*SQ);g.rotate(QR);g.drawImage(EDGE,-WW/2,-WH/2);g.restore()}
@@ -1440,6 +1440,7 @@ function stackO(L,x,y,a,alpha,lift){const p=P(x,y),s=baked(L,a,lift,true);b.glob
 function oval(x,y,rx,col,stroke){const g=!stroke&&col.startsWith('rgba(0,0,0')?BASE:b;g.beginPath();g.ellipse(x,y,rx,rx*SQ,0,0,7);if(stroke){g.strokeStyle=col;g.lineWidth=1;g.stroke()}else{g.fillStyle=col;g.fill()}}
 function render(dt){b.setTransform(Z,0,0,Z,0,0);tm+=dt;shx=shake>0?(Math.random()-.5)*shake:0;shy=shake>0?(Math.random()-.5)*shake*.6:0;shake=Math.max(0,shake-dt*20);
   // lock the camera to whole dots: the map centre lands on an exact dot, so ground and every object move together without drifting
+  {const tg=document.body.classList.contains('playing')&&mode==='play'?Math.min(H*.2,TBH*DPR/SC/2):0;CAMY+=(tg-CAMY)*Math.min(1,dt*6)}
   SNX=SNY=0;{const c0=P(WW/2,WH/2);SNX=(Math.round(c0[0]*Z)-c0[0]*Z)/Z;SNY=(Math.round(c0[1]*Z)-c0[1]*Z)/Z}
   b.imageSmoothingEnabled=false;b.fillStyle="#3a86d6";b.fillRect(0,0,W,H);
   {const p=P(WW/2,WH/2),G=groundImg();b.save();b.setTransform(1,0,0,1,0,0);b.drawImage(G,Math.round(p[0]*Z)-G.ox,Math.round(p[1]*Z)-G.oy);b.restore()}
