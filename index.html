@@ -145,10 +145,19 @@ body:not(.playing):not(.hosting) #board{display:none}
 #fireBtn em{font-style:normal;line-height:1}
 #fireAm{display:flex;gap:2px}#fireAm i{display:block;width:7px;height:14px;border-radius:4px 4px 1px 1px;background:rgba(0,0,0,.4)}#fireAm i.on{background:linear-gradient(90deg,#fff3b0 0 2px,#ffd23a 2px);box-shadow:0 0 0 1px #6a2a0a}
 body.playing:not(.auto) #ammoHud{display:none}
+.ctr{text-align:center}
+ol.rank .md{width:20px;flex:none;text-align:center}ol.rank li:not(:has(.md:empty)) .nm{font-weight:700}
+#rList li{padding:4px 0;border-bottom:2px dashed #3a3527}
+#tip{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;z-index:5;background:rgba(10,8,4,.45)}
+#tip>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:28vh;gap:8px;font:700 15px var(--pxf);color:#fff;text-shadow:2px 2px 0 #000;text-align:center}
+#tip>div b{font-size:26px;color:#ffcf4a}
+#tip .tl{border-right:3px dashed rgba(255,255,255,.5)}
+#tip .tr::before{content:'👆';font-size:44px;animation:drag 1.2s ease-in-out infinite alternate}#tip .tl::before{content:'💥';font-size:44px}
+@keyframes drag{from{transform:translate(-20px,10px)}to{transform:translate(20px,-10px)}}
 </style>
 </head>
 <body>
-<header><h1>럼블범블</h1><span id="net">연결 전</span></header>
+<header><h1>럼블범블</h1><span id="net"></span></header>
 <div class="wrap" id="wrap">
   <div class="box" id="box">
     <canvas id="cv"></canvas>
@@ -160,35 +169,35 @@ body.playing:not(.auto) #ammoHud{display:none}
     <button id="skBtn" class="rb" type="button" aria-label="특수기술"><span id="skName">기술</span></button>
     <canvas id="mini" hidden></canvas>
     <div id="msg"></div>
+    <div id="tip" hidden><div class="tl"><b>왼손</b>발사 · 기술</div><div class="tr"><b>오른손</b>화면을 끌어서 이동</div></div>
         <div class="over" id="land">
       <div class="card">
         <canvas class="logo" id="pv0" width="128" height="80"></canvas>
-        <h2>대난투 한 판!</h2>
-        <p>작은 드라이버가 올라탄 탱크, 카트, 버기, 픽업, 밴 중 하나를 골라 싸우는 도트 실시간 대난투예요. 방장이 방을 열고 링크를 보내면, 친구는 링크로 바로 들어와요.</p>
-        <button class="big" id="soloGo" type="button">혼자 하기 (AI 대전)</button>
-        <button class="ghost" id="mkRoom" type="button">방 만들기 (방장)</button>
-        <label for="joinCode">받은 방 코드로 참가</label>
-        <div class="row"><input type="text" id="joinCode" maxlength="8" autocomplete="off" placeholder="예: KX7PQ"><button class="ghost" id="joinGo" type="button" style="margin:0;flex:0 0 90px">참가</button></div>
+        <h2 class="ctr">대난투 한 판!</h2>
+        <p class="ctr">탈것 고르고, 링크로 친구 불러서 쾅!</p>
+        <button class="big" id="soloGo" type="button">🎮 혼자 하기</button>
+        <button class="ghost" id="mkRoom" type="button">🏠 방 만들고 친구 부르기</button>
+        <label for="joinCode">🔗 받은 코드로 들어가기</label>
+        <div class="row"><input type="text" id="joinCode" maxlength="8" autocomplete="off" placeholder="코드 5자리"><button class="ghost" id="joinGo" type="button" style="margin:0;flex:0 0 90px">입장</button></div>
       </div>
     </div>
     <div class="over" id="result" hidden>
       <div class="card">
-        <h2 id="rTitle">경기 끝!</h2>
+        <h2 id="rTitle" class="ctr">경기 끝!</h2>
         <ol class="rank" id="rList" style="font-size:16px;margin:8px 0 4px"></ol>
-        <button class="big" id="again" type="button">한 판 더</button>
-        <button class="ghost" id="toLand" type="button">처음으로</button>
+        <button class="big" id="again" type="button">🔁 한 판 더</button>
+        <button class="ghost" id="toLand" type="button">🏠 처음으로</button>
       </div>
     </div>
     <form class="over" id="hostForm" hidden>
       <div class="card">
         <h2>방 만들기</h2>
-        <p>설정은 나중에 방장 패널에서 바꿀 수 있어요.</p>
         <label for="hTitle">방 이름</label>
         <input type="text" id="hTitle" maxlength="20" autocomplete="off" value="대난투 한 판!">
-        <label for="hLen">한 판 시간</label>
+        <div class="row"><div><label for="hLen">⏱ 시간</label>
         <select id="hLen"><option value="60">1분</option><option value="120" selected>2분</option><option value="180">3분</option><option value="300">5분</option></select>
-        <label for="hMax">최대 인원</label>
-        <select id="hMax"><option>4</option><option selected>8</option><option>12</option></select>
+        </div><div><label for="hMax">👥 인원</label>
+        <select id="hMax"><option>4</option><option selected>8</option><option>12</option></select></div></div>
         <button class="big" type="submit">방 열기</button>
         <button class="ghost" type="button" id="hBack">뒤로</button>
       </div>
@@ -196,11 +205,11 @@ body.playing:not(.auto) #ammoHud{display:none}
     <form class="over" id="joinForm" hidden>
       <div class="card">
         <h2 id="jTitle">방에 참가하기</h2>
-        <p id="jSub">닉네임, 탈것, 캐릭터를 고르면 바로 출동해요.</p>
+        <p id="jSub">이름만 정하면 바로 들어가요.</p>
         <div id="pg0">
-          <label for="nick">닉네임</label>
+          <label for="nick">내 이름</label>
           <div class="row nk"><input type="text" id="nick" maxlength="10" autocomplete="off" enterkeyhint="next"><button class="ghost" type="button" id="reroll" aria-label="다른 이름 추천" style="margin:0;flex:0 0 56px">🎲</button></div>
-          <p class="hint">추천 이름이 마음에 안 들면 주사위를 눌러요. 색깔은 자동으로 정해져요.</p>
+          <p class="hint">🎲를 누르면 다른 이름이 나와요.</p>
           <button class="big" type="button" id="next0">입장하기</button>
         </div>
         <div id="pg1" hidden>
@@ -229,15 +238,15 @@ body.playing:not(.auto) #ammoHud{display:none}
     <div>방 코드</div>
     <div class="code" id="sCode"></div>
     <div class="link" id="sLink"></div>
-    <div class="row"><button class="ghost" type="button" id="copy">링크 복사</button><a class="ghost" id="openPlay" target="_blank" rel="noopener" style="display:grid;place-items:center;text-decoration:none">나도 플레이</a></div>
+    <div class="row"><button class="ghost" type="button" id="copy">📋 링크 복사</button><a class="ghost" id="openPlay" target="_blank" rel="noopener" style="display:grid;place-items:center;text-decoration:none">🎮 나도 하기</a></div>
     <h3>경기</h3>
     <div id="sPhase">대기 중 · 자유 연습</div>
-    <button class="big" type="button" id="startBtn">경기 시작</button>
-    <button class="ghost" type="button" id="stopBtn">경기 끝내기</button>
+    <button class="big" type="button" id="startBtn">▶ 경기 시작</button>
+    <button class="ghost" type="button" id="stopBtn">■ 경기 끝내기</button>
     <h3>설정</h3>
     <div class="row">
-      <div><label for="sLen">한 판 시간</label><select id="sLen"><option value="60">1분</option><option value="120">2분</option><option value="180">3분</option><option value="300">5분</option></select></div>
-      <div><label for="sMax">최대 인원</label><select id="sMax"><option>4</option><option>8</option><option>12</option></select></div>
+      <div><label for="sLen">⏱ 시간</label><select id="sLen"><option value="60">1분</option><option value="120">2분</option><option value="180">3분</option><option value="300">5분</option></select></div>
+      <div><label for="sMax">👥 인원</label><select id="sMax"><option>4</option><option>8</option><option>12</option></select></div>
     </div>
     <h3>참가자 <span id="pCount"></span></h3>
     <ol class="rank" id="plist"></ol>
@@ -639,7 +648,7 @@ const ro=new ResizeObserver(fit);ro.observe(box);
 
 /* ---------- ui ---------- */
 let rankKey="";
-function fillRank(ol,rows){ol.textContent='';for(const r of rows){const li=document.createElement('li');if(r.me)li.className='me';const sw=document.createElement('span');sw.className='sw';sw.style.background=COLORS[r.c][0];const nm=document.createElement('span');nm.className='nm';nm.textContent=r.n;const sc=document.createElement('b');sc.textContent=r.s;li.append(sw,nm,sc);ol.append(li)}}
+function fillRank(ol,rows){ol.textContent='';for(const r of rows){const li=document.createElement('li');if(r.me)li.className='me';const sw=document.createElement('span');sw.className='sw';sw.style.background=COLORS[r.c][0];const nm=document.createElement('span');nm.className='nm';nm.textContent=r.n;const sc=document.createElement('b');sc.textContent=r.s;const md=document.createElement('span');md.className='md';md.textContent=['🥇','🥈','🥉'][rows.indexOf(r)]||'';li.append(md,sw,nm,sc);ol.append(li)}}
 function rows(){const a=live().map(r=>({n:r.name,c:r.ci,s:r.s}));if(me)a.push({n:me.name,c:me.ci,s:me.s,me:1});for(const c of bots)a.push({n:c.name,c:c.ci,s:c.s});return a.sort((p,q)=>q.s-p.s)}
 const hudK={};
 function ui(){const rs=rows(),key=JSON.stringify(rs);if(key!==rankKey){rankKey=key;fillRank($('rank'),rs.slice(0,mode==='play'?5:8));if(mode==="host"){fillRank($('plist'),rs);$('pCount').textContent=`(${rs.length}/${roomState.max})`}}
@@ -788,12 +797,12 @@ $('nick').value=suggestName();
 function soloStart(){bots=[];makeBots(solo.n);me.s=0;respawn(me);for(const c of bots){c.s=0;respawn(c)}roomState={phase:"play",left:0,len:120,max:8,title:"혼자 하기",round:1};endAt=performance.now()+120000;banner={t:1.5,s:"경기 시작!"};show(null)}
 function respawn(c){c.dead=.001;revive(c,1)}
 function soloEnd(){roomState.phase="end";const rs=rows();$('rTitle').textContent=rs[0]&&rs[0].me?"우승! 🏆":`우승: ${rs[0]?rs[0].n:''}`;fillRank($('rList'),rs);show('result')}
-$('soloGo').onclick=()=>{solo={n:5,lv:1};$('soloOpts').hidden=false;show('joinForm');page(0);$('jTitle').textContent="혼자 하기";$('jSub').textContent="탈것과 드라이버를 고르고 AI 상대들과 2분 동안 싸워요.";};
+$('soloGo').onclick=()=>{solo={n:5,lv:1};$('soloOpts').hidden=false;show('joinForm');page(0);$('jTitle').textContent="혼자 하기";$('jSub').textContent="이름만 정하면 바로 시작해요.";};
 $('again').onclick=()=>soloStart();
 $('toLand').onclick=()=>{location.hash='';location.reload()};
-function openJoin(code){show('joinForm');page(0);$('jSub').textContent=`방 코드 ${code} · 닉네임, 탈것, 드라이버, 색깔을 고르면 바로 출동해요.`;$('nick').focus();if(!ch)connect(code)}
+function openJoin(code){show('joinForm');page(0);$('jSub').textContent=`방 ${code} · 이름만 정하면 바로 들어가요.`;$('nick').focus();if(!ch)connect(code)}
 $('joinForm').addEventListener('submit',e=>{e.preventDefault();if(!$('pg0').hidden){page(1);return}if($('pg2').hidden){page(2);return}autoFire=$('autoF').checked;store.set('dt.auto',autoFire?'1':'0');document.body.classList.toggle('auto',autoFire);const name=clean($('nick').value.trim(),10)||"플레이어";store.set('dt.n',name);if(!solo)pick=autoColor();
-  document.body.classList.add("playing");$('mini').hidden=false;me=newTank(name,pick,myId,upick,dpick);store.set('dt.u',upick);store.set('dt.d',dpick);mode="play";show(null);fit();cam={x:me.x,y:me.y};if(solo){solo.n=+$('botN').value;solo.lv=+$('botLv').value;soloStart()}else{syncBots();banner={t:1.5,s:"출동!"}}sfx(330,.15);if(roomState.phase==="play")roundSeen=roomState.round});
+  document.body.classList.add("playing");if(store.get('dt.tip')!=='1'){$('tip').hidden=false;const off=()=>{$('tip').hidden=true;store.set('dt.tip','1')};setTimeout(off,4500);$('tip').onpointerdown=off}$('mini').hidden=false;me=newTank(name,pick,myId,upick,dpick);store.set('dt.u',upick);store.set('dt.d',dpick);mode="play";show(null);fit();cam={x:me.x,y:me.y};if(solo){solo.n=+$('botN').value;solo.lv=+$('botLv').value;soloStart()}else{syncBots();banner={t:1.5,s:"출동!"}}sfx(330,.15);if(roomState.phase==="play")roundSeen=roomState.round});
 const h=(location.hash||'').slice(1).toUpperCase();
 if(h.startsWith('HOST-')&&validCode(h.slice(5))){const code=h.slice(5);let cfg=null;try{cfg=JSON.parse(store.get('dt.host.'+code))}catch(e){}if(cfg)startHost(code,cfg);else{location.hash=code;openJoin(code)}}
 else if(validCode(h))openJoin(h);else show('land');
