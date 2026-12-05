@@ -214,7 +214,7 @@ ol.rank .md{width:20px;flex:none;text-align:center}ol.rank li:not(:has(.md:empty
 #tip .tr::before{content:'👆';font-size:44px;animation:drag 1.2s ease-in-out infinite alternate}#tip .tl::before{content:'💥';font-size:44px}
 @keyframes drag{from{transform:translate(-20px,10px)}to{transform:translate(20px,-10px)}}
 .sel .step{margin:0 0 6px}
-.top2{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:center}
+.top2{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:center}.portrait{display:block;width:100%;max-width:200px;margin:0 auto;aspect-ratio:1;image-rendering:pixelated;border:3px solid #7fd8ff;border-radius:4px;box-shadow:0 0 0 3px #0b0a07,0 5px 0 3px #0b0a07}
 .top2 .pv{aspect-ratio:1/1;object-fit:cover}
 .top2 .radar{max-width:none;margin:0;aspect-ratio:4/3}
 .sel .pinfo{margin:6px 0 8px}.sel .pinfo b{font-size:18px}.sel .pinfo p{font-size:13px;margin:2px 0 0}
@@ -365,7 +365,7 @@ body.playing #mini{height:min(118px,16vh)}
         </div>
         <div id="pg2" hidden class="sel">
           <div class="step">2 / 2 · 캐릭터</div>
-          <div class="top2"><canvas class="pv" id="pv2" width="128" height="80"></canvas><canvas class="radar" id="dRadar" width="400" height="300"></canvas></div>
+          <div class="top2"><canvas class="pv" id="pv2" width="128" height="80"></canvas><img class="portrait" id="dPort" alt="" src="media/portraits/shield.png"></div>
           <div class="pinfo"><b id="dName"></b><span class="role" id="dRole"></span><p id="dDesc"></p></div>
           <div class="units drv" id="drvs"></div>
           <div class="opts">
@@ -1265,7 +1265,7 @@ function selUnit(k){upick=k;[...$('units').children].forEach((x,j)=>x.setAttribu
   const sh=u.shot,wp=sh.count>1?`${sh.count}발 부채꼴`:sh.bounce?'벽에 1번 튕김':'일직선';
   radar('uRadar',['체력','속도','회전','사거리','화력','포탑'],u.bars,'#3aa8e8');
   $('uStats').innerHTML=''}
-function selDrv(k){dpick=k;[...$('drvs').children].forEach((x,j)=>x.setAttribute('aria-pressed',DKEYS[j]===k));const d=DRIVERS[k];$('dName').textContent=d.label;$('dName').style.color=d.acc;$('dRole').textContent=d.role;$('dDesc').textContent=d.desc;radar('dRadar',['생존','회복','공격','방해','기동'],d.st,d.acc)}
+function selDrv(k){dpick=k;[...$('drvs').children].forEach((x,j)=>x.setAttribute('aria-pressed',DKEYS[j]===k));const d=DRIVERS[k];$('dName').textContent=d.label;$('dName').style.color=d.acc;$('dRole').textContent=d.role;$('dDesc').textContent=d.desc;{const im=$('dPort');im.src='media/portraits/'+k+'.png';im.style.borderColor=d.acc}}
 for(const k of UKEYS){const bt=document.createElement('button');bt.type='button';const t=document.createElement('b');t.textContent=UNITS[k].label;bt.append(t);bt.onclick=()=>selUnit(k);$('units').append(bt)}
 for(const k of DKEYS){const bt=document.createElement('button');bt.type='button';const t=document.createElement('b');t.textContent=DRIVERS[k].label;t.style.color=DRIVERS[k].acc;bt.append(t);bt.onclick=()=>selDrv(k);$('drvs').append(bt)}
 selUnit(upick);selDrv(dpick);document.fonts&&document.fonts.ready.then(()=>{selUnit(upick);selDrv(dpick)});$('autoF').checked=autoFire;$('leftyF').checked=store.get('dt.lefty')==='1';
