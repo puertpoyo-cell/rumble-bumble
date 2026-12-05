@@ -417,6 +417,14 @@ function genCTF(){const N=78,m=Array.from({length:N},()=>Array(N).fill(' '));
   for(const[S,D]of[[50,-16],[50,0],[60,16],[94,-16],[94,0],[84,16]]){const[x,y]=XY(S,D);if(m[y]&&m[y][x]&&!' rbBDdTwfK'.includes(m[y][x])){if(m[y][x]==='u')PLATEPICK.push([x,y]);else m[y][x]='+'}}
   return m}
 
+// many more ramps: about 4.5x the hand-placed ones, spread around every plateau rim so hills are easy to get on and off from most sides
+(()=>{const N=MW,m=MAP,ok=c=>'g:,.hTw'.includes(c),hz=(x,y)=>((Math.imul(x,73856093)^Math.imul(y,19349663))>>>0)%1000;let n0=0;for(const r of m)for(const c of r)if(c==='/')n0++;
+  const want=Math.round(Math.max(n0,4)*4.5),cand=[];
+  for(let y=1;y<MH-1;y++)for(let x=1;x<N-1;x++){if(!ok(m[y][x]))continue;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const u=m[y+dy][x+dx],back=m[y-dy]&&m[y-dy][x-dx];if(u!=='u'||!back||!ok(back))continue;
+    // the plateau tile behind must be a real top (not a 1-wide sliver) and the ramp's sides must not be plateau
+    cand.push([hz(x,y),x,y,dx,dy])}}
+  cand.sort((a,b)=>a[0]-b[0]);let n=n0;for(const[,x,y,dx,dy]of cand){if(n>=want)break;let near=false;for(let j=-1;j<=1&&!near;j++)for(let i=-1;i<=1;i++){const r=m[y+j];if(r&&r[x+i]==='/'){near=true;break}}if(near)continue;m[y][x]='/';RAMPS[y*N+x]=[dx,dy];if('hTw'.includes(m[y-dy][x-dx]))m[y-dy][x-dx]='g';n++}
+  window.__ramps=[n0,n]})();
 const WALLS="BDdTwfK ";const SHOTWALLS="BDdwK ";const trunk=(x,y)=>{const tx=Math.floor(x/T),ty=Math.floor(y/T);return MAP[ty]&&MAP[ty][tx]==='T'&&Math.hypot(x-(tx*T+8),y-(ty*T+8))<4};
 // 8-direction terrain: a tile corner (half-tile triangle) takes the neighbour's terrain when both sides and the diagonal agree,
 // so coasts, river banks, roads and plateau cliffs run in diagonals instead of stair steps
@@ -546,22 +554,23 @@ function driver(ci,k){const [m,d,l]=COLORS[ci],A=DRIVERS[k].acc,S=DRIVERS[k].ski
     sl(g=>{px(g,3,3,6,6,'#f2d24a');px(g,8,4,1,4,'#ffe98a')}),
     sl(g=>{px(g,3,3,5,6,'#f2d24a');px(g,6,2,2,1,'#e0b830');px(g,4,8,2,2,'#e0b830')}),
     sl(g=>{px(g,4,4,3,1,'#ffe98a');px(g,4,6,2,1,'#f2d24a')})];
-  return[ // 쫑: mad scientist, lab coat, round glasses, wild white hair
+  return[ // 쫑: mad scientist, lab coat, black hair, thick black horn-rims, huge manic grin
     sl(g=>{px(g,3,3,5,6,'#eef2f5');hands(g)}),
     sl(g=>{px(g,3,2,5,8,'#eef2f5');px(g,7,5,1,2,A)}),
     sl(g=>{px(g,3,2,5,8,'#dde3e8');px(g,7,4,1,4,'#3a4a66');px(g,7,5,1,2,A)}),
     sl(g=>{px(g,4,4,4,4,S)}),
-    sl(g=>{px(g,3,3,6,6,S);px(g,8,5,1,2,'#c98a6a')}),
-    sl(g=>{px(g,3,3,6,6,S);px(g,8,3,1,3,E);px(g,8,6,1,3,E);px(g,8,4,1,1,'#bfe8ff');px(g,8,7,1,1,'#bfe8ff')}), // glasses
-    sl(g=>{px(g,2,2,7,8,'#e8e8f0');px(g,8,3,1,6,S);px(g,1,4,1,1,'#cfd0dc');px(g,5,1,1,1,'#cfd0dc');px(g,4,10,1,1,'#cfd0dc')}),
-    sl(g=>{px(g,2,2,6,8,'#f4f4fa');px(g,1,1,1,1,'#e8e8f0');px(g,7,10,1,1,'#e8e8f0');px(g,3,0,1,1,'#e8e8f0')}),
-    sl(g=>{px(g,3,2,2,2,'#f4f4fa');px(g,6,7,2,2,'#f4f4fa');px(g,3,7,1,1,'#e8e8f0')})]}
+    sl(g=>{px(g,3,2,6,8,S);px(g,8,3,1,6,E);px(g,8,4,1,4,'#c0303a')}),sl(g=>{px(g,3,2,6,8,S);px(g,8,2,1,8,E);px(g,8,3,1,6,WH)}), // ear-to-ear grin
+    sl(g=>{px(g,3,3,6,6,S);px(g,8,2,1,1,E);px(g,8,9,1,1,E);px(g,8,4,1,1,'#c98a6a');px(g,8,7,1,1,'#c98a6a')}), // grin corners curl up
+    sl(g=>{px(g,3,3,6,6,S);px(g,8,2,1,8,E);px(g,8,3,1,2,'#bfe8ff');px(g,8,7,1,2,'#bfe8ff');px(g,7,2,1,1,E);px(g,7,9,1,1,E)}), // thick black horn-rims
+    sl(g=>{px(g,1,2,7,8,'#1c1a20');px(g,0,4,1,2,'#1c1a20');px(g,4,1,2,1,'#2e2a36');px(g,4,10,2,1,'#2e2a36')}),
+    sl(g=>{px(g,1,2,6,8,'#24202a');px(g,0,1,1,1,'#1c1a20');px(g,6,10,1,1,'#1c1a20');px(g,2,0,1,1,'#1c1a20');px(g,3,4,2,1,'#3a3644')}),
+    sl(g=>{px(g,2,2,2,2,'#1c1a20');px(g,5,7,2,2,'#1c1a20');px(g,2,7,1,1,'#24202a');px(g,4,4,1,1,'#24202a')})]}
 // characters: one passive ability each, triggers by itself (one-handed)
 const DRIVERS={
   shield:{label:"어깨 도선생",role:"어깨 넓은 럭비 선수",desc:"10초마다 보호막, 깨지면 잠깐 무적",info:"어깨가 떡 벌어진 럭비 선수예요. 10초마다 파란 보호막이 생겨 공격을 한 번 막고, 보호막이 깨지면 0.8초 동안 무적이 돼요. 앞에서 버티는 역할이에요.",st:[5,2,2,1,2],acc:"#7fd8ff",skin:"#f0c39a"},
   heart:{label:"체력왕 SNG",role:"부리부리 장사",desc:"15초마다 하트 1 회복",info:"키 크고 건장한, 눈이 부리부리한 장사예요. 하트가 줄어 있으면 맞든 안 맞든 15초마다 1개씩 차올라요. 오래 버티는 싸움에 강해요.",st:[3,5,1,1,2],acc:"#ff5c8a",skin:"#f6d2b0"},
   power:{label:"열정 ISSAC",role:"작은 열정 사나이",desc:"5초마다 2배 공격, 격파하면 탄창 가득",info:"초록 눈, 노란 머리에 갈색 수염을 기른 작은 사나이예요. 5초마다 다음 한 발이 2배 피해 불꽃탄이 되고, 적을 격파하면 탄창이 바로 가득 차요. 연속 격파를 노리세요.",st:[1,1,5,2,3],acc:"#ff7a1a",skin:"#d9a57a"},
-  sand:{label:"얍삽이 쫑",role:"안경 쓴 매드 사이언티스트",desc:"5초마다 모래로 느리게, 이동 +10%",info:"안경 쓴 매드 사이언티스트예요. 직접 만든 모래 폭탄을 던져요. 5초마다 가까운 적에게 모래를 뿌려 느리게 만들고, 본인은 10% 더 빨라요. 쫓고 도망치는 데 강해요.",st:[2,1,2,5,5],acc:"#e0c070",skin:"#eebd92"}};
+  sand:{label:"얍삽이 쫑",role:"안경 쓴 매드 사이언티스트",desc:"5초마다 모래로 느리게, 이동 +10%",info:"검은 머리에 뿔테 안경, 늘 과하게 씩 웃는 매드 사이언티스트예요. 직접 만든 모래 폭탄을 던져요. 5초마다 가까운 적에게 모래를 뿌려 느리게 만들고, 본인은 10% 더 빨라요. 쫓고 도망치는 데 강해요.",st:[2,1,2,5,5],acc:"#e0c070",skin:"#eebd92"}};
 const DKEYS=Object.keys(DRIVERS);
 const DRV={};for(const k of DKEYS)DRV[k]=COLORS.map((_,i)=>driver(i,k));
 const D=c=>DRIVERS[c.dv]?c.dv:"shield";
