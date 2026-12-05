@@ -5,6 +5,64 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#14130f">
 <title>럼블범블</title>
+<script>
+// language: ?lang=en|ko, then the saved choice, then the browser language
+const LANG=(()=>{const q=new URLSearchParams(location.search).get('lang');if(q==='en'||q==='ko'){try{localStorage.setItem('rb.lang',q)}catch(e){}return q}let v=null;try{v=localStorage.getItem('rb.lang')}catch(e){}return v||((navigator.language||'').toLowerCase().startsWith('ko')?'ko':'en')})();
+const EN={
+"AI 상대 수":"AI rivals","난이도":"Level","다른 이름 추천":"Suggest another name","대난투 한 판!":"Brawl time!","발사":"FIRE","체력":"HP","코드 5자리":"5-letter code","탄환":"Ammo","특수기술":"Special",
+"1 / 2 · 탈것":"1 / 2 · Ride","1 / 3 · 팀":"1 / 3 · Team","1분":"1 min","2 / 2 · 캐릭터":"2 / 2 · Driver","2분":"2 min","3분":"3 min","5분":"5 min","AI 3명":"3 AI","AI 5명":"5 AI","AI 7명":"7 AI","A팀":"Team A","B팀":"Team B",
+"⏱ 시간":"⏱ Time","■ 경기 끝내기":"■ End match","▶ 경기 시작":"▶ Start match","◀ 이전":"◀ Back","⚔ 대난투":"⚔ Brawl","격파 순위":"KO ranking","경기":"Match","경기 끝!":"Match over!","기술":"SKILL","내 이름":"My name","다음 ▶":"Next ▶",
+"대기 중 · 자유 연습":"Waiting · free practice","뒤로":"Back","럼블범블":"Rumble Bumble","발사 · 기술":"Fire · Skill","방 만들기":"Create room","방 열기":"Open room","방 이름":"Room name","방 코드":"Room code","방에 참가하기":"Join a room","방장 패널":"Host panel",
+"방장이 다시 시작하면 바로 이어서 해요.":"You'll jump back in when the host restarts.","버튼 왼쪽":"Buttons left","보통":"Normal","빨강 · 아래 기지":"Red · bottom base","상대":"Rivals","설정":"Settings","쉬움":"Easy","어느 팀으로 뛸까요?":"Which team?","어려움":"Hard",
+"오른손":"Right hand","왼손":"Left hand","이름만 정하면 바로 들어가요.":"Pick a name and you're in.","입장":"Enter","입장하기":"Let's go","자동 발사":"Auto fire","참가자":"Players","출동!":"Roll out!","탈것 고르고, 링크로 친구 불러서 쾅!":"Pick a ride, send a link, and bump!",
+"파랑 · 위 기지":"Blue · top base","화면을 끌어서 이동":"Drag to move","🎮 나도 하기":"🎮 Join in","🎮 다른 게임":"🎮 Other mode","🎮 혼자 하기":"🎮 Play solo","🎲를 누르면 다른 이름이 나와요.":"Tap 🎲 for another name.","🏠 방 만들고 친구 부르기":"🏠 Make a room, invite friends",
+"👥 인원":"👥 Players","📋 링크 복사":"📋 Copy link","🔁 한 판 더":"🔁 Again","🔗 받은 코드로 들어가기":"🔗 Join with a code","🚩 깃발뺏기":"🚩 Flag Grab",
+"0.7초 웅크렸다가 크게 뛰어 내려찍어요. 착지 자리의 적은 밀려나며 1초 기절, 1칸 피해. 웅크리는 동안은 무방비예요.":"Crouch 0.7s, then leap and slam. Enemies at the landing spot get knocked back, stunned 1s and lose 1 heart. You're open while crouching.",
+"10초마다 보호막, 깨지면 잠깐 무적":"Shield every 10s, brief invincibility when it breaks","15초마다 하트 1 회복":"Heals 1 heart every 15s","1등":"1st","2 / 3 · 탈것":"2 / 3 · Ride","3 / 3 · 캐릭터":"3 / 3 · Driver",
+"3초 동안 땅속으로 숨어 안 보이고 맞지도 않아요. 탄창이 가득 차고, 쏘는 순간 튀어나와요.":"Hide underground for 3s: unseen and untouchable. Refills ammo and pops out when you fire.",
+"5초 무적":"5s invincible","5초마다 2배 불꽃탄(그동안 10% 느림), 격파하면 탄창 가득":"2x fire shot every 5s (10% slower meanwhile), full ammo on KO","5초마다 모래로 느리게, 이동 +10%":"Sand slows a foe every 5s, +10% speed",
+"방패":"Shield","무적":"Invincible","↻ 회전":"↻ Turn","◎ 사거리":"◎ Range","⚡ 속도":"⚡ Speed","거대 포탄":"Mega Shell",
+"검은 머리에 뿔테 안경, 늘 과하게 씩 웃는 매드 사이언티스트예요. 직접 만든 모래 폭탄을 던져요. 5초마다 가까운 적에게 모래를 뿌려 느리게 만들고, 본인은 10% 더 빨라요. 쫓고 도망치는 데 강해요.":"A grinning mad scientist with black hair and thick glasses. Every 5s he throws a homemade sand bomb at the nearest foe to slow them, and he's 10% faster. Great at chasing and escaping.",
+"게걸음 · 관통 레이저":"Crab walk · piercing laser","격파! +1":"KO! +1","격파당했어요!":"You got KO'd!","경기 끝 · 결과 표시 중":"Match over · results","경기 시작!":"Match start!","공격":"Attack","근접 강타 · 반동":"Close blast · recoil","기동":"Mobility",
+"깃발 획득! 우리 기지로!":"Got the flag! Take it home!","깃발뺏기 한 판!":"Flag Grab time!","깃발이 떨어졌어요!":"Flag dropped!","껑충 쿵!":"Hop Slam!","꾹 눌러 충전 포격, 앞은 단단 뒤는 약함":"Hold to charge, tough front, weak rear","나 + AI":"Me + AI",
+"남은 자리는 AI가 채워요.":"AI fills empty spots.","내 포탄에 맞았어요!":"Hit by your own shell!","넓고 센 물줄기로 적을 멀리 밀어내요. 2칸 피해에 잠깐 멈칫, 벽에 부딪히면 1칸 더.":"A wide, strong blast of water shoves enemies far. 2 hearts and a brief stun, 1 more if they hit a wall.",
+"느리고 커다란 포탄이 떨어진 자리에서 크게 터져요. 범위 안 모두에게 3칸 피해.":"A slow giant shell that explodes big where it lands. 3 hearts to everyone inside.",
+"다리 넷 달린 게 모양 메카예요. 몸은 옆으로 둔 채 사사삭 게걸음으로 다니고, 한 걸음마다 쑥 나갔다 멈칫하는 리듬이라 조금 느려요. 쏘면 빨간 조준선이 0.5초 보인 뒤, 적을 줄줄이 꿰뚫는 레이저가 나가요. 벽과 건물엔 막혀요.":"A four-legged crab mech. It scuttles sideways with a step-and-pause rhythm, so it's a bit slow. A red aim line shows for 0.5s, then a laser pierces every enemy in line. Walls and buildings block it.",
+"대기 중 · 자유 연습":"Waiting · free practice","도파민 중독자":"Dopamine addict","두 팀으로 나눠 상대 깃발을 우리 기지로!":"Two teams: bring the enemy flag to your base!","땅굴 숨기":"Burrow","뚱보 밴":"Chubby Van","링크 복사":"Copy link","메카 크랩":"Mecha Crab",
+"모래에 맞아 느려졌어요!":"Sand! You're slowed!","목표 지점 주변에 포탄 5발을 연달아 떨어뜨려요.":"Drops 5 shells in a row around the target.","물대포":"Water Cannon","물대포에 밀렸어요!":"Blasted by water!","물풍선 버기":"Balloon Buggy",
+"물풍선을 포물선으로 던져요. 터지면 주변 적이 젖어서 느려지고, 그 자리에 미끄러운 웅덩이가 남아요. 기술 물대포로 붙은 적을 밀어낼 수 있어요.":"Lobs water balloons. Splashed enemies get wet and slow, and a slippery puddle stays. The Water Cannon skill shoves close enemies away.",
+"박격포 트럭":"Mortar Truck","방벽 세우기":"Raise Wall","방이 꽉 찼어요":"Room is full","방장 없음":"No host","방장 화면이에요. 링크를 친구에게 보내고, 모두 들어오면 경기 시작을 누르세요. 방장 주소는 이 기기에서만 방장으로 열려요.":"This is the host screen. Send the link to friends and press Start when everyone's in. The host link only works as host on this device.",
+"방장이 다시 시작하면 이어서 해요":"Continues when the host restarts","방해":"Disrupt","벽 너머 포물선 포탄, 내 포탄 폭발에 나도 다쳐요":"Arcing shells over walls, but your own blasts hurt you","벽 너머로 던지는 물풍선, 맞으면 젖어서 느려져요":"Water balloons over walls; wet foes slow down","벽에 1번 튕김":"Bounces once","벽에 쾅! 물대포":"Slammed into a wall!",
+"복사됨!":"Copied!","부리부리 장사":"Big-eyed strongman","붙을수록 센 산탄, 쏠 때마다 뒤로 밀림":"Stronger up close, kicks back on each shot","사거리":"Range","산탄 픽업":"Scatter Pickup","상대 깃발이 돌아갔어요":"Enemy flag returned","생존":"Survive","속도":"Speed","승리":"Victory",
+"앞에 넓은 방벽을 4초 동안 세워요. 적 탄은 막고 내 탄은 그대로 통과해요. 부서지지 않으니 적은 기다리는 수밖에 없어요.":"Raises a wide wall in front for 4s. It blocks enemy shots while yours pass through. It can't be broken, so enemies have to wait.",
+"얍삽이 쫑":"Sneaky JJONG","어깨 넓은 럭비 선수":"Broad-shouldered rugby player","어깨 도선생":"Coach Shoulders","어깨가 떡 벌어진 럭비 선수예요. 10초마다 파란 보호막이 생겨 공격을 한 번 막고, 보호막이 깨지면 0.8초 동안 무적이 돼요. 앞에서 버티는 역할이에요.":"A rugby player with huge shoulders. Every 10s a blue shield blocks one hit, and when it breaks he's invincible for 0.8s. He holds the front line.",
+"연습 중":"Practicing","열정 ISAAC":"Fiery ISAAC","옆으로 사사삭 게걸음, 조준선 뒤 꿰뚫는 레이저":"Scuttles sideways, piercing laser after an aim line","우리 깃발 복귀!":"Our flag is back!","우리 깃발이 떨어졌어요! 주우면 복귀":"Our flag dropped! Touch it to return it","우승":"Win","움직이는 벽":"Moving wall",
+"이름만 정하면 바로 시작해요.":"Pick a name and start.","일직선":"Straight","자폭 주의":"Self-damage","젖음 + 웅덩이":"Wet + puddles","직접 복사해 주세요":"Please copy it manually","질주":"Dash","체력왕 SNG":"Iron SNG",
+"초록 눈, 노란 머리에 갈색 수염을 기른 작은 사나이예요. 5초마다 몸에 불꽃이 붙으며 다음 한 발이 2배 피해에 탄 크기와 맞는 범위가 1.5배인 불꽃탄이 돼요. 불꽃이 붙어 있는 동안은 10% 느려요. 적을 격파하면 탄창이 바로 가득 차요. 연속 격파를 노리세요.":"A small guy with green eyes, blond hair and a brown beard. Every 5s he catches fire and his next shot deals 2x damage with 1.5x size and hit area. He's 10% slower while burning. A KO refills his ammo instantly. Go for streaks.",
+"초록눈 열정가이":"Green-eyed hothead","충전 포격 · 앞 장갑":"Charge shot · front armor","쾅! 어질어질":"Bonk! Dizzy","쿵! 기절했어요":"Slam! Stunned","큰 몸이 총알 막는 벽, 맞을수록 기술 충전":"A big body that blocks bullets, skill charges when hit",
+"키 크고 건장한, 눈이 부리부리한 장사예요. 하트가 줄어 있으면 맞든 안 맞든 15초마다 1개씩 차올라요. 오래 버티는 싸움에 강해요.":"A tall, sturdy strongman with big eyes. When hurt, he regains a heart every 15s no matter what. Strong in long fights.",
+"탄약 가득":"Full ammo","탱크":"Tank","튼튼하고, 꾹 눌러 꽉 채워 쏘면 한 방이 2칸이에요. 포탄이 벽에 한 번 튕겨서 모퉁이 뒤를 노릴 수 있어요. 대신 몸도 포탑도 느리게 돌아서 옆이나 뒤로 돌아 들어오는 적에 약해요.":"Tough. Hold to fully charge for a 2-heart shot. Shells bounce off a wall once to hit around corners. Slow to turn, so flankers are a problem.",
+"팀":"Team","팀전 점수":"Team score","팅! 앞 장갑":"Ping! Front armor","포탄 세례":"Shell Storm","포탑":"Turret","플레이어":"Player","하트 +1":"Heart +1",
+"하트 7개로 제일 튼튼해요. 크고 느린 대포알을 쏘고, 몸도 포탑도 느리게 돌아요. 앞에서 버티며 길을 막고 친구를 지켜 주는 역할이에요. 기술 방벽은 적 탄만 막고 내 탄은 통과시켜요.":"The toughest with 7 hearts. Fires big slow cannonballs and turns slowly. Holds the line and protects friends. Its wall skill blocks enemy shots but lets yours through.",
+"하트 회복!":"Heart restored!","한 번에 산탄 5알이 부채꼴로 퍼져요. 버튼을 연타하면 4발을 빠르게 쏟아붓는 근접 전문이에요. 사거리가 가장 짧아서 수풀에 숨었다가 덮치는 플레이가 좋아요.":"Fires 5 pellets in a fan. Mash the button to dump 4 shots fast. Shortest range, so ambush from bushes.",
+"한쪽이 2명 더 많으면 그 팀은 잠시 닫혀요.":"A team closes for a moment if it has 2 more players.","혼자 연습 중":"Practicing solo","혼자 하기":"Play solo","화력":"Power","회복":"Heal","회전":"Turn","🎯 포탑":"🎯 Turret","🏆 우승! 축하해요!":"🏆 You win! Congrats!","💥 화력":"💥 Power",
+"뚝딱":"Clank","콩콩":"Boing","깡깡":"Klang","삐약":"Peep","덜컹":"Rattle","뿡뿡":"Toot","쿵쾅":"Thud",
+"모드":"Mode","탈것":"Ride","캐릭터":"Driver"
+};
+const ENRX=[[/^MVP (.+) · (\d+)점$/,"MVP $1 · $2 pts"],[/^(.+) 깃발 획득!$/,"$1 grabbed the flag!"],[/^(.+) 팀 득점… (\d+) : (\d+)$/,"Team $1 scores… $2 : $3"],[/^(.+) 팀 승리! (\d+) : (\d+)$/,"Team $1 wins! $2 : $3"],[/^(\d+)명 접속$/,"$1 online"],[/^(\d+)발 부채꼴$/,"$1-shot fan"],[/^★ 기술 · (.+)$/,m=>"★ Skill · "+tr(m[1])],[/^◆ (.+)$/,m=>"◆ "+tr(m[1])],[/^격파 (\d+)$/,"KO $1"],[/^경기 중 · (\d+)초 남음$/,"In match · $1s left"],[/^득점! (\d+) : (\d+)$/,"Score! $1 : $2"],[/^무승부!? (\d+) : (\d+)$/,"Draw $1 : $2"],[/^방 ([A-Z0-9]+)$/,"Room $1"],[/^방 ([A-Z0-9]+) · 이름만 정하면 바로 들어가요\.$/,"Room $1 · pick a name and you're in."],[/^우리 깃발을 (.+)에게 뺏겼어요!$/,"$1 stole our flag!"],[/^우승: (.+)$/,"Winner: $1"],[/^지금 (\d+)명$/,"$1 now"],[/^혼자 하기 · AI (\d+)명$/,"Solo · $1 AI"],[/^🎉 (.+)팀 승리! (\d+) : (\d+)$/,"🎉 Team $1 wins! $2 : $3"],[/^🎉 (.+) 우승!$/,"🎉 $1 wins!"],[/^🏆 우리 팀 승리! (\d+) : (\d+)$/,"🏆 Our team wins! $1 : $2"],[/^AI (\d+)명$/,"$1 AI"],[/^(\d+)분$/,"$1 min"],[/^상대 AI (\d+)명$/,"$1 AI rivals"],[/^(.+)!$/,m=>{const t=tr(m[1]);return t!==m[1]?t+"!":m[0]}]];
+const EN_ADJ=["Blue","Red","Dreamy","Shiny","Brave","Sleepy","Hungry","Sneaky","Lazy","Plucky","Quiet","Noisy","Squishy","Sturdy","Glowing","Dawn","Midnight","Sweet","Spicy","Fluffy","Swift","Goofy","Jolly","Warm","Chilly","Tiny","Giant","Golden","Silver","Green"];
+const EN_NOUN=["Sunset","Flame","Wind","Cloud","Wave","Bolt","Moon","Comet","Flake","Sprout","Maple","Tiger","Raccoon","Cat","Penguin","Owl","Dolphin","Mole","Hamster","Bear","Potato","Dumpling","Pancake","Jelly","Candy","Hammer","Shield","Rocket","Compass","Balloon"];
+const TRC=new Map();function tr(s){if(LANG!=='en'||typeof s!=='string'||!/[가-힣]/.test(s))return s;if(TRC.has(s))return TRC.get(s);const r=tr0(s);if(TRC.size<4000)TRC.set(s,r);return r}
+function tr0(s){const t=s.trim();if(EN[t]!=null)return s.replace(t,EN[t]);for(const[r,v]of ENRX){const m=t.match(r);if(m){const o=typeof v==='function'?v(m):t.replace(r,v);if(o!==t)return o}}
+  if(t.includes(' · ')){const o=t.split(' · ').map(tr).join(' · ');if(o!==t)return o}return s}
+
+if(LANG==='en'){document.documentElement.lang='en';
+  for(const k of['fillText','strokeText']){const f=CanvasRenderingContext2D.prototype[k];CanvasRenderingContext2D.prototype[k]=function(t,...a){return f.call(this,tr(String(t)),...a)}}
+  {const f=CanvasRenderingContext2D.prototype.measureText;CanvasRenderingContext2D.prototype.measureText=function(t){return f.call(this,tr(String(t)))}}
+  const AT=['placeholder','title','aria-label','alt'],fix=n=>{if(n.nodeType===3){const t=tr(n.nodeValue);if(t!==n.nodeValue)n.nodeValue=t;return}if(n.nodeType!==1||n.tagName==='SCRIPT'||n.tagName==='STYLE')return;for(const a of AT){const v=n.getAttribute(a);if(v&&/[가-힣]/.test(v)){const t=tr(v);if(t!==v)n.setAttribute(a,t)}}if(n.tagName==='INPUT'&&n.type!=='text'&&/[가-힣]/.test(n.value)){n.value=tr(n.value)}for(const c of n.childNodes)fix(c)};
+  document.addEventListener('DOMContentLoaded',()=>{document.title=tr(document.title);fix(document.body);new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')fix(m.target);else if(m.type==='attributes')fix(m.target);else for(const n of m.addedNodes)fix(n)}}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:AT})})}
+</script>
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -196,7 +254,7 @@ input[type=text],select{background:#141b33;border-color:var(--ol);box-shadow:ins
 body.wide.playing #mini{height:min(230px,26vh)}body.wide.playing #board{font-size:15px;max-width:30vw;top:calc(34px + min(230px,26vh) + env(safe-area-inset-top))}body.wide.playing #timer{font-size:28px}body.wide #hearts i{width:28px;height:24px}
 body.wide.playing #fireBtn{width:132px;height:132px;bottom:calc(40px + env(safe-area-inset-bottom))}body.wide.playing #skBtn{width:98px;height:98px;bottom:calc(190px + env(safe-area-inset-bottom))}
 body.wide.playing #fireBtn{right:calc(40px + env(safe-area-inset-right))}body.wide.playing #skBtn{right:calc(57px + env(safe-area-inset-right))}body.wide.lefty.playing #skBtn{right:auto;left:calc(57px + env(safe-area-inset-left))}body.wide.lefty.playing #fireBtn{right:auto;left:calc(40px + env(safe-area-inset-left))}
-.modes{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 10px}.chip.mode[aria-pressed=true]{background:#16304a;box-shadow:inset 0 0 0 2px var(--acc);color:#fff}
+.modes{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin:0 0 10px}.chip.mode[aria-pressed=true]{background:#16304a;box-shadow:inset 0 0 0 2px var(--acc);color:#fff}
 .pv,.logo{border-color:var(--ol)}
 #hearts,#ammoHud,body.playing #timer,body.playing #board,body.playing #mini{background:rgba(16,22,42,.8)!important;border-color:var(--ol)!important;box-shadow:inset 0 0 0 2px var(--line)!important}
 ol.rank li.me .nm{color:var(--acc)}
@@ -246,7 +304,7 @@ body.playing #mini{height:min(118px,16vh)}
     <div id="tip" hidden><div class="tl"><b id="tipL">왼손</b><span id="tipLt">화면을 끌어서 이동</span></div><div class="tr"><b id="tipR">오른손</b><span id="tipRt">발사 · 기술</span></div></div>
         <div class="over" id="land">
       <div class="card">
-        <div class="modes"><button type="button" class="chip mode" data-m="ffa">⚔ 대난투</button><button type="button" class="chip mode" data-m="ctf">🚩 깃발뺏기</button></div>
+        <div class="modes"><button type="button" class="chip mode" data-m="ffa">⚔ 대난투</button><button type="button" class="chip mode" data-m="ctf">🚩 깃발뺏기</button><button type="button" class="chip" id="langBtn">🌐 EN</button></div>
         <video class="logo" id="demoV" src="media/ffa.mp4" poster="media/ffa_poster.png" autoplay muted loop playsinline preload="auto" hidden style="object-fit:cover;background:#3e8e3c"></video><canvas class="logo" id="pv0" width="128" height="80"></canvas>
         <h2 class="ctr" id="lTitle">대난투 한 판!</h2>
         <p class="ctr" id="lSub">탈것 고르고, 링크로 친구 불러서 쾅!</p>
@@ -1176,6 +1234,7 @@ function autoTeam(){const n=[0,0];for(const r of remotes.values())if(r.team===0|
 function autoColor(){const used=new Set([...remotes.values()].map(r=>r.ci));for(let i=0;i<COLORS.length;i++){const c=(pick+i)%COLORS.length;if(!used.has(c))return c}return pick}
 const ADJ=["푸른","붉은","아련한","반짝이는","용감한","졸린","배고픈","수상한","느긋한","씩씩한","조용한","시끄러운","말랑한","단단한","빛나는","새벽의","한밤의","달콤한","매콤한","폭신한","날쌘","엉뚱한","신나는","따뜻한","차가운","작은","거대한","황금빛","은빛","초록"];
 const NOUN=["노을","불꽃","바람","구름","파도","번개","달빛","별똥","눈송이","새싹","단풍","호랑이","너구리","고양이","펭귄","부엉이","돌고래","두더지","햄스터","곰돌이","감자","만두","호떡","젤리","사탕","망치","방패","로켓","나침반","풍선"];
+if(LANG==='en'){ADJ.splice(0,ADJ.length,...EN_ADJ);NOUN.splice(0,NOUN.length,...EN_NOUN)}
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 function suggestName(){let n;do{n=rnd(ADJ)+rnd(NOUN)}while(n.length>10);return n}
 $('reroll').onclick=()=>{$('nick').value=suggestName()};
@@ -1288,6 +1347,7 @@ const HERO={};function hero(g,t,x,y,K,a){const w=g.canvas.width,h=g.canvas.heigh
 
 function cycLbl(){document.querySelectorAll('.cyc').forEach(b=>{const sl=$(b.dataset.sel);b.querySelector('b').textContent=sl.options[sl.selectedIndex].text})}
 document.querySelectorAll('.cyc').forEach(b=>b.onclick=()=>{const sl=$(b.dataset.sel);sl.selectedIndex=(sl.selectedIndex+1)%sl.options.length;cycLbl();sfx&&sfx(520,.05)});cycLbl();
+{const lb=$('langBtn');if(lb){lb.textContent=LANG==='en'?'🌐 KO':'🌐 EN';lb.onclick=()=>{try{localStorage.setItem('rb.lang',LANG==='en'?'ko':'en')}catch(e){}const u=new URL(location.href);u.searchParams.delete('lang');location.href=u.toString()}}}
 document.querySelectorAll('.chip.mode').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.m===MODE);b.onclick=()=>{if(b.dataset.m!==MODE)location.href=location.pathname+(b.dataset.m==='ctf'?'?m=ctf':'')}});
 if(CTF){$('lTitle').textContent='깃발뺏기 한 판!';$('lSub').textContent='두 팀으로 나눠 상대 깃발을 우리 기지로!';$('hTitle').value='깃발뺏기 한 판!';document.querySelector('#board h2').textContent='팀전 점수';
   [...$('botN').options].forEach((o,i)=>o.text=['2 vs 2','3 vs 3','4 vs 4'][i]);document.querySelector('.cyc[data-sel=botN] small').textContent='팀';cycLbl()}
