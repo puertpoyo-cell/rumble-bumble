@@ -125,7 +125,7 @@ input[type=text],select{width:100%;font:16px "Noto Sans KR",sans-serif;padding:1
 /* HUD: buttons on the left thumb, movement on the right */
 body.playing #hearts{display:flex;align-items:center;position:absolute;top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));gap:3px;padding:6px 8px;background:rgba(14,12,8,.72);border:3px solid #0b0a07;box-shadow:inset 0 0 0 2px #3a3527;border-radius:4px;pointer-events:none}
 #hearts i{display:block;width:21px;height:18px;background:var(--hp) center/100% 100% no-repeat;image-rendering:pixelated}
-#hearts i.off{filter:grayscale(1) brightness(.45)}
+#hearts i.off{filter:grayscale(1) brightness(.45)}#hearts i{position:relative}#hearts i.pt::before{content:'';position:absolute;inset:0;background:inherit;filter:grayscale(1) brightness(.45);clip-path:inset(0 0 0 var(--f))}
 #hearts .bd{font:700 11px var(--pxf);color:#fff;padding:1px 4px;border-radius:2px;margin-right:2px}
 body.playing #ammoHud{display:flex;align-items:flex-end;gap:3px;position:absolute;left:calc(124px + env(safe-area-inset-left));bottom:calc(36px + env(safe-area-inset-bottom));pointer-events:none;padding:6px 8px;background:rgba(14,12,8,.72);border:3px solid #0b0a07;box-shadow:inset 0 0 0 2px #3a3527;border-radius:4px}
 #ammoHud i{display:block;width:9px;height:20px;border-radius:5px 5px 1px 1px;background:#2a261d;box-shadow:inset 0 -5px 0 #1a1710}
@@ -678,20 +678,20 @@ const MAXHP=c=>U(c).hp;
 // units: add a new entry here to add a new playable unit
 const UNITS={
   tank:{label:"탱크",desc:"꾹 눌러 충전 포격, 앞은 단단 뒤는 약함",tr:"충전 포격 · 앞 장갑",info:"튼튼하고, 꾹 눌러 꽉 채워 쏘면 한 방이 2칸이에요. 포탄이 벽에 한 번 튕겨서 모퉁이 뒤를 노릴 수 있어요. 대신 몸도 포탑도 느리게 돌아서 옆이나 뒤로 돌아 들어오는 적에 약해요.",bars:[4,1,1,4,5,1],aim:1.9,sk:{k:"bigshell",n:"거대 포탄",d:"느리고 커다란 포탄이 떨어진 자리에서 크게 터져요. 범위 안 모두에게 3칸 피해."},hp:5,speed:56,ammo:3,reload:1.2,cool:.4,range:100,lift:5,dl:7,turn:2.6,
-    shot:{speed:118,life:.85,bounce:1,dmg:1,count:1,spread:0,size:3,col:"#fff3b0"},snd:300,base:hull,top:turret},
-  mech:{label:"메카 크랩",desc:"옆으로 사사삭 게걸음, 조준선 뒤 꿰뚫는 레이저",tr:"게걸음 · 관통 레이저",info:"다리 넷 달린 게 모양 메카예요. 몸은 옆으로 둔 채 사사삭 게걸음으로 다니고, 한 걸음마다 쑥 나갔다 멈칫하는 리듬이라 조금 느려요. 쏘면 빨간 조준선이 0.5초 보인 뒤, 적을 줄줄이 꿰뚫는 레이저가 나가요. 벽과 건물엔 막혀요.",bars:[3,2,4,4,4,3],aim:3.2,sk:{k:"leap",n:"껑충 회피",d:"가는 방향으로 가볍게 껑충 뛰어요. 공중에선 안 맞고, 수풀·물·바리케이드도 넘어가요. 6초마다 다시 써요."},hp:5,speed:62,ammo:2,reload:1.1,cool:.6,range:140,lift:6,dl:7,turn:3.2,
+    shot:{speed:118,life:.85,bounce:1,dmg:.8,count:1,spread:0,size:3,col:"#fff3b0"},snd:300,base:hull,top:turret},
+  mech:{label:"메카 크랩",desc:"옆으로 사사삭 게걸음, 조준선 뒤 꿰뚫는 레이저",tr:"게걸음 · 관통 레이저",info:"다리 넷 달린 게 모양 메카예요. 몸은 옆으로 둔 채 사사삭 게걸음으로 다니고, 한 걸음마다 쑥 나갔다 멈칫하는 리듬이라 조금 느려요. 쏘면 빨간 조준선이 0.5초 보인 뒤, 적을 줄줄이 꿰뚫는 레이저가 나가요. 벽과 건물엔 막혀요.",bars:[3,2,4,4,4,3],aim:3.2,sk:{k:"leap",n:"껑충 회피",d:"가는 방향으로 가볍게 껑충 뛰어요. 공중에선 안 맞고, 수풀·물·바리케이드도 넘어가요. 6초마다 다시 써요."},hp:5,speed:62,ammo:2,reload:1.2,cool:.6,range:140,lift:6,dl:7,turn:3.2,
     shot:{speed:0,life:1,bounce:0,dmg:2,count:1,spread:0,size:2,col:"#ff5d6c"},snd:700,base:c=>mech(c,0),top:laserGun},
   buggy:{label:"물풍선 버기",desc:"벽 너머로 던지는 물풍선, 맞으면 젖어서 느려져요",tr:"젖음 + 웅덩이",info:"물풍선을 포물선으로 던져요. 터지면 주변 적이 젖어서 느려지고, 그 자리에 미끄러운 웅덩이가 남아요. 기술 물대포로 붙은 적을 밀어낼 수 있어요.",bars:[3,3,3,4,4,3],aim:3.2,sk:{k:"rain",n:"물대포",d:"넓고 센 물줄기로 적을 멀리 밀어내요. 2칸 피해에 잠깐 멈칫, 벽에 부딪히면 1칸 더."},hp:5,speed:74,ammo:3,reload:.8,cool:.35,range:85,lift:4,dl:3,turn:4.5,
     shot:{speed:108,life:.8,bounce:0,dmg:1,count:3,spread:.22,size:3,col:"#7fd8ff"},snd:200,base:buggy,top:launcher}};
-UNITS.shotgun={label:"산탄 픽업",desc:"붙을수록 센 산탄, 쏠 때마다 뒤로 밀림",tr:"근접 강타 · 반동",info:"한 번에 산탄 5알이 부채꼴로 퍼져요. 버튼을 연타하면 4발을 빠르게 쏟아붓는 근접 전문이에요. 사거리가 가장 짧아서 수풀에 숨었다가 덮치는 플레이가 좋아요.",bars:[2,4,4,1,5,4],aim:4.5,sk:{k:"burrow",n:"땅굴 숨기",d:"3초 동안 땅속으로 숨어 안 보이고 맞지도 않아요. 탄창이 가득 차고, 쏘는 순간 튀어나와요."},hp:4,speed:84,ammo:4,reload:.7,cool:.09,range:55,lift:5,dl:5,turn:6,
-    shot:{speed:140,life:.36,bounce:0,dmg:1,count:5,spread:.17,size:2,col:"#ffd27a"},snd:240,base:pickup,top:scatter};
+UNITS.shotgun={label:"산탄 픽업",desc:"붙을수록 센 산탄, 쏠 때마다 뒤로 밀림",tr:"근접 강타 · 반동",info:"한 번에 산탄 5알이 부채꼴로 퍼져요. 버튼을 연타하면 4발을 빠르게 쏟아붓는 근접 전문이에요. 사거리가 가장 짧아서 수풀에 숨었다가 덮치는 플레이가 좋아요.",bars:[2,4,4,1,5,4],aim:4.5,sk:{k:"burrow",n:"땅굴 숨기",d:"3초 동안 땅속으로 숨어 안 보이고 맞지도 않아요. 탄창이 가득 차고, 쏘는 순간 튀어나와요."},hp:5,speed:84,ammo:4,reload:.7,cool:.09,range:55,lift:5,dl:5,turn:6,
+    shot:{speed:140,life:.36,bounce:0,dmg:.6,count:5,spread:.17,size:2,col:"#ffd27a"},snd:240,base:pickup,top:scatter};
 UNITS.van={label:"뚱보 밴",desc:"큰 몸이 총알 막는 벽, 맞을수록 기술 충전",tr:"움직이는 벽",info:"하트 7개로 제일 튼튼해요. 크고 느린 대포알을 쏘고, 몸도 포탑도 느리게 돌아요. 앞에서 버티며 길을 막고 친구를 지켜 주는 역할이에요. 기술 방벽은 적 탄만 막고 내 탄은 통과시켜요.",bars:[5,1,1,3,2,2],aim:2.3,sk:{k:"wall",n:"방벽 세우기",d:"앞에 넓은 방벽을 4초 동안 세워요. 세우는 자리의 적은 밀려나며 1칸 피해. 적 탄은 막고 내 탄은 통과하고, 서 있는 동안 장전이 빨라져요."},hp:7,speed:50,ammo:3,reload:1.1,cool:.4,range:90,lift:8,dl:8,turn:2.2,
     shot:{speed:105,life:.85,bounce:0,dmg:2,count:1,spread:0,size:5,col:"#c9f27a"},snd:160,base:van,top:mortar};
 UNITS.mortar={label:"박격포 트럭",desc:"벽 너머 포물선 포탄, 내 포탄 폭발에 나도 다쳐요",tr:"자폭 주의",info:"",bars:[3,2,2,5,4,1],aim:1.3,sk:{k:"barrage",n:"포탄 세례",d:"목표 지점 주변에 포탄 5발을 연달아 떨어뜨려요."},hp:4,speed:58,ammo:2,reload:2,cool:.7,range:150,lift:5,dl:6,turn:3.6,
     shot:{speed:110,life:1,bounce:0,dmg:2,count:1,spread:0,size:4,col:"#5a5a66"},snd:130,base:mtruck,top:mtube};
 for(const u of Object.values(UNITS)){u.range=Math.round(u.range*.65);u.shot.life*=.65;u.speed=Math.round(u.speed*.75);u.turn*=.6;u.reload*=1.25}
 // balance patch 3: per-vehicle reload tweaks on top of the global +25%
-{const RL={tank:1.1,van:1.1,shotgun:.88,buggy:.92};for(const k in RL)if(UNITS[k])UNITS[k].reload*=RL[k]}
+{const RL={tank:1.25,van:1.2,shotgun:.88,buggy:.9};for(const k in RL)if(UNITS[k])UNITS[k].reload*=RL[k]}
 const UKEYS=Object.keys(UNITS);
 // baked ambient occlusion: lower slices darker, so stacks read as solid 3D
 function shade(L,k){const n=L.length;L.forEach((c,i)=>{const g=c.getContext('2d');g.globalCompositeOperation='source-atop';g.fillStyle=`rgba(20,12,0,${(k||.35)*(1-i/(n-1||1))})`;g.fillRect(0,0,c.width,c.height);g.globalCompositeOperation='source-over'});return L}
@@ -887,7 +887,7 @@ function move(c,mx,my,dt){if(c.dead>0)return;if(c.lw>0){c.lw-=dt;c.vx=c.vy=0;if(
 const inPuddle=(x,y)=>PUDDLES.some(p=>Math.hypot(p.x-x,p.y-y)<p.r);
 function stepPuddles(dt){for(const p of PUDDLES)p.t-=dt;for(let i=PUDDLES.length-1;i>=0;i--)if(PUDDLES[i].t<=0)PUDDLES.splice(i,1)}
 function ability(c,dt){c.slow=Math.max(0,(c.slow||0)-dt);if(c.dead>0)return;c.abT=(c.abT||0)+dt;c.calm=(c.calm||0)+dt;
-  if(c.dv==='heart'){c.hrT=c.hp<MAXHP(c)?(c.hrT||0)+dt:0}if(c.dv==='heart'&&c.hrT>=12&&c.hp<MAXHP(c)){c.hrT=0;c.hp++;for(let i=0;i<6;i++)fx.push({x:c.x+(Math.random()-.5)*10,y:c.y+(Math.random()-.5)*10,vx:0,vy:-25,life:.6,col:i%2?'#ff5c8a':'#ffffff'});SND('heal',c.x,c.y);if(c===me){banner={t:.8,s:'하트 회복!'}}}
+  if(c.dv==='heart'){c.hrT=c.hp<MAXHP(c)?(c.hrT||0)+dt:0}if(c.dv==='heart'&&c.hrT>=12&&c.hp<MAXHP(c)){c.hrT=0;c.hp=Math.min(MAXHP(c),Math.round((c.hp+1)*10)/10);for(let i=0;i<6;i++)fx.push({x:c.x+(Math.random()-.5)*10,y:c.y+(Math.random()-.5)*10,vx:0,vy:-25,life:.6,col:i%2?'#ff5c8a':'#ffffff'});SND('heal',c.x,c.y);if(c===me){banner={t:.8,s:'하트 회복!'}}}
   if(c.dv==='shield'&&!c.shield&&c.abT>=12){c.abT=0;c.shield=1;SND('shield_on',c.x,c.y,{v:c===me?1:.6})}
   else if(c.dv==='power'&&!c.pow&&c.abT>=5){c.abT=0;c.pow=1;SND('flame',c.x,c.y,{v:c===me?1:.6})}
   else if(c.dv==='sand'&&c.abT>=5){let t=null,bd=90;for(const o of tanks()){if(o===c||o.dead>0||ally(o,c))continue;const d=Math.hypot(o.x-c.x,o.y-c.y);if(d<bd){bd=d;t=o}}
@@ -960,9 +960,9 @@ function shoot(c,cg){cg=cg||0;c.chg=0;if(c.dead>0||c.ammo<=0||c.cool>0)return nu
 function addBullet(owner,u,x,y,a,x2,hi,dist,cg){cg=Math.max(0,Math.min(1,cg||0));SND(u==='mech'?'laser_aim':u==='mortar'?(x2===4?'shot_big':'shot_mortar'):u==='buggy'?(x2===3?'cannon':'shot_buggy'):x2===2?'shot_big':u==='shotgun'?'shot_shotgun':u==='van'?'shot_van':cg>=.95?'shot_full':'shot_tank',x,y);
   if(u==='mech'){bullets.push({owner,x,y,a,laser:1,del:.5,life:.75,W:x2===1?1.5:1,R:UNITS.mech.range*HB(hi),dmg:x2===1?3:2,col:x2===1?'#ff5a1a':'#ff5d6c'});return}
   if(u==='mortar'){const R0=UNITS.mortar.range*HB(hi),dd=Math.max(MORTAR_MIN,Math.min(R0,dist||R0));const shots=x2===4?[[0,0],[14,0.5],[-14,-.5],[0,14],[0,-14]]:[[0,0]];
-    shots.forEach(([ox,oy],i)=>{const tx=x+Math.cos(a)*dd+ox,ty=y+Math.sin(a)*dd+oy,fl=.9+(x2===4?i*.18:0);bullets.push({owner,x,y,sx:x,sy:y,tx,ty,vx:(tx-x)/fl,vy:(ty-y)/fl,life:fl,T:fl,arc:1,bounce:0,self:1,dmg:x2===1?4:2,size:x2===1?6:4,col:x2===1?'#ff5a1a':'#5a5a66',boom:x2===1?30:20})});return}
+    shots.forEach(([ox,oy],i)=>{const tx=x+Math.cos(a)*dd+ox,ty=y+Math.sin(a)*dd+oy,fl=.9+(x2===4?i*.18:0);bullets.push({owner,x,y,sx:x,sy:y,tx,ty,vx:(tx-x)/fl,vy:(ty-y)/fl,life:fl,T:fl,arc:1,bounce:0,self:1,dmg:x2===1?5:2.6,size:x2===1?6:4,col:x2===1?'#ff5a1a':'#5a5a66',boom:x2===1?30:20})});return}
   if(u==='buggy'&&x2!==3){const R0=UNITS.buggy.range*HB(hi),dd=Math.max(18,Math.min(R0,dist||R0)),tx=x+Math.cos(a)*dd,ty=y+Math.sin(a)*dd,fl=.55+dd/R0*.25;
-    bullets.push({owner,x,y,sx:x,sy:y,tx,ty,vx:(tx-x)/fl,vy:(ty-y)/fl,life:fl,T:fl,arc:1,bounce:0,dmg:x2===1?2:1,size:x2===1?6:4,col:x2===1?'#ff5a1a':'#7fd8ff',boom:x2===1?24:16,wet:2.2,pud:1,splash:1});return}
+    bullets.push({owner,x,y,sx:x,sy:y,tx,ty,vx:(tx-x)/fl,vy:(ty-y)/fl,life:fl,T:fl,arc:1,bounce:0,dmg:x2===1?3.2:1.6,size:x2===1?6:4,col:x2===1?'#ff5a1a':'#7fd8ff',boom:x2===1?24:16,wet:2.2,pud:1,splash:1});return}
   if(x2===2){bullets.push({owner,x,y,vx:Math.cos(a)*95,vy:Math.sin(a)*95,life:.72,bounce:0,dmg:3,size:7,col:'#ff5a1a',boom:32});return}
   if(x2===3){const vol=new Set();for(let i=0;i<13;i++){const aa=a+(i-6)*.06,sp=190+(i%3)*20;bullets.push({owner,x,y,vx:Math.cos(aa)*sp,vy:Math.sin(aa)*sp,life:.5,bounce:0,dmg:0,size:4,col:i%2?'#d8f0ff':'#7fd8ff',push:1,vol})}return}
   const sh=(UNITS[u]||UNITS.tank).shot;for(let i=0;i<sh.count;i++){const aa=a+(i-(sh.count-1)/2)*sh.spread;const full=u==='tank'&&cg>=.95,spd=sh.speed*(u==='tank'?1+.5*cg:1);bullets.push({owner,x,y,sx:x,sy:y,u,vx:Math.cos(aa)*spd,vy:Math.sin(aa)*spd,life:sh.life*HB(hi)*(u==='tank'?1+.45*cg:1),bounce:sh.bounce,dmg:sh.dmg*(x2?2:1)+(full?1:0),hit:x2?Math.round(TR*.5)+1:0,size:Math.round(sh.size*(x2?1.5:1))+(u==='tank'?Math.round(cg*2):0),col:x2?'#ff5a1a':full?'#ffffff':sh.col,pud:u==='buggy'?1:0})}}
@@ -979,7 +979,7 @@ function stepBullets(dt){for(const u of bullets){
   u.life-=dt;if(u.life<=0)continue;
   for(const c of tanks()){if(c.id===u.owner||c.dead>0||c.bur>0)continue;if(CTF&&ally(tankById(u.owner),c))continue;if(Math.hypot(c.x-u.x,c.y-u.y)<TR+(c.u==='van'?6:2)+(u.hit||0)){u.life=0;puff(u.x,u.y,"#ffcf5a");if(!u.boom&&c!==me)SND('hit',u.x,u.y);if(!u.boom){gain(u.owner,.2);if(c===me||c.isBot){let dm=u.dmg;
       if(c.u==='tank'){const sp=Math.hypot(u.vx,u.vy)||1,dot=(u.vx*Math.cos(c.a)+u.vy*Math.sin(c.a))/sp;if(dot<-.5&&Math.random()<.25){dm=0;puff(u.x,u.y,'#e8e8ea');if(c===me){SND('ping');banner={t:.5,s:'팅! 앞 장갑'}}}else if(dot>.5)dm+=1}
-      if(u.u==='shotgun'&&Math.hypot(u.x-u.sx,u.y-u.sy)>26&&Math.random()<.25)dm=0;
+      if(u.u==='shotgun'&&Math.hypot(u.x-u.sx,u.y-u.sy)>26)dm=.4;
       if(u.push&&!u.vol.has(c.id)){u.vol.add(c.id);dm=2;const sp=Math.hypot(u.vx,u.vy)||1;let wl=0;for(let k=0;k<12;k++){const bx=c.x+u.vx/sp*2.5,by=c.y+u.vy/sp*2.5;if(hitWall(bx,by,TR)){wl=1;break}c.x=bx;c.y=by}if(wl)dm=3;c.slow=Math.max(c.slow||0,2);c.stun=Math.max(c.stun||0,.35);for(let q=0;q<8;q++)fx.push({x:c.x,y:c.y,vx:(Math.random()-.5)*80,vy:(Math.random()-.5)*80,life:.35,col:q%2?'#d8f0ff':'#7fd8ff'});if(c===me){shake=Math.max(shake,6);banner={t:.8,s:wl?'벽에 쾅! 물대포':'물대포에 밀렸어요!'}}}
       if(dm>0)damage(c,u.owner,dm)}}break}}}
   for(const u of bullets)if(u.life<=0&&u.boom&&!u.done){u.done=1;if(u.splash){for(let i=0;i<10;i++)fx.push({x:u.x,y:u.y,vx:(Math.random()-.5)*70,vy:(Math.random()-.5)*70,life:.35,col:i%2?'#d8f0ff':'#7fd8ff'})}blast(u.owner,u.x,u.y,u.boom,u.dmg,u.wet||0,u.splash?'#7fd8ff':'#ff7a1a',u.self)}
@@ -990,8 +990,9 @@ function ruin(tx,ty,send){if(!MAP[ty]||MAP[ty][tx]!=='B')return;MAP[ty][tx]='x';
   SND('brk',cx,cy);if(me&&Math.hypot(me.x-cx,me.y-cy)<120){shake=4}if(send&&ch)ch.send({type:'broadcast',event:'brk',payload:{x:tx,y:ty}})}
 function gain(id,v){const o=id===myId?me:bots.find(x=>x.id===id);if(o)o.sp=Math.min(1,(o.sp||0)+v)}
 // area hit: each client applies damage only to itself and its own bots
-function blast(owner,x,y,R,dmg,slow,col,self){SND(col==='#7fd8ff'?'splash':R>=30?'boom':'boom_s',x,y,{R:480});for(let ty=Math.floor((y-R)/T);ty<=Math.floor((y+R)/T);ty++)for(let tx=Math.floor((x-R)/T);tx<=Math.floor((x+R)/T);tx++)if(MAP[ty]&&MAP[ty][tx]==='B'&&Math.hypot(tx*T+8-x,ty*T+8-y)<R+8)hitB(tx,ty,dmg+1);fx.push({ring:1,x,y,r:4,R,life:.45,col});for(let i=0;i<14;i++)fx.push({x,y,vx:(Math.random()-.5)*R*4,vy:(Math.random()-.5)*R*4,life:.4,col});if(me&&Math.hypot(me.x-x,me.y-y)<R*1.6)shake=4;
-  const ow=CTF?tankById(owner):null;let hit=0;for(const c of tanks()){if(c.id===owner&&self&&c.dead<=0&&!(c.bur>0)&&Math.hypot(c.x-x,c.y-y)<=R&&(c===me||c.isBot)){damage(c,null,dmg);if(c===me&&c.dead<=0)banner={t:1,s:'내 포탄에 맞았어요!'};continue}if(c.id===owner||c.dead>0||c.bur>0||Math.hypot(c.x-x,c.y-y)>R||ally(ow,c))continue;hit=1;if(c===me||c.isBot){damage(c,owner,dmg);if(slow)c.slow=slow}}if(hit)gain(owner,.3)}
+const ringDmg=(dmg,d,R)=>Math.max(.2,Math.round(dmg*(d<=R*.4?1:d<=R*.75?.6:.2)*5)/5);
+function blast(owner,x,y,R,dmg,slow,col,self){SND(col==='#7fd8ff'?'splash':R>=30?'boom':'boom_s',x,y,{R:480});for(let ty=Math.floor((y-R)/T);ty<=Math.floor((y+R)/T);ty++)for(let tx=Math.floor((x-R)/T);tx<=Math.floor((x+R)/T);tx++)if(MAP[ty]&&MAP[ty][tx]==='B'&&Math.hypot(tx*T+8-x,ty*T+8-y)<R+8)hitB(tx,ty,dmg+1);fx.push({ring:1,x,y,r:4,R,life:.45,col});fx.push({ring:1,x,y,r:2,R:R*.75,life:.35,col:'#ffffff'});fx.push({ring:1,x,y,r:1,R:R*.4,life:.3,col:'#fff3b0'});for(let i=0;i<14;i++)fx.push({x,y,vx:(Math.random()-.5)*R*4,vy:(Math.random()-.5)*R*4,life:.4,col});if(me&&Math.hypot(me.x-x,me.y-y)<R*1.6)shake=4;
+  const ow=CTF?tankById(owner):null;let hit=0;for(const c of tanks()){if(c.id===owner&&self&&c.dead<=0&&!(c.bur>0)&&Math.hypot(c.x-x,c.y-y)<=R&&(c===me||c.isBot)){damage(c,null,ringDmg(dmg,Math.hypot(c.x-x,c.y-y),R));if(c===me&&c.dead<=0)banner={t:1,s:'내 포탄에 맞았어요!'};continue}if(c.id===owner||c.dead>0||c.bur>0||Math.hypot(c.x-x,c.y-y)>R||ally(ow,c))continue;hit=1;if(c===me||c.isBot){damage(c,owner,ringDmg(dmg,Math.hypot(c.x-x,c.y-y),R));if(slow)c.slow=slow}}if(hit)gain(owner,.3)}
 function useSkill(c){if(!c||c.dead>0||(c.sp||0)<1)return;c.sp=0;const k=U(c).sk.k,isMe=c===me;let ev=null;{const sn={slam:'slam',dash:'dash',leap:'leap_charge',burrow:'burrow'}[k];if(sn)SND(sn,c.x,c.y)}
   if(k==='barrage'){const x=c.x+Math.cos(c.t)*9,y=c.y+Math.sin(c.t)*9,dist=c.aimT&&c.aimT.dead<=0?Math.hypot(c.aimT.x-x,c.aimT.y-y):0;addBullet(c.id,'mortar',x,y,c.t,4,tierOf(c),dist);if(isMe){;shake=3;ch&&ch.send({type:'broadcast',event:'fire',payload:{id:myId,u:'mortar',x2:4,h:tierOf(c),d:Math.round(dist),x:Math.round(x),y:Math.round(y),a:Math.round(c.t*100)/100}})}}
   else if(k==='bigshell'){c.bur=0;const x=c.x+Math.cos(c.t)*10,y=c.y+Math.sin(c.t)*10;addBullet(c.id,c.u,x,y,c.t,2);if(isMe){;shake=4;ch&&ch.send({type:'broadcast',event:'fire',payload:{id:myId,u:c.u,x2:2,x:Math.round(x),y:Math.round(y),a:Math.round(c.t*100)/100}})}}
@@ -1007,10 +1008,21 @@ function stepSkills(dt){for(const c of tanks()){c.dash=Math.max(0,(c.dash||0)-dt
   if(ram)for(const v of[me,...bots]){if(!v||v===c||v.dead>0||v.bur>0||ally(v,c))continue;if(Math.hypot(v.x-c.x,v.y-c.y)<14){c.ramT=1;if(c.rev)c.rev=.3;puff(v.x,v.y,'#fff');damage(v,c.id,1);gain(c.id,.2);const ka=Math.atan2(v.y-c.y,v.x-c.x);for(let i=0;i<6;i++){const bx=v.x+Math.cos(ka)*2,by=v.y+Math.sin(ka)*2;if(hitWall(bx,by,TR))break;v.x=bx;v.y=by}if(v===me||c===me){shake=4;SND('hit',v.x,v.y)}break}}
   if(c.dash>0&&c.dead<=0){if(Math.random()<.6)fx.push({x:c.x,y:c.y,vx:-Math.cos(c.a)*40,vy:-Math.sin(c.a)*40,life:.25,col:'#fff'});
     for(const v of[me,...bots]){if(!v||v===c||v.dead>0||v.bur>0||ally(v,c)||c.rm&&c.rm.has(v.id))continue;if(Math.hypot(v.x-c.x,v.y-c.y)<15){c.rm&&c.rm.add(v.id);puff(v.x,v.y,'#fff');damage(v,c.id,2);gain(c.id,.3);SND('hit',v.x,v.y)}}}}}
-function damage(c,by,dmg){if(c.inv>0||c.dead>0||c.bur>0||c.jump>0)return;if(c.god>0){puff(c.x,c.y,'#b98cff');return}c.calm=0;if(c.shield){c.shield=0;c.god=Math.max(c.god||0,.8);puff(c.x,c.y,'#7fd8ff');puff(c.x,c.y,'#ffffff');SND('shield_break',c.x,c.y);return}c.hp-=dmg||1;c.wob=.5;if(c.u==='van')c.sp=Math.min(1,(c.sp||0)+.15*(dmg||1));if(c===me){shake=Math.max(shake,Math.min(9,3+2*(dmg||1)));SND('hurt')}
-  if(c.hp<=0){c.dead=2.2;if(CTF)dropFlagOf(c);boom(c.x,c.y,c.ci,D(c));if(c===me){banner={t:2,s:"격파당했어요!"};ch&&ch.send({type:'broadcast',event:'die',payload:{id:myId,by}})}
+function damage(c,by,dmg){if(c.inv>0||c.dead>0||c.bur>0||c.jump>0)return;if(c.god>0){puff(c.x,c.y,'#b98cff');return}c.calm=0;if(c.shield){c.shield=0;c.god=Math.max(c.god||0,.8);puff(c.x,c.y,'#7fd8ff');puff(c.x,c.y,'#ffffff');SND('shield_break',c.x,c.y);return}c.hp=Math.round((c.hp-(dmg||1))*10)/10;c.wob=.5;if(c.u==='van')c.sp=Math.min(1,(c.sp||0)+.15*(dmg||1));if(c===me){shake=Math.max(shake,Math.min(9,3+2*(dmg||1)));SND('hurt')}
+  if(c.hp<=0){c.dead=2.2;if(CTF)dropFlagOf(c);boom(c.x,c.y,c.ci,D(c));if(c.dv==='sand'&&(c===me||c.isBot))startVest(c);if(c===me){banner={t:2,s:"격파당했어요!"};ch&&ch.send({type:'broadcast',event:'die',payload:{id:myId,by}})}
     if(by===myId&&c!==me)gotKill();else{const o=bots.find(x=>x.id===by);if(o){o.s++;if(o.dv==='power')o.ammo=U(o).ammo}}}}
 function gotKill(){me.s++;if(me.dv==='power'){me.ammo=U(me).ammo;me.cool=0}banner={t:1.2,s:"격파! +1"};SND('kill')}
+// 쫑's last trick: when his vehicle is destroyed he jumps out in a bomb vest and runs at an enemy for up to 2.5s; touching a vehicle = 1 heart, otherwise he just pops
+const VEST_T=2.5,VEST_SP=40;let ZM=1;
+function startVest(c){c.vest={x:c.x,y:c.y,t:VEST_T,a:c.t,ph:0};c.dead=Math.max(c.dead,VEST_T+.9);if(c===me)banner={t:1.4,s:'폭탄 조끼! 적에게 붙어요!'};SND('flame',c.x,c.y)}
+function stepVest(c,dt,mx,my){const v=c.vest;if(!v)return;v.t-=dt;
+  if(c.isBot){let t=null,bd=1e9;for(const o of tanks()){if(o===c||o.dead>0||ally(o,c))continue;const d=Math.hypot(o.x-v.x,o.y-v.y);if(d<bd){bd=d;t=o}}if(t){const s2=steer(v,t.x,t.y);mx=s2[0];my=s2[1]}}
+  const m=Math.hypot(mx,my);if(m>.1){const k=Math.min(1,m),nx=v.x+mx/m*VEST_SP*k*dt,ny=v.y+my/m*VEST_SP*k*dt;v.a=Math.atan2(my,mx);if(!hitWall(nx,v.y,4)&&canStep(v.x,v.y,nx,v.y))v.x=nx;if(!hitWall(v.x,ny,4)&&canStep(v.x,v.y,v.x,ny))v.y=ny;v.ph+=dt*14}
+  let hit=false;for(const o of tanks()){if(o===c||o.dead>0||o.bur>0||ally(o,c))continue;if(Math.hypot(o.x-v.x,o.y-v.y)<TR+5){hit=true;break}}
+  if(hit||v.t<=0)vestBoom(c,v.x,v.y,true)}
+function vestBoom(c,x,y,send){c.vest=null;fx.push({ring:1,x,y,r:3,R:20,life:.4,col:'#ff7a1a'});for(let i=0;i<16;i++)fx.push({x,y,vx:(Math.random()-.5)*120,vy:(Math.random()-.5)*120,life:.45,col:i%2?'#ff9a2a':'#3a352a'});SND('boom_s',x,y);if(me&&Math.hypot(me.x-x,me.y-y)<120)shake=Math.max(shake,4);
+  for(const o of[me,...bots]){if(!o||o===c||o.dead>0||ally(o,c))continue;if(Math.hypot(o.x-x,o.y-y)<TR+9)damage(o,c.id,1)}
+  if(send&&c===me&&ch)ch.send({type:'broadcast',event:'vboom',payload:{id:myId,x:Math.round(x),y:Math.round(y)}})}
 function revive(c,dt){if(c.dead>0){c.dead-=dt;if(c.dead<=0){const p=spawnPt(c.team);Object.assign(c,{x:p[0],y:p[1],hp:MAXHP(c),ammo:U(c).ammo,inv:1.5,dead:0,abT:0,shield:0,pow:0,slow:0,bur:0,dash:0,god:0})}}}
 function puff(x,y,col){for(let i=0;i<5;i++)fx.push({x,y,vx:(Math.random()-.5)*60,vy:(Math.random()-.5)*60,life:.3,col})}
 function boom(x,y,ci){if(ci!=null)fly.push({x,y,ci,dv:arguments[3],vx:(Math.random()-.5)*50,vy:(Math.random()-.5)*30,z:0,vz:70,r:0,life:1.3});for(let i=0;i<24;i++)fx.push({x,y,vx:(Math.random()-.5)*140,vy:(Math.random()-.5)*140,life:.6,col:i%3?"#ff9a2a":"#3a352a"});SND('die',x,y,{R:520})}
@@ -1028,7 +1040,7 @@ function lineClear(x0,y0,x1,y1){const d=Math.hypot(x1-x0,y1-y0),n=Math.ceil(d/6)
 // bots contest drops: a crate on a pad, or a pad the chopper is about to reach
 function crateGoal(c){if(CTF&&carrying(c))return null;const lv=solo?solo.lv:1,R0=CTF?150:220+60*lv;let best=null,bd=R0;for(const q of CRATES){if(!q)continue;const d=Math.hypot(q.x-c.x,q.y-c.y);if(d<bd){bd=d;best=q}}if(best)return best;
   const h=heliNow();if(h&&h.t>=0&&h.t>HELI_IN-4&&h.t<HELI_IN+CRATE_FALL&&!TAKEN.has(h.n)){const d=Math.hypot(h.pad.x-c.x,h.pad.y-c.y);if(d<R0*.8)return h.pad}return null}
-function botThink(c,dt){reload(c,dt);revive(c,dt);if(c.dead>0)return;const lv=solo?solo.lv:1;
+function botThink(c,dt){reload(c,dt);revive(c,dt);if(c.vest)stepVest(c,dt,0,0);if(c.dead>0)return;const lv=solo?solo.lv:1;
   c.st=(c.st||0)+dt;c.stk=Math.max(0,(c.stk||0)-dt);if(c.st>.6){if(Math.hypot(c.x-(c.lx||0),c.y-(c.ly||0))<4){const a=Math.random()*Math.PI*2;c.wx=Math.cos(a);c.wy=Math.sin(a);c.wt=1;c.stk=.7}c.lx=c.x;c.ly=c.y;c.st=0}
   let t=null,bd=1e9;for(const o of[me,...bots]){if(ally(o,c))continue;if(o===c||o.dead>0||hiddenFrom(o,c))continue;const d=Math.hypot(o.x-c.x,o.y-c.y);if(d<bd){bd=d;t=o}}
   c.wt=(c.wt||0)-dt;if(c.wt<=0){c.wt=.8+Math.random()*1.2;const a=Math.random()*Math.PI*2;c.wx=Math.cos(a);c.wy=Math.sin(a)}
@@ -1240,6 +1252,8 @@ function render(dt){b.setTransform(Z,0,0,Z,0,0);tm+=dt;shx=shake>0?(Math.random(
     const p=P(h.x,h.y),f=P(h.x+Math.cos(h.a)*10,h.y+Math.sin(h.a)*10),sa=Math.atan2(f[1]-p[1],f[0]-p[0]);
     blist.push({y:1e6,f:()=>{const gx=RZ(p[0]),gy=RZ(p[1]);b.globalAlpha=.28;b.fillStyle='#000';b.beginPath();b.ellipse(gx,gy,15,6,sa,0,7);b.fill();b.beginPath();b.ellipse(gx-Math.cos(sa)*14,gy-Math.sin(sa)*14,6,2,sa,0,7);b.fill();b.globalAlpha=1;
       stackH(HELISPR,h.x,h.y,h.a,HELI_ALT);b.globalAlpha=.8;stackH(ROTOR,h.x+Math.cos(h.a)*2,h.y+Math.sin(h.a)*2,heliRot*23,HELI_ALT+HELISPR.length);b.globalAlpha=1}})}}
+  for(const c of tanks()){const v=c.vest;if(!v)continue;const p=P(v.x,v.y),hl=Math.round(hgtAt(v.x,v.y)*6),bo=Math.abs(Math.sin(v.ph))*2;list.push({y:p[1],f:()=>{oval(RZ(p[0]),RZ(p[1])+1-hl,5,'rgba(0,0,0,.3)');stack(DRV[D(c)][c.ci],v.x,v.y,v.a,1,hl+bo);
+    const x=RZ(p[0]),y=RZ(p[1])-hl-bo;b.fillStyle='#b8321e';b.fillRect(x-3,y-8,7,4);b.fillStyle='#3a352a';b.fillRect(x-2,y-8,1,4);b.fillRect(x+1,y-8,1,4);const bl=Math.floor(tm*(v.t<1?14:6))%2;b.fillStyle=bl?'#ff2a2a':'#ffe08a';b.fillRect(x-1,y-14,3,3);b.fillStyle='#e8e2d0';b.fillRect(x,y-11,1,3)}})}
   for(const c of tanks()){if(c.dead>0)continue;if(c.u==='mech'&&c!==me&&!c.isBot){if(c.lw>0){c.lw-=dt;if(c.lw<=0){c.lw=0;c.jT=c.jump=.38}}else if(c.jump>0)c.jump=Math.max(0,c.jump-dt);if(c._px!=null)mechStep(c,c.x-c._px,c.y-c._py,dt);c._px=c.x;c._py=c.y}if(me&&mode==='play'&&hiddenFrom(c,me))continue;const p=P(c.x,c.y);list.push({y:p[1],f:()=>{const al=c.bur>0?.3:(c.inv>0&&Math.floor(tm*10)%2)?.45:(c===me&&inBush(c)?.6:1),px=RZ(p[0]),py=RZ(p[1]);if(c.bur>0){oval(px,py,9,'#6b5030');oval(px,py-1,6,'#8a6a3a')}
     const hl=HL(c),inR=cellAt(c.x,c.y)==='r';oval(px,py+1-hl,8,"rgba(0,0,0,.3)");
     const S=SPR[c.u]||SPR.tank,mc=c.u==='mech',jz=c.jump>0?Math.round(Math.sin(Math.PI*(1-c.jump/c.jT))*14):0,bob=mc&&!jz?(c.lw>0?-2:Math.round(Math.pow(Math.sin(c.ph||0),2)*2)):0;stack(mc?S.fr[c.ci][jz?1:mechF(c)]:S.base[c.ci],c.x,c.y,c.a,al,hl+jz);stackO(S.top[c.ci],c.x,c.y,c.t,al,U(c).lift+hl+jz+bob);const wb=(c.wob||0)>0?Math.sin(tm*40)*2*c.wob/.5:0;stackO(DRV[D(c)][c.ci],c.x+wb,c.y-wb,c.t+wb*.2,al,U(c).dl+hl+jz+bob);
@@ -1278,10 +1292,10 @@ function render(dt){b.setTransform(Z,0,0,Z,0,0);tm+=dt;shx=shake>0?(Math.random(
   for(const q of fx){if(q.ring){q.life-=dt;q.r+=(q.R-q.r)*Math.min(1,dt*14);const p=P(q.x,q.y);b.globalAlpha=Math.max(0,q.life*2);oval(RZ(p[0]),RZ(p[1]),q.r,q.col,true);oval(RZ(p[0]),RZ(p[1]),q.r*.8,q.col,true);b.globalAlpha=1;continue}q.life-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;const p=P(q.x,q.y);if(q.z!=null){q.z+=q.vz*dt;const f=q.life/q.L,col=f>.7?'#fff3b0':f>.45?'#ffd23a':f>.2?'#ff7a1a':'#c8341a',sz=f>.5?2:1;b.fillStyle=col;b.fillRect(RZ(p[0]),RZ(p[1]-q.z)-5,sz,sz);continue}b.fillStyle=q.col;b.fillRect(RZ(p[0]),RZ(p[1])-5,2,2)}fx=fx.filter(q=>q.life>0);
   for(const c of tanks())if(c.wob>0)c.wob-=dt;
   for(const f of fly){f.life-=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.vz-=160*dt;f.z=Math.max(0,f.z+f.vz*dt);f.r+=dt*12;stack(DRV[f.dv||'shield'][f.ci],f.x,f.y,f.r,Math.min(1,f.life*2),f.z)}fly=fly.filter(f=>f.life>0);
-  const s=SC;ctx.imageSmoothingEnabled=false;ctx.fillStyle='#0b1020';if(W*s<cv.width||H*s<cv.height)ctx.fillRect(0,0,cv.width,cv.height);const ox=Math.max(0,Math.floor((cv.width-W*s)/2)),oy=Math.max(0,Math.floor((cv.height-H*s)/2));ctx.save();ctx.translate(ox,oy);ctx.drawImage(buf,0,0,W*s,H*s);
+  const s=SC;ctx.imageSmoothingEnabled=false;ctx.fillStyle='#0b1020';if(W*s<cv.width||H*s<cv.height)ctx.fillRect(0,0,cv.width,cv.height);const ox=Math.max(0,Math.floor((cv.width-W*s)/2)),oy=Math.max(0,Math.floor((cv.height-H*s)/2));ctx.save();ctx.translate(ox,oy);if(ZM>1.01){const f=me&&me.vest?P(me.vest.x,me.vest.y):[W/2,H/2],cw=W/ZM,chh=H/ZM,sx=Math.max(0,Math.min(W-cw,f[0]-cw/2)),sy=Math.max(0,Math.min(H-chh,f[1]-chh/2));ctx.drawImage(buf,sx*Z,sy*Z,cw*Z,chh*Z,0,0,W*s,H*s)}else ctx.drawImage(buf,0,0,W*s,H*s);
   ctx.font=`${Math.max(Math.round(12*DPR),Math.round(4.2*s))}px "Noto Sans KR",sans-serif`;ctx.textAlign='center';ctx.lineWidth=3;
-  for(const c of tanks()){if(c.dead>0||(me&&mode==='play'&&hiddenFrom(c,me)))continue;const p=P(c.x,c.y),x=p[0]*s,y=(p[1]-24)*s;ctx.strokeStyle='rgba(0,0,0,.75)';ctx.strokeText(c.name,x,y);ctx.fillStyle=c===me?'#8fd4ff':CTF&&me?(ally(c,me)?ALLYC:'#ff9a8a'):'#fff';ctx.fillText(c.name,x,y);
-    const hw=7*s,hy=y+3*s;const HPm=MAXHP(c);for(let i=0;i<HPm;i++){ctx.fillStyle=i<c.hp?'#5ee05a':'rgba(0,0,0,.5)';ctx.fillRect(x-hw+i*(hw*2/HPm)+1,hy,hw*2/HPm-2,Math.max(3,1.4*s))}
+  for(const c of tanks()){if(ZM>1.05||c.dead>0||(me&&mode==='play'&&hiddenFrom(c,me)))continue;const p=P(c.x,c.y),x=p[0]*s,y=(p[1]-24)*s;ctx.strokeStyle='rgba(0,0,0,.75)';ctx.strokeText(c.name,x,y);ctx.fillStyle=c===me?'#8fd4ff':CTF&&me?(ally(c,me)?ALLYC:'#ff9a8a'):'#fff';ctx.fillText(c.name,x,y);
+    const hw=7*s,hy=y+3*s;const HPm=MAXHP(c);for(let i=0;i<HPm;i++){const sw=hw*2/HPm-2,sx=x-hw+i*(hw*2/HPm)+1,f=Math.max(0,Math.min(1,c.hp-i)),sh=Math.max(3,1.4*s);ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(sx,hy,sw,sh);if(f>0){ctx.fillStyle='#5ee05a';ctx.fillRect(sx,hy,sw*f,sh)}}
     const am=U(c).ammo,ay=hy+Math.max(4,2*s),aw=hw*2/am,amn=c.ammo==null?am:c.ammo;for(let i=0;i<am;i++){ctx.fillStyle=i<amn?'#f4ecd8':'rgba(0,0,0,.5)';ctx.fillRect(x-hw+i*aw+1,ay,aw-2,Math.max(2,s))}}
   if(me&&mode==="play"&&me.dead<=0){const rg=U(me).range*HB(tierOf(me)),tg=me.aimT&&me.aimT.dead<=0?me.aimT:null,ax=tg?tg.x:me.x+Math.cos(me.t)*rg,ay=tg?tg.y:me.y+Math.sin(me.t)*rg,q=P(ax,ay),qx=q[0]*s,qy=(q[1]-4)*s,r=(tg?7:5)*s,rot=tg?tm*3:0;
     const m0=P(me.x+Math.cos(me.t)*10,me.y+Math.sin(me.t)*10);ctx.save();ctx.setLineDash([2*s,3*s]);ctx.strokeStyle=tg?'rgba(255,80,60,.75)':'rgba(255,255,255,.45)';ctx.lineWidth=Math.max(1,s*.6);ctx.beginPath();ctx.moveTo(m0[0]*s,(m0[1]-6)*s);ctx.lineTo(qx,qy);ctx.stroke();ctx.setLineDash([]);
@@ -1305,7 +1319,7 @@ function rows(){const a=live().map(r=>({n:r.name,c:r.ci,s:r.s}));if(me)a.push({n
 const hudK={};
 function ui(){const rs=rows(),key=JSON.stringify(rs);if(key!==rankKey){rankKey=key;fillRank($('rank'),rs.slice(0,mode==='play'?5:8));if(mode==="host"){fillRank($('plist'),rs);$('pCount').textContent=`(${rs.length}/${roomState.max})`}}
   $('msg').textContent=banner.t>0?banner.s:"";
-  if(mode==="play"&&me){const mh=MAXHP(me),hk=me.hp+'/'+mh+(me.shield?'s':'')+(me.god>0?'g':'');if(hk!==hudK.h){hudK.h=hk;$('hearts').innerHTML=(me.god>0?'<span class="bd" style="background:#7a4fd6">무적</span>':'')+(me.shield?'<span class="bd" style="background:#2f7fd6">방패</span>':'')+Array.from({length:mh},(_,i)=>`<i class="${i<me.hp?'':'off'}"></i>`).join('')}
+  if(mode==="play"&&me){const mh=MAXHP(me),hk=me.hp+'/'+mh+(me.shield?'s':'')+(me.god>0?'g':'');if(hk!==hudK.h){hudK.h=hk;$('hearts').innerHTML=(me.god>0?'<span class="bd" style="background:#7a4fd6">무적</span>':'')+(me.shield?'<span class="bd" style="background:#2f7fd6">방패</span>':'')+Array.from({length:Math.max(mh,Math.ceil(me.hp))},(_,i)=>{const v=me.hp-i;return v>=1?'<i></i>':v<=0?'<i class="off"></i>':`<i class="pt" style="--f:${Math.round(v*100)}%"></i>`}).join('')}
     const d=U(me),ak=me.ammo+'/'+d.ammo;if(ak!==hudK.a){hudK.a=ak;$('ammoHud').innerHTML=Array.from({length:d.ammo},(_,i)=>`<i class="${i<me.ammo?'on':''}"></i>`).join('')+`<b>${me.ammo}</b>`;$('fireAm').innerHTML=Array.from({length:d.ammo},(_,i)=>`<i class="${i<me.ammo?'on':''}"></i>`).join('');$('fireBtn').classList.toggle('empty',me.ammo<=0)}
     const sb=$('skBtn'),spv=Math.min(1,me.sp||0);sb.style.setProperty('--sp',spv.toFixed(2));sb.classList.toggle('ready',spv>=1);if($('skName').textContent!==d.sk.n)$('skName').textContent=d.sk.n;
     $('fireBtn').style.setProperty('--rl',me.ammo>=d.ammo?1:(me.rl/d.reload).toFixed(2))}
@@ -1326,7 +1340,7 @@ function connect(code){roomCode=code;if(!window.supabase){ui();return}
   ch=sb.channel('rumble-'+code,{config:{broadcast:{self:false},presence:{key:myId}}});
   ch.on('broadcast',{event:'st'},({payload:p})=>{if(!p||typeof p.id!=="string"||p.id===myId||p.id.startsWith("bot-"))return;
     let r=remotes.get(p.id);if(!r){r={id:p.id,x:num(p.x,0,WW),y:num(p.y,0,WH),a:0,t:0,s:0};remotes.set(p.id,r);syncBots()}
-    Object.assign(r,{tx:num(p.x,0,WW),ty:num(p.y,0,WH),a:num(p.a,-7,7),tt:num(p.t,-7,7),u:UNITS[p.u]?p.u:"tank",dv:DRIVERS[p.dv]?p.dv:"shield",shield:p.sh?1:0,pow:p.pw?1:0,slow:p.sl?1:0,hp:Math.max(0,Math.min(9,p.hp|0)),god:p.gd?1:0,bur:p.bu?1:0,rv:p.rv?1:0,team:CTF&&(p.tm===0||p.tm===1)?p.tm:null,ammo:p.am==null?null:Math.max(0,Math.min(9,p.am|0)),inv:p.i?1:0,name:clean(p.n,10)||"플레이어",ci:Math.abs(p.c|0)%COLORS.length,s:Math.max(0,p.s|0),seen:performance.now()});
+    r.vest=Array.isArray(p.vs)?{x:num(p.vs[0],0,WW),y:num(p.vs[1],0,WH),a:num(p.vs[2],-7,7),ph:((r.vest&&r.vest.ph)||0)+.4,t:1}:null;Object.assign(r,{tx:num(p.x,0,WW),ty:num(p.y,0,WH),a:num(p.a,-7,7),tt:num(p.t,-7,7),u:UNITS[p.u]?p.u:"tank",dv:DRIVERS[p.dv]?p.dv:"shield",shield:p.sh?1:0,pow:p.pw?1:0,slow:p.sl?1:0,hp:Math.max(0,Math.min(9,Math.round((+p.hp||0)*10)/10)),god:p.gd?1:0,bur:p.bu?1:0,rv:p.rv?1:0,team:CTF&&(p.tm===0||p.tm===1)?p.tm:null,ammo:p.am==null?null:Math.max(0,Math.min(9,p.am|0)),inv:p.i?1:0,name:clean(p.n,10)||"플레이어",ci:Math.abs(p.c|0)%COLORS.length,s:Math.max(0,p.s|0),seen:performance.now()});
     if(r.lastHp!=null&&r.hp<r.lastHp)r.wob=.5;r.lastHp=r.hp;const wasDead=r.dead>0;r.dead=p.dd?1:0;if(r.dead&&!wasDead)boom(r.x,r.y,r.ci,D(r));if(!r.dead&&wasDead){r.x=r.tx;r.y=r.ty}});
   ch.on('broadcast',{event:'flag'},({payload:p})=>{if(!p||!CTF||!['take','drop','ret','cap'].includes(p.k))return;flagEv({k:p.k,f:(p.f|0)&1,by:typeof p.by==='string'?p.by:null,x:p.x,y:p.y,ts:Array.isArray(p.ts)?p.ts:null},false)});
   ch.on('broadcast',{event:'brk'},({payload:p})=>{if(p)ruin(p.x|0,p.y|0,false)});
@@ -1334,6 +1348,7 @@ function connect(code){roomCode=code;if(!window.supabase){ui();return}
     if(p.k==='wall')addVWall(r.id,num(p.x,0,WW),num(p.y,0,WH),num(p.a,-7,7));else if(p.k==='leap'){r.lw=.08;r.j1=[num(p.x,0,WW),num(p.y,0,WH)]}else if(p.k==='dash'){r.dash=.5;r.rm=new Set()}else if(p.k==='burrow')puff(r.x,r.y,'#8a6a3a');else if(p.k==='slam')blast(r.id,num(p.x,0,WW),num(p.y,0,WH),42,2,2,'#c9f27a')});
   ch.on('broadcast',{event:'fire'},({payload:p})=>{if(!p||p.id===myId)return;const r=remotes.get(p.id);if(r&&r.dead)return;if(r)r.reveal=1;addBullet(String(p.id),UNITS[p.u]?p.u:"tank",num(p.x,0,WW),num(p.y,0,WH),num(p.a,-7,7),Math.max(0,Math.min(4,p.x2|0)),Math.max(0,Math.min(2,p.h|0)),num(p.d,0,400),num(p.g,0,10)/10)});
   ch.on('broadcast',{event:'sand'},({payload:p})=>{if(!p||!me||p.to!==myId)return;me.slow=2.5;me.sandC=1.6;sandScreen();sandFx(num(p.x,0,WW),num(p.y,0,WH),me.x,me.y);banner={t:1,s:'모래에 맞아 느려졌어요!'}});
+  ch.on('broadcast',{event:'vboom'},({payload:p})=>{if(!p)return;const r=remotes.get(p.id)||{id:p.id};vestBoom(r,num(p.x,0,WW),num(p.y,0,WH),false)});
   ch.on('broadcast',{event:'pick'},({payload:p})=>{const n=p&&p.n|0;TAKEN.add(n);for(let i=0;i<CRATES.length;i++){const q=CRATES[i];if(q&&q.n===n){CRATES[i]=null;puff(q.x,q.y,PK[q.k].col)}}});
   ch.on('broadcast',{event:'die'},({payload:p})=>{if(p&&p.by===myId&&me)gotKill()});
   ch.on('broadcast',{event:'room'},({payload:p})=>{if(!p)return;hostSeen=performance.now();
@@ -1348,7 +1363,7 @@ function connect(code){roomCode=code;if(!window.supabase){ui();return}
   ch.subscribe(st=>{if(st==='SUBSCRIBED'){ch.track({role:mode==="host"?"host":"player"});ui()}})}
 let fullChecked=false;
 function sendState(dt){if(!ch||!me)return;sendT-=dt;if(sendT>0)return;sendT=1/SEND_HZ;const q=v=>Math.round(v*10)/10;
-  ch.send({type:'broadcast',event:'st',payload:{id:myId,n:me.name,c:me.ci,u:me.u,dv:me.dv,sh:me.shield?1:0,pw:me.pow?1:0,sl:me.slow>0?1:0,x:q(me.x),y:q(me.y),a:q(Math.atan2(Math.sin(me.a),Math.cos(me.a))),t:q(Math.atan2(Math.sin(me.t),Math.cos(me.t))),hp:me.hp,am:me.ammo,gd:me.god>0?1:0,bu:me.bur>0?1:0,rv:(me.rev||0)>.85?1:0,tm:me.team,i:me.inv>0?1:0,dd:me.dead>0?1:0,s:me.s}})}
+  ch.send({type:'broadcast',event:'st',payload:{id:myId,n:me.name,c:me.ci,u:me.u,dv:me.dv,sh:me.shield?1:0,pw:me.pow?1:0,sl:me.slow>0?1:0,x:q(me.x),y:q(me.y),a:q(Math.atan2(Math.sin(me.a),Math.cos(me.a))),t:q(Math.atan2(Math.sin(me.t),Math.cos(me.t))),hp:me.hp,am:me.ammo,gd:me.god>0?1:0,bu:me.bur>0?1:0,rv:(me.rev||0)>.85?1:0,tm:me.team,i:me.inv>0?1:0,dd:me.dead>0?1:0,s:me.s,vs:me.vest?[q(me.vest.x),q(me.vest.y),q(me.vest.a)]:0}})}
 let hostT=0;setInterval(()=>{if(mode==="host")hostTick(.25)},250);
 function hostTick(dt){hostT-=dt;if(roomState.phase==="play"&&(performance.now()>=endAt||CTF&&Math.max(TS[0],TS[1])>=CAPWIN)){roomState.phase="end";hostT=0}
   if(hostT>0||!ch)return;hostT=1;roomState.left=roomState.phase==="play"?Math.max(0,endAt-performance.now()):0;
@@ -1359,8 +1374,8 @@ let last=performance.now();
 function frame(t){const dt=Math.max(0,Math.min(.05,(t-last)/1000));last=t;
   for(const [k,r] of remotes){if(t-r.seen>4000){remotes.delete(k);syncBots();continue}r.x+=(r.tx-r.x)*.3;r.y+=(r.ty-r.y)*.3;r.t+=Math.atan2(Math.sin(r.tt-r.t),Math.cos(r.tt-r.t))*.4}
   if(mode==="play"&&solo&&roomState.phase==="play"&&(performance.now()>=endAt||CTF&&Math.max(TS[0],TS[1])>=CAPWIN))soloEnd();
-  if(mode==="play"){reload(me,dt);revive(me,dt);if(me.dead<=0)myControl(dt);for(const c of bots)botThink(c,dt);
-    cam.x+=(me.x-cam.x)*.12;cam.y+=(me.y-cam.y)*.12;sendState(dt)}
+  if(mode==="play"){reload(me,dt);revive(me,dt);if(me.dead<=0)myControl(dt);else if(me.vest){let mx=0,my=0;if(keys.w||keys.arrowup)my-=1;if(keys.s||keys.arrowdown)my+=1;if(keys.a||keys.arrowleft)mx-=1;if(keys.d||keys.arrowright)mx+=1;if(touch.on){const m=Math.hypot(touch.dx,touch.dy);if(m>8){mx=touch.dx/m*Math.min(1,m/45);my=touch.dy/m*Math.min(1,m/45)}}stepVest(me,dt,mx,my)}for(const c of bots)botThink(c,dt);
+    {const f=me.vest||me;cam.x+=(f.x-cam.x)*(me.vest?.25:.12);cam.y+=(f.y-cam.y)*(me.vest?.25:.12)}ZM+=((me.vest?2.25:1)-ZM)*Math.min(1,dt*6);sendState(dt)}
   stepBullets(dt);stepPuddles(dt);stepVWalls(dt);stepAudio(dt);if(me&&mode==='play'){const r=(me.sp||0)>=1;if(r&&!me._rdy)SND('ready');me._rdy=r}if(mode==='play'){stepPicks(dt);stepSkills(dt)}if(mode==='play'||mode==='host')stepFlags(dt);
   for(const k in bushW){bushW[k]-=dt;if(bushW[k]<=0)delete bushW[k]}
   for(const c of tanks()){if(c.dead>0)continue;const mv=Math.hypot(c.x-(c.px??c.x),c.y-(c.py??c.y))>.15;c.px=c.x;c.py=c.y;if(mv&&inBush(c))bushW[(c.y>>4)*MW+(c.x>>4)]=.35}
