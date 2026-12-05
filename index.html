@@ -350,7 +350,7 @@ body.wide.playing #sndBtn{top:calc(env(safe-area-inset-top) + 150px)!important}b
         <button class="ghost" id="mkRoom" type="button">🏠 방 만들고 친구 부르기</button>
         <label for="joinCode">🔗 받은 코드로 들어가기</label>
         <div class="row"><input type="text" id="joinCode" maxlength="8" autocomplete="off" placeholder="코드 5자리"><button class="ghost" id="joinGo" type="button" style="margin:0;flex:0 0 90px">입장</button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.06-자폭산탄</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.06-수륙EV</p>
       </div>
     </div>
     <div class="over" id="lobby" hidden>
@@ -678,7 +678,14 @@ function mech(ci,f){const [m,d,l]=COLORS[ci],K="#1b1b22",G="#3a3a44",J="#8a8f9a"
   sl(g=>{for(const[x,sd,p]of LG){const ky=Y(sd,p,2)+(sd<0?1:0),ty=sd<0?7:12;for(let k=1;k<4;k++){const xx=Math.round(x-1+(x<10?7-(x-1):12-(x-1))*k/4),yy=Math.round(ky+(ty-ky)*k/4);px(g,xx,yy,1,1,G)}}px(g,7,7,6,6,m);px(g,7,7,1,6,d);px(g,12,8,1,4,"#ff5d6c")}),
   sl(g=>{px(g,8,8,4,4,l);px(g,8,8,4,1,"#ffffff")})]}
 function laserGun(ci){const [m,d,l]=COLORS[ci];return[mk(12,6,g=>{px(g,4,1,4,4,"#3c3830");px(g,7,2,4,2,"#2b2822")}),mk(12,6,g=>{px(g,5,2,2,2,d);px(g,10,2,2,2,"#ff5d6c")})]}
-function buggy(ci){return car(ci).slice(0,4)}
+// 수륙양용 EV (Han picked 12/06): car body on a rounded boat hull, rear screw, side snorkel, glowing blue battery pack at the back
+function buggy(ci){const [m,d,l]=COLORS[ci],K="#1b1b22",WG="#2a2a33",V=18,h=12,t=fn=>mk(V,h,fn),WH=[[2,0],[11,0],[2,10],[11,10]],SN="#2b2822";return[
+  t(g=>{for(const[x,y]of WH)px(g,x,y,4,2,K);px(g,3,4,13,4,"#223040");px(g,0,5,2,2,"#9aa0aa")}),
+  t(g=>{for(const[x,y]of WH)px(g,x,y,4,2,WG);px(g,2,2,14,8,"#2f4456");px(g,16,4,1,4,"#2f4456");px(g,0,4,1,4,"#d8dce2");px(g,1,5,1,2,"#9aa0aa");px(g,2,2,14,1,"#fff");px(g,2,9,14,1,"#fff")}),
+  t(g=>{px(g,1,1,16,10,d);px(g,17,3,1,6,d);px(g,13,0,2,1,SN)}),
+  t(g=>{px(g,1,1,16,10,m);px(g,17,3,1,6,m);px(g,17,3,1,1,"#fff6a8");px(g,17,8,1,1,"#fff6a8");px(g,12,1,1,10,l);px(g,2,3,5,6,"#1a2a40");px(g,3,4,3,4,"#3ad0ff");px(g,13,0,2,1,SN)}),
+  t(g=>{px(g,2,3,5,6,"#1a2a40");px(g,3,4,3,4,"#5fe4ff");px(g,4,5,1,2,"#ffffff");px(g,13,0,2,1,SN)}),
+  t(g=>{px(g,13,0,2,1,SN)}),t(g=>{px(g,12,0,3,1,SN);px(g,14,0,1,1,"#4a4640")})]}
 function launcher(ci){const [m,d,l]=COLORS[ci];return[mk(14,8,g=>{px(g,7,1,6,6,"#3c3830")}),mk(14,8,g=>{px(g,8,2,6,4,"#7fd8ff");px(g,9,3,4,2,"#bff0ff")})]}
 function pickup(ci){const [m,d,l]=COLORS[ci],K="#1b1b22";return[
   mk(18,12,g=>{px(g,2,0,4,2,K);px(g,12,0,4,2,K);px(g,2,10,4,2,K);px(g,12,10,4,2,K);px(g,0,2,18,8,"#2c2c38")}),
