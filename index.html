@@ -569,7 +569,7 @@ function driver(ci,k){const [m,d,l]=COLORS[ci],A=DRIVERS[k].acc,S=DRIVERS[k].ski
 const DRIVERS={
   shield:{label:"어깨 도선생",role:"어깨 넓은 럭비 선수",desc:"10초마다 보호막, 깨지면 잠깐 무적",info:"어깨가 떡 벌어진 럭비 선수예요. 10초마다 파란 보호막이 생겨 공격을 한 번 막고, 보호막이 깨지면 0.8초 동안 무적이 돼요. 앞에서 버티는 역할이에요.",st:[5,2,2,1,2],acc:"#7fd8ff",skin:"#f0c39a"},
   heart:{label:"체력왕 SNG",role:"부리부리 장사",desc:"15초마다 하트 1 회복",info:"키 크고 건장한, 눈이 부리부리한 장사예요. 하트가 줄어 있으면 맞든 안 맞든 15초마다 1개씩 차올라요. 오래 버티는 싸움에 강해요.",st:[3,5,1,1,2],acc:"#ff5c8a",skin:"#f6d2b0"},
-  power:{label:"열정 ISSAC",role:"작은 열정 사나이",desc:"5초마다 2배 공격, 격파하면 탄창 가득",info:"초록 눈, 노란 머리에 갈색 수염을 기른 작은 사나이예요. 5초마다 다음 한 발이 2배 피해 불꽃탄이 되고, 적을 격파하면 탄창이 바로 가득 차요. 연속 격파를 노리세요.",st:[1,1,5,2,3],acc:"#ff7a1a",skin:"#d9a57a"},
+  power:{label:"열정 ISSAC",role:"초록눈 열정가이",desc:"5초마다 2배 공격, 격파하면 탄창 가득",info:"초록 눈, 노란 머리에 갈색 수염을 기른 작은 사나이예요. 5초마다 다음 한 발이 2배 피해 불꽃탄이 되고, 적을 격파하면 탄창이 바로 가득 차요. 연속 격파를 노리세요.",st:[1,1,5,2,3],acc:"#ff7a1a",skin:"#d9a57a"},
   sand:{label:"얍삽이 쫑",role:"안경 쓴 매드 사이언티스트",desc:"5초마다 모래로 느리게, 이동 +10%",info:"검은 머리에 뿔테 안경, 늘 과하게 씩 웃는 매드 사이언티스트예요. 직접 만든 모래 폭탄을 던져요. 5초마다 가까운 적에게 모래를 뿌려 느리게 만들고, 본인은 10% 더 빨라요. 쫓고 도망치는 데 강해요.",st:[2,1,2,5,5],acc:"#e0c070",skin:"#eebd92"}};
 const DKEYS=Object.keys(DRIVERS);
 const DRV={};for(const k of DKEYS)DRV[k]=COLORS.map((_,i)=>driver(i,k));
