@@ -345,7 +345,7 @@ body.playing #mini{height:min(118px,16vh)}
 const SB_URL="https://bdcoyusduqaapukqlfor.supabase.co",SB_KEY="sb_publishable_0ReDMVhfPe0I5aTCkcSLAA_SPT6pkCZ";
 const MODE=new URLSearchParams(location.search).get('m')==='ctf'?'ctf':'ffa',CTF=MODE==='ctf';
 // in-game dot density: 1.5 dots per world unit (selection previews keep their own scale). ?z=1 shows the old density
-const Z=+(new URLSearchParams(location.search).get('z')||1.5);let W=320,H=200;const T=16,MW=CTF?78:68,MH=CTF?78:68,WW=MW*T,WH=MH*T,TR=6,SEND_HZ=10;
+const Z=+(new URLSearchParams(location.search).get('z')||1.5),LIT=new URLSearchParams(location.search).has('lit');let W=320,H=200;const T=16,MW=CTF?78:68,MH=CTF?78:68,WW=MW*T,WH=MH*T,TR=6,SEND_HZ=10;
 const COLORS=[["#d9442e","#8f2618","#ff9a85"],["#3a78d8","#1f4590","#9cc2ff"],["#e8b628","#9c7710","#fff0a0"],["#4aa84a","#25672a","#b2e8a8"],["#9a5ad0","#5b2d86","#dcb8ff"],["#e86fa6","#9a3765","#ffd0e4"],["#2bb3b0","#14706d","#a6f0ec"],["#e6e2d6","#8f8a7c","#ffffff"]];
 // map: # wall, . floor  (symmetrical)
 // city map on a diagonal band: in quarter view it reads as a tall portrait city
@@ -636,7 +636,15 @@ const FLOOR=mk(FW,FH,g=>{const nz=(x,y)=>((x*928371+y*192837)>>>0)%97,hz=(x,y)=>
   const sh=mk(FW,FH,q=>{q.scale(FR,FR);q.fillStyle='#000';for(let ty=0;ty<MH;ty++)for(let tx=0;tx<MW;tx++){const k=MAP[ty][tx],X=tx*T,Y=ty*T;
     if(k==='B'||k==='D'||k==='d')q.fillRect(X+5,Y+5,T,T);else if(k==='w')q.fillRect(X+3,Y+3,T-2,T-2);else if(k==='u'){q.fillRect(X+3,Y+3,T,T)}
     else if(k==='T'){q.beginPath();q.arc(X+11,Y+11,5.5,0,7);q.fill()}else if(k==='h'){q.beginPath();q.arc(X+10,Y+10,5,0,7);q.fill()}}});
-  g.globalAlpha=.22;g.drawImage(sh,0,0);g.globalAlpha=1});
+  if(!LIT){g.globalAlpha=.22;g.drawImage(sh,0,0);g.globalAlpha=1}
+  else{ // one sun for the whole map (upper left): long cast shadows toward screen lower right, tinted blue-violet, plus tight dark contact shadows
+    const LX=1,LY=.28,cast=mk(FW,FH,q=>{q.scale(FR,FR);q.fillStyle='#000';const sweep=(L,f)=>{for(let t=0;t<=L;t+=.6){q.save();q.translate(LX*t,LY*t);f();q.restore()}};
+      for(let ty=0;ty<MH;ty++)for(let tx=0;tx<MW;tx++){const k=MAP[ty][tx],X=tx*T,Y=ty*T,bh=14+((tx*7+ty*13)%9);
+        if(k==='B'||k==='K')sweep(bh*.55,()=>q.fillRect(X+1,Y+1,T-2,T-2));else if(k==='D')sweep(bh*.7,()=>q.fillRect(X+1,Y+1,2*T-2,2*T-2));else if(k==='d')sweep(8,()=>q.fillRect(X+2,Y+2,T-4,T-4));
+        else if(k==='u'||k==='/')sweep(4,()=>q.fillRect(X,Y,T,T));else if(k==='w')sweep(3,()=>q.fillRect(X+3,Y+3,T-6,T-6));
+        else if(k==='T')sweep(13,()=>{q.beginPath();q.arc(X+8,Y+8,4.5,0,7);q.fill()});else if(k==='h')sweep(4,()=>{q.beginPath();q.arc(X+8,Y+8,5,0,7);q.fill()})}});
+    const tint=mk(FW,FH,q=>{q.drawImage(cast,0,0);q.globalCompositeOperation='source-in';q.fillStyle='#1c1850';q.fillRect(0,0,FW,FH)});
+    g.globalAlpha=.34;g.drawImage(tint,0,0);g.globalAlpha=.25;g.drawImage(sh,0,0);g.globalAlpha=1}});
 const QR=Math.PI/4,QC=Math.cos(QR),QS=Math.sin(QR),SQ=.62,LZ=1;
 // minimap: same quarter-view angle, one dot per cell
 const MK=.12,MINI=$('mini'),mctx=MINI.getContext('2d');
@@ -884,15 +892,23 @@ let ac=null;function sfx(f,len){try{ac=ac||new AudioContext();const o=ac.createO
 // quarter view: world rotated 45° and squashed, sprite slices stacked upward
 function P(x,y){const dx=x-cam.x,dy=y-cam.y;return[W/2+dx*QC-dy*QS+shx+SNX,H/2+(dx*QS+dy*QC)*SQ+shy+SNY]}
 function toWorld(sx,sy){const ry=sy/SQ;return[sx*QC+ry*QS,-sx*QS+ry*QC]}
+// ?lit test: colour grade (shadows lean blue-violet, lights lean warm, a touch more saturation) and rim light on baked objects
+function gradePx(D,o){const r=D[o],g=D[o+1],b=D[o+2],l=(r*.3+g*.59+b*.11)/255,ws=Math.max(0,Math.min(1,(.52-l)/.52))*.24,wh=Math.max(0,Math.min(1,(l-.6)/.4))*.16,m=(r+g+b)/3;
+  let R=m+(r-m)*1.12,G=m+(g-m)*1.12,B=m+(b-m)*1.12;R+=(38-R)*ws;G+=(36-G)*ws;B+=(104-B)*ws;R+=(255-R)*wh;G+=(238-G)*wh;B+=(196-B)*wh;D[o]=R;D[o+1]=G;D[o+2]=B}
+function gradeCanvas(c,rim){const g=c.getContext('2d'),w=c.width,h=c.height,id=g.getImageData(0,0,w,h),D=id.data,A=(x,y)=>x<0||y<0||x>=w||y>=h?0:D[(y*w+x)*4+3];
+  if(rim){const E=new Uint8Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(A(x,y)<128)continue;if(A(x-1,y)<128||A(x,y-1)<128)E[y*w+x]=1;else if(A(x+1,y)<128||A(x,y+1)<128)E[y*w+x]=2}
+    for(let i=0;i<w*h;i++){const o=i*4;if(E[i]===1){D[o]+=(255-D[o])*.28;D[o+1]+=(240-D[o+1])*.28;D[o+2]+=(205-D[o+2])*.24}else if(E[i]===2){D[o]*=.82;D[o+1]*=.82;D[o+2]=D[o+2]*.82+14}}}
+  for(let o=0;o<D.length;o+=4)if(D[o+3])gradePx(D,o);g.putImageData(id,0,0);return c}
 let shx=0,shy=0,SNX=0,SNY=0;const RZ=v=>Math.round(v*Z)/Z;
 // the whole ground (floor + its rim) is turned into quarter view once, so scrolling only shifts it by whole dots instead of re-sampling every frame
 let GIMG=null;function groundImg(){if(GIMG)return GIMG;const d=WW*Math.SQRT2,gw=Math.ceil(d*Z/2)*2+8,gh=Math.ceil(d*SQ*Z/2)*2+Math.ceil(6*Z)+8,ox=gw/2,oy=Math.ceil(d*SQ*Z/2)+4;
   GIMG=mk(gw,gh,g=>{g.imageSmoothingEnabled=false;for(let k=4;k>=1;k--){g.save();g.translate(ox,oy+Math.round(k*Z));g.scale(Z,Z*SQ);g.rotate(QR);g.drawImage(EDGE,-WW/2,-WH/2);g.restore()}
-    g.save();g.translate(ox,oy);g.scale(Z,Z*SQ);g.rotate(QR);g.drawImage(FLOOR,-WW/2,-WH/2,WW,WH);g.restore()});GIMG.ox=ox;GIMG.oy=oy;return GIMG}
+    g.save();g.translate(ox,oy);g.scale(Z,Z*SQ);g.rotate(QR);g.drawImage(FLOOR,-WW/2,-WH/2,WW,WH);g.restore()});GIMG.ox=ox;GIMG.oy=oy;if(LIT)gradeCanvas(GIMG,false);return GIMG}
 // 32-direction pixel sprites: every stacked model is baked once per direction (and lift) into a flat sprite, then just blitted
 const DIRS=32,BAKED=new WeakMap();
 function bake(L,d,lift,ol){let mw=0,mh=0;for(const c of L){mw=Math.max(mw,c.width);mh=Math.max(mh,c.height)}const dg=Math.ceil(Math.hypot(mw,mh)*Z)+4,w=dg,h=Math.ceil(dg*SQ)+Math.ceil((L.length+(lift||0))*Z)+4,ax=w>>1,ay=h-Math.ceil(dg*SQ/2)-2,a=d*2*Math.PI/DIRS;
   const c=mk(w,h,g=>{g.imageSmoothingEnabled=false;for(let i=0;i<L.length;i++)for(let z0=Math.round((i+(lift||0))*Z),z1=Math.round((i+1+(lift||0))*Z),zz=z0;zz<Math.max(z1,z0+1);zz++){g.save();g.translate(ax,ay-zz);g.scale(Z,Z*SQ);g.rotate(a+QR);g.drawImage(L[i],-L[i].width/2,-L[i].height/2);g.restore()}});
+  if(LIT)gradeCanvas(c,true);
   if(!ol)return{c,ax,ay};const sil=mk(w,h,g=>{g.drawImage(c,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#14100a';g.fillRect(0,0,w,h)});
   return{c:mk(w,h,g=>{for(const[ox,oy]of[[1,0],[-1,0],[0,1],[0,-1]])g.drawImage(sil,ox,oy);g.drawImage(c,0,0)}),ax,ay}}
 function baked(L,a,lift,ol){let m=BAKED.get(L);if(!m){m=new Map();BAKED.set(L,m)}const d=((Math.round(a/(2*Math.PI)*DIRS)%DIRS)+DIRS)%DIRS,k=d*1000+(lift|0)*2+(ol?1:0);let s=m.get(k);if(!s){s=bake(L,d,lift|0,ol);m.set(k,s)}return s}
@@ -1182,5 +1198,5 @@ window.__rb={get buf(){return buf},sandScreen:()=>sandScreen(),blast:(...a)=>bla
 fit();requestAnimationFrame(frame);
 }
 </script>
-<script>{const v=document.getElementById('demoV');if(v&&!/[?&]m=ctf/.test(location.search)){v.hidden=false;document.getElementById('pv0').style.display='none';v.play&&v.play().catch(()=>{})}}</script></body>
+<script>{const v=document.getElementById('demoV');if(v&&!/[?&]m=ctf/.test(location.search)){v.hidden=false;document.getElementById('pv0').style.display='none';v.play&&v.play().catch(()=>{})}}</script><script>if(new URLSearchParams(location.search).has('lit')){const v=document.createElement('div');v.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 55%,rgba(14,10,48,.38) 100%)';document.getElementById('cv').after(v)}</script></body>
 </html>
