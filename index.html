@@ -660,9 +660,16 @@ let ac=null;function sfx(f,len){try{ac=ac||new AudioContext();const o=ac.createO
 function P(x,y){const dx=x-cam.x,dy=y-cam.y;return[W/2+dx*QC-dy*QS+shx,H/2+(dx*QS+dy*QC)*SQ]}
 function toWorld(sx,sy){const ry=sy/SQ;return[sx*QC+ry*QS,-sx*QS+ry*QC]}
 let shx=0;
-function stack(L,x,y,a,alpha,lift){const p=P(x,y),px=Math.round(p[0]),py=Math.round(p[1]);b.globalAlpha=alpha;for(let i=0;i<L.length;i++){b.save();b.translate(px,py-(i+(lift||0))*LZ);b.scale(1,SQ);b.rotate(a+QR);b.drawImage(L[i],-L[i].width/2,-L[i].height/2);b.restore()}b.globalAlpha=1}
+// 32-direction pixel sprites: every stacked model is baked once per direction (and lift) into a flat sprite, then just blitted
+const DIRS=32,BAKED=new WeakMap();
+function bake(L,d,lift,ol){let mw=0,mh=0;for(const c of L){mw=Math.max(mw,c.width);mh=Math.max(mh,c.height)}const dg=Math.ceil(Math.hypot(mw,mh))+4,w=dg,h=Math.ceil(dg*SQ)+L.length+(lift||0)+4,ax=w>>1,ay=h-Math.ceil(dg*SQ/2)-2,a=d*2*Math.PI/DIRS;
+  const c=mk(w,h,g=>{g.imageSmoothingEnabled=false;for(let i=0;i<L.length;i++){g.save();g.translate(ax,ay-(i+(lift||0))*LZ);g.scale(1,SQ);g.rotate(a+QR);g.drawImage(L[i],-L[i].width/2,-L[i].height/2);g.restore()}});
+  if(!ol)return{c,ax,ay};const sil=mk(w,h,g=>{g.drawImage(c,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#14100a';g.fillRect(0,0,w,h)});
+  return{c:mk(w,h,g=>{for(const[ox,oy]of[[1,0],[-1,0],[0,1],[0,-1]])g.drawImage(sil,ox,oy);g.drawImage(c,0,0)}),ax,ay}}
+function baked(L,a,lift,ol){let m=BAKED.get(L);if(!m){m=new Map();BAKED.set(L,m)}const d=((Math.round(a/(2*Math.PI)*DIRS)%DIRS)+DIRS)%DIRS,k=d*1000+(lift|0)*2+(ol?1:0);let s=m.get(k);if(!s){s=bake(L,d,lift|0,ol);m.set(k,s)}return s}
+function stack(L,x,y,a,alpha,lift){const p=P(x,y),s=baked(L,a,lift,false);b.globalAlpha=alpha;b.drawImage(s.c,Math.round(p[0])-s.ax,Math.round(p[1])-s.ay);b.globalAlpha=1}
 const BLK=new WeakMap();function blk(c){let o=BLK.get(c);if(!o){o=mk(c.width,c.height,g=>{g.drawImage(c,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#14100a';g.fillRect(0,0,c.width,c.height)});BLK.set(c,o)}return o}
-function stackO(L,x,y,a,alpha,lift){const p=P(x,y),px=Math.round(p[0]),py=Math.round(p[1]);b.globalAlpha=alpha;for(const[ox,oy]of[[1,0],[-1,0],[0,1],[0,-1]])for(let i=0;i<L.length;i++){const s2=blk(L[i]);b.save();b.translate(px+ox,py+oy-(i+(lift||0))*LZ);b.scale(1,SQ);b.rotate(a+QR);b.drawImage(s2,-s2.width/2,-s2.height/2);b.restore()}b.globalAlpha=1;stack(L,x,y,a,alpha,lift)}
+function stackO(L,x,y,a,alpha,lift){const p=P(x,y),s=baked(L,a,lift,true);b.globalAlpha=alpha;b.drawImage(s.c,Math.round(p[0])-s.ax,Math.round(p[1])-s.ay);b.globalAlpha=1}
 function oval(x,y,rx,col,stroke){const g=!stroke&&col.startsWith('rgba(0,0,0')?BASE:b;g.beginPath();g.ellipse(x,y,rx,rx*SQ,0,0,7);if(stroke){g.strokeStyle=col;g.lineWidth=1;g.stroke()}else{g.fillStyle=col;g.fill()}}
 function render(dt){tm+=dt;shx=shake>0?(Math.random()-.5)*shake:0;shake=Math.max(0,shake-dt*20);
   b.imageSmoothingEnabled=false;b.fillStyle="#3a86d6";b.fillRect(0,0,W,H);
