@@ -247,7 +247,7 @@ body.playing #mini{height:min(118px,16vh)}
         <div class="over" id="land">
       <div class="card">
         <div class="modes"><button type="button" class="chip mode" data-m="ffa">⚔ 대난투</button><button type="button" class="chip mode" data-m="ctf">🚩 깃발뺏기</button></div>
-        <canvas class="logo" id="pv0" width="128" height="80"></canvas>
+        <video class="logo" id="demoV" src="media/ffa.mp4" poster="media/ffa_poster.png" autoplay muted loop playsinline preload="auto" hidden style="object-fit:cover;background:#3e8e3c"></video><canvas class="logo" id="pv0" width="128" height="80"></canvas>
         <h2 class="ctr" id="lTitle">대난투 한 판!</h2>
         <p class="ctr" id="lSub">탈것 고르고, 링크로 친구 불러서 쾅!</p>
         <button class="big" id="soloGo" type="button">🎮 혼자 하기</button>
@@ -1178,9 +1178,9 @@ $('joinForm').addEventListener('submit',e=>{e.preventDefault();if(!$('pg0').hidd
 const h=(location.hash||'').slice(1).toUpperCase();
 if(h.startsWith('HOST-')&&validCode(h.slice(5))){const code=h.slice(5);let cfg=null;try{cfg=JSON.parse(store.get('dt.host.'+code))}catch(e){}if(cfg)startHost(code,cfg);else{location.hash=code;openJoin(code)}}
 else if(validCode(h))openJoin(h);else show('land');
-window.__rb={sandScreen:()=>sandScreen(),blast:(...a)=>blast(...a),get map(){return MAP},get me(){return me},get bots(){return bots},get bullets(){return bullets},groundAt,elevAt,GC,HMASK,canStep,hitWall,wall,PICKS,get puddles(){return PUDDLES.length},RAMPS,BASES,get flags(){return FLAGS},get ts(){return TS},endNow(){endAt=performance.now()-1},view(){return[W,H,SC,cv.width,cv.height]}};
+window.__rb={get buf(){return buf},sandScreen:()=>sandScreen(),blast:(...a)=>blast(...a),get map(){return MAP},get me(){return me},get bots(){return bots},get bullets(){return bullets},groundAt,elevAt,GC,HMASK,canStep,hitWall,wall,PICKS,get puddles(){return PUDDLES.length},RAMPS,BASES,get flags(){return FLAGS},get ts(){return TS},endNow(){endAt=performance.now()-1},view(){return[W,H,SC,cv.width,cv.height]}};
 fit();requestAnimationFrame(frame);
 }
 </script>
-</body>
+<script>{const v=document.getElementById('demoV');if(v&&!/[?&]m=ctf/.test(location.search)){v.hidden=false;document.getElementById('pv0').style.display='none';v.play&&v.play().catch(()=>{})}}</script></body>
 </html>
