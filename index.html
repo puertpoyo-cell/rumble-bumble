@@ -197,6 +197,19 @@ body.playing #skBtn{background:conic-gradient(#4fe0b0 calc(var(--sp,0)*360deg),#
 .code{color:var(--acc)}
 .link{background:#141b33}
 kbd{background:#27325a}
+/* layout: buttons on the right by default, .lefty flips them; scoreboard top-right, hearts under the timer */
+body.playing #fireBtn{left:auto;right:calc(16px + env(safe-area-inset-right))}
+body.playing #skBtn{left:auto;right:calc(30px + env(safe-area-inset-right))}
+body.auto.playing #skBtn{right:calc(16px + env(safe-area-inset-right))}
+body.auto.playing #ammoHud{left:auto;right:calc(14px + env(safe-area-inset-right));bottom:calc(112px + env(safe-area-inset-bottom))}
+body.lefty.playing #fireBtn{right:auto;left:calc(16px + env(safe-area-inset-left))}
+body.lefty.playing #skBtn{right:auto;left:calc(30px + env(safe-area-inset-left))}
+body.lefty.auto.playing #skBtn{left:calc(16px + env(safe-area-inset-left))}
+body.lefty.auto.playing #ammoHud{right:auto;left:calc(14px + env(safe-area-inset-left))}
+body.playing #board{top:calc(8px + env(safe-area-inset-top))!important;right:calc(8px + env(safe-area-inset-right))!important;left:auto!important;max-width:40vw}
+body.playing #hearts{right:auto;left:50%;transform:translateX(-50%);top:calc(52px + env(safe-area-inset-top))}
+#tip .tl::before{content:'👆'}#tip .tr::before{content:'💥'}
+body.playing #mini{height:min(118px,16vh)}
 </style>
 </head>
 <body>
@@ -212,7 +225,7 @@ kbd{background:#27325a}
     <button id="skBtn" class="rb" type="button" aria-label="특수기술"><span id="skName">기술</span></button>
     <canvas id="mini" hidden></canvas>
     <div id="msg"></div>
-    <div id="tip" hidden><div class="tl"><b>왼손</b>발사 · 기술</div><div class="tr"><b>오른손</b>화면을 끌어서 이동</div></div>
+    <div id="tip" hidden><div class="tl"><b id="tipL">왼손</b><span id="tipLt">화면을 끌어서 이동</span></div><div class="tr"><b id="tipR">오른손</b><span id="tipRt">발사 · 기술</span></div></div>
         <div class="over" id="land">
       <div class="card">
         <canvas class="logo" id="pv0" width="128" height="80"></canvas>
@@ -268,7 +281,7 @@ kbd{background:#27325a}
           <div class="pinfo"><b id="dName"></b><span class="role" id="dRole"></span><p id="dDesc"></p></div>
           <div class="units drv" id="drvs"></div>
           <div class="opts"><div id="soloOpts" hidden><select id="botN" aria-label="AI 상대 수"><option value="3">AI 3명</option><option value="5" selected>AI 5명</option><option value="7">AI 7명</option></select><select id="botLv" aria-label="난이도"><option value="0">쉬움</option><option value="1" selected>보통</option><option value="2">어려움</option></select></div>
-          <label class="tog"><input type="checkbox" id="autoF"> 자동 발사</label></div>
+          <label class="tog"><input type="checkbox" id="autoF"> 자동 발사</label><label class="tog"><input type="checkbox" id="leftyF"> 버튼 왼쪽</label></div>
           <div class="navr"><button class="ghost" type="button" id="back2">◀</button><button class="big" type="submit">출동!</button></div>
         </div>
       </div>
@@ -792,7 +805,7 @@ function selUnit(k){upick=k;[...$('units').children].forEach((x,j)=>x.setAttribu
 function selDrv(k){dpick=k;[...$('drvs').children].forEach((x,j)=>x.setAttribute('aria-pressed',DKEYS[j]===k));const d=DRIVERS[k];$('dName').textContent=d.label;$('dName').style.color=d.acc;$('dRole').textContent=d.role;$('dDesc').textContent=d.desc;radar('dRadar',['생존','회복','공격','방해','기동'],d.st,d.acc)}
 for(const k of UKEYS){const bt=document.createElement('button');bt.type='button';const t=document.createElement('b');t.textContent=UNITS[k].label;bt.append(t);bt.onclick=()=>selUnit(k);$('units').append(bt)}
 for(const k of DKEYS){const bt=document.createElement('button');bt.type='button';const t=document.createElement('b');t.textContent=DRIVERS[k].label;t.style.color=DRIVERS[k].acc;bt.append(t);bt.onclick=()=>selDrv(k);$('drvs').append(bt)}
-selUnit(upick);selDrv(dpick);document.fonts&&document.fonts.ready.then(()=>{selUnit(upick);selDrv(dpick)});$('autoF').checked=autoFire;
+selUnit(upick);selDrv(dpick);document.fonts&&document.fonts.ready.then(()=>{selUnit(upick);selDrv(dpick)});$('autoF').checked=autoFire;$('leftyF').checked=store.get('dt.lefty')==='1';
 function page(n){for(const i of[0,1,2])$('pg'+i).hidden=n!==i;$('joinForm').scrollTop=0;if(n===0)setTimeout(()=>$('nick').focus(),50);$('jSub').hidden=n!==0}
 $('next0').onclick=()=>page(1);$('next1').onclick=()=>page(2);$('back2').onclick=()=>page(1);$('back1').onclick=()=>page(0);
 // rotating sprite-stack preview on the selection pages
@@ -842,7 +855,7 @@ $('soloGo').onclick=()=>{solo={n:5,lv:1};$('soloOpts').hidden=false;show('joinFo
 $('again').onclick=()=>soloStart();
 $('toLand').onclick=()=>{location.hash='';location.reload()};
 function openJoin(code){show('joinForm');page(0);$('jSub').textContent=`방 ${code} · 이름만 정하면 바로 들어가요.`;$('nick').focus();if(!ch)connect(code)}
-$('joinForm').addEventListener('submit',e=>{e.preventDefault();if(!$('pg0').hidden){page(1);return}if($('pg2').hidden){page(2);return}autoFire=$('autoF').checked;store.set('dt.auto',autoFire?'1':'0');document.body.classList.toggle('auto',autoFire);const name=clean($('nick').value.trim(),10)||"플레이어";store.set('dt.n',name);if(!solo)pick=autoColor();
+$('joinForm').addEventListener('submit',e=>{e.preventDefault();if(!$('pg0').hidden){page(1);return}if($('pg2').hidden){page(2);return}autoFire=$('autoF').checked;store.set('dt.auto',autoFire?'1':'0');document.body.classList.toggle('auto',autoFire);const lefty=$('leftyF').checked;store.set('dt.lefty',lefty?'1':'0');document.body.classList.toggle('lefty',lefty);$('tipLt').textContent=lefty?'발사 · 기술':'화면을 끌어서 이동';$('tipRt').textContent=lefty?'화면을 끌어서 이동':'발사 · 기술';const name=clean($('nick').value.trim(),10)||"플레이어";store.set('dt.n',name);if(!solo)pick=autoColor();
   document.body.classList.add("playing");if(store.get('dt.tip')!=='1'){$('tip').hidden=false;const off=()=>{$('tip').hidden=true;store.set('dt.tip','1')};setTimeout(off,4500);$('tip').onpointerdown=off}$('mini').hidden=false;me=newTank(name,pick,myId,upick,dpick);store.set('dt.u',upick);store.set('dt.d',dpick);mode="play";show(null);fit();cam={x:me.x,y:me.y};if(solo){solo.n=+$('botN').value;solo.lv=+$('botLv').value;soloStart()}else{syncBots();banner={t:1.5,s:"출동!"}}sfx(330,.15);if(roomState.phase==="play")roundSeen=roomState.round});
 const h=(location.hash||'').slice(1).toUpperCase();
 if(h.startsWith('HOST-')&&validCode(h.slice(5))){const code=h.slice(5);let cfg=null;try{cfg=JSON.parse(store.get('dt.host.'+code))}catch(e){}if(cfg)startHost(code,cfg);else{location.hash=code;openJoin(code)}}
