@@ -233,9 +233,11 @@ const UNITS={
   buggy:{label:"물풍선 버기",desc:"균형형, 3갈래 물풍선",hp:4,speed:74,ammo:2,reload:1,cool:.35,range:120,lift:4,dl:3,turn:4.5,
     shot:{speed:150,life:.8,bounce:0,dmg:1,count:3,spread:.22,size:3,col:"#7fd8ff"},snd:200,base:buggy,top:launcher}};
 const UKEYS=Object.keys(UNITS);
-const SPR={};for(const k of UKEYS)SPR[k]={base:COLORS.map((_,i)=>UNITS[k].base(i)),top:COLORS.map((_,i)=>UNITS[k].top(i))};
+// baked ambient occlusion: lower slices darker, so stacks read as solid 3D
+function shade(L,k){const n=L.length;L.forEach((c,i)=>{const g=c.getContext('2d');g.globalCompositeOperation='source-atop';g.fillStyle=`rgba(20,12,0,${(k||.35)*(1-i/(n-1||1))})`;g.fillRect(0,0,c.width,c.height);g.globalCompositeOperation='source-over'});return L}
+const SPR={};for(const k of UKEYS)SPR[k]={base:COLORS.map((_,i)=>shade(UNITS[k].base(i))),top:COLORS.map((_,i)=>UNITS[k].top(i))};
 const U=c=>UNITS[c.u]||UNITS.tank;
-const CRATE=Array.from({length:10},(_,i)=>mk(T,T,g=>{const top=i===9;px(g,0,0,T,T,top?"#c98d4a":"#a86c33");if(top){px(g,0,0,T,1,"#e3ac6a");px(g,0,T-1,T,1,"#7d4e22");px(g,0,0,1,T,"#e3ac6a");px(g,T-1,0,1,T,"#7d4e22");px(g,3,3,10,10,"#b97b3d");px(g,3,7,10,2,"#7d4e22")}else{px(g,0,0,T,1,"#7d4e22")}}));
+const CRATE=shade(Array.from({length:10},(_,i)=>mk(T,T,g=>{const top=i===9;px(g,0,0,T,T,top?"#c98d4a":"#a86c33");if(top){px(g,0,0,T,1,"#e3ac6a");px(g,0,T-1,T,1,"#7d4e22");px(g,0,0,1,T,"#e3ac6a");px(g,T-1,0,1,T,"#7d4e22");px(g,3,3,10,10,"#b97b3d");px(g,3,7,10,2,"#7d4e22")}else{px(g,0,0,T,1,"#7d4e22")}})),.45);
 const FLOOR=mk(WW,WH,g=>{for(let y=0;y<WH;y++)for(let x=0;x<WW;x++){const chk=((x>>4)+(y>>4))%2;let c=chk?"#b9a77a":"#c3b285";const n=(x*928371+y*192837)%97;if(n<3)c="#a8956a";else if(n<5)c="#d2c399";if(x%16===0||y%16===0)c=chk?"#ad9b6f":"#b6a578";g.fillStyle=c;g.fillRect(x,y,1,1)}});
 
 /* ---------- state ---------- */
@@ -384,7 +386,7 @@ function connect(code){roomCode=code;if(!window.supabase){ui();return}
   ch.subscribe(st=>{if(st==='SUBSCRIBED'){ch.track({role:mode==="host"?"host":"player"});ui()}})}
 let fullChecked=false;
 function sendState(dt){if(!ch||!me)return;sendT-=dt;if(sendT>0)return;sendT=1/SEND_HZ;const q=v=>Math.round(v*10)/10;
-  ch.send({type:'broadcast',event:'st',payload:{id:myId,n:me.name,c:me.ci,u:me.u,dv:me.dv,sh:me.shield?1:0,pw:me.pow?1:0,sl:me.slow>0?1:0,x:q(me.x),y:q(me.y),a:q(me.a),t:q(me.t),hp:me.hp,i:me.inv>0?1:0,dd:me.dead>0?1:0,s:me.s}})}
+  ch.send({type:'broadcast',event:'st',payload:{id:myId,n:me.name,c:me.ci,u:me.u,dv:me.dv,sh:me.shield?1:0,pw:me.pow?1:0,sl:me.slow>0?1:0,x:q(me.x),y:q(me.y),a:q(Math.atan2(Math.sin(me.a),Math.cos(me.a))),t:q(Math.atan2(Math.sin(me.t),Math.cos(me.t))),hp:me.hp,i:me.inv>0?1:0,dd:me.dead>0?1:0,s:me.s}})}
 let hostT=0;setInterval(()=>{if(mode==="host")hostTick(.25)},250);
 function hostTick(dt){hostT-=dt;if(roomState.phase==="play"&&performance.now()>=endAt){roomState.phase="end";hostT=0}
   if(hostT>0||!ch)return;hostT=1;roomState.left=roomState.phase==="play"?Math.max(0,endAt-performance.now()):0;
