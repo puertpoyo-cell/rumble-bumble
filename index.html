@@ -507,15 +507,20 @@ function kart(ci){const [m,d,l]=COLORS[ci],K="#1b1b22";return[
   mk(16,12,g=>{px(g,1,0,4,3,K);px(g,11,0,4,3,K);px(g,1,9,4,3,K);px(g,11,9,4,3,K);px(g,2,4,12,4,"#2c2c38")}),
   mk(16,12,g=>{px(g,1,0,4,3,"#3a3a44");px(g,11,0,4,3,"#3a3a44");px(g,1,9,4,3,"#3a3a44");px(g,11,9,4,3,"#3a3a44");px(g,2,3,13,6,d);px(g,14,4,2,4,l)}),
   mk(16,12,g=>{px(g,3,3,11,6,m);px(g,3,3,4,6,"#2a2a33");px(g,12,4,2,4,l)})]}
-function mech(ci,f){const [m,d,l]=COLORS[ci],K="#1b1b22",G="#3a3a44";const dA=[2,0,-2,0][f],upA=f===1,upB=f===3;
-  const LG=[[11,0,dA,upA],[2,11,-dA,upA],[11,11,-dA,upB],[2,0,dA,upB]];
-  return[mk(16,14,g=>{for(const[x,y,dx,up]of LG)if(!up)px(g,x+dx,y,3,3,K)}),
-  mk(16,14,g=>{for(const[x,y,dx,up]of LG)px(g,x+dx+(up?0:0),y+(y?0:1),2,2,up?K:G)}),
-  mk(16,14,g=>{for(const[x,y,dx]of LG)px(g,x+Math.round(dx/2)+(x>8?-1:1),y+(y?-1:2),2,2,d);px(g,4,4,8,6,"#2c2c38")}),
-  mk(16,14,g=>{px(g,2,3,12,8,d);px(g,13,5,2,4,"#2c2c38");px(g,3,3,2,8,K)}),
-  mk(16,14,g=>{px(g,2,3,12,8,m);px(g,2,3,12,1,l);px(g,13,5,2,4,"#ff5d6c");px(g,13,6,1,2,"#ffd0d4")}),
-  mk(16,14,g=>{px(g,4,4,8,6,m);px(g,5,5,6,4,l);px(g,4,4,1,6,d)})]}
-function laserGun(ci){const [m,d,l]=COLORS[ci];return[mk(14,8,g=>{px(g,3,2,5,4,"#3c3830");px(g,7,3,6,2,"#2b2822")}),mk(14,8,g=>{px(g,4,3,3,2,d);px(g,12,3,2,2,"#ff5d6c");px(g,8,3,3,1,"#8a8a96")})]}
+// 메카 크랩: wide low hull, two legs splayed out on each side (y axis), knees above the hull; it scuttles sideways (along y)
+function mech(ci,f){const [m,d,l]=COLORS[ci],K="#1b1b22",G="#3a3a44",J="#8a8f9a";const W=20;
+  // small pod, thin thighs, chunky calves and big feet; feet splay out on both sides and step sideways (y) in diagonal pairs
+  const LG=[[4,-1,0],[14,-1,1],[4,1,1],[14,1,0]],dy=p=>{const o=[1,0,-1,0][f];return p===0?o:-o},up=p=>p===0?f===1:f===3;
+  const Y=(sd,p,lvl)=>sd<0?1-dy(p)+lvl:15+dy(p)-lvl; // top row of a 4-tall foot/calf block at height level lvl (calves lean in as they rise)
+  const sl=fn=>mk(W,W,fn);
+  return[sl(g=>{for(const[x,sd,p]of LG)if(!up(p)){px(g,x-1,Y(sd,p,0),4,4,K)}}),
+  sl(g=>{for(const[x,sd,p]of LG){const u=up(p);if(u)continue;px(g,x-1,Y(sd,p,0),4,4,d);px(g,x-1,Y(sd,p,0)+(sd<0?0:3),4,1,K)}}),
+  sl(g=>{for(const[x,sd,p]of LG){px(g,x-1,Y(sd,p,up(p)?0:1),3,3,up(p)?K:d)}}),
+  sl(g=>{for(const[x,sd,p]of LG){px(g,x-1,Y(sd,p,up(p)?1:1),3,3,m);px(g,x-1,Y(sd,p,1),1,3,l)}px(g,7,7,6,6,"#2c2c38")}),
+  sl(g=>{for(const[x,sd,p]of LG){const ky=Y(sd,p,2)+(sd<0?1:0);px(g,x-1,ky,2,2,J)}px(g,7,7,6,6,d)}),
+  sl(g=>{for(const[x,sd,p]of LG){const ky=Y(sd,p,2)+(sd<0?1:0),ty=sd<0?7:12;for(let k=1;k<4;k++){const xx=Math.round(x-1+(x<10?7-(x-1):12-(x-1))*k/4),yy=Math.round(ky+(ty-ky)*k/4);px(g,xx,yy,1,1,G)}}px(g,7,7,6,6,m);px(g,7,7,1,6,d);px(g,12,8,1,4,"#ff5d6c")}),
+  sl(g=>{px(g,8,8,4,4,l);px(g,8,8,4,1,"#ffffff")})]}
+function laserGun(ci){const [m,d,l]=COLORS[ci];return[mk(12,6,g=>{px(g,4,1,4,4,"#3c3830");px(g,7,2,4,2,"#2b2822")}),mk(12,6,g=>{px(g,5,2,2,2,d);px(g,10,2,2,2,"#ff5d6c")})]}
 function buggy(ci){return car(ci).slice(0,4)}
 function launcher(ci){const [m,d,l]=COLORS[ci];return[mk(14,8,g=>{px(g,7,1,6,6,"#3c3830")}),mk(14,8,g=>{px(g,8,2,6,4,"#7fd8ff");px(g,9,3,4,2,"#bff0ff")})]}
 function pickup(ci){const [m,d,l]=COLORS[ci],K="#1b1b22";return[
@@ -604,7 +609,7 @@ const MAXHP=c=>U(c).hp;
 const UNITS={
   tank:{label:"탱크",desc:"꾹 눌러 충전 포격, 앞은 단단 뒤는 약함",tr:"충전 포격 · 앞 장갑",info:"튼튼하고, 꾹 눌러 꽉 채워 쏘면 한 방이 2칸이에요. 포탄이 벽에 한 번 튕겨서 모퉁이 뒤를 노릴 수 있어요. 대신 몸도 포탑도 느리게 돌아서 옆이나 뒤로 돌아 들어오는 적에 약해요.",bars:[4,1,1,4,5,1],aim:1.9,sk:{k:"bigshell",n:"거대 포탄",d:"느리고 커다란 포탄이 떨어진 자리에서 크게 터져요. 범위 안 모두에게 3칸 피해."},hp:5,speed:56,ammo:3,reload:1.2,cool:.4,range:100,lift:5,dl:7,turn:2.6,
     shot:{speed:118,life:.85,bounce:1,dmg:1,count:1,spread:0,size:3,col:"#fff3b0"},snd:300,base:hull,top:turret},
-  mech:{label:"네발 로봇",desc:"게걸음 성큼성큼, 조준선 뒤 꿰뚫는 레이저",tr:"게걸음 · 관통 레이저",info:"몸을 돌리지 않고 어느 쪽으로든 게걸음으로 걸어요. 한 걸음마다 쑥 나갔다 멈칫하는 리듬이라 조금 느려요. 쏘면 빨간 조준선이 0.5초 보인 뒤, 적을 줄줄이 꿰뚫는 레이저가 나가요. 벽과 건물엔 막혀요.",bars:[3,2,4,4,4,3],aim:3.2,sk:{k:"leap",n:"껑충 쿵!",d:"0.7초 웅크렸다가 크게 뛰어 내려찍어요. 착지 자리의 적은 밀려나며 1초 기절, 1칸 피해. 웅크리는 동안은 무방비예요."},hp:4,speed:62,ammo:2,reload:1.3,cool:.6,range:118,lift:6,dl:7,turn:3.2,
+  mech:{label:"메카 크랩",desc:"옆으로 사사삭 게걸음, 조준선 뒤 꿰뚫는 레이저",tr:"게걸음 · 관통 레이저",info:"다리 넷 달린 게 모양 메카예요. 몸은 옆으로 둔 채 사사삭 게걸음으로 다니고, 한 걸음마다 쑥 나갔다 멈칫하는 리듬이라 조금 느려요. 쏘면 빨간 조준선이 0.5초 보인 뒤, 적을 줄줄이 꿰뚫는 레이저가 나가요. 벽과 건물엔 막혀요.",bars:[3,2,4,4,4,3],aim:3.2,sk:{k:"leap",n:"껑충 쿵!",d:"0.7초 웅크렸다가 크게 뛰어 내려찍어요. 착지 자리의 적은 밀려나며 1초 기절, 1칸 피해. 웅크리는 동안은 무방비예요."},hp:4,speed:62,ammo:2,reload:1.3,cool:.6,range:118,lift:6,dl:7,turn:3.2,
     shot:{speed:0,life:1,bounce:0,dmg:2,count:1,spread:0,size:2,col:"#ff5d6c"},snd:700,base:c=>mech(c,0),top:laserGun},
   buggy:{label:"물풍선 버기",desc:"벽 너머로 던지는 물풍선, 맞으면 젖어서 느려져요",tr:"젖음 + 웅덩이",info:"물풍선을 포물선으로 던져요. 터지면 주변 적이 젖어서 느려지고, 그 자리에 미끄러운 웅덩이가 남아요. 기술 물대포로 붙은 적을 밀어낼 수 있어요.",bars:[3,3,3,4,4,3],aim:3.2,sk:{k:"rain",n:"물대포",d:"넓고 센 물줄기로 적을 멀리 밀어내요. 2칸 피해에 잠깐 멈칫, 벽에 부딪히면 1칸 더."},hp:5,speed:74,ammo:3,reload:.8,cool:.35,range:85,lift:4,dl:3,turn:4.5,
     shot:{speed:108,life:.8,bounce:0,dmg:1,count:3,spread:.22,size:3,col:"#7fd8ff"},snd:200,base:buggy,top:launcher}};
@@ -794,7 +799,7 @@ function ctfGoal(c){const my=FLAGS[c.team],en=FLAGS[1-c.team],base=BASES[c.team]
 /* ---------- movement ---------- */
 function hitWall(x,y,r){const x0=Math.floor((x-r)/T),x1=Math.floor((x+r)/T),y0=Math.floor((y-r)/T),y1=Math.floor((y+r)/T);for(let ty=y0;ty<=y1;ty++)for(let tx=x0;tx<=x1;tx++){if(MAP[ty]&&MAP[ty][tx]==='T'){if(Math.hypot(x-(tx*T+8),y-(ty*T+8))<r+3)return true;continue}const k=MC(tx,ty);if(k===' '||k==='f')continue;if(wall(tx,ty))return true}for(let i=0;i<9;i++){const a=i*Math.PI/4,q=i<8?r:0,g=groundAt(x+Math.cos(a)*q,y+Math.sin(a)*q);if(g===' '||g==='f')return true}return false}
 function move(c,mx,my,dt){if(c.dead>0)return;if(c.lw>0){c.lw-=dt;c.vx=c.vy=0;if(c.lw<=0){c.lw=0;c.jT=c.jump=.6;c.j0=[c.x,c.y]}return}if(c.jump>0){c.jump-=dt;const k=Math.min(1,1-c.jump/c.jT);c.x=c.j0[0]+(c.j1[0]-c.j0[0])*k;c.y=c.j0[1]+(c.j1[1]-c.j0[1])*k;c.vx=c.vy=0;if(c.jump<=0){c.jump=0;landLeap(c)}return}if(c.stun>0){c.stun-=dt;c.vx=c.vy=0;return}if(c.dash>0){mx=Math.cos(c.a)*3;my=Math.sin(c.a)*3}const m=Math.hypot(mx,my);c.mv=m>.1;let tvx=0,tvy=0;
-  if(c.u==='mech'){let db=Math.atan2(Math.sin(c.t-c.a),Math.cos(c.t-c.a));const tb=U(c).turn*dt;c.a+=Math.max(-tb,Math.min(tb,db));if(m>.1){const ma=Math.atan2(my,mx);c.mvA=ma;const pul=.3+1.25*Math.pow(Math.sin(c.ph||0),2),sp=U(c).speed*Math.min(1,m)*pul*(c.slow>0?.5:1)*((c.boost||0)>0?1.45:1)*({r:.5,h:.65}[cellAt(c.x,c.y)]||1)*(c.dv==='sand'?1.1:1)*(c.pow?.9:1)*((c.lz||0)>0?.5:1)*(CTF&&carrying(c)?.85:1);tvx=Math.cos(ma)*sp;tvy=Math.sin(ma)*sp}}
+  if(c.u==='mech'){if(m>.1){const ma=Math.atan2(my,mx),w1=Math.atan2(Math.sin(ma-Math.PI/2-c.a),Math.cos(ma-Math.PI/2-c.a)),w2=Math.atan2(Math.sin(ma+Math.PI/2-c.a),Math.cos(ma+Math.PI/2-c.a)),db=Math.abs(w1)<Math.abs(w2)?w1:w2,tb=U(c).turn*.7*dt;c.a+=Math.max(-tb,Math.min(tb,db));c.mvA=ma;const pul=.3+1.25*Math.pow(Math.sin(c.ph||0),2),sp=U(c).speed*Math.min(1,m)*pul*(c.slow>0?.5:1)*((c.boost||0)>0?1.45:1)*({r:.5,h:.65}[cellAt(c.x,c.y)]||1)*(c.dv==='sand'?1.1:1)*(c.pow?.9:1)*((c.lz||0)>0?.5:1)*(CTF&&carrying(c)?.85:1);tvx=Math.cos(ma)*sp;tvy=Math.sin(ma)*sp}}
   else if(m>.1){let da=Math.atan2(my,mx)-c.a;da=Math.atan2(Math.sin(da),Math.cos(da));const tr=U(c).turn*dt;c.a+=Math.max(-tr,Math.min(tr,da));
     if(c.u==='kart'){c.rev=Math.abs(da)<.6?Math.min(1,(c.rev||0)+dt/2.2):Math.max(0,(c.rev||0)-dt*1.5)}
     const sp=U(c).speed*Math.min(c.dash>0?3:1,m)*(.3+.7*Math.max(0,Math.cos(da)))*(c.slow>0?.5:1)*((c.boost||0)>0?1.45:1)*({r:.5,h:.65}[cellAt(c.x,c.y)]||1)*(c.dv==='sand'?1.1:1)*(c.pow?.9:1)*(c.u==='kart'?.7+.6*(c.rev||0):1)*(c.chg>0?.55:1)*(CTF&&carrying(c)?.85:1);tvx=Math.cos(c.a)*sp;tvy=Math.sin(c.a)*sp}
@@ -1229,6 +1234,7 @@ function drawPv(id,showDrv,uk,dk,ci){uk=uk||upick;dk=dk||dpick;ci=ci==null?pick:
     if(k==='burrow'){al=st<1.6?.25:1;if(st<1.6){g.fillStyle='#6b5030';g.beginPath();g.ellipse(cx,cy,10*K/2,10*K/2*SQ,0,0,7);g.fill()}}
     if(k==='slam')hop=st<.3?Math.sin(st/.3*Math.PI)*8:0;
     if(st>1.8){S.k=0;S.did=0;S.ld=0}}
+  if(uk==='mech'&&!hop){const pp=pvProj(0,0,base+Math.PI/2,Math.sin(tm*1.6)*9);cx+=Math.round(pp[0]);cy+=Math.round(pp[1])}
   g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(cx,cy+2,13*K,13*K*SQ,0,0,7);g.fill();
   if(showDrv){g.strokeStyle=DRIVERS[dk].acc;g.lineWidth=2;g.beginPath();g.ellipse(cx,cy+2,17*K,17*K*SQ,0,0,7);g.stroke()}
   {const L=PVL[id]||(PVL[id]=mk(w,h,()=>{})),lg=L.getContext('2d'),SL=PVL[id+'s']||(PVL[id+'s']=mk(w,h,()=>{})),sg=SL.getContext('2d');lg.clearRect(0,0,w,h);lg.imageSmoothingEnabled=false;
