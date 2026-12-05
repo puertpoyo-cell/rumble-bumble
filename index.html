@@ -350,7 +350,7 @@ body.wide.playing #sndBtn{top:calc(env(safe-area-inset-top) + 150px)!important}b
         <button class="ghost" id="mkRoom" type="button">🏠 방 만들고 친구 부르기</button>
         <label for="joinCode">🔗 받은 코드로 들어가기</label>
         <div class="row"><input type="text" id="joinCode" maxlength="8" autocomplete="off" placeholder="코드 5자리"><button class="ghost" id="joinGo" type="button" style="margin:0;flex:0 0 90px">입장</button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.06-바퀴자국</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.06-버기너프</p>
       </div>
     </div>
     <div class="over" id="lobby" hidden>
@@ -768,7 +768,7 @@ const UNITS={
     shot:{speed:118,life:.85,bounce:1,dmg:.8,count:1,spread:0,size:3,col:"#fff3b0"},snd:300,base:hull,top:turret},
   mech:{label:"메카 크랩",desc:"옆으로 사사삭 게걸음, 조준선 뒤 꿰뚫는 레이저",tr:"게걸음 · 관통 레이저",info:"다리 넷 달린 게 모양 메카예요. 몸은 옆으로 둔 채 사사삭 게걸음으로 다니고, 한 걸음마다 쑥 나갔다 멈칫하는 리듬이라 조금 느려요. 쏘면 빨간 조준선이 0.5초 보인 뒤, 적을 줄줄이 꿰뚫는 레이저가 나가요. 벽과 건물엔 막혀요.",bars:[3,3,5,4,4,4],aim:3.2,sk:{k:"leap",n:"껑충 회피",d:"가는 방향으로 가볍게 껑충 뛰어요. 공중에선 안 맞고, 수풀·물·바리케이드도 넘어가요. 3초마다 다시 써요."},hp:5,speed:62,ammo:1,reload:1.2,cool:.15,range:120,lift:6,dl:7,turn:3.2,
     shot:{speed:0,life:1,bounce:0,dmg:2,count:1,spread:0,size:2,col:"#ff5d6c"},snd:700,base:c=>mech(c,0),top:laserGun},
-  buggy:{label:"수륙양용 버기",desc:"물에서 더 빠른 수륙양용, 물풍선 맞으면 점점 느려져요",tr:"젖음 중첩 + 웅덩이",info:"물풍선을 포물선으로 던져요. 터지면 주변 적이 젖어서 느려지고(맞을수록 더 느려져요), 그 자리에 미끄러운 웅덩이가 남아요. 물웅덩이나 강 위에선 빨라지고 덜 아파요. 내 웅덩이를 밟은 적은 찌릿찌릿 아프고, 기술 찌릿찌릿은 웅덩이를 타고 퍼져 적을 마비시켜요.",bars:[2,5,4,2,4,4],aim:3.2,sk:{k:"rain",n:"찌릿찌릿",d:"주변에 전기를 터뜨려 감전·마비시켜요. 웅덩이를 타고 퍼지고, 젖은 적일수록 세게."},hp:4,speed:74,ammo:3,reload:.8,cool:.35,range:85,lift:4,dl:3,turn:4.5,
+  buggy:{label:"수륙양용 버기",desc:"물에서 더 빠른 수륙양용, 물풍선 맞으면 점점 느려져요",tr:"젖음 중첩 + 웅덩이",info:"물풍선을 포물선으로 던져요. 터지면 주변 적이 젖어서 느려지고(맞을수록 더 느려져요), 그 자리에 미끄러운 웅덩이가 남아요. 물웅덩이나 강 위에선 빨라지고 덜 아파요. 내 웅덩이를 밟은 적은 찌릿찌릿 아프고, 기술 찌릿찌릿은 웅덩이를 타고 퍼져 적을 마비시켜요.",bars:[2,5,4,2,2,4],aim:3.2,sk:{k:"rain",n:"찌릿찌릿",d:"주변에 전기를 터뜨려 감전·마비시켜요. 웅덩이를 타고 퍼지고, 젖은 적일수록 세게."},hp:4,speed:74,ammo:3,reload:.8,cool:.35,range:85,lift:4,dl:3,turn:4.5,
     shot:{speed:108,life:.8,bounce:0,dmg:1,count:3,spread:.22,size:3,col:"#7fd8ff"},snd:200,base:buggy,top:launcher}};
 UNITS.shotgun={label:"산탄 픽업",desc:"붙을수록 센 산탄, 쏠 때마다 뒤로 밀림",tr:"근접 강타 · 반동",info:"한 번에 산탄 5알이 부채꼴로 퍼져요. 2발을 연달아 쏘고 탄창을 갈아 끼우는 근접 전문이에요. 사거리가 가장 짧아서 수풀에 숨었다가 덮치는 플레이가 좋아요.",bars:[2,5,5,1,3,5],aim:4.5,sk:{k:"burrow",n:"땅굴 숨기",d:"3초 동안 땅속으로 숨어 안 보이고 맞지도 않아요. 탄창이 가득 차고, 쏘는 순간 튀어나와요."},hp:4,speed:74,ammo:2,reload:.7,cool:.09,range:55,lift:5,dl:5,turn:6,
     shot:{speed:140,life:.36,bounce:0,dmg:.4,count:5,spread:.17,size:2,col:"#ffd27a"},snd:240,base:pickup,top:scatter};
@@ -1146,7 +1146,7 @@ function addBullet(owner,u,x,y,a,x2,hi,dist,cg){if(u==='hmg'){SND('shot_van',x,y
   if(u==='mortar'){const R0=UNITS.mortar.range*HB(hi),dd=Math.max(MORTAR_MIN,Math.min(R0,dist||R0));const shots=x2===4?[[0,0],[14,0.5],[-14,-.5],[0,14],[0,-14]]:[[0,0]];
     shots.forEach(([ox,oy],i)=>{const tx=x+Math.cos(a)*dd+ox,ty=y+Math.sin(a)*dd+oy,fl=.9+(x2===4?i*.18:0);bullets.push({owner,x,y,sx:x,sy:y,tx,ty,vx:(tx-x)/fl,vy:(ty-y)/fl,life:fl,T:fl,arc:1,bounce:0,self:1,dmg:x2===1?5:2.6,size:x2===1?6:4,col:x2===1?'#ff5a1a':'#5a5a66',boom:x2===1?30:20})});return}
   if(u==='buggy'&&x2!==3){const R0=UNITS.buggy.range*HB(hi),dd=Math.max(18,Math.min(R0,dist||R0)),tx=x+Math.cos(a)*dd,ty=y+Math.sin(a)*dd,fl=.36+dd/R0*.16;
-    bullets.push({owner,x,y,sx:x,sy:y,tx,ty,vx:(tx-x)/fl,vy:(ty-y)/fl,life:fl,T:fl,arc:1,bounce:0,dmg:x2===1?3.6:1.8,size:x2===1?6:4,col:x2===1?'#ff5a1a':'#7fd8ff',boom:x2===1?24:16,wet:2.2,pud:1,splash:1});return}
+    bullets.push({owner,x,y,sx:x,sy:y,tx,ty,vx:(tx-x)/fl,vy:(ty-y)/fl,life:fl,T:fl,arc:1,bounce:0,dmg:x2===1?1.8:.9,size:x2===1?6:4,col:x2===1?'#ff5a1a':'#7fd8ff',boom:x2===1?24:16,wet:2.2,pud:1,splash:1});return}
   if(x2===2){const R0=MSL_R*HB(hi),dd=Math.max(30,Math.min(R0,dist||R0)),tx=x+Math.cos(a)*dd,ty=y+Math.sin(a)*dd,fl=.75+dd/R0*.45;bullets.push({owner,x,y,sx:x,sy:y,tx,ty,vx:(tx-x)/fl,vy:(ty-y)/fl,life:fl,T:fl,arc:1,msl:1,bounce:0,dmg:3,size:7,col:'#ff5a1a',boom:32});return}
   if(x2===3){const vol=new Set();for(let i=0;i<13;i++){const aa=a+(i-6)*.06,sp=170+(i%3)*20;bullets.push({owner,x,y,vx:Math.cos(aa)*sp,vy:Math.sin(aa)*sp,life:.42,bounce:0,dmg:0,size:4,col:['#ffffff','#bff0ff','#7fe0ff'][i%3],frost:1,vol})}for(let i=0;i<14;i++){const aa=a+(Math.random()-.5)*.8,sp=40+Math.random()*90;fx.push({star:i%3===0?1:0,x:x+Math.cos(a)*6,y:y+Math.sin(a)*6,z:3,vz:10,s:2,vx:Math.cos(aa)*sp,vy:Math.sin(aa)*sp,life:.55,L:.55,col:i%2?'#ffffff':'#b8ecff'})}return}
   const sh=(UNITS[u]||UNITS.tank).shot;for(let i=0;i<sh.count;i++){const aa=a+(i-(sh.count-1)/2)*sh.spread;const full=u==='tank'&&cg>=.95,spd=sh.speed*(u==='tank'?1+.5*cg:1);bullets.push({owner,x,y,sx:x,sy:y,u,vx:Math.cos(aa)*spd,vy:Math.sin(aa)*spd,life:sh.life*HB(hi)*(u==='tank'?1+.45*cg:1),bounce:sh.bounce,dmg:sh.dmg*(x2?2:1)+(full?1:0),hit:x2?Math.round(TR*.5)+1:0,size:Math.round(sh.size*(x2?1.5:1))+(u==='tank'?Math.round(cg*2):0),col:x2?'#ff5a1a':full?'#ffffff':sh.col,pud:u==='buggy'?1:0})}}
