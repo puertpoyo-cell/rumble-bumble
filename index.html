@@ -228,7 +228,7 @@ body.playing #board{top:calc(8px + env(safe-area-inset-top))!important;right:cal
 body.playing #hearts{right:auto;left:50%;transform:translateX(-50%);top:calc(52px + env(safe-area-inset-top))}
 #tip .tl::before{content:'👆'}#tip .tr::before{content:'💥'}
 body.playing #mini{height:min(118px,16vh)}
-</style>
+#skBtn{word-break:keep-all}</style>
 </head>
 <body>
 <header><h1>럼블범블</h1><span id="net"></span></header>
@@ -513,37 +513,53 @@ function mtube(ci){const [m,d,l]=COLORS[ci];const L=[mk(18,12,g=>{g.fillStyle='#
   for(let i=0;i<6;i++)L.push(mk(18,12,g=>{g.fillStyle=i===5?'#18160f':'#55524a';g.beginPath();g.arc(7+i*1.2,6,2.6,0,7);g.fill();if(i===5){g.strokeStyle='#8a877c';g.lineWidth=1;g.beginPath();g.arc(7+i*1.2,6,2.6,0,7);g.stroke()}else if(i===2){px(g,6+i,3,2,6,d)}}));return L}
 // small original driver who rides on top (helmet in the unit colour)
 // drivers: same body, different look per character (accent = ability colour)
-function driver(ci,k){const [m,d,l]=COLORS[ci],A=DRIVERS[k].acc,S=DRIVERS[k].skin,Z=12,E="#1a1a22";const sl=f=>mk(Z,Z,f);
-  const body=[sl(g=>{px(g,3,3,5,6,d);px(g,7,2,3,2,S);px(g,7,8,3,2,S)}),sl(g=>{px(g,3,3,5,6,k==='heart'?'#ffd3e0':k==='sand'?'#d8c49a':k==='power'?'#2a2a33':'#c9d1dc');px(g,4,5,3,2,A)}),sl(g=>{px(g,4,4,4,4,S)})];
-  if(k==='shield')return[...body,
-    sl(g=>{px(g,1,0,6,2,A);px(g,2,0,4,1,'#bff0ff')}), // shield on the left arm
-    sl(g=>{px(g,3,3,6,6,'#aeb8c6');px(g,8,4,1,4,E);px(g,4,3,4,1,'#dfe6ee')}),
-    sl(g=>{px(g,3,3,6,6,'#c9d1dc');px(g,8,4,1,4,'#3a4a66');px(g,8,5,1,1,'#7fd8ff')}),
-    sl(g=>{px(g,4,4,4,4,'#dfe6ee')}),
-    sl(g=>{px(g,3,5,6,2,A)}),sl(g=>{px(g,2,5,5,2,A)}),sl(g=>{px(g,2,5,3,2,'#bff0ff')})];
-  if(k==='heart')return[...body,
-    sl(g=>{px(g,3,3,6,6,'#ffb3c8');px(g,6,4,2,4,S);px(g,7,5,1,1,E);px(g,7,6,1,1,E)}),
-    sl(g=>{px(g,3,3,6,6,'#ffb3c8');px(g,6,4,2,4,S);px(g,8,5,1,2,'#ff8fb0')}),
-    sl(g=>{px(g,3,3,6,6,'#ffc6d6')}),
-    sl(g=>{px(g,4,3,2,2,'#ffb3c8');px(g,4,7,2,2,'#ffb3c8')}),sl(g=>{px(g,4,3,2,2,'#ffb3c8');px(g,4,7,2,2,'#ffb3c8')}),
-    sl(g=>{px(g,4,3,2,2,'#ff8fb0');px(g,4,7,2,2,'#ff8fb0')}),sl(g=>{px(g,3,3,2,1,'#ffb3c8');px(g,3,8,2,1,'#ffb3c8')})];
-  if(k==='power')return[...body,
-    sl(g=>{px(g,3,3,6,6,S);px(g,8,4,1,4,E)}),
-    sl(g=>{px(g,3,3,6,6,S);px(g,7,3,2,6,E);px(g,8,4,1,1,'#ffd23a');px(g,8,7,1,1,'#ffd23a')}), // goggles
-    sl(g=>{px(g,3,4,6,4,'#c2411c')}),
-    sl(g=>{px(g,3,5,6,2,'#ff5a1a');px(g,8,5,2,2,'#ff7a1a')}),sl(g=>{px(g,2,5,6,2,'#ff7a1a')}),
-    sl(g=>{px(g,2,5,4,2,'#ffb020')}),sl(g=>{px(g,1,5,3,2,'#ffd23a')}),sl(g=>{px(g,1,5,1,2,'#fff3b0')})];
-  return[...body, // sand wanderer
-    sl(g=>{px(g,3,3,6,6,S);px(g,6,3,3,6,'#b8925a');px(g,8,4,1,4,'#8a6a3a')}), // face scarf
-    sl(g=>{px(g,3,3,6,6,S);px(g,7,4,1,1,E);px(g,7,7,1,1,E)}),
-    sl(g=>{g.fillStyle='#c9a060';g.beginPath();g.arc(6,6,5.8,0,7);g.fill();px(g,9,3,1,6,'#a8803e')}), // wide brim
-    sl(g=>{px(g,3,3,6,6,'#d8b070');px(g,3,5,6,1,A)}),sl(g=>{px(g,4,4,4,4,'#e0c080')})]}
+function driver(ci,k){const [m,d,l]=COLORS[ci],A=DRIVERS[k].acc,S=DRIVERS[k].skin,E="#1a1a22",WH="#ffffff";const sl=f=>mk(12,12,f);
+  // models face +x; eyes sit on the front column (x=8), y=4/7
+  const hands=g=>{px(g,7,2,3,2,S);px(g,7,8,3,2,S)};
+  if(k==='shield')return[ // 도선생: broad-shouldered rugby player, striped jersey, scrum cap with ear pads
+    sl(g=>{px(g,3,3,5,6,'#2a2a33');hands(g)}),
+    sl(g=>{px(g,3,2,5,8,d);px(g,3,2,5,1,'#f4ecd8');px(g,3,9,5,1,'#f4ecd8')}),
+    sl(g=>{px(g,2,1,6,10,m);px(g,2,1,6,1,d);px(g,2,10,6,1,d);px(g,3,5,4,2,'#f4ecd8');px(g,1,0,3,2,'#8a5a2b');px(g,2,0,1,2,'#f4ecd8')}), // shoulders + ball under arm
+    sl(g=>{px(g,2,2,6,8,m);px(g,4,4,4,4,S)}),
+    sl(g=>{px(g,3,3,6,6,S);px(g,8,4,1,1,E);px(g,8,7,1,1,E);px(g,4,2,3,1,A);px(g,4,9,3,1,A)}),
+    sl(g=>{px(g,3,3,6,6,S);px(g,8,4,1,1,'#5a3a1e');px(g,8,7,1,1,'#5a3a1e');px(g,4,2,3,1,A);px(g,4,9,3,1,A)}),
+    sl(g=>{px(g,3,3,6,6,A);px(g,3,5,6,2,'#2f7fd6')}),
+    sl(g=>{px(g,4,4,4,4,A);px(g,4,5,4,2,'#2f7fd6')})];
+  if(k==='heart')return[ // SNG: tall and sturdy, big bold eyes, heart on the chest
+    sl(g=>{px(g,3,3,5,6,'#30343e');hands(g)}),
+    sl(g=>{px(g,3,3,5,6,'#30343e')}),
+    sl(g=>{px(g,3,2,5,8,d)}),
+    sl(g=>{px(g,3,2,5,8,m);px(g,7,4,1,1,A);px(g,7,6,1,1,A);px(g,7,5,1,1,'#ff8fb0')}),
+    sl(g=>{px(g,3,2,5,8,m);px(g,7,4,1,3,A)}),
+    sl(g=>{px(g,4,4,4,4,S)}),
+    sl(g=>{px(g,3,3,6,6,S);px(g,8,5,1,2,'#d89a78')}),
+    sl(g=>{px(g,3,3,6,6,S);px(g,8,3,1,2,WH);px(g,8,7,1,2,WH);px(g,8,4,1,1,E);px(g,8,7,1,1,E)}),
+    sl(g=>{px(g,3,3,6,6,S);px(g,8,3,1,2,E);px(g,8,7,1,2,E)}), // thick brows
+    sl(g=>{px(g,3,3,6,6,'#1c1a20');px(g,7,3,2,6,'#2a2630')})];
+  if(k==='power')return[ // ISSAC: small, blond hair, green eyes, brown beard
+    sl(g=>{px(g,4,3,4,6,d);px(g,7,3,2,2,S);px(g,7,7,2,2,S)}),
+    sl(g=>{px(g,4,3,4,6,'#2a2a33');px(g,5,5,2,2,A)}),
+    sl(g=>{px(g,4,3,5,6,S);px(g,7,3,2,6,'#7a4a24');px(g,8,4,1,4,'#5a3418')}),
+    sl(g=>{px(g,4,3,5,6,S);px(g,8,4,1,1,'#2fd06a');px(g,8,7,1,1,'#2fd06a');px(g,8,3,1,1,'#7a4a24');px(g,8,8,1,1,'#7a4a24')}),
+    sl(g=>{px(g,3,3,6,6,'#f2d24a');px(g,8,4,1,4,'#ffe98a')}),
+    sl(g=>{px(g,3,3,5,6,'#f2d24a');px(g,6,2,2,1,'#e0b830');px(g,4,8,2,2,'#e0b830')}),
+    sl(g=>{px(g,4,4,3,1,'#ffe98a');px(g,4,6,2,1,'#f2d24a')})];
+  return[ // 쫑: mad scientist, lab coat, round glasses, wild white hair
+    sl(g=>{px(g,3,3,5,6,'#eef2f5');hands(g)}),
+    sl(g=>{px(g,3,2,5,8,'#eef2f5');px(g,7,5,1,2,A)}),
+    sl(g=>{px(g,3,2,5,8,'#dde3e8');px(g,7,4,1,4,'#3a4a66');px(g,7,5,1,2,A)}),
+    sl(g=>{px(g,4,4,4,4,S)}),
+    sl(g=>{px(g,3,3,6,6,S);px(g,8,5,1,2,'#c98a6a')}),
+    sl(g=>{px(g,3,3,6,6,S);px(g,8,3,1,3,E);px(g,8,6,1,3,E);px(g,8,4,1,1,'#bfe8ff');px(g,8,7,1,1,'#bfe8ff')}), // glasses
+    sl(g=>{px(g,2,2,7,8,'#e8e8f0');px(g,8,3,1,6,S);px(g,1,4,1,1,'#cfd0dc');px(g,5,1,1,1,'#cfd0dc');px(g,4,10,1,1,'#cfd0dc')}),
+    sl(g=>{px(g,2,2,6,8,'#f4f4fa');px(g,1,1,1,1,'#e8e8f0');px(g,7,10,1,1,'#e8e8f0');px(g,3,0,1,1,'#e8e8f0')}),
+    sl(g=>{px(g,3,2,2,2,'#f4f4fa');px(g,6,7,2,2,'#f4f4fa');px(g,3,7,1,1,'#e8e8f0')})]}
 // characters: one passive ability each, triggers by itself (one-handed)
 const DRIVERS={
-  shield:{label:"방패 도선생",role:"철벽 기사",desc:"10초마다 보호막, 깨지면 잠깐 무적",info:"투구를 쓴 기사예요. 10초마다 파란 보호막이 생겨 공격을 한 번 막고, 보호막이 깨지면 0.8초 동안 무적이 돼요. 앞에서 버티는 역할이에요.",st:[5,2,2,1,2],acc:"#7fd8ff",skin:"#f0c39a"},
-  heart:{label:"하트 SNG",role:"토끼 치유사",desc:"15초마다 하트 1 회복",info:"토끼 귀 후드를 쓴 치유사예요. 하트가 줄어 있으면 맞든 안 맞든 15초마다 1개씩 차올라요. 오래 버티는 싸움에 강해요.",st:[3,5,1,1,2],acc:"#ff5c8a",skin:"#f6d2b0"},
-  power:{label:"불꽃 ISSAC",role:"불꽃 폭주족",desc:"5초마다 2배 공격, 격파하면 탄창 가득",info:"불꽃 머리에 고글을 쓴 폭주족이에요. 5초마다 다음 한 발이 2배 피해 불꽃탄이 되고, 적을 격파하면 탄창이 바로 가득 차요. 연속 격파를 노리세요.",st:[1,1,5,2,3],acc:"#ff7a1a",skin:"#d9a57a"},
-  sand:{label:"얍삽이 쫑",role:"사막 방랑자",desc:"5초마다 모래로 느리게, 이동 +10%",info:"챙 넓은 모자에 스카프를 두른 방랑자예요. 5초마다 가까운 적에게 모래를 뿌려 느리게 만들고, 본인은 10% 더 빨라요. 쫓고 도망치는 데 강해요.",st:[2,1,2,5,5],acc:"#e0c070",skin:"#eebd92"}};
+  shield:{label:"어깨 도선생",role:"어깨 넓은 럭비 선수",desc:"10초마다 보호막, 깨지면 잠깐 무적",info:"어깨가 떡 벌어진 럭비 선수예요. 10초마다 파란 보호막이 생겨 공격을 한 번 막고, 보호막이 깨지면 0.8초 동안 무적이 돼요. 앞에서 버티는 역할이에요.",st:[5,2,2,1,2],acc:"#7fd8ff",skin:"#f0c39a"},
+  heart:{label:"체력왕 SNG",role:"부리부리 장사",desc:"15초마다 하트 1 회복",info:"키 크고 건장한, 눈이 부리부리한 장사예요. 하트가 줄어 있으면 맞든 안 맞든 15초마다 1개씩 차올라요. 오래 버티는 싸움에 강해요.",st:[3,5,1,1,2],acc:"#ff5c8a",skin:"#f6d2b0"},
+  power:{label:"열정 ISSAC",role:"작은 열정 사나이",desc:"5초마다 2배 공격, 격파하면 탄창 가득",info:"초록 눈, 노란 머리에 갈색 수염을 기른 작은 사나이예요. 5초마다 다음 한 발이 2배 피해 불꽃탄이 되고, 적을 격파하면 탄창이 바로 가득 차요. 연속 격파를 노리세요.",st:[1,1,5,2,3],acc:"#ff7a1a",skin:"#d9a57a"},
+  sand:{label:"얍삽이 쫑",role:"안경 쓴 매드 사이언티스트",desc:"5초마다 모래로 느리게, 이동 +10%",info:"안경 쓴 매드 사이언티스트예요. 직접 만든 모래 폭탄을 던져요. 5초마다 가까운 적에게 모래를 뿌려 느리게 만들고, 본인은 10% 더 빨라요. 쫓고 도망치는 데 강해요.",st:[2,1,2,5,5],acc:"#e0c070",skin:"#eebd92"}};
 const DKEYS=Object.keys(DRIVERS);
 const DRV={};for(const k of DKEYS)DRV[k]=COLORS.map((_,i)=>driver(i,k));
 const D=c=>DRIVERS[c.dv]?c.dv:"shield";
@@ -791,7 +807,7 @@ function stepSkills(dt){for(const c of tanks()){c.dash=Math.max(0,(c.dash||0)-dt
   if(ram)for(const v of[me,...bots]){if(!v||v===c||v.dead>0||v.bur>0||ally(v,c))continue;if(Math.hypot(v.x-c.x,v.y-c.y)<14){c.ramT=1;if(c.rev)c.rev=.3;puff(v.x,v.y,'#fff');damage(v,c.id,1);gain(c.id,.2);const ka=Math.atan2(v.y-c.y,v.x-c.x);for(let i=0;i<6;i++){const bx=v.x+Math.cos(ka)*2,by=v.y+Math.sin(ka)*2;if(hitWall(bx,by,TR))break;v.x=bx;v.y=by}if(v===me||c===me){shake=4;sfx(130,.15)}break}}
   if(c.dash>0&&c.dead<=0){if(Math.random()<.6)fx.push({x:c.x,y:c.y,vx:-Math.cos(c.a)*40,vy:-Math.sin(c.a)*40,life:.25,col:'#fff'});
     for(const v of[me,...bots]){if(!v||v===c||v.dead>0||v.bur>0||ally(v,c)||c.rm&&c.rm.has(v.id))continue;if(Math.hypot(v.x-c.x,v.y-c.y)<15){c.rm&&c.rm.add(v.id);puff(v.x,v.y,'#fff');damage(v,c.id,2);gain(c.id,.3);if(v===me)sfx(120,.15)}}}}}
-function damage(c,by,dmg){if(c.inv>0||c.dead>0||c.bur>0)return;if(c.god>0){puff(c.x,c.y,'#b98cff');return}c.calm=0;if(c.shield){c.shield=0;c.god=Math.max(c.god||0,.8);puff(c.x,c.y,'#7fd8ff');puff(c.x,c.y,'#ffffff');if(c===me)sfx(900,.1);return}c.hp-=dmg||1;c.wob=.5;if(c.u==='van')c.sp=Math.min(1,(c.sp||0)+.15*(dmg||1));if(c===me){shake=5;sfx(140,.12)}
+function damage(c,by,dmg){if(c.inv>0||c.dead>0||c.bur>0)return;if(c.god>0){puff(c.x,c.y,'#b98cff');return}c.calm=0;if(c.shield){c.shield=0;c.god=Math.max(c.god||0,.8);puff(c.x,c.y,'#7fd8ff');puff(c.x,c.y,'#ffffff');if(c===me)sfx(900,.1);return}c.hp-=dmg||1;c.wob=.5;if(c.u==='van')c.sp=Math.min(1,(c.sp||0)+.15*(dmg||1));if(c===me){shake=Math.max(shake,Math.min(9,3+2*(dmg||1)));sfx(140,.12)}
   if(c.hp<=0){c.dead=2.2;if(CTF)dropFlagOf(c);boom(c.x,c.y,c.ci,D(c));if(c===me){banner={t:2,s:"격파당했어요!"};ch&&ch.send({type:'broadcast',event:'die',payload:{id:myId,by}})}
     if(by===myId&&c!==me)gotKill();else{const o=bots.find(x=>x.id===by);if(o){o.s++;if(o.dv==='power')o.ammo=U(o).ammo}}}}
 function gotKill(){me.s++;if(me.dv==='power'){me.ammo=U(me).ammo;me.cool=0}banner={t:1.2,s:"격파! +1"};sfx(560,.15)}
@@ -854,9 +870,9 @@ let ac=null;function sfx(f,len){try{ac=ac||new AudioContext();const o=ac.createO
 
 /* ---------- render ---------- */
 // quarter view: world rotated 45° and squashed, sprite slices stacked upward
-function P(x,y){const dx=x-cam.x,dy=y-cam.y;return[W/2+dx*QC-dy*QS+shx,H/2+(dx*QS+dy*QC)*SQ]}
+function P(x,y){const dx=x-cam.x,dy=y-cam.y;return[W/2+dx*QC-dy*QS+shx,H/2+(dx*QS+dy*QC)*SQ+shy]}
 function toWorld(sx,sy){const ry=sy/SQ;return[sx*QC+ry*QS,-sx*QS+ry*QC]}
-let shx=0;
+let shx=0,shy=0;
 // 32-direction pixel sprites: every stacked model is baked once per direction (and lift) into a flat sprite, then just blitted
 const DIRS=32,BAKED=new WeakMap();
 function bake(L,d,lift,ol){let mw=0,mh=0;for(const c of L){mw=Math.max(mw,c.width);mh=Math.max(mh,c.height)}const dg=Math.ceil(Math.hypot(mw,mh)*Z)+4,w=dg,h=Math.ceil(dg*SQ)+Math.ceil((L.length+(lift||0))*Z)+4,ax=w>>1,ay=h-Math.ceil(dg*SQ/2)-2,a=d*2*Math.PI/DIRS;
@@ -868,7 +884,7 @@ function stack(L,x,y,a,alpha,lift){const p=P(x,y),s=baked(L,a,lift,false);b.glob
 const BLK=new WeakMap();function blk(c){let o=BLK.get(c);if(!o){o=mk(c.width,c.height,g=>{g.drawImage(c,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#14100a';g.fillRect(0,0,c.width,c.height)});BLK.set(c,o)}return o}
 function stackO(L,x,y,a,alpha,lift){const p=P(x,y),s=baked(L,a,lift,true);b.globalAlpha=alpha;b.save();b.setTransform(1,0,0,1,0,0);b.drawImage(s.c,Math.round(p[0]*Z)-s.ax,Math.round(p[1]*Z)-s.ay);b.restore();b.globalAlpha=1}
 function oval(x,y,rx,col,stroke){const g=!stroke&&col.startsWith('rgba(0,0,0')?BASE:b;g.beginPath();g.ellipse(x,y,rx,rx*SQ,0,0,7);if(stroke){g.strokeStyle=col;g.lineWidth=1;g.stroke()}else{g.fillStyle=col;g.fill()}}
-function render(dt){b.setTransform(Z,0,0,Z,0,0);tm+=dt;shx=shake>0?(Math.random()-.5)*shake:0;shake=Math.max(0,shake-dt*20);
+function render(dt){b.setTransform(Z,0,0,Z,0,0);tm+=dt;shx=shake>0?(Math.random()-.5)*shake:0;shy=shake>0?(Math.random()-.5)*shake*.6:0;shake=Math.max(0,shake-dt*20);
   b.imageSmoothingEnabled=false;b.fillStyle="#3a86d6";b.fillRect(0,0,W,H);
   {const p=P(WW/2,WH/2);b.save();b.restore();for(let k=4;k>=1;k--){b.save();b.translate(Math.round(p[0]),Math.round(p[1])+k);b.scale(1,SQ);b.rotate(QR);b.drawImage(EDGE,-WW/2,-WH/2);b.restore()}
    b.save();b.translate(Math.round(p[0]),Math.round(p[1]));b.scale(1,SQ);b.rotate(QR);b.drawImage(FLOOR,-WW/2,-WH/2,WW,WH);b.restore()}
