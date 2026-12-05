@@ -1195,5 +1195,5 @@ window.__rb={sandScreen:()=>sandScreen(),blast:(...a)=>blast(...a),get map(){ret
 fit();requestAnimationFrame(frame);
 }
 </script>
-<button id="d8t" style="position:fixed;z-index:99;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);font:700 14px var(--pxf,monospace);padding:8px 14px;border-radius:8px;border:3px solid #0b0a07;background:#3aa8e8;color:#0b1020">캐릭터: 8방향 2D</button><script>document.getElementById('d8t').onclick=e=>{e.stopPropagation();const on=window.d8toggle();e.target.textContent=on?'캐릭터: 8방향 2D':'캐릭터: 지금 (32방향)'}</script></body>
+<style>#d8t{display:none}body.playing #d8t{display:block}</style><button id="d8t" style="position:fixed;z-index:99;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);font:700 14px var(--pxf,monospace);padding:8px 14px;border-radius:8px;border:3px solid #0b0a07;background:#3aa8e8;color:#0b1020">캐릭터: 8방향 2D</button><script>document.getElementById('d8t').onclick=e=>{e.stopPropagation();const on=window.d8toggle();e.target.textContent=on?'캐릭터: 8방향 2D':'캐릭터: 지금 (32방향)'}</script></body>
 </html>
