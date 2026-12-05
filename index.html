@@ -1364,5 +1364,17 @@ window.__rb={get buf(){return buf},sandScreen:()=>sandScreen(),blast:(...a)=>bla
 fit();requestAnimationFrame(frame);
 }
 </script>
-<script>{const v=document.getElementById('demoV');if(v){if(/[?&]m=ctf/.test(location.search)){v.poster='media/ctf_poster.png';v.src='media/ctf.mp4'}v.hidden=false;document.getElementById('pv0').style.display='none';v.play&&v.play().catch(()=>{})}}</script><script>if(new URLSearchParams(location.search).get('lit')!=='0'){const v=document.createElement('div');v.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 55%,rgba(14,10,48,.38) 100%)';document.getElementById('cv').after(v)}</script></body>
+<script>{const v=document.getElementById('demoV');if(v){if(/[?&]m=ctf/.test(location.search)){v.poster='media/ctf_poster.png';v.src='media/ctf.mp4'}v.hidden=false;document.getElementById('pv0').style.display='none';v.play&&v.play().catch(()=>{})}}</script><script>if(new URLSearchParams(location.search).get('lit')!=='0'){const v=document.createElement('div');v.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 55%,rgba(14,10,48,.38) 100%)';document.getElementById('cv').after(v)}</script><script>
+// KakaoTalk in-app browser: hand the same URL (room code + mode kept) to the default browser once, and keep a small banner as fallback; play is never blocked
+(()=>{if(!/KAKAOTALK/i.test(navigator.userAgent))return;const url=location.href,go=()=>{location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(url)};
+  let tried=false;try{tried=sessionStorage.getItem('rb.kx')==='1';sessionStorage.setItem('rb.kx','1')}catch(e){}if(!tried)setTimeout(go,300);
+  const T=(k,e)=>typeof LANG!=='undefined'&&LANG==='en'?e:k;
+  const bar=document.createElement('div');bar.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:50;background:#16304a;color:#f4ecd8;border:2px solid #3aa8e8;border-radius:6px;padding:8px 10px;font:12px Galmuri11,sans-serif;box-shadow:0 3px 0 #0b1a2a;display:flex;flex-wrap:wrap;gap:6px;align-items:center';
+  bar.innerHTML='<span style="flex:1 1 100%">'+T('카톡 안에서는 끊길 수 있어요. 기본 브라우저로 열면 더 좋아요!','KakaoTalk browser can lag. Open in your default browser for the best play!')+'<br><small style="opacity:.75">'+T('안 열리면 오른쪽 위 메뉴 → 다른 브라우저로 열기','If nothing happens: top-right menu → Open in another browser')+'</small></span>';
+  const btn=(t,f,main)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.style.cssText='font:inherit;padding:6px 10px;border-radius:4px;border:0;cursor:pointer;'+(main?'background:#3aa8e8;color:#0b1a2a;font-weight:700':'background:#24405e;color:#f4ecd8');b.onclick=f;bar.appendChild(b);return b};
+  btn(T('기본 브라우저로 열기','Open in browser'),go,1);
+  const cp=btn(T('링크 복사','Copy link'),async()=>{try{await navigator.clipboard.writeText(url);cp.textContent=T('복사됨!','Copied!')}catch(e){prompt(T('직접 복사해 주세요','Please copy it manually'),url)}});
+  btn('✕',()=>bar.remove());
+  const add=()=>document.body.appendChild(bar);document.body?add():document.addEventListener('DOMContentLoaded',add)})();
+</script></body>
 </html>
