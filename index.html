@@ -516,15 +516,17 @@ function mtube(ci){const [m,d,l]=COLORS[ci];const L=[mk(18,12,g=>{g.fillStyle='#
 function driver(ci,k){const [m,d,l]=COLORS[ci],A=DRIVERS[k].acc,S=DRIVERS[k].skin,E="#1a1a22",WH="#ffffff";const sl=f=>mk(12,12,f);
   // models face +x; eyes sit on the front column (x=8), y=4/7
   const hands=g=>{px(g,7,2,3,2,S);px(g,7,8,3,2,S)};
-  if(k==='shield')return[ // 도선생: broad-shouldered rugby player, striped jersey, scrum cap with ear pads
-    sl(g=>{px(g,3,3,5,6,'#2a2a33');hands(g)}),
-    sl(g=>{px(g,3,2,5,8,d);px(g,3,2,5,1,'#f4ecd8');px(g,3,9,5,1,'#f4ecd8')}),
-    sl(g=>{px(g,2,1,6,10,m);px(g,2,1,6,1,d);px(g,2,10,6,1,d);px(g,3,5,4,2,'#f4ecd8');px(g,1,0,3,2,'#8a5a2b');px(g,2,0,1,2,'#f4ecd8')}), // shoulders + ball under arm
-    sl(g=>{px(g,2,2,6,8,m);px(g,4,4,4,4,S)}),
-    sl(g=>{px(g,3,3,6,6,S);px(g,8,4,1,1,E);px(g,8,7,1,1,E);px(g,4,2,3,1,A);px(g,4,9,3,1,A)}),
-    sl(g=>{px(g,3,3,6,6,S);px(g,8,4,1,1,'#5a3a1e');px(g,8,7,1,1,'#5a3a1e');px(g,4,2,3,1,A);px(g,4,9,3,1,A)}),
-    sl(g=>{px(g,3,3,6,6,A);px(g,3,5,6,2,'#2f7fd6')}),
-    sl(g=>{px(g,4,4,4,4,A);px(g,4,5,4,2,'#2f7fd6')})];
+  if(k==='shield'){const q=f=>mk(16,16,g=>{g.translate(2,2);f(g)});return[ // 도선생: rugby player with huge, comically oversized shoulders
+    q(g=>{px(g,3,3,5,6,'#2a2a33');hands(g)}),
+    q(g=>{px(g,3,2,5,8,d);px(g,3,2,5,1,'#f4ecd8');px(g,3,9,5,1,'#f4ecd8')}),
+    q(g=>{px(g,2,0,6,12,d);px(g,3,-1,4,14,d);px(g,3,4,4,1,'#f4ecd8');px(g,3,7,4,1,'#f4ecd8')}),
+    q(g=>{px(g,1,-2,7,16,m);px(g,2,-2,5,1,l);px(g,2,13,5,1,d);px(g,3,4,4,4,'#f4ecd8');px(g,4,5,2,2,A)}), // shoulder pads start
+    q(g=>{px(g,1,-2,7,16,m);px(g,2,-1,5,3,l);px(g,2,11,5,3,l);px(g,3,4,4,4,'#f4ecd8')}),
+    q(g=>{px(g,2,-1,5,4,l);px(g,2,9,5,4,l);px(g,3,3,4,6,m);px(g,4,4,4,4,S)}), // pad tops + thick neck
+    q(g=>{px(g,3,3,6,6,S);px(g,8,4,1,1,E);px(g,8,7,1,1,E);px(g,4,2,3,1,A);px(g,4,9,3,1,A)}),
+    q(g=>{px(g,3,3,6,6,S);px(g,8,4,1,1,'#5a3a1e');px(g,8,7,1,1,'#5a3a1e');px(g,4,2,3,1,A);px(g,4,9,3,1,A)}),
+    q(g=>{px(g,3,3,6,6,A);px(g,3,5,6,2,'#2f7fd6')}),
+    q(g=>{px(g,4,4,4,4,A);px(g,4,5,4,2,'#2f7fd6')})]}
   if(k==='heart')return[ // SNG: tall and sturdy, big bold eyes, heart on the chest
     sl(g=>{px(g,3,3,5,6,'#30343e');hands(g)}),
     sl(g=>{px(g,3,3,5,6,'#30343e')}),
