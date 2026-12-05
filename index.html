@@ -735,7 +735,7 @@ $('joinForm').addEventListener('submit',e=>{e.preventDefault();if(!$('pg0').hidd
 const h=(location.hash||'').slice(1).toUpperCase();
 if(h.startsWith('HOST-')&&validCode(h.slice(5))){const code=h.slice(5);let cfg=null;try{cfg=JSON.parse(store.get('dt.host.'+code))}catch(e){}if(cfg)startHost(code,cfg);else{location.hash=code;openJoin(code)}}
 else if(validCode(h))openJoin(h);else show('land');
-window.__rb={get me(){return me},get bots(){return bots},get bullets(){return bullets}};
+window.__rb={get map(){return MAP},get me(){return me},get bots(){return bots},get bullets(){return bullets}};
 fit();requestAnimationFrame(frame);
 }
 </script>
