@@ -351,7 +351,7 @@ const COLORS=[["#d9442e","#8f2618","#ff9a85"],["#3a78d8","#1f4590","#9cc2ff"],["
 // city map on a diagonal band: in quarter view it reads as a tall portrait city
 // ' ' water  . road  , sidewalk  g grass  B building(1x1)  D building(2x2 anchor)  d (part of D)  T tree
 // freeform map: S=x+y runs top->bottom on screen, D=x-y runs left->right
-const RAMPS={},PLATEPICK=[],BASES=[];
+const RAMPS={},PLATEPICK=[],BASES=[],BARR={};
 const MAP=CTF?genCTF():(()=>{const N=68,m=Array.from({length:N},()=>Array(N).fill(' '));
   const inside=(x,y)=>Math.abs(x-y)<=26&&x+y>=28&&x+y<=108;
   const H=(a,b)=>{let h=Math.imul(a|0,73856093)^Math.imul(b|0,19349663);h=Math.imul(h^(h>>>13),1274126177);h^=h>>>16;return(h>>>0)/4294967296};
@@ -402,10 +402,13 @@ function genCTF(){const N=78,m=Array.from({length:N},()=>Array(N).fill(' '));
     if(D<-9){const fp=Math.abs(D+16+2*Math.sin(S*.15))<=1;if(fp)return ':';const n=vn(S,D,3,4);return n>.58&&H(S,D)<.8?'T':n>.4?'h':'g'}
     if(D>9){if(S>=40)return 'u';const n=vn(S,D,4,5);return n>.68?'T':n>.6?'h':'g'}
     if(Math.abs(D)>=8){return (S%14<9)&&H(S,D)<.85?(S<36?'T':'w'):'g'} // lane dividers with gaps
-    if(path)return ':';const n=vn(S,D,3,6);if(S>MID-6&&Math.abs(D)<=3)return H(S,D)<.35?'w':'g';return n>.72?'h':H(S,D)<.015?'T':'g'};
+    if(S>=MID-8&&Math.abs(D)<=5)return S>=MID-3&&Math.abs(D)<=2?'U':'u';if(path)return ':';const n=vn(S,D,3,6);return n>.72?'h':H(S,D)<.015?'T':'g'};
   for(let S=0;S<=144;S++)for(let D=-24;D<=24;D++){if((S+D)&1||!inside(S,D))continue;const[x,y]=XY(S,D);if(x<0||y<0||x>=N||y>=N)continue;const S2=S<=MID?S:144-S;m[y][x]=cell(S2,D)}
   // fill parity holes (tiles with odd S+D) from their upper neighbour so the band is solid
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){const S=x+y,D=x-y;if(m[y][x]!==' '||!inside(S,D))continue;const a=m[y][x-1],b=m[y-1]&&m[y-1][x];m[y][x]=(a&&a!==' '?a:b&&b!==' '?b:'g')}
+  // centre hill: tier-2 core, an upper ramp facing each base, barricades on the long sides (shots from the lanes are blocked, defenders on top shoot out)
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const S=x+y,D=x-y;if(m[y][x]!=='U')continue;if(Math.abs(D)===2&&(Math.abs(S-MID)===1||Math.abs(S-MID)===2)){m[y][x]='Y';BARR[y*N+x]=D>0?[1,-1]:[-1,1]}}
+  {const a=XY(MID-4,0),b2=XY(MID+4,0);m[a[1]][a[0]]='%';RAMPS[a[1]*N+a[0]]=[1,0];m[b2[1]][b2[0]]='%';RAMPS[b2[1]*N+b2[0]]=[-1,0]}
   // city blocks on the plateau: single buildings on a loose grid, never next to the plateau rim
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(m[y][x]!=='u')continue;const S=x+y,D=x-y;const rim=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]].some(([a,b])=>m[y+b]&&m[y+b][x+a]!=='u');if(rim)continue;if(x%3===0&&y%3!==2&&H(x,y)<.75)m[y][x]='K'}
   for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(m[y][x]==='u')for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]])if(m[y+b]&&m[y+b][x+a]==='T')m[y+b][x+a]='g';
@@ -427,7 +430,7 @@ function genCTF(){const N=78,m=Array.from({length:N},()=>Array(N).fill(' '));
   window.__ramps=[n0,n]})();
 // second tier: the core of the biggest plateau rises one more level ('U'), reached by two upper ramps ('%');
 // its rim gets one-way barricades ('Y'): shots from the high side pass through, shots from below are blocked
-const BARR={};function addTier2(m,cores){const N=MW,isU=(x,y)=>m[y]&&m[y][x]==='u',core=(x,y)=>{for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)if(!isU(x+i,y+j))return false;return true};
+function addTier2(m,cores){const N=MW,isU=(x,y)=>m[y]&&m[y][x]==='u',core=(x,y)=>{for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)if(!isU(x+i,y+j))return false;return true};
   for(const [cx,cy,lim] of cores){let st=null,bd=1e9;for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++)if(core(x,y)){const d=Math.hypot(x-cx,y-cy);if(d<bd){bd=d;st=[x,y]}}if(!st||bd>12)continue;
     const reg=[st],seen=new Set([st[1]*N+st[0]]);for(let i=0;i<reg.length&&reg.length<lim;i++){const[x,y]=reg[i];for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,k=ny*N+nx;if(seen.has(k)||!core(nx,ny))continue;seen.add(k);reg.push([nx,ny]);if(reg.length>=lim)break}}
     if(reg.length<5)continue;for(const[x,y]of reg)m[y][x]='U';
@@ -707,7 +710,7 @@ const HSPR={};function hillSpr(full,m,t2){const k=(full?16:0)+m+(t2?64:0);if(HSP
   const inC=(u,v,i)=>{const sx=i&1?1:-1,sy=i&2?1:-1,du=sx<0?u+.5:T-u-.5,dv=sy<0?v+.5:T-v-.5;return du+dv<8};
   const keep=(u,v)=>{let c=false;for(let i=0;i<4;i++)if(m&1<<i&&inC(u,v,i))c=true;return full?!c:c};
   return HSPR[k]=HILL.map((L,li)=>mk(T,T,g=>{g.drawImage(L,0,0);const d=g.getImageData(0,0,T,T);for(let v=0;v<T;v++)for(let u=0;u<T;u++)if(!keep(u,v))d.data[(v*T+u)*4+3]=0;
-    if(li===HILL.length-1)for(let v=0;v<T;v++)for(let u=0;u<T;u++){if(!keep(u,v))continue;const e=[[u,v-1],[u-1,v]].some(([a,b2])=>a>=0&&b2>=0&&!keep(a,b2));const o=(v*T+u)*4;if(e){d.data[o]=0x8a;d.data[o+1]=0xd4;d.data[o+2]=0x6f}else if(LIT){const f=t2?1.18:1.1,a=t2?18:10;d.data[o]=Math.min(255,d.data[o]*f+a);d.data[o+1]=Math.min(255,d.data[o+1]*(f-.02)+a*.8);d.data[o+2]=Math.min(255,d.data[o+2]*1.02+2)}}
+    if(li===HILL.length-1)for(let v=0;v<T;v++)for(let u=0;u<T;u++){if(!keep(u,v))continue;const e=[[u,v-1],[u-1,v]].some(([a,b2])=>a>=0&&b2>=0&&!keep(a,b2));const o=(v*T+u)*4;if(e){d.data[o]=0x8a;d.data[o+1]=0xd4;d.data[o+2]=0x6f}else if(LIT){if(t2&&CTF){d.data[o]=d.data[o]*.6+214*.4;d.data[o+1]=d.data[o+1]*.6+188*.4;d.data[o+2]=d.data[o+2]*.6+140*.4}const f=t2?(CTF?1.05:1.18):1.1,a=t2?(CTF?4:18):(CTF?2:10);d.data[o]=Math.min(255,d.data[o]*f+a);d.data[o+1]=Math.min(255,d.data[o+1]*(f-.02)+a*.8);d.data[o+2]=Math.min(255,d.data[o+2]*1.02+2)}}
     if(t2&&li<HILL.length-2)for(let i=0;i<T*T;i++){const o=i*4;if(d.data[o+3]){d.data[o]=d.data[o]*.8+30;d.data[o+1]=d.data[o+1]*.8+26;d.data[o+2]=d.data[o+2]*.8+22}}
     g.putImageData(d,0,0)}))}
 // one-way barricade, +x faces downhill: solid steel plate with hazard top on the outer edge, open mesh frame on the inner side
