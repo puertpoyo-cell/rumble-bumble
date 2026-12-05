@@ -282,7 +282,9 @@ const shotWall=(tx,ty)=>tx<0||ty<0||tx>=MW||ty>=MH||SHOTWALLS.includes(MAP[ty][t
 for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(MAP[y][x]==='+')PICKS.push({x:x*T+8,y:y*T+8,k:PICKS.length%4,t:0});
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d'),box=$('box');
-const buf=document.createElement('canvas');buf.width=W;buf.height=H;const b=buf.getContext('2d');
+const buf=document.createElement('canvas');buf.width=W;buf.height=H;let b=buf.getContext('2d');const BASE=b;
+// object layer: everything standing on the map is drawn here, then stamped with a 1px black outline
+const OL=document.createElement('canvas'),olx=OL.getContext('2d'),SIL=document.createElement('canvas'),silx=SIL.getContext('2d');
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const myId=Math.random().toString(36).slice(2,10);
 
@@ -539,7 +541,7 @@ function P(x,y){const dx=x-cam.x,dy=y-cam.y;return[W/2+dx*QC-dy*QS+shx,H/2+(dx*Q
 function toWorld(sx,sy){const ry=sy/SQ;return[sx*QC+ry*QS,-sx*QS+ry*QC]}
 let shx=0;
 function stack(L,x,y,a,alpha,lift){const p=P(x,y),px=Math.round(p[0]),py=Math.round(p[1]);b.globalAlpha=alpha;for(let i=0;i<L.length;i++){b.save();b.translate(px,py-(i+(lift||0))*LZ);b.scale(1,SQ);b.rotate(a+QR);b.drawImage(L[i],-L[i].width/2,-L[i].height/2);b.restore()}b.globalAlpha=1}
-function oval(x,y,rx,col,stroke){b.beginPath();b.ellipse(x,y,rx,rx*SQ,0,0,7);if(stroke){b.strokeStyle=col;b.lineWidth=1;b.stroke()}else{b.fillStyle=col;b.fill()}}
+function oval(x,y,rx,col,stroke){const g=!stroke&&col.startsWith('rgba(0,0,0')?BASE:b;g.beginPath();g.ellipse(x,y,rx,rx*SQ,0,0,7);if(stroke){g.strokeStyle=col;g.lineWidth=1;g.stroke()}else{g.fillStyle=col;g.fill()}}
 function render(dt){tm+=dt;shx=shake>0?(Math.random()-.5)*shake:0;shake=Math.max(0,shake-dt*20);
   b.imageSmoothingEnabled=false;b.fillStyle="#3a86d6";b.fillRect(0,0,W,H);
   {const p=P(WW/2,WH/2);b.save();b.restore();for(let k=4;k>=1;k--){b.save();b.translate(Math.round(p[0]),Math.round(p[1])+k);b.scale(1,SQ);b.rotate(QR);b.drawImage(EDGE,-WW/2,-WH/2);b.restore()}
@@ -564,8 +566,13 @@ function render(dt){tm+=dt;shx=shake>0?(Math.random()-.5)*shake:0;shake=Math.max
     if((c.boost||0)>0&&Math.random()<.5)fx.push({x:c.x-Math.cos(c.a)*8,y:c.y-Math.sin(c.a)*8,vx:-Math.cos(c.a)*50,vy:-Math.sin(c.a)*50,life:.2,col:'#ffd23a'});
     if(c.pow){b.fillStyle=Math.floor(tm*10)%2?'#ff7a1a':'#ffd23a';b.fillRect(px-1,py-(U(c).dl+8)*LZ-6,3,3)}
     if(c.slow>0){b.fillStyle='#c8a860';for(let i=0;i<4;i++)b.fillRect(px-8+((i*5+Math.floor(tm*20))%16),py+4,2,1)}}})}
-  for(const u of bullets){const p=P(u.x,u.y);list.push({y:p[1]+.5,f:()=>{const x=Math.round(p[0]),y=Math.round(p[1]);b.fillStyle="rgba(0,0,0,.35)";b.fillRect(x-1,y,3,2);const z=(u.size||3)+1,q=P(u.x-u.vx*.07,u.y-u.vy*.07);b.strokeStyle=u.col||"#fff3b0";b.globalAlpha=.45;b.lineWidth=2;b.beginPath();b.moveTo(Math.round(q[0]),Math.round(q[1])-6);b.lineTo(x,y-6);b.stroke();b.globalAlpha=1;const lob=u.col==='#c9f27a'||u.boom?Math.round(Math.sin(Math.min(1,Math.max(0,u.life))*Math.PI)*3):0,yy=y-6-lob;b.fillStyle="#1a1208";b.fillRect(x-(z>>1)-1,yy-(z>>1)-1,z+2,z+2);if(z>3){b.fillRect(x-(z>>1),yy-(z>>1)-2,z,z+4);b.fillRect(x-(z>>1)-2,yy-(z>>1),z+4,z)}b.fillStyle=u.col||"#fff3b0";b.fillRect(x-(z>>1),yy-(z>>1),z,z);if(z>3){b.fillRect(x-(z>>1)+1,yy-(z>>1)-1,z-2,z+2);b.fillRect(x-(z>>1)-1,yy-(z>>1)+1,z+2,z-2)}b.fillStyle="#fff";b.fillRect(x-(z>>1),yy-(z>>1),Math.max(1,z>>2),Math.max(1,z>>2))}})}
-  list.sort((p,q)=>p.y-q.y);for(const it of list)it.f();
+  const blist=[];for(const u of bullets){const p=P(u.x,u.y);blist.push({y:p[1]+.5,f:()=>{const x=Math.round(p[0]),y=Math.round(p[1]);b.fillStyle="rgba(0,0,0,.35)";b.fillRect(x-1,y,3,2);const z=(u.size||3)+1,q=P(u.x-u.vx*.07,u.y-u.vy*.07);b.strokeStyle=u.col||"#fff3b0";b.globalAlpha=.45;b.lineWidth=2;b.beginPath();b.moveTo(Math.round(q[0]),Math.round(q[1])-6);b.lineTo(x,y-6);b.stroke();b.globalAlpha=1;const lob=u.col==='#c9f27a'||u.boom?Math.round(Math.sin(Math.min(1,Math.max(0,u.life))*Math.PI)*3):0,yy=y-6-lob;b.fillStyle="#1a1208";b.fillRect(x-(z>>1)-1,yy-(z>>1)-1,z+2,z+2);if(z>3){b.fillRect(x-(z>>1),yy-(z>>1)-2,z,z+4);b.fillRect(x-(z>>1)-2,yy-(z>>1),z+4,z)}b.fillStyle=u.col||"#fff3b0";b.fillRect(x-(z>>1),yy-(z>>1),z,z);if(z>3){b.fillRect(x-(z>>1)+1,yy-(z>>1)-1,z-2,z+2);b.fillRect(x-(z>>1)-1,yy-(z>>1)+1,z+2,z-2)}b.fillStyle="#fff";b.fillRect(x-(z>>1),yy-(z>>1),Math.max(1,z>>2),Math.max(1,z>>2))}})}
+  list.sort((p,q)=>p.y-q.y);
+  if(OL.width!==W||OL.height!==H){OL.width=SIL.width=W;OL.height=SIL.height=H}
+  olx.clearRect(0,0,W,H);olx.imageSmoothingEnabled=false;b=olx;for(const it of list)it.f();b=BASE;
+  silx.clearRect(0,0,W,H);silx.globalCompositeOperation='source-over';silx.drawImage(OL,0,0);silx.globalCompositeOperation='source-in';silx.fillStyle='#14100a';silx.fillRect(0,0,W,H);silx.globalCompositeOperation='source-over';
+  for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]])b.drawImage(SIL,dx,dy);b.drawImage(OL,0,0);
+  blist.sort((p,q)=>p.y-q.y);for(const it of blist)it.f();
   for(const q of fx){if(q.ring){q.life-=dt;q.r+=(q.R-q.r)*Math.min(1,dt*14);const p=P(q.x,q.y);b.globalAlpha=Math.max(0,q.life*2);oval(Math.round(p[0]),Math.round(p[1]),q.r,q.col,true);oval(Math.round(p[0]),Math.round(p[1]),q.r*.8,q.col,true);b.globalAlpha=1;continue}q.life-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;const p=P(q.x,q.y);b.fillStyle=q.col;b.fillRect(Math.round(p[0]),Math.round(p[1])-5,2,2)}fx=fx.filter(q=>q.life>0);
   for(const c of tanks())if(c.wob>0)c.wob-=dt;
   for(const f of fly){f.life-=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.vz-=160*dt;f.z=Math.max(0,f.z+f.vz*dt);f.r+=dt*12;stack(DRV[f.dv||'shield'][f.ci],f.x,f.y,f.r,Math.min(1,f.life*2),f.z)}fly=fly.filter(f=>f.life>0);
