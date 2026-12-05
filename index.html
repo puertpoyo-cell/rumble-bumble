@@ -161,7 +161,13 @@ ol.rank .md{width:20px;flex:none;text-align:center}ol.rank li:not(:has(.md:empty
 .sel .pinfo{margin:6px 0 8px}.sel .pinfo b{font-size:18px}.sel .pinfo p{font-size:13px;margin:2px 0 0}
 .sel .units{grid-template-columns:repeat(3,minmax(0,1fr))}.sel .units.drv{grid-template-columns:repeat(2,minmax(0,1fr))}
 .navr{display:grid;grid-template-columns:64px 1fr;gap:8px;margin-top:10px}.navr .ghost,.navr .big{margin:0}
-.opts{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}.opts #soloOpts{display:flex;gap:6px;flex:1}.opts select{padding:8px;font-size:14px}.opts .tog{margin:0;font-size:13px;white-space:nowrap}
+.opts{display:grid;gap:6px;margin-top:6px}.opts #soloOpts,.opts .togs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.chip{display:flex;align-items:center;justify-content:center;gap:6px;min-height:34px;margin:0;padding:2px 8px;border:3px solid var(--ol);border-radius:6px;background:#161d36;box-shadow:inset 0 0 0 2px #2a355c;color:var(--ink);font:700 14px var(--pxf);cursor:pointer;white-space:nowrap;user-select:none;-webkit-user-select:none}
+.chip small{font:400 12px var(--pxf);color:var(--dim)}.chip b{color:var(--acc)}.cyc b::after{content:" ▸";color:var(--dim)}
+.chip.tog input{position:absolute;opacity:0;width:1px;height:1px}.chip.tog i{width:14px;height:14px;border:2px solid var(--dim);background:#0a0e1c;flex:none}
+.chip.tog:has(input:checked){background:#16304a;box-shadow:inset 0 0 0 2px var(--acc)}.chip.tog:has(input:checked) i{background:var(--acc);border-color:var(--acc);box-shadow:inset 0 0 0 2px #0a0e1c}
+.chip.tog:has(input:focus-visible){outline:3px solid #fff;outline-offset:2px}
+.navr{grid-template-columns:96px 1fr;margin-top:8px}#back2{font-size:15px}
 #soloOpts[hidden]{display:none!important}
 /* retro console palette: navy + cream + deep sky blue, coral for fire, mint for skill */
 :root{--bg:#10162a;--panel:#1e2742;--ink:#f4ecd8;--dim:#9aa6c8;--acc:#3aa8e8;--line:#33406b;--ol:#0a0e1c;--coral:#ff5d6c}
@@ -280,9 +286,12 @@ body.playing #mini{height:min(118px,16vh)}
           <div class="top2"><canvas class="pv" id="pv2" width="128" height="80"></canvas><canvas class="radar" id="dRadar" width="400" height="300"></canvas></div>
           <div class="pinfo"><b id="dName"></b><span class="role" id="dRole"></span><p id="dDesc"></p></div>
           <div class="units drv" id="drvs"></div>
-          <div class="opts"><div id="soloOpts" hidden><select id="botN" aria-label="AI 상대 수"><option value="3">AI 3명</option><option value="5" selected>AI 5명</option><option value="7">AI 7명</option></select><select id="botLv" aria-label="난이도"><option value="0">쉬움</option><option value="1" selected>보통</option><option value="2">어려움</option></select></div>
-          <label class="tog"><input type="checkbox" id="autoF"> 자동 발사</label><label class="tog"><input type="checkbox" id="leftyF"> 버튼 왼쪽</label></div>
-          <div class="navr"><button class="ghost" type="button" id="back2">◀</button><button class="big" type="submit">출동!</button></div>
+          <div class="opts">
+            <div id="soloOpts" hidden><button type="button" class="chip cyc" data-sel="botN"><small>상대</small><b></b></button><button type="button" class="chip cyc" data-sel="botLv"><small>난이도</small><b></b></button>
+              <select id="botN" hidden aria-label="AI 상대 수"><option value="3">AI 3명</option><option value="5" selected>AI 5명</option><option value="7">AI 7명</option></select><select id="botLv" hidden aria-label="난이도"><option value="0">쉬움</option><option value="1" selected>보통</option><option value="2">어려움</option></select></div>
+            <div class="togs"><label class="chip tog"><input type="checkbox" id="autoF"><i></i>자동 발사</label><label class="chip tog"><input type="checkbox" id="leftyF"><i></i>버튼 왼쪽</label></div>
+          </div>
+          <div class="navr"><button class="ghost" type="button" id="back2">◀ 이전</button><button class="big" type="submit">출동!</button></div>
         </div>
       </div>
     </form>
@@ -877,6 +886,8 @@ $('nick').value=suggestName();
 function soloStart(){bots=[];makeBots(solo.n);me.s=0;respawn(me);for(const c of bots){c.s=0;respawn(c)}roomState={phase:"play",left:0,len:120,max:8,title:"혼자 하기",round:1};endAt=performance.now()+120000;banner={t:1.5,s:"경기 시작!"};show(null)}
 function respawn(c){c.dead=.001;revive(c,1)}
 function soloEnd(){roomState.phase="end";const rs=rows();$('rTitle').textContent=rs[0]&&rs[0].me?"우승! 🏆":`우승: ${rs[0]?rs[0].n:''}`;fillRank($('rList'),rs);show('result')}
+function cycLbl(){document.querySelectorAll('.cyc').forEach(b=>{const sl=$(b.dataset.sel);b.querySelector('b').textContent=sl.options[sl.selectedIndex].text})}
+document.querySelectorAll('.cyc').forEach(b=>b.onclick=()=>{const sl=$(b.dataset.sel);sl.selectedIndex=(sl.selectedIndex+1)%sl.options.length;cycLbl();sfx&&sfx(520,.05)});cycLbl();
 $('soloGo').onclick=()=>{solo={n:5,lv:1};$('soloOpts').hidden=false;show('joinForm');page(0);$('jTitle').textContent="혼자 하기";$('jSub').textContent="이름만 정하면 바로 시작해요.";};
 $('again').onclick=()=>soloStart();
 $('toLand').onclick=()=>{location.hash='';location.reload()};
