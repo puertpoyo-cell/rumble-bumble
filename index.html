@@ -47,7 +47,7 @@ const EN={
 "하트 회복!":"Heart restored!","한 번에 산탄 5알이 부채꼴로 퍼져요. 버튼을 연타하면 4발을 빠르게 쏟아붓는 근접 전문이에요. 사거리가 가장 짧아서 수풀에 숨었다가 덮치는 플레이가 좋아요.":"Fires 5 pellets in a fan. Mash the button to dump 4 shots fast. Shortest range, so ambush from bushes.",
 "한쪽이 2명 더 많으면 그 팀은 잠시 닫혀요.":"A team closes for a moment if it has 2 more players.","혼자 연습 중":"Practicing solo","혼자 하기":"Play solo","화력":"Power","회복":"Heal","회전":"Turn","🎯 포탑":"🎯 Turret","🏆 우승! 축하해요!":"🏆 You win! Congrats!","💥 화력":"💥 Power",
 "뚝딱":"Clank","콩콩":"Boing","깡깡":"Klang","삐약":"Peep","덜컹":"Rattle","뿡뿡":"Toot","쿵쾅":"Thud",
-"모드":"Mode","탈것":"Ride","캐릭터":"Driver"
+"모드":"Mode","📤 참가 링크 보내기":"📤 Send join link","참가 QR":"Join QR","폰 카메라로 찍으면 바로 들어와요":"Scan with a phone camera to join","럼블범블 같이 해요!":"Play Rumble Bumble with me!","복사됨! 카톡에 붙여넣기":"Copied! Paste it in chat","탈것":"Ride","캐릭터":"Driver"
 };
 const ENRX=[[/^MVP (.+) · (\d+)점$/,"MVP $1 · $2 pts"],[/^(.+) 깃발 획득!$/,"$1 grabbed the flag!"],[/^(.+) 팀 득점… (\d+) : (\d+)$/,"Team $1 scores… $2 : $3"],[/^(.+) 팀 승리! (\d+) : (\d+)$/,"Team $1 wins! $2 : $3"],[/^(\d+)명 접속$/,"$1 online"],[/^(\d+)발 부채꼴$/,"$1-shot fan"],[/^★ 기술 · (.+)$/,m=>"★ Skill · "+tr(m[1])],[/^◆ (.+)$/,m=>"◆ "+tr(m[1])],[/^격파 (\d+)$/,"KO $1"],[/^경기 중 · (\d+)초 남음$/,"In match · $1s left"],[/^득점! (\d+) : (\d+)$/,"Score! $1 : $2"],[/^무승부!? (\d+) : (\d+)$/,"Draw $1 : $2"],[/^방 ([A-Z0-9]+)$/,"Room $1"],[/^방 ([A-Z0-9]+) · 이름만 정하면 바로 들어가요\.$/,"Room $1 · pick a name and you're in."],[/^우리 깃발을 (.+)에게 뺏겼어요!$/,"$1 stole our flag!"],[/^우승: (.+)$/,"Winner: $1"],[/^지금 (\d+)명$/,"$1 now"],[/^혼자 하기 · AI (\d+)명$/,"Solo · $1 AI"],[/^🎉 (.+)팀 승리! (\d+) : (\d+)$/,"🎉 Team $1 wins! $2 : $3"],[/^🎉 (.+) 우승!$/,"🎉 $1 wins!"],[/^🏆 우리 팀 승리! (\d+) : (\d+)$/,"🏆 Our team wins! $1 : $2"],[/^AI (\d+)명$/,"$1 AI"],[/^(\d+)분$/,"$1 min"],[/^상대 AI (\d+)명$/,"$1 AI rivals"],[/^(.+)!$/,m=>{const t=tr(m[1]);return t!==m[1]?t+"!":m[0]}]];
 const EN_ADJ=["Blue","Red","Dreamy","Shiny","Brave","Sleepy","Hungry","Sneaky","Lazy","Plucky","Quiet","Noisy","Squishy","Sturdy","Glowing","Dawn","Midnight","Sweet","Spicy","Fluffy","Swift","Goofy","Jolly","Warm","Chilly","Tiny","Giant","Golden","Silver","Green"];
@@ -152,6 +152,7 @@ body.playing #mini{border:3px solid #0b0a07;box-shadow:inset 0 0 0 2px #3a3527;b
 .big{margin-top:14px;width:100%;min-height:48px;border:0;border-radius:10px;background:var(--acc);color:#2a1a00;font:400 22px var(--pxf);cursor:pointer;box-shadow:0 4px 0 #8a5a00}
 .ghost{margin-top:10px;width:100%;min-height:44px;border:2px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font:400 18px var(--pxf);cursor:pointer}
 .side{background:var(--panel);border-radius:10px;padding:16px;align-self:start}
+.qrbox{display:grid;justify-items:center;gap:6px;margin:10px 0}.qrbox canvas{image-rendering:pixelated;width:168px;height:168px;border:3px solid #0b0a07;box-shadow:0 4px 0 #0b0a07;background:#f4ecd8}.qrbox small{opacity:.75}
 .side h2{font:400 22px var(--pxf);margin:0 0 8px}
 .side h3{font:400 17px var(--pxf);margin:16px 0 6px;color:var(--dim)}
 .code{font:400 40px/1 var(--pxf);letter-spacing:4px;color:var(--acc)}
@@ -382,6 +383,8 @@ body.playing #mini{height:min(118px,16vh)}
     <div>방 코드</div>
     <div class="code" id="sCode"></div>
     <div class="link" id="sLink"></div>
+    <div class="row"><button class="big" type="button" id="shareBtn" style="margin:0">📤 참가 링크 보내기</button></div>
+    <div class="qrbox"><canvas id="qrCv" width="10" height="10" aria-label="참가 QR"></canvas><small>폰 카메라로 찍으면 바로 들어와요</small></div>
     <div class="row"><button class="ghost" type="button" id="copy">📋 링크 복사</button><a class="ghost" id="openPlay" target="_blank" rel="noopener" style="display:grid;place-items:center;text-decoration:none">🎮 나도 하기</a></div>
     <h3>경기</h3>
     <div id="sPhase">대기 중 · 자유 연습</div>
@@ -398,6 +401,7 @@ body.playing #mini{height:min(118px,16vh)}
 </div>
 <p class="help" id="help"></p>
 <script src="vendor/supabase.js"></script>
+<script src="vendor/qrcode.js"></script>
 <script>
 {
 const SB_URL="https://bdcoyusduqaapukqlfor.supabase.co",SB_KEY="sb_publishable_0ReDMVhfPe0I5aTCkcSLAA_SPT6pkCZ";
@@ -1218,7 +1222,7 @@ function setView(host){$('wrap').classList.toggle('host',host);$('side').hidden=
 const ALPH="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",newCode=()=>Array.from({length:5},()=>ALPH[Math.floor(Math.random()*ALPH.length)]).join('');
 const validCode=s=>/^[A-Z0-9]{4,8}$/.test(s),base=()=>location.href.split('#')[0];
 function startHost(code,cfg){mode="host";setView(true);show(null);cam={x:WW/2,y:WH/2+6};roomState={phase:"lobby",left:0,len:cfg.len,max:cfg.max,title:cfg.title,round:0};
-  $('sCode').textContent=code;const link=base()+'#'+code;$('sLink').textContent=link;$('openPlay').href=link;$('sTitle').textContent=cfg.title||"방장 패널";
+  $('sCode').textContent=code;const link=base()+'#'+code;$('sLink').textContent=link;drawQR(link);$('openPlay').href=link;$('sTitle').textContent=cfg.title||"방장 패널";
   $('sLen').value=String(cfg.len);$('sMax').value=String(cfg.max);$('help').textContent="방장 화면이에요. 링크를 친구에게 보내고, 모두 들어오면 경기 시작을 누르세요. 방장 주소는 이 기기에서만 방장으로 열려요.";
   location.hash='host-'+code;connect(code)}
 $('mkRoom').onclick=()=>show('hostForm');$('hBack').onclick=()=>show('land');
@@ -1227,6 +1231,9 @@ $('joinGo').onclick=()=>{const c=$('joinCode').value.trim().toUpperCase();if(val
 $('startBtn').onclick=()=>{if(CTF)resetFlags();roomState.round++;roomState.phase="play";endAt=performance.now()+roomState.len*1000;hostT=0};
 $('stopBtn').onclick=()=>{roomState.phase=roomState.phase==="play"?"end":"lobby";hostT=0};
 $('sLen').onchange=e=>{roomState.len=+e.target.value;hostT=0};$('sMax').onchange=e=>{roomState.max=+e.target.value;hostT=0};
+// join QR drawn locally (vendor/qrcode.js, MIT): 1 module = 1 canvas pixel, scaled up crisp by CSS
+function drawQR(link){const c=$('qrCv');if(!c||typeof qrcode!=='function')return;const q=qrcode(0,'M');q.addData(link);q.make();const n=q.getModuleCount(),m=4,s=n+m*2;c.width=c.height=s;const g=c.getContext('2d');g.fillStyle='#f4ecd8';g.fillRect(0,0,s,s);g.fillStyle='#0b1a2a';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))g.fillRect(x+m,y+m,1,1)}
+$('shareBtn').onclick=async()=>{const link=$('sLink').textContent,t=tr('럼블범블 같이 해요!');if(navigator.share){try{await navigator.share({title:tr('럼블범블'),text:t,url:link});return}catch(e){if(e&&e.name==='AbortError')return}}try{await navigator.clipboard.writeText(link);$('shareBtn').textContent=tr('복사됨! 카톡에 붙여넣기')}catch(e){prompt(tr('직접 복사해 주세요'),link)}setTimeout(()=>$('shareBtn').textContent=tr('📤 참가 링크 보내기'),1800)};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('sLink').textContent);$('copy').textContent='복사됨!'}catch(e){$('copy').textContent='직접 복사해 주세요'}setTimeout(()=>$('copy').textContent='링크 복사',1500)};
 let pick=Math.floor(Math.random()*COLORS.length);
 // colour is assigned automatically: in a room, the first colour nobody is using
