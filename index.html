@@ -581,7 +581,7 @@ const UNITS={
     shot:{speed:118,life:.85,bounce:1,dmg:2,count:1,spread:0,size:3,col:"#fff3b0"},snd:300,base:hull,top:turret},
   kart:{label:"카트",desc:"달릴수록 빨라져 최고속 박치기, 벽엔 기절",tr:"가속 · 박치기",info:"가장 빠르고 포탑도 재빨리 돌아요. 탄창 5발을 빠르게 쏟아붓고 빠지는 치고 빠지기용이에요. 체력이 낮고 사거리가 짧아서 가까이 붙어야 해요.",bars:[2,5,5,2,3,5],aim:5.5,sk:{k:"dash",n:"돌진 박치기",d:"0.5초 동안 3배 속도로 앞으로 돌진해요. 부딪힌 적은 2칸 피해."},hp:3,speed:92,ammo:5,reload:.4,cool:.11,range:70,lift:3,dl:2,turn:7,
     shot:{speed:155,life:.47,bounce:0,dmg:1,count:1,spread:0,size:2,col:"#ffe066"},snd:520,base:kart,top:carGun},
-  buggy:{label:"물풍선 버기",desc:"3갈래 물풍선, 터진 자리는 미끄러운 웅덩이",tr:"물웅덩이",info:"물풍선 3개를 부채꼴로 던져요. 좁은 골목이나 수풀에 숨은 적을 몰아낼 때 좋아요. 탄창이 2발뿐이라 장전 타이밍을 잘 봐야 해요.",bars:[3,3,3,4,4,3],aim:3.2,sk:{k:"rain",n:"물풍선 비",d:"사방으로 물풍선 12개를 한꺼번에 뿌려요. 둘러싸였을 때 빠져나오기 좋아요."},hp:4,speed:74,ammo:2,reload:1,cool:.35,range:85,lift:4,dl:3,turn:4.5,
+  buggy:{label:"물풍선 버기",desc:"벽 너머로 던지는 물풍선, 맞으면 젖어서 느려져요",tr:"젖음 + 웅덩이",info:"물풍선을 포물선으로 던져요. 터지면 주변 적이 젖어서 느려지고, 그 자리에 미끄러운 웅덩이가 남아요. 기술 물대포로 붙은 적을 밀어낼 수 있어요.",bars:[3,3,3,4,4,3],aim:3.2,sk:{k:"rain",n:"물대포",d:"앞으로 센 물줄기를 쏴서 맞은 적을 뒤로 밀어내고 잠깐 느리게 해요."},hp:4,speed:74,ammo:2,reload:1,cool:.35,range:85,lift:4,dl:3,turn:4.5,
     shot:{speed:108,life:.8,bounce:0,dmg:1,count:3,spread:.22,size:3,col:"#7fd8ff"},snd:200,base:buggy,top:launcher}};
 UNITS.shotgun={label:"산탄 픽업",desc:"붙을수록 센 산탄, 쏠 때마다 뒤로 밀림",tr:"근접 강타 · 반동",info:"한 번에 산탄 5알이 부채꼴로 퍼져요. 버튼을 연타하면 4발을 빠르게 쏟아붓는 근접 전문이에요. 사거리가 가장 짧아서 수풀에 숨었다가 덮치는 플레이가 좋아요.",bars:[2,4,4,1,5,4],aim:4.5,sk:{k:"burrow",n:"땅굴 숨기",d:"3초 동안 땅속으로 숨어 안 보이고 맞지도 않아요. 탄창이 가득 차고, 쏘는 순간 튀어나와요."},hp:3,speed:84,ammo:4,reload:.75,cool:.09,range:55,lift:5,dl:5,turn:6,
     shot:{speed:140,life:.36,bounce:0,dmg:1,count:5,spread:.17,size:2,col:"#ffd27a"},snd:240,base:pickup,top:scatter};
@@ -800,8 +800,10 @@ function shoot(c,cg){cg=cg||0;c.chg=0;if(c.dead>0||c.ammo<=0||c.cool>0)return nu
 function addBullet(owner,u,x,y,a,x2,hi,dist,cg){cg=Math.max(0,Math.min(1,cg||0));
   if(u==='mortar'){const R0=UNITS.mortar.range*(hi?1.25:1),dd=Math.max(MORTAR_MIN,Math.min(R0,dist||R0));const shots=x2===4?[[0,0],[14,0.5],[-14,-.5],[0,14],[0,-14]]:[[0,0]];
     shots.forEach(([ox,oy],i)=>{const tx=x+Math.cos(a)*dd+ox,ty=y+Math.sin(a)*dd+oy,fl=.9+(x2===4?i*.18:0);bullets.push({owner,x,y,sx:x,sy:y,tx,ty,vx:(tx-x)/fl,vy:(ty-y)/fl,life:fl,T:fl,arc:1,bounce:0,self:1,dmg:x2===1?4:2,size:4,col:x2===1?'#ff5a1a':'#5a5a66',boom:20})});return}
+  if(u==='buggy'&&x2!==3){const R0=UNITS.buggy.range*(hi?1.25:1),dd=Math.max(18,Math.min(R0,dist||R0)),tx=x+Math.cos(a)*dd,ty=y+Math.sin(a)*dd,fl=.55+dd/R0*.25;
+    bullets.push({owner,x,y,sx:x,sy:y,tx,ty,vx:(tx-x)/fl,vy:(ty-y)/fl,life:fl,T:fl,arc:1,bounce:0,dmg:x2===1?2:1,size:4,col:'#7fd8ff',boom:13,wet:2.2,pud:1,splash:1});return}
   if(x2===2){bullets.push({owner,x,y,vx:Math.cos(a)*95,vy:Math.sin(a)*95,life:.72,bounce:0,dmg:3,size:7,col:'#ff5a1a',boom:32});return}
-  if(x2===3){for(let i=0;i<12;i++){const aa=a+i*Math.PI/6;bullets.push({owner,x,y,vx:Math.cos(aa)*115,vy:Math.sin(aa)*115,life:.46,bounce:0,dmg:1,size:3,col:'#7fd8ff',pud:1})}return}
+  if(x2===3){for(let i=0;i<9;i++){const aa=a+(i-4)*.07,sp=170+(i%3)*18;bullets.push({owner,x,y,vx:Math.cos(aa)*sp,vy:Math.sin(aa)*sp,life:.42,bounce:0,dmg:i%3===0?1:0,size:3,col:i%2?'#d8f0ff':'#7fd8ff',push:1})}return}
   const sh=(UNITS[u]||UNITS.tank).shot;for(let i=0;i<sh.count;i++){const aa=a+(i-(sh.count-1)/2)*sh.spread;const full=u==='tank'&&cg>=.95,spd=sh.speed*(u==='tank'?1+.5*cg:1);bullets.push({owner,x,y,sx:x,sy:y,u,vx:Math.cos(aa)*spd,vy:Math.sin(aa)*spd,life:sh.life*(hi?1.25:1)*(u==='tank'?1+.45*cg:1),bounce:sh.bounce,dmg:sh.dmg*(x2?2:1)+(full?1:0),size:sh.size+(x2?2:0)+(u==='tank'?Math.round(cg*2):0),col:x2?'#ff5a1a':full?'#ffffff':sh.col,pud:u==='buggy'?1:0})}}
 function stepBullets(dt){for(const u of bullets){
   if(u.arc){u.x+=u.vx*dt;u.y+=u.vy*dt;u.life-=dt;continue}
@@ -815,8 +817,9 @@ function stepBullets(dt){for(const u of bullets){
   for(const c of tanks()){if(c.id===u.owner||c.dead>0||c.bur>0)continue;if(CTF&&ally(tankById(u.owner),c))continue;if(Math.hypot(c.x-u.x,c.y-u.y)<TR+(c.u==='van'?6:2)){u.life=0;puff(u.x,u.y,"#ffcf5a");if(!u.boom){gain(u.owner,.2);if(c===me||c.isBot){let dm=u.dmg;
       if(c.u==='tank'){const sp=Math.hypot(u.vx,u.vy)||1,dot=(u.vx*Math.cos(c.a)+u.vy*Math.sin(c.a))/sp;if(dot<-.5&&Math.random()<.5){dm=0;puff(u.x,u.y,'#e8e8ea');if(c===me){sfx(1200,.05);banner={t:.5,s:'팅! 앞 장갑'}}}else if(dot>.5)dm+=1}
       if(u.u==='shotgun'&&Math.hypot(u.x-u.sx,u.y-u.sy)>24&&Math.random()<.55)dm=0;
+      if(u.push){const sp=Math.hypot(u.vx,u.vy)||1;for(let k=0;k<5;k++){const bx=c.x+u.vx/sp*2.4,by=c.y+u.vy/sp*2.4;if(hitWall(bx,by,TR))break;c.x=bx;c.y=by}c.slow=Math.max(c.slow||0,1.2);if(c===me)shake=Math.max(shake,3)}
       if(dm>0)damage(c,u.owner,dm)}}break}}}
-  for(const u of bullets)if(u.life<=0&&u.boom&&!u.done){u.done=1;blast(u.owner,u.x,u.y,u.boom,u.dmg,0,'#ff7a1a',u.self)}
+  for(const u of bullets)if(u.life<=0&&u.boom&&!u.done){u.done=1;if(u.splash){for(let i=0;i<10;i++)fx.push({x:u.x,y:u.y,vx:(Math.random()-.5)*70,vy:(Math.random()-.5)*70,life:.35,col:i%2?'#d8f0ff':'#7fd8ff'})}blast(u.owner,u.x,u.y,u.boom,u.dmg,u.wet||0,u.splash?'#7fd8ff':'#ff7a1a',u.self)}
   for(const u of bullets)if(u.life<=0&&u.pud&&!u.pd){u.pd=1;const q=groundAt(u.x,u.y);if(q!==' '&&q!=='f'&&q!=='r'){PUDDLES.push({x:u.x,y:u.y,r:9+Math.random()*3,t:5,T:5});if(PUDDLES.length>36)PUDDLES.shift()}}
   bullets=bullets.filter(u=>u.life>0)}
 function hitB(tx,ty,dmg){const k=ty*MW+tx;BHP[k]=(BHP[k]??6)-(dmg||1);const cx=tx*T+8,cy=ty*T+8;puff(cx,cy,'#c9ced5');if(BHP[k]<=0)ruin(tx,ty,true)}
@@ -859,8 +862,8 @@ function botThink(c,dt){reload(c,dt);revive(c,dt);if(c.dead>0)return;const lv=so
   if(c.u==='mortar')for(const u of bullets){if(u.owner!==c.id||!u.self||u.life<=0)continue;const dx=c.x-u.tx,dy=c.y-u.ty,d=Math.hypot(dx,dy);if(d<(u.boom||20)+10){mx=dx/(d||1);my=dy/(d||1);break}}
   move(c,mx*.8,my*.8,dt);
   c.aimT=t;if(t){const want=Math.atan2(t.y-c.y,t.x-c.x);let da=Math.atan2(Math.sin(want-c.t),Math.cos(want-c.t));const ts=U(c).aim*dt*(.6+lv*.2);c.t+=Math.max(-ts,Math.min(ts,da));
-    if(bd<U(c).range&&Math.abs(da)<.15&&(c.u==='mortar'?bd>MORTAR_MIN+12:lineClear(c.x,c.y,t.x,t.y))&&Math.random()<[.03,.06,.12][lv])shoot(c,c.u==='tank'?Math.min(1,bd/U(c).range+Math.random()*.3):0);
-    if((c.sp||0)>=1&&bd<(U(c).sk.k==='slam'?36:U(c).sk.k==='dash'?60:U(c).range)&&Math.abs(da)<.3&&Math.random()<.02*(lv+1))useSkill(c)}}
+    if(bd<U(c).range&&Math.abs(da)<.15&&(c.u==='mortar'?bd>MORTAR_MIN+12:c.u==='buggy'||lineClear(c.x,c.y,t.x,t.y))&&Math.random()<[.03,.06,.12][lv])shoot(c,c.u==='tank'?Math.min(1,bd/U(c).range+Math.random()*.3):0);
+    if((c.sp||0)>=1&&bd<(U(c).sk.k==='slam'?36:U(c).sk.k==='dash'?60:U(c).sk.k==='rain'?40:U(c).range)&&Math.abs(da)<.3&&Math.random()<.02*(lv+1))useSkill(c)}}
 const BOTN=["뚝딱","콩콩","깡깡","삐약","덜컹","뿡뿡","쿵쾅"];let solo=null;
 function syncBots(){if(mode!=="play")return;if(solo){if(!bots.length)makeBots(solo.n);return}
   if(live().length>0||roomState.phase==="play")bots=[];else if(!bots.length)makeBots(3)}
@@ -1132,7 +1135,7 @@ function drawPv(id,showDrv,uk,dk,ci){uk=uk||upick;dk=dk||dpick;ci=ci==null?pick:
   const u=UNITS[uk],SP=SPR[uk],sh=u.shot,sc=.42,base=tm*.5,ta=base+.7;let cx=w/2,cy=h*.74,al=1,hop=0;
   // range ring
   g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=1;g.setLineDash([3,3]);g.beginPath();g.ellipse(cx,cy,u.range*sc,u.range*sc*SQ,0,0,7);g.stroke();g.setLineDash([]);
-  S.t+=dt;S.k+=dt;S.tt-=dt;const fire=(ang,o)=>S.b.push(Object.assign(uk==='mortar'?{a:ang,d:6,v:u.range*sc/1,life:1,T:1,arc:1,col:sh.col,z:3,boom:1}:{a:ang,d:6,v:sh.speed*sc,life:sh.life,col:sh.col,z:sh.size},o||{}));
+  S.t+=dt;S.k+=dt;S.tt-=dt;const fire=(ang,o)=>S.b.push(Object.assign(uk==='mortar'||uk==='buggy'?{a:ang,d:6,v:u.range*sc/(uk==='buggy'?.8:1),life:uk==='buggy'?.8:1,T:uk==='buggy'?.8:1,arc:1,col:sh.col,z:3,boom:1}:{a:ang,d:6,v:sh.speed*sc,life:sh.life,col:sh.col,z:sh.size},o||{}));
   const skillTurn=!showDrv&&S.k>4.2,cyc=showDrv?1.6:(uk==='kart'||uk==='shotgun'?.9:1.2);
   if(S.t>cyc&&!skillTurn){S.t=0;const burst=uk==='kart'?3:uk==='shotgun'?2:1;for(let j=0;j<burst;j++)setTimeout(()=>{for(let i=0;i<sh.count;i++){const sp=(i-(sh.count-1)/2)*sh.spread;const pw=showDrv&&dk==='power'&&S.pw;fire(ta+sp,pw?{col:'#ff5a1a',z:sh.size+2}:null);if(pw)for(let q=0;q<4;q++)S.fx.push({p:1,a:ta,d:8,vx:(Math.random()-.5)*20,vy:-10-Math.random()*20,life:.4,col:'#ff7a1a'})}S.pw=!S.pw},j*110);
     if(showDrv&&dk==='heart'){S.txt='+1';S.tt=1}
@@ -1140,7 +1143,7 @@ function drawPv(id,showDrv,uk,dk,ci){uk=uk||upick;dk=dk||dpick;ci=ci==null?pick:
   if(skillTurn){const st=S.k-4.2,k=u.sk.k;if(st<.02&&!S.did){S.did=1;S.txt=u.sk.n;S.tt=1.4;
       if(k==='bigshell')S.b.push({a:ta,d:6,v:38,life:1,col:'#ff5a1a',z:6,boom:1});
       if(k==='barrage')for(let i=0;i<5;i++)S.b.push({a:ta+(i-2)*.12,d:6,v:u.range*sc*(.75+i%2*.25)/(1+i*.15),life:1+i*.15,T:1+i*.15,arc:1,col:'#5a5a66',z:3,boom:1});
-      if(k==='rain')for(let i=0;i<12;i++)S.b.push({a:i*Math.PI/6,d:4,v:sh.speed*sc,life:.7,col:'#7fd8ff',z:3});
+      if(k==='rain')for(let i=0;i<9;i++)S.b.push({a:ta+(i-4)*.07,d:4+i%3,v:sh.speed*sc*1.6,life:.45,col:'#7fd8ff',z:3});
       if(k==='slam')S.fx.push({ring:1,r:4,R:42*sc*1.2,life:.5,col:'#c9f27a'})}
     if(k==='dash'){const f=Math.min(1,st/.4);const off=(st<.4?f:Math.max(0,1-(st-.4)/.5))*40;const pp=pvProj(0,0,base,off);cx+=pp[0];cy+=pp[1];if(st<.4)S.fx.push({x:cx,y:cy-4,vx:-pp[0]*2,vy:-pp[1]*2,life:.25,col:'#fff'})}
     if(k==='burrow'){al=st<1.6?.25:1;if(st<1.6){g.fillStyle='#6b5030';g.beginPath();g.ellipse(cx,cy,10*K/2,10*K/2*SQ,0,0,7);g.fill()}}
