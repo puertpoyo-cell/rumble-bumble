@@ -53,6 +53,8 @@ input[type=text],select{width:100%;font:16px "Noto Sans KR",sans-serif;padding:1
 .pinfo b{font:400 24px var(--pxf)}
 .pinfo p{margin:2px 0 8px;color:var(--ink);font-size:14px;line-height:1.45}
 .stats{display:grid;grid-template-columns:64px 1fr;gap:4px 8px;font-size:12px;color:var(--dim);align-items:center}
+.radar{display:block;width:100%;max-width:340px;margin:4px auto 6px;aspect-ratio:4/3}
+.role{display:inline-block;margin-left:8px;font:700 12px var(--pxf);background:#0b0a07;padding:3px 6px;border-radius:3px;color:var(--dim);vertical-align:middle}
 .hpi{display:flex;gap:2px}.hpi i{width:14px;height:12px;background:var(--hp) center/100% 100% no-repeat;image-rendering:pixelated}
 .wpn{display:flex;align-items:center;gap:6px;color:var(--ink)}.wpn i{display:inline-block;border-radius:50%;border:2px solid #0b0a07;flex:none}
 .stats{grid-template-columns:76px 1fr!important}
@@ -99,6 +101,7 @@ body.playing #mini{border:3px solid #0b0a07;box-shadow:inset 0 0 0 2px #3a3527;b
 .row{display:flex;gap:8px}.row>*{flex:1}
 .side .big,.side .ghost{margin-top:8px}
 #plist{font-size:14px}
+.help:empty{display:none}
 .help{padding:10px max(3vw,12px) 24px;color:var(--dim);font-size:14px;max-width:1240px;margin:0 auto}
 kbd{background:#3a3528;border-radius:4px;padding:1px 6px;color:var(--ink);font:13px "Noto Sans KR",sans-serif}
 @media(max-width:860px){.wrap.host{grid-template-columns:minmax(0,1fr)}}
@@ -107,7 +110,7 @@ body.playing header,body.playing .help{display:none}
 body.playing .wrap{padding:0;max-width:none}
 body.playing .box{position:fixed;inset:0;width:100%;height:100%;height:100dvh;aspect-ratio:auto;max-height:none;border-radius:0}
 body.playing #mini{top:calc(8px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left))}
-body.hosting .box{aspect-ratio:300/420;max-height:none;width:min(100%,calc((100dvh - 120px)*.714));margin:0 auto}
+body.hosting .box{aspect-ratio:1/1;max-height:none;width:min(100%,calc(100dvh - 120px));margin:0 auto}
 .box:has(>.over:not([hidden])){aspect-ratio:auto;max-height:none;min-height:min(640px,calc(100dvh - 80px))}
 .box:has(>.over:not([hidden]))>.over{position:relative;inset:auto;min-height:inherit;padding:16px 10px calc(16px + env(safe-area-inset-bottom))}
 @media(max-width:600px){.box{aspect-ratio:9/16;max-height:calc(100dvh - 70px)}#board{font-size:12px;min-width:0;max-width:46vw;padding:6px 8px}#board h2{font-size:14px}#timer{font-size:24px}.card{padding:16px}.units button{min-height:60px}}
@@ -198,7 +201,7 @@ body:not(.playing):not(.hosting) #board{display:none}
           <div class="step">1 / 2 · 탈것 고르기</div>
           <canvas class="pv" id="pv1" width="128" height="80"></canvas>
           <div class="units" id="units"></div>
-          <div class="pinfo"><b id="uName"></b><p id="uDesc"></p><div class="stats" id="uStats"></div></div>
+          <div class="pinfo"><b id="uName"></b><p id="uDesc"></p><canvas class="radar" id="uRadar" width="400" height="300"></canvas><div class="stats" id="uStats"></div></div>
           <button class="big" type="button" id="next1">다음: 캐릭터 고르기</button>
           <button class="ghost" type="button" id="back1">닉네임 바꾸기</button>
         </div>
@@ -206,7 +209,7 @@ body:not(.playing):not(.hosting) #board{display:none}
           <div class="step">2 / 2 · 캐릭터 고르기</div>
           <canvas class="pv" id="pv2" width="128" height="80"></canvas>
           <div class="units drv" id="drvs"></div>
-          <div class="pinfo"><b id="dName"></b><p id="dDesc"></p></div>
+          <div class="pinfo"><b id="dName"></b><span class="role" id="dRole"></span><p id="dDesc"></p><canvas class="radar" id="dRadar" width="400" height="300"></canvas></div>
           <div id="soloOpts" hidden><div class="row"><div><label for="botN">AI 상대 수</label><select id="botN"><option>3</option><option selected>5</option><option>7</option></select></div><div><label for="botLv">난이도</label><select id="botLv"><option value="0">쉬움</option><option value="1" selected>보통</option><option value="2">어려움</option></select></div></div></div>
           <label class="tog"><input type="checkbox" id="autoF"> 자동 발사 (한 손 모드)</label>
           <button class="big" type="submit">출동!</button>
@@ -234,18 +237,18 @@ body:not(.playing):not(.hosting) #board{display:none}
     <ol class="rank" id="plist"></ol>
   </aside>
 </div>
-<p class="help" id="help">조작: 오른손 엄지로 화면 아무 데나 끌면 움직이고, 왼쪽 아래 <b>발사</b> 버튼으로 쏴요. 그 위의 <b>특수기술</b> 버튼은 게이지가 차면 빛나요(PC는 <kbd>WASD</kbd>·방향키 + <kbd>Space</kbd>). 포탑은 가까운 적을 자동으로 겨누지만 탈것마다 도는 속도가 달라서 옆이나 뒤로 돌아 들어가면 유리해요. 멈춰서 쏘면 정확하고, 움직이며 쏘면 탄이 퍼져요. 수풀에 숨으면 안 보이지만 쏘는 순간 드러나요. 맵의 아이템: 하트 +1, 5초 무적, 질주, 탄약 가득(20초마다 다시 생겨요). 한 손으로 하고 싶으면 캐릭터 고르기에서 자동 발사를 켜세요.</p>
+<p class="help" id="help"></p>
 <script src="vendor/supabase.js"></script>
 <script>
 {
 const SB_URL="https://bdcoyusduqaapukqlfor.supabase.co",SB_KEY="sb_publishable_0ReDMVhfPe0I5aTCkcSLAA_SPT6pkCZ";
-let W=320,H=200;const T=16,MW=48,MH=48,WW=MW*T,WH=MH*T,TR=6,SEND_HZ=10;
+let W=320,H=200;const T=16,MW=58,MH=58,WW=MW*T,WH=MH*T,TR=6,SEND_HZ=10;
 const COLORS=[["#d9442e","#8f2618","#ff9a85"],["#3a78d8","#1f4590","#9cc2ff"],["#e8b628","#9c7710","#fff0a0"],["#4aa84a","#25672a","#b2e8a8"],["#9a5ad0","#5b2d86","#dcb8ff"],["#e86fa6","#9a3765","#ffd0e4"],["#2bb3b0","#14706d","#a6f0ec"],["#e6e2d6","#8f8a7c","#ffffff"]];
 // map: # wall, . floor  (symmetrical)
 // city map on a diagonal band: in quarter view it reads as a tall portrait city
 // ' ' water  . road  , sidewalk  g grass  B building(1x1)  D building(2x2 anchor)  d (part of D)  T tree
-const MAP=(()=>{const N=48,m=Array.from({length:N},()=>Array(N).fill(' '));
-  const inside=(x,y)=>Math.abs(x-y)<=10&&x+y>=14&&x+y<=80;
+const MAP=(()=>{const N=58,m=Array.from({length:N},()=>Array(N).fill(' '));
+  const inside=(x,y)=>Math.abs(x-y)<=21&&x+y>=24&&x+y<=90;
   const hsh=(a,b)=>{let h=Math.imul(a,73856093)^Math.imul(b,19349663);h=Math.imul(h^(h>>>13),1274126177);h^=h>>>16;return(h>>>0)%1000};
   // zones (screen view): top = city (right side dense, breakable 'B'), middle = river with bridges, bottom = nature (left forest, right park)
   // tiles: '.' road  ':' dirt path  ',' sidewalk  'g' grass  'u' hill  'B' breakable building  'D'/'d' tower  'T' tree  'w' barrier  'f' pond  'h' bush  'r' river  'b' bridge  '+' item
@@ -253,22 +256,22 @@ const MAP=(()=>{const N=48,m=Array.from({length:N},()=>Array(N).fill(' '));
   const PLAZA=[["ggggg","g,,,g","g,+,g","g,,,g","gTgTg"],[",,,,,",",B,T,",",,w,,",",T,B,",",,,,,"],["uuugg","uu+gg","uuugT","gg,,,","T,,B,"],["ggTgg","gB,Bg","T,,,T","gB,Bg","ggTgg"]];
   const FOREST=[["ThhTT","hThhT","hh+hh","ThhhT","TThhT"],["TTggT","Tuuug","guuuh","gu+uh","Tghhh"],["hhTTh","hTThh","Thhhh","hhhTT","ThhhT"],["TgTgT","ghhhg","Th+hT","ghhhg","TgTgT"]];
   const PARK=[["ggggg","gffgT","gff,g","g,+,g","Tg,gg"],["uuugg","uuuhT","uu+hg","gghhg","Tgggg"],["ggTgg","g,,,g","T,+,T","g,,,g","ggTgg"],["ggggg","guuug","guuug","ghhhg","ggggg"]];
-  for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(!inside(x,y))continue;const S=x+y,Dv=x-y,north=S<45,rx=x%7>=5,ry=y%7>=5;
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(!inside(x,y))continue;const S=x+y,Dv=x-y,north=S<55,rx=x%7>=5,ry=y%7>=5;
     if(rx||ry){m[y][x]=north?'.':':';continue}
     const bx=Math.floor(x/7),by=Math.floor(y/7),hv=hsh(bx,by);
     const L=north?(Dv>=0?CITY:(hv%3?PLAZA:CITY)):(Dv<0?(hv%4?FOREST:PARK):(hv%3?PARK:FOREST));
     m[y][x]=L[hv%L.length][y%7][x%7]}
   // river across the middle, two bridges, clear banks
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(!inside(x,y))continue;const S=x+y,Dv=x-y;
-    if(S>=45&&S<=47)m[y][x]=(Dv>=-6&&Dv<=-4)||(Dv>=3&&Dv<=5)?'b':'r';
-    else if(S===44||S===48){if('BDdTwfh+u'.includes(m[y][x]))m[y][x]=S===44?',':'g'}}
+    if(S>=55&&S<=57)m[y][x]=(Dv>=-15&&Dv<=-13)||(Dv>=-1&&Dv<=1)||(Dv>=12&&Dv<=14)?'b':'r';
+    else if(S===54||S===58){if('BDdTwfh+u'.includes(m[y][x]))m[y][x]=S===54?',':'g'}}
   // drop 2x2 towers that leak out of the band or got cut
   for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(m[y][x]==='D'&&!(inside(x+1,y)&&inside(x,y+1)&&inside(x+1,y+1)&&m[y][x+1]==='d'&&m[y+1][x]==='d'&&m[y+1][x+1]==='d')){m[y][x]=',';for(const[a,b2]of[[1,0],[0,1],[1,1]])if(m[y+b2]&&m[y+b2][x+a]==='d')m[y+b2][x+a]=','}
   for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(m[y][x]==='d'&&!(m[y-1]&&m[y-1][x]==='D'||m[y][x-1]==='D'||m[y-1]&&m[y-1][x-1]==='D'))m[y][x]=',';
   // items: sparse, only in open spots (3+ open sides, no U-shaped pockets)
   const open=c=>c&&!'BDdTwf '.includes(c);let keep=0;
   for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(m[y][x]==='+'){const n=[[1,0],[-1,0],[0,1],[0,-1]].filter(([dx,dy])=>open(m[y+dy]&&m[y+dy][x+dx])).length;
-    if(n<3)m[y][x]=x+y<45?',':'g'}
+    if(n<3)m[y][x]=x+y<55?',':'g'}
   return m})();
 const WALLS="BDdTwf ";const SHOTWALLS="BDdTw ";
 const onHill=c=>cellAt(c.x,c.y)==='u';const BHP={},RUINS=[];const bushW={};
@@ -335,20 +338,37 @@ function van(ci){const [m,d,l]=COLORS[ci],K="#1b1b22",w=20,h=16;const body=(g,c)
 function mortar(ci){const [m,d,l]=COLORS[ci];return[mk(16,10,g=>{px(g,4,2,7,6,d);px(g,10,3,6,4,"#2b2822")}),mk(16,10,g=>{px(g,5,3,5,4,m);px(g,15,3,1,4,"#18160f")})]}
 // small original driver who rides on top (helmet in the unit colour)
 // drivers: same body, different look per character (accent = ability colour)
-function driver(ci,k){const [m,d,l]=COLORS[ci],A=DRIVERS[k].acc,S=DRIVERS[k].skin;return[
-  mk(10,10,g=>{px(g,2,2,5,6,d);px(g,6,1,3,2,S);px(g,6,7,3,2,S)}),
-  mk(10,10,g=>{px(g,2,2,5,6,"#f4f4f4");px(g,3,4,3,2,A)}),
-  mk(10,10,g=>{px(g,3,3,4,4,S)}),
-  mk(10,10,g=>{px(g,2,2,6,6,S);px(g,6,3,1,1,"#222");px(g,6,6,1,1,"#222");px(g,7,4,1,2,"#e88a7a");if(k==="sand"){px(g,5,2,2,6,"#3a3a44");px(g,5,3,2,1,A);px(g,5,6,2,1,A)}if(k==="heart"){px(g,5,2,1,1,"#ff8fb0");px(g,5,7,1,1,"#ff8fb0")}}),
-  mk(10,10,g=>{px(g,2,2,6,6,l);px(g,6,2,2,6,k==="shield"?A:"#2a3550")}),
-  mk(10,10,g=>{px(g,3,3,4,4,m);if(k==="power"){px(g,2,4,6,2,A)}else if(k==="heart"){px(g,4,3,1,1,A);px(g,5,3,1,1,A);px(g,4,4,2,2,A)}else px(g,4,4,2,2,A)}),
-  ...(k==="power"?[mk(10,10,g=>{px(g,2,4,5,2,A);px(g,1,4,1,2,"#ffd23a")})]:[])]}
+function driver(ci,k){const [m,d,l]=COLORS[ci],A=DRIVERS[k].acc,S=DRIVERS[k].skin,Z=12,E="#1a1a22";const sl=f=>mk(Z,Z,f);
+  const body=[sl(g=>{px(g,3,3,5,6,d);px(g,7,2,3,2,S);px(g,7,8,3,2,S)}),sl(g=>{px(g,3,3,5,6,k==='heart'?'#ffd3e0':k==='sand'?'#d8c49a':k==='power'?'#2a2a33':'#c9d1dc');px(g,4,5,3,2,A)}),sl(g=>{px(g,4,4,4,4,S)})];
+  if(k==='shield')return[...body,
+    sl(g=>{px(g,1,0,6,2,A);px(g,2,0,4,1,'#bff0ff')}), // shield on the left arm
+    sl(g=>{px(g,3,3,6,6,'#aeb8c6');px(g,8,4,1,4,E);px(g,4,3,4,1,'#dfe6ee')}),
+    sl(g=>{px(g,3,3,6,6,'#c9d1dc');px(g,8,4,1,4,'#3a4a66');px(g,8,5,1,1,'#7fd8ff')}),
+    sl(g=>{px(g,4,4,4,4,'#dfe6ee')}),
+    sl(g=>{px(g,3,5,6,2,A)}),sl(g=>{px(g,2,5,5,2,A)}),sl(g=>{px(g,2,5,3,2,'#bff0ff')})];
+  if(k==='heart')return[...body,
+    sl(g=>{px(g,3,3,6,6,'#ffb3c8');px(g,6,4,2,4,S);px(g,7,5,1,1,E);px(g,7,6,1,1,E)}),
+    sl(g=>{px(g,3,3,6,6,'#ffb3c8');px(g,6,4,2,4,S);px(g,8,5,1,2,'#ff8fb0')}),
+    sl(g=>{px(g,3,3,6,6,'#ffc6d6')}),
+    sl(g=>{px(g,4,3,2,2,'#ffb3c8');px(g,4,7,2,2,'#ffb3c8')}),sl(g=>{px(g,4,3,2,2,'#ffb3c8');px(g,4,7,2,2,'#ffb3c8')}),
+    sl(g=>{px(g,4,3,2,2,'#ff8fb0');px(g,4,7,2,2,'#ff8fb0')}),sl(g=>{px(g,3,3,2,1,'#ffb3c8');px(g,3,8,2,1,'#ffb3c8')})];
+  if(k==='power')return[...body,
+    sl(g=>{px(g,3,3,6,6,S);px(g,8,4,1,4,E)}),
+    sl(g=>{px(g,3,3,6,6,S);px(g,7,3,2,6,E);px(g,8,4,1,1,'#ffd23a');px(g,8,7,1,1,'#ffd23a')}), // goggles
+    sl(g=>{px(g,3,4,6,4,'#c2411c')}),
+    sl(g=>{px(g,3,5,6,2,'#ff5a1a');px(g,8,5,2,2,'#ff7a1a')}),sl(g=>{px(g,2,5,6,2,'#ff7a1a')}),
+    sl(g=>{px(g,2,5,4,2,'#ffb020')}),sl(g=>{px(g,1,5,3,2,'#ffd23a')}),sl(g=>{px(g,1,5,1,2,'#fff3b0')})];
+  return[...body, // sand wanderer
+    sl(g=>{px(g,3,3,6,6,S);px(g,6,3,3,6,'#b8925a');px(g,8,4,1,4,'#8a6a3a')}), // face scarf
+    sl(g=>{px(g,3,3,6,6,S);px(g,7,4,1,1,E);px(g,7,7,1,1,E)}),
+    sl(g=>{g.fillStyle='#c9a060';g.beginPath();g.arc(6,6,5.8,0,7);g.fill();px(g,9,3,1,6,'#a8803e')}), // wide brim
+    sl(g=>{px(g,3,3,6,6,'#d8b070');px(g,3,5,6,1,A)}),sl(g=>{px(g,4,4,4,4,'#e0c080')})]}
 // characters: one passive ability each, triggers by itself (one-handed)
 const DRIVERS={
-  shield:{label:"방패 두리",desc:"10초마다 보호막 1회",info:"10초마다 파란 보호막이 생겨서 공격을 한 번 막아 줘요. 느린 탱크에 태우면 버티기 좋아요.",acc:"#7fd8ff",skin:"#f0c39a"},
-  heart:{label:"하트 몽이",desc:"체력 하트 +1",info:"시작부터 하트가 하나 더 있어요. 체력이 낮은 카트를 보완하기 좋아요.",acc:"#ff5c8a",skin:"#f6d2b0"},
-  power:{label:"불꽃 팡이",desc:"5초마다 다음 공격 2배",info:"5초마다 다음 한 발이 불꽃탄이 되어 피해가 2배예요. 발사 버튼을 아껴 두었다가 확실할 때 쏘세요.",acc:"#ff7a1a",skin:"#d9a57a"},
-  sand:{label:"모래 솔이",desc:"5초마다 모래 뿌려 느리게",info:"5초마다 가까운 적에게 모래를 뿌려서 잠깐 느리게 만들어요. 도망가는 적을 잡거나 쫓아오는 적을 떨칠 때 좋아요.",acc:"#e0c070",skin:"#eebd92"}};
+  shield:{label:"방패 두리",role:"철벽 기사",desc:"10초마다 보호막, 깨지면 잠깐 무적",info:"투구를 쓴 기사예요. 10초마다 파란 보호막이 생겨 공격을 한 번 막고, 보호막이 깨지면 0.8초 동안 무적이 돼요. 앞에서 버티는 역할이에요.",st:[5,2,2,1,2],acc:"#7fd8ff",skin:"#f0c39a"},
+  heart:{label:"하트 몽이",role:"토끼 치유사",desc:"하트 +1, 안 맞으면 회복",info:"토끼 귀 후드를 쓴 치유사예요. 하트가 하나 더 있고, 10초 동안 안 맞으면 하트 1개가 차올라요. 치고 빠지는 카트와 잘 맞아요.",st:[4,5,1,1,2],acc:"#ff5c8a",skin:"#f6d2b0"},
+  power:{label:"불꽃 팡이",role:"불꽃 폭주족",desc:"5초마다 2배 공격, 격파하면 탄창 가득",info:"불꽃 머리에 고글을 쓴 폭주족이에요. 5초마다 다음 한 발이 2배 피해 불꽃탄이 되고, 적을 격파하면 탄창이 바로 가득 차요. 연속 격파를 노리세요.",st:[1,1,5,2,3],acc:"#ff7a1a",skin:"#d9a57a"},
+  sand:{label:"모래 솔이",role:"사막 방랑자",desc:"5초마다 모래로 느리게, 이동 +10%",info:"챙 넓은 모자에 스카프를 두른 방랑자예요. 5초마다 가까운 적에게 모래를 뿌려 느리게 만들고, 본인은 10% 더 빨라요. 쫓고 도망치는 데 강해요.",st:[2,1,2,5,5],acc:"#e0c070",skin:"#eebd92"}};
 const DKEYS=Object.keys(DRIVERS);
 const DRV={};for(const k of DKEYS)DRV[k]=COLORS.map((_,i)=>driver(i,k));
 const D=c=>DRIVERS[c.dv]?c.dv:"shield";
@@ -365,6 +385,7 @@ UNITS.shotgun={label:"산탄 픽업",desc:"산탄총처럼 연발, 아주 가까
     shot:{speed:140,life:.36,bounce:0,dmg:1,count:5,spread:.17,size:2,col:"#ffd27a"},snd:240,base:pickup,top:scatter};
 UNITS.van={label:"뚱보 밴",desc:"뚱뚱하고 체력이 가장 많음",info:"하트 7개로 제일 튼튼해요. 크고 느린 대포알을 쏘고, 몸도 포탑도 느리게 돌아요. 앞에서 버티며 길을 막고 친구를 지켜 주는 역할이에요.",bars:[5,1,1,3,2,2],aim:2.3,sk:{k:"slam",n:"쿵! 충격파",d:"차체로 땅을 내리찍어 주변 적에게 2칸 피해를 주고 2초 동안 느리게 해요."},hp:7,speed:46,ammo:3,reload:1.1,cool:.4,range:80,lift:8,dl:8,turn:2.2,
     shot:{speed:95,life:.85,bounce:0,dmg:1,count:1,spread:0,size:5,col:"#c9f27a"},snd:160,base:van,top:mortar};
+for(const u of Object.values(UNITS)){u.range=Math.round(u.range*.65);u.shot.life*=.65}
 const UKEYS=Object.keys(UNITS);
 // baked ambient occlusion: lower slices darker, so stacks read as solid 3D
 function shade(L,k){const n=L.length;L.forEach((c,i)=>{const g=c.getContext('2d');g.globalCompositeOperation='source-atop';g.fillStyle=`rgba(20,12,0,${(k||.35)*(1-i/(n-1||1))})`;g.fillRect(0,0,c.width,c.height);g.globalCompositeOperation='source-over'});return L}
@@ -433,8 +454,9 @@ const tanks=()=>[...(me?[me]:[]),...bots,...live()];
 /* ---------- movement ---------- */
 function hitWall(x,y,r){const x0=Math.floor((x-r)/T),x1=Math.floor((x+r)/T),y0=Math.floor((y-r)/T),y1=Math.floor((y+r)/T);for(let ty=y0;ty<=y1;ty++)for(let tx=x0;tx<=x1;tx++)if(wall(tx,ty))return true;return false}
 function move(c,mx,my,dt){if(c.dead>0)return;if(c.dash>0){mx=Math.cos(c.a)*3;my=Math.sin(c.a)*3}const m=Math.hypot(mx,my);c.mv=m>.1;if(m>.1){let da=Math.atan2(my,mx)-c.a;da=Math.atan2(Math.sin(da),Math.cos(da));const tr=U(c).turn*dt;c.a+=Math.max(-tr,Math.min(tr,da));
-  const sp=U(c).speed*Math.min(c.dash>0?3:1,m)*(.3+.7*Math.max(0,Math.cos(da)))*(c.slow>0?.5:1)*((c.boost||0)>0?1.45:1)*({r:.5,h:.65}[cellAt(c.x,c.y)]||1);const vx=Math.cos(c.a)*sp*dt,vy=Math.sin(c.a)*sp*dt;if(!hitWall(c.x+vx,c.y,TR))c.x+=vx;if(!hitWall(c.x,c.y+vy,TR))c.y+=vy}}
-function ability(c,dt){c.slow=Math.max(0,(c.slow||0)-dt);if(c.dead>0)return;c.abT=(c.abT||0)+dt;
+  const sp=U(c).speed*Math.min(c.dash>0?3:1,m)*(.3+.7*Math.max(0,Math.cos(da)))*(c.slow>0?.5:1)*((c.boost||0)>0?1.45:1)*({r:.5,h:.65}[cellAt(c.x,c.y)]||1)*(c.dv==='sand'?1.1:1);const vx=Math.cos(c.a)*sp*dt,vy=Math.sin(c.a)*sp*dt;if(!hitWall(c.x+vx,c.y,TR))c.x+=vx;if(!hitWall(c.x,c.y+vy,TR))c.y+=vy}}
+function ability(c,dt){c.slow=Math.max(0,(c.slow||0)-dt);if(c.dead>0)return;c.abT=(c.abT||0)+dt;c.calm=(c.calm||0)+dt;
+  if(c.dv==='heart'&&c.calm>=10&&c.hp<MAXHP(c)){c.calm=0;c.hp++;for(let i=0;i<6;i++)fx.push({x:c.x+(Math.random()-.5)*10,y:c.y+(Math.random()-.5)*10,vx:0,vy:-25,life:.6,col:i%2?'#ff5c8a':'#ffffff'});if(c===me){banner={t:.8,s:'하트 회복!'};sfx(990,.12)}}
   if(c.dv==='shield'&&!c.shield&&c.abT>=10){c.abT=0;c.shield=1;if(c===me)sfx(660,.12)}
   else if(c.dv==='power'&&!c.pow&&c.abT>=5){c.abT=0;c.pow=1;if(c===me)sfx(780,.08)}
   else if(c.dv==='sand'&&c.abT>=5){let t=null,bd=90;for(const o of tanks()){if(o===c||o.dead>0)continue;const d=Math.hypot(o.x-c.x,o.y-c.y);if(d<bd){bd=d;t=o}}
@@ -450,8 +472,8 @@ function sandFx(x0,y0,x1,y1){for(let i=0;i<14;i++){const k=Math.random();fx.push
 function reload(c,dt){ability(c,dt);c.cool=Math.max(0,c.cool-dt);c.inv=Math.max(0,c.inv-dt);const d=U(c);if(c.ammo<d.ammo){c.rl+=dt;if(c.rl>=d.reload){c.rl=0;c.ammo++}}}
 function shoot(c){if(c.dead>0||c.ammo<=0||c.cool>0)return null;if(c.bur>0){c.bur=0;puff(c.x,c.y,'#8a6a3a')}c.reveal=1;c.ammo--;const d=U(c);c.cool=d.cool;const x=c.x+Math.cos(c.t)*9,y=c.y+Math.sin(c.t)*9;const x2=c.pow?1:0;c.pow=0;const a=c.t+(c.mv?(Math.random()-.5)*.36:0);const hi=onHill(c)?1:0;addBullet(c.id,c.u,x,y,a,x2,hi);if(c===me){sfx(d.snd,.08);shake=c.u==='tank'?2:1}return{x,y,a,x2,hi}}
 function addBullet(owner,u,x,y,a,x2,hi){
-  if(x2===2){bullets.push({owner,x,y,vx:Math.cos(a)*95,vy:Math.sin(a)*95,life:1.1,bounce:0,dmg:3,size:7,col:'#ff5a1a',boom:32});return}
-  if(x2===3){for(let i=0;i<12;i++){const aa=a+i*Math.PI/6;bullets.push({owner,x,y,vx:Math.cos(aa)*115,vy:Math.sin(aa)*115,life:.7,bounce:0,dmg:1,size:3,col:'#7fd8ff'})}return}
+  if(x2===2){bullets.push({owner,x,y,vx:Math.cos(a)*95,vy:Math.sin(a)*95,life:.72,bounce:0,dmg:3,size:7,col:'#ff5a1a',boom:32});return}
+  if(x2===3){for(let i=0;i<12;i++){const aa=a+i*Math.PI/6;bullets.push({owner,x,y,vx:Math.cos(aa)*115,vy:Math.sin(aa)*115,life:.46,bounce:0,dmg:1,size:3,col:'#7fd8ff'})}return}
   const sh=(UNITS[u]||UNITS.tank).shot;for(let i=0;i<sh.count;i++){const aa=a+(i-(sh.count-1)/2)*sh.spread;bullets.push({owner,x,y,vx:Math.cos(aa)*sh.speed,vy:Math.sin(aa)*sh.speed,life:sh.life*(hi?1.25:1),bounce:sh.bounce,dmg:sh.dmg*(x2?2:1),size:sh.size+(x2?2:0),col:x2?'#ff5a1a':sh.col})}}
 function stepBullets(dt){for(const u of bullets){
   const nx=u.x+u.vx*dt,ny=u.y+u.vy*dt;
@@ -480,10 +502,10 @@ function useSkill(c){if(!c||c.dead>0||(c.sp||0)<1)return;c.sp=0;const k=U(c).sk.
 function stepSkills(dt){for(const c of tanks()){c.dash=Math.max(0,(c.dash||0)-dt);if(c.isBot||c===me){const was=c.bur>0;c.bur=Math.max(0,(c.bur||0)-dt);if(was&&!c.bur)puff(c.x,c.y,'#8a6a3a');if(c.dead<=0)c.sp=Math.min(1,(c.sp||0)+dt/25)}
   if(c.dash>0&&c.dead<=0){if(Math.random()<.6)fx.push({x:c.x,y:c.y,vx:-Math.cos(c.a)*40,vy:-Math.sin(c.a)*40,life:.25,col:'#fff'});
     for(const v of[me,...bots]){if(!v||v===c||v.dead>0||v.bur>0||c.rm&&c.rm.has(v.id))continue;if(Math.hypot(v.x-c.x,v.y-c.y)<15){c.rm&&c.rm.add(v.id);puff(v.x,v.y,'#fff');damage(v,c.id,2);gain(c.id,.3);if(v===me)sfx(120,.15)}}}}}
-function damage(c,by,dmg){if(c.inv>0||c.dead>0||c.bur>0)return;if(c.god>0){puff(c.x,c.y,'#b98cff');return}if(c.shield){c.shield=0;puff(c.x,c.y,'#7fd8ff');puff(c.x,c.y,'#ffffff');if(c===me)sfx(900,.1);return}c.hp-=dmg||1;c.wob=.5;if(c===me){shake=5;sfx(140,.12)}
+function damage(c,by,dmg){if(c.inv>0||c.dead>0||c.bur>0)return;if(c.god>0){puff(c.x,c.y,'#b98cff');return}c.calm=0;if(c.shield){c.shield=0;c.god=Math.max(c.god||0,.8);puff(c.x,c.y,'#7fd8ff');puff(c.x,c.y,'#ffffff');if(c===me)sfx(900,.1);return}c.hp-=dmg||1;c.wob=.5;if(c===me){shake=5;sfx(140,.12)}
   if(c.hp<=0){c.dead=2.2;boom(c.x,c.y,c.ci,D(c));if(c===me){banner={t:2,s:"격파당했어요!"};ch&&ch.send({type:'broadcast',event:'die',payload:{id:myId,by}})}
-    if(by===myId&&c!==me)gotKill();else{const o=bots.find(x=>x.id===by);if(o)o.s++}}}
-function gotKill(){me.s++;banner={t:1.2,s:"격파! +1"};sfx(560,.15)}
+    if(by===myId&&c!==me)gotKill();else{const o=bots.find(x=>x.id===by);if(o){o.s++;if(o.dv==='power')o.ammo=U(o).ammo}}}}
+function gotKill(){me.s++;if(me.dv==='power'){me.ammo=U(me).ammo;me.cool=0}banner={t:1.2,s:"격파! +1"};sfx(560,.15)}
 function revive(c,dt){if(c.dead>0){c.dead-=dt;if(c.dead<=0){const p=spawnPt();Object.assign(c,{x:p[0],y:p[1],hp:MAXHP(c),ammo:U(c).ammo,inv:1.5,dead:0,abT:0,shield:0,pow:0,slow:0,bur:0,dash:0,god:0})}}}
 function puff(x,y,col){for(let i=0;i<5;i++)fx.push({x,y,vx:(Math.random()-.5)*60,vy:(Math.random()-.5)*60,life:.3,col})}
 function boom(x,y,ci){if(ci!=null)fly.push({x,y,ci,dv:arguments[3],vx:(Math.random()-.5)*50,vy:(Math.random()-.5)*30,z:0,vz:70,r:0,life:1.3});for(let i=0;i<24;i++)fx.push({x,y,vx:(Math.random()-.5)*140,vy:(Math.random()-.5)*140,life:.6,col:i%3?"#ff9a2a":"#3a352a"});sfx(90,.4)}
@@ -589,7 +611,7 @@ function render(dt){tm+=dt;shx=shake>0?(Math.random()-.5)*shake:0;shake=Math.max
     ctx.strokeStyle='rgba(255,240,200,.2)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(p[0]*s,p[1]*s,U(me).range*s,U(me).range*SQ*s,0,0,7);ctx.stroke()}
   if(touch.on){const r=box.getBoundingClientRect(),k=cv.width/r.width,x=(touch.ox-r.left)*k,y=(touch.oy-r.top)*k,cl=v=>Math.max(-45,Math.min(45,v));ctx.strokeStyle='rgba(255,255,255,.5)';ctx.beginPath();ctx.arc(x,y,45*k,0,7);ctx.stroke();ctx.beginPath();ctx.arc(x+cl(touch.dx)*k,y+cl(touch.dy)*k,15*k,0,7);ctx.stroke()}}
 let DPR=1,miniT=0;function fit(){const r=box.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);DPR=d;cv.width=Math.max(1,Math.round(r.width*d));cv.height=Math.max(1,Math.round(r.height*d));
-  if(mode==='host'){W=420;H=600}else if(r.width>0&&r.height>0){const k=Math.min(r.width,r.height)/150;W=Math.round(r.width/k);H=Math.round(r.height/k)}buf.width=W;buf.height=H}
+  if(mode==='host'){W=540;H=540}else if(r.width>0&&r.height>0){const k=Math.min(r.width,r.height)/120;W=Math.round(r.width/k);H=Math.round(r.height/k)}buf.width=W;buf.height=H}
 const ro=new ResizeObserver(fit);ro.observe(box);
 
 /* ---------- ui ---------- */
@@ -683,13 +705,21 @@ $('reroll').onclick=()=>{$('nick').value=suggestName()};
 let upick=UNITS[store.get('dt.u')]?store.get('dt.u'):'tank';
 let dpick=DRIVERS[store.get('dt.d')]?store.get('dt.d'):'shield';
 const BARN=["⚡ 속도","↻ 회전","◎ 사거리","💥 화력","🎯 포탑"];
+function radar(id,labels,vals,col){const c=$(id),g=c.getContext('2d'),w=c.width,h=c.height,cx=w/2,cy=h/2+8,R=h*.34,n=labels.length;g.clearRect(0,0,w,h);
+  const pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[cx+Math.cos(a)*r,cy+Math.sin(a)*r]};
+  for(let lv=5;lv>=1;lv--){g.beginPath();for(let i=0;i<n;i++){const p=pt(i,R*lv/5);i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])}g.closePath();g.fillStyle=lv%2?'#24221b':'#2c2921';g.fill();g.strokeStyle='#45402f';g.lineWidth=2;g.stroke()}
+  for(let i=0;i<n;i++){const p=pt(i,R);g.beginPath();g.moveTo(cx,cy);g.lineTo(p[0],p[1]);g.strokeStyle='#45402f';g.stroke()}
+  g.beginPath();for(let i=0;i<n;i++){const p=pt(i,R*Math.max(.15,vals[i]/5));i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])}g.closePath();g.globalAlpha=.55;g.fillStyle=col;g.fill();g.globalAlpha=1;g.strokeStyle=col;g.lineWidth=4;g.stroke();
+  for(let i=0;i<n;i++){const p=pt(i,R*Math.max(.15,vals[i]/5));g.fillStyle='#0b0a07';g.fillRect(p[0]-6,p[1]-6,12,12);g.fillStyle='#fff';g.fillRect(p[0]-4,p[1]-4,8,8)}
+  g.font='700 22px Galmuri11, sans-serif';g.textAlign='center';g.textBaseline='middle';for(let i=0;i<n;i++){const p=pt(i,R+34);g.lineWidth=5;g.strokeStyle='#0b0a07';g.strokeText(labels[i],p[0],p[1]);g.fillStyle='#f6f1e4';g.fillText(labels[i],p[0],p[1])}}
 function selUnit(k){upick=k;[...$('units').children].forEach((x,j)=>x.setAttribute('aria-pressed',UKEYS[j]===k));const u=UNITS[k];$('uName').textContent=u.label;$('uDesc').innerHTML='';$('uDesc').append(u.info,document.createElement('br'));const sk=document.createElement('span');sk.className='skl';sk.textContent=`특수기술 · ${u.sk.n}: ${u.sk.d}`;$('uDesc').append(sk);
   const sh=u.shot,wp=sh.count>1?`${sh.count}발 부채꼴`:sh.bounce?'벽에 1번 튕김':'일직선';
-  $('uStats').innerHTML=`<span>❤ 체력</span><span class="hpi">${'<i></i>'.repeat(u.hp)}</span>`+BARN.map((n,i)=>`<span>${n}</span><span class="bar">${[1,2,3,4,5].map(v=>`<i class="${v<=u.bars[i+1]?'on':''}"></i>`).join('')}</span>`).join('')+`<span>🔫 무기</span><span class="wpn"><i style="background:${sh.col};width:${sh.size*3}px;height:${sh.size*3}px"></i>${wp} · 탄창 ${u.ammo}발 · 한 발 ${sh.dmg}칸</span>`}
-function selDrv(k){dpick=k;[...$('drvs').children].forEach((x,j)=>x.setAttribute('aria-pressed',DKEYS[j]===k));const d=DRIVERS[k];$('dName').textContent=d.label;$('dName').style.color=d.acc;$('dDesc').textContent=d.info}
+  radar('uRadar',['체력','속도','회전','사거리','화력','포탑'],u.bars,'#ffb020');
+  $('uStats').innerHTML=`<span>❤ 체력</span><span class="hpi">${'<i></i>'.repeat(u.hp)}</span><span>🔫 무기</span><span class="wpn"><i style="background:${sh.col};width:${sh.size*3}px;height:${sh.size*3}px"></i>${wp} · 탄창 ${u.ammo}발 · 한 발 ${sh.dmg}칸</span>`}
+function selDrv(k){dpick=k;[...$('drvs').children].forEach((x,j)=>x.setAttribute('aria-pressed',DKEYS[j]===k));const d=DRIVERS[k];$('dName').textContent=d.label;$('dName').style.color=d.acc;$('dRole').textContent=d.role;$('dDesc').textContent=d.info;radar('dRadar',['생존','회복','공격','방해','기동'],d.st,d.acc)}
 for(const k of UKEYS){const bt=document.createElement('button');bt.type='button';const t=document.createElement('b');t.textContent=UNITS[k].label;bt.append(t,document.createTextNode(UNITS[k].desc));bt.onclick=()=>selUnit(k);$('units').append(bt)}
 for(const k of DKEYS){const bt=document.createElement('button');bt.type='button';const t=document.createElement('b');t.textContent=DRIVERS[k].label;t.style.color=DRIVERS[k].acc;bt.append(t,document.createTextNode(DRIVERS[k].desc));bt.onclick=()=>selDrv(k);$('drvs').append(bt)}
-selUnit(upick);selDrv(dpick);$('autoF').checked=autoFire;
+selUnit(upick);selDrv(dpick);document.fonts&&document.fonts.ready.then(()=>{selUnit(upick);selDrv(dpick)});$('autoF').checked=autoFire;
 function page(n){for(const i of[0,1,2])$('pg'+i).hidden=n!==i;$('joinForm').scrollTop=0;if(n===0)setTimeout(()=>$('nick').focus(),50);$('jSub').hidden=n!==0}
 $('next0').onclick=()=>page(1);$('next1').onclick=()=>page(2);$('back2').onclick=()=>page(1);$('back1').onclick=()=>page(0);
 // rotating sprite-stack preview on the selection pages
