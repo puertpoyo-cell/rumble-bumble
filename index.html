@@ -154,6 +154,15 @@ ol.rank .md{width:20px;flex:none;text-align:center}ol.rank li:not(:has(.md:empty
 #tip .tl{border-right:3px dashed rgba(255,255,255,.5)}
 #tip .tr::before{content:'👆';font-size:44px;animation:drag 1.2s ease-in-out infinite alternate}#tip .tl::before{content:'💥';font-size:44px}
 @keyframes drag{from{transform:translate(-20px,10px)}to{transform:translate(20px,-10px)}}
+.sel .step{margin:0 0 6px}
+.top2{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:center}
+.top2 .pv{aspect-ratio:1/1;object-fit:cover}
+.top2 .radar{max-width:none;margin:0;aspect-ratio:4/3}
+.sel .pinfo{margin:6px 0 8px}.sel .pinfo b{font-size:18px}.sel .pinfo p{font-size:13px;margin:2px 0 0}
+.sel .units{grid-template-columns:repeat(3,minmax(0,1fr))}.sel .units.drv{grid-template-columns:repeat(2,minmax(0,1fr))}
+.navr{display:grid;grid-template-columns:64px 1fr;gap:8px;margin-top:10px}.navr .ghost,.navr .big{margin:0}
+.opts{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}.opts #soloOpts{display:flex;gap:6px;flex:1}.opts select{padding:8px;font-size:14px}.opts .tog{margin:0;font-size:13px;white-space:nowrap}
+#soloOpts[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -212,23 +221,21 @@ ol.rank .md{width:20px;flex:none;text-align:center}ol.rank li:not(:has(.md:empty
           <p class="hint">🎲를 누르면 다른 이름이 나와요.</p>
           <button class="big" type="button" id="next0">입장하기</button>
         </div>
-        <div id="pg1" hidden>
-          <div class="step">1 / 2 · 탈것 고르기</div>
-          <canvas class="pv" id="pv1" width="128" height="80"></canvas>
+        <div id="pg1" hidden class="sel">
+          <div class="step">1 / 2 · 탈것</div>
+          <div class="top2"><canvas class="pv" id="pv1" width="128" height="80"></canvas><canvas class="radar" id="uRadar" width="400" height="300"></canvas></div>
+          <div class="pinfo"><b id="uName"></b><p id="uDesc"></p><div class="stats" id="uStats" hidden></div></div>
           <div class="units" id="units"></div>
-          <div class="pinfo"><b id="uName"></b><p id="uDesc"></p><canvas class="radar" id="uRadar" width="400" height="300"></canvas><div class="stats" id="uStats"></div></div>
-          <button class="big" type="button" id="next1">다음: 캐릭터 고르기</button>
-          <button class="ghost" type="button" id="back1">닉네임 바꾸기</button>
+          <div class="navr"><button class="ghost" type="button" id="back1">◀</button><button class="big" type="button" id="next1">다음 ▶</button></div>
         </div>
-        <div id="pg2" hidden>
-          <div class="step">2 / 2 · 캐릭터 고르기</div>
-          <canvas class="pv" id="pv2" width="128" height="80"></canvas>
+        <div id="pg2" hidden class="sel">
+          <div class="step">2 / 2 · 캐릭터</div>
+          <div class="top2"><canvas class="pv" id="pv2" width="128" height="80"></canvas><canvas class="radar" id="dRadar" width="400" height="300"></canvas></div>
+          <div class="pinfo"><b id="dName"></b><span class="role" id="dRole"></span><p id="dDesc"></p></div>
           <div class="units drv" id="drvs"></div>
-          <div class="pinfo"><b id="dName"></b><span class="role" id="dRole"></span><p id="dDesc"></p><canvas class="radar" id="dRadar" width="400" height="300"></canvas></div>
-          <div id="soloOpts" hidden><div class="row"><div><label for="botN">AI 상대 수</label><select id="botN"><option>3</option><option selected>5</option><option>7</option></select></div><div><label for="botLv">난이도</label><select id="botLv"><option value="0">쉬움</option><option value="1" selected>보통</option><option value="2">어려움</option></select></div></div></div>
-          <label class="tog"><input type="checkbox" id="autoF"> 자동 발사 (한 손 모드)</label>
-          <button class="big" type="submit">출동!</button>
-          <button class="ghost" type="button" id="back2">뒤로</button>
+          <div class="opts"><div id="soloOpts" hidden><select id="botN" aria-label="AI 상대 수"><option value="3">AI 3명</option><option value="5" selected>AI 5명</option><option value="7">AI 7명</option></select><select id="botLv" aria-label="난이도"><option value="0">쉬움</option><option value="1" selected>보통</option><option value="2">어려움</option></select></div>
+          <label class="tog"><input type="checkbox" id="autoF"> 자동 발사</label></div>
+          <div class="navr"><button class="ghost" type="button" id="back2">◀</button><button class="big" type="submit">출동!</button></div>
         </div>
       </div>
     </form>
@@ -737,13 +744,13 @@ $('reroll').onclick=()=>{$('nick').value=suggestName()};
 let upick=UNITS[store.get('dt.u')]?store.get('dt.u'):'tank';
 let dpick=DRIVERS[store.get('dt.d')]?store.get('dt.d'):'shield';
 const BARN=["⚡ 속도","↻ 회전","◎ 사거리","💥 화력","🎯 포탑"];
-function radar(id,labels,vals,col){const c=$(id),g=c.getContext('2d'),w=c.width,h=c.height,cx=w/2,cy=h/2+8,R=h*.34,n=labels.length;g.clearRect(0,0,w,h);
+function radar(id,labels,vals,col){const c=$(id),g=c.getContext('2d'),w=c.width,h=c.height,cx=w/2,cy=h/2+10,R=h*.3,n=labels.length;g.clearRect(0,0,w,h);
   const pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[cx+Math.cos(a)*r,cy+Math.sin(a)*r]};
   for(let lv=5;lv>=1;lv--){g.beginPath();for(let i=0;i<n;i++){const p=pt(i,R*lv/5);i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])}g.closePath();g.fillStyle=lv%2?'#24221b':'#2c2921';g.fill();g.strokeStyle='#45402f';g.lineWidth=2;g.stroke()}
   for(let i=0;i<n;i++){const p=pt(i,R);g.beginPath();g.moveTo(cx,cy);g.lineTo(p[0],p[1]);g.strokeStyle='#45402f';g.stroke()}
   g.beginPath();for(let i=0;i<n;i++){const p=pt(i,R*Math.max(.15,vals[i]/5));i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])}g.closePath();g.globalAlpha=.55;g.fillStyle=col;g.fill();g.globalAlpha=1;g.strokeStyle=col;g.lineWidth=4;g.stroke();
   for(let i=0;i<n;i++){const p=pt(i,R*Math.max(.15,vals[i]/5));g.fillStyle='#0b0a07';g.fillRect(p[0]-6,p[1]-6,12,12);g.fillStyle='#fff';g.fillRect(p[0]-4,p[1]-4,8,8)}
-  g.font='700 22px Galmuri11, sans-serif';g.textAlign='center';g.textBaseline='middle';for(let i=0;i<n;i++){const p=pt(i,R+34);g.lineWidth=5;g.strokeStyle='#0b0a07';g.strokeText(labels[i],p[0],p[1]);g.fillStyle='#f6f1e4';g.fillText(labels[i],p[0],p[1])}}
+  g.font='700 34px Galmuri11, sans-serif';g.textAlign='center';g.textBaseline='middle';for(let i=0;i<n;i++){const p=pt(i,R+44);g.lineWidth=5;g.strokeStyle='#0b0a07';g.strokeText(labels[i],p[0],p[1]);g.fillStyle='#f6f1e4';g.fillText(labels[i],p[0],p[1])}}
 function selUnit(k){upick=k;[...$('units').children].forEach((x,j)=>x.setAttribute('aria-pressed',UKEYS[j]===k));const u=UNITS[k];$('uName').textContent=u.label;$('uDesc').innerHTML='';$('uDesc').append(u.desc);const sk=document.createElement('span');sk.className='skl';sk.textContent=`★ 기술 · ${u.sk.n}`;$('uDesc').append(sk);
   const sh=u.shot,wp=sh.count>1?`${sh.count}발 부채꼴`:sh.bounce?'벽에 1번 튕김':'일직선';
   radar('uRadar',['체력','속도','회전','사거리','화력','포탑'],u.bars,'#ffb020');
