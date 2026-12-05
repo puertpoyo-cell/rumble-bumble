@@ -435,7 +435,7 @@ function subCell(x,y,cls,ok){const tx=Math.floor(x/T),ty=Math.floor(y/T),u=x-tx*
 const GOK=(o,a)=>o!=='b'&&a!=='b';
 const groundAt=(x,y)=>subCell(x,y,GC,GOK);
 const HC=c=>c==='u'||c==='K'?1:c==='/'?2:0;
-const HOK=(o,a,tx,ty)=>o!==2&&a!==2&&(o===1||!WALLS.includes(MC(tx,ty)||' ')&&MC(tx+1,ty)!==' '&&MC(tx-1,ty)!==' '&&MC(tx,ty+1)!==' '&&MC(tx,ty-1)!==' ');
+const HOK=(o,a,tx,ty)=>o!==2&&a!==2&&(o===1&&MC(tx+1,ty)!==' '&&MC(tx-1,ty)!==' '&&MC(tx,ty+1)!==' '&&MC(tx,ty-1)!==' '||!WALLS.includes(MC(tx,ty)||' ')&&MC(tx+1,ty)!==' '&&MC(tx-1,ty)!==' '&&MC(tx,ty+1)!==' '&&MC(tx,ty-1)!==' ');
 const elevAt=(x,y)=>subCell(x,y,HC,HOK);
 const onHill=c=>elevAt(c.x,c.y)===1;const onRamp=c=>cellAt(c.x,c.y)==='/';
 const canStep=(x0,y0,x1,y1)=>!(elevAt(x1,y1)===1&&elevAt(x0,y0)===0&&cellAt(x0,y0)!=='/');const BHP={},RUINS=[];const bushW={};
