@@ -323,7 +323,7 @@ body.playing #mini{height:min(118px,16vh)}#sndBtn{position:absolute;z-index:6;le
         <button class="ghost" id="mkRoom" type="button">🏠 방 만들고 친구 부르기</button>
         <label for="joinCode">🔗 받은 코드로 들어가기</label>
         <div class="row"><input type="text" id="joinCode" maxlength="8" autocomplete="off" placeholder="코드 5자리"><button class="ghost" id="joinGo" type="button" style="margin:0;flex:0 0 90px">입장</button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.05-찌릿찌릿</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.06-호수</p>
       </div>
     </div>
     <div class="over" id="result" hidden>
@@ -476,9 +476,11 @@ function genCTF(){const N=78,m=Array.from({length:N},()=>Array(N).fill(' '));
     const near=Math.hypot((S-BS)*.62,D)<=9;if(near)return 'g';
     const path=Math.abs(D-2.5*Math.sin(S*.13))<=.8;
     if(D<-9&&S>=30&&Math.abs(D+20-1.5*Math.sin(S*.15))<=1.3)return 'r'; // stream along the forest lane: amphibious buggy highway
-    if(D<-9){const fp=Math.abs(D+16+2*Math.sin(S*.15))<=1;if(fp)return ':';const n=vn(S,D,3,4);return n>.58&&H(S,D)<.8?'T':n>.4?'h':'g'}
+    if(D<-9){const fp=Math.abs(D+16+2*Math.sin(S*.15))<=1;if(fp)return ':';if(S>=36&&S<=60)return H(S,D)<.05?'h':'g'; // open green meadow along the stream
+const n=vn(S,D,3,4);return n>.58&&H(S,D)<.8?'T':n>.4?'h':'g'}
     if(D>9){if(S>=40)return 'u';const n=vn(S,D,4,5);return n>.68?'T':n>.6?'h':'g'}
     if(Math.abs(D)>=8){return (S%14<9)&&H(S,D)<.85?(S<36?'T':'w'):'g'} // lane dividers with gaps
+    if(Math.abs(D)<8&&((S-38)/5.5)**2+((D+.5*Math.sin(S*.4))/3.6)**2<=1)return 'f'; // a lake in each half of the middle lane (buggy shortcut)
     if(S>=MID-8&&Math.abs(D)<=5)return S>=MID-3&&Math.abs(D)<=2?'U':'u';if(path)return ':';const n=vn(S,D,3,6);return n>.72?'h':H(S,D)<.015?'T':'g'};
   for(let S=0;S<=144;S++)for(let D=-24;D<=24;D++){if((S+D)&1||!inside(S,D))continue;const[x,y]=XY(S,D);if(x<0||y<0||x>=N||y>=N)continue;const S2=S<=MID?S:144-S;m[y][x]=cell(S2,D)}
   // fill parity holes (tiles with odd S+D) from their upper neighbour so the band is solid
@@ -1050,7 +1052,7 @@ function mechPlant(c){const a=c.a,s1=Math.floor(c.ph/Math.PI)%2?1:-1;for(const s
   if(c===me)shake=Math.max(shake,1.2);if(typeof SND==='function')SND('mstep',c.x,c.y)}
 function mechStep(c,dx,dy,dt){const d=Math.hypot(dx,dy);if(d>.01){const k0=Math.floor((c.ph||0)/Math.PI);c.ph=(c.ph||0)+d*(2*Math.PI/30);if(Math.floor(c.ph/Math.PI)!==k0)mechPlant(c)}else{const q=Math.round((c.ph||0)/Math.PI)*Math.PI;c.ph=(c.ph||0)+(q-(c.ph||0))*Math.min(1,dt*8)}}
 function leapTarget(c){let a=c.mv&&c.mvA!=null?c.mvA:null;if(a==null){let t=null,bd=1e9;for(const o of tanks()){if(o===c||o.dead>0||ally(o,c))continue;const d=Math.hypot(o.x-c.x,o.y-c.y);if(d<bd){bd=d;t=o}}a=t?Math.atan2(c.y-t.y,c.x-t.x)+(Math.random()<.5?.6:-.6):c.a+Math.PI/2}
-  const h0=hgtAt(c.x,c.y);let best=null;for(let d=4;d<=46;d+=3){const x=c.x+Math.cos(a)*d,y=c.y+Math.sin(a)*d,tx=x>>4,ty=y>>4,k=MAP[ty]&&MAP[ty][tx];if(!k||'BDKU'.includes(k)&&TH(k)!==TH(MAP[c.y>>4][c.x>>4])||'BD'.includes(k)||hgtAt(x,y)>h0+.6)break;if(!hitWall(x,y,TR)&&k!==' '&&k!=='f'&&REACH[ty*MW+tx]&&Math.abs(hgtAt(x,y)-h0)<=.6)best=[x,y]}return best||[c.x,c.y]}
+  const h0=hgtAt(c.x,c.y);let best=null;for(let d=4;d<=46;d+=3){const x=c.x+Math.cos(a)*d,y=c.y+Math.sin(a)*d,tx=x>>4,ty=y>>4,k=MAP[ty]&&MAP[ty][tx];if(!k||'BDK'.includes(k)||hgtAt(x,y)>h0+1.01)break;if(!hitWall(x,y,TR)&&k!==' '&&k!=='f'&&REACH[ty*MW+tx]&&hgtAt(x,y)-h0<=1.01)best=[x,y]}return best||[c.x,c.y]}
 // stomp: each client applies it to its own tanks; hit enemies are shoved out of the ring and stunned 1s, so a laser (0.5s aim) can follow
 function stomp(owner,x,y){SND('stomp',x,y);const R=28,ow=tankById(owner);fx.push({ring:1,x,y,r:4,R,life:.45,col:'#ffd23a'});for(let i=0;i<12;i++)fx.push({x,y,vx:(Math.random()-.5)*110,vy:(Math.random()-.5)*110,life:.4,col:i%2?'#c8a860':'#e8e2d0'});if(me&&Math.hypot(me.x-x,me.y-y)<R*1.6)shake=Math.max(shake,5);
   let hit=0;for(const c of tanks()){if(c.id===owner||c.dead>0||c.ride>0||c.jump>0||ally(ow,c))continue;const d=Math.hypot(c.x-x,c.y-y);if(d>R)continue;hit=1;if(c===me||c.isBot){const a=d>.5?Math.atan2(c.y-y,c.x-x):Math.random()*7;for(let k=0;k<9;k++){const bx=c.x+Math.cos(a)*2.2,by=c.y+Math.sin(a)*2.2;if(hitWall(bx,by,TR))break;c.x=bx;c.y=by}damage(c,owner,1);c.stun=Math.max(c.stun||0,1);if(c===me)banner={t:1,s:'쿵! 기절했어요'}}}if(hit)gain(owner,.2)}
