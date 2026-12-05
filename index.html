@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#14130f">
 <meta name="description" content="링크 하나로 바로 대난투 한 판! 설치 없이 친구랑 도트 탱크 배틀">
 <meta property="og:type" content="website">
@@ -310,7 +310,7 @@ body.playing #board{top:calc(8px + env(safe-area-inset-top))!important;right:cal
 body.playing #hearts{right:auto;left:50%;transform:translateX(-50%);top:calc(52px + env(safe-area-inset-top))}
 #tip .tl::before{content:'👆'}#tip .tr::before{content:'💥'}
 body.playing #mini{height:min(118px,16vh)}#sndBtn{position:absolute;z-index:6;left:calc(8px + env(safe-area-inset-left));top:calc(8px + min(118px,16vh) + 16px + env(safe-area-inset-top));width:34px;height:30px;padding:0;font-size:15px;border-radius:4px;border:2px solid #0a0e1c;background:rgba(16,22,42,.8);color:#fff;box-shadow:inset 0 0 0 2px #33406b}body.wide #sndBtn{top:calc(8px + min(230px,26vh) + 16px + env(safe-area-inset-top))}
-#skBtn{word-break:keep-all}
+#skBtn{word-break:keep-all}html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}body.playing,body.playing *{touch-action:none}body.playing .over,body.playing .over *{touch-action:pan-y}input,textarea{touch-action:manipulation}button,.chip{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 /* top HUD: one panel strip (minimap | timer + hearts | ranking) */
 #topbar,#topbar .tbm,#topbar .tbc{display:contents}
 body.playing #topbar{display:grid;grid-template-columns:auto 1fr auto;align-items:start;gap:6px;position:absolute;z-index:4;top:0;left:0;right:0;padding:calc(6px + env(safe-area-inset-top)) calc(6px + env(safe-area-inset-right)) 6px calc(6px + env(safe-area-inset-left));background:rgba(12,16,36,.9);border-bottom:3px solid var(--ol);box-shadow:0 2px 0 var(--line),0 6px 10px rgba(0,0,0,.25);pointer-events:none}
@@ -350,7 +350,7 @@ body.wide.playing #sndBtn{top:calc(env(safe-area-inset-top) + 150px)!important}b
         <button class="ghost" id="mkRoom" type="button">🏠 방 만들고 친구 부르기</button>
         <label for="joinCode">🔗 받은 코드로 들어가기</label>
         <div class="row"><input type="text" id="joinCode" maxlength="8" autocomplete="off" placeholder="코드 5자리"><button class="ghost" id="joinGo" type="button" style="margin:0;flex:0 0 90px">입장</button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.06-미사일</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.06-확대방지</p>
       </div>
     </div>
     <div class="over" id="lobby" hidden>
@@ -1888,5 +1888,12 @@ fit();requestAnimationFrame(frame);
   const cp=btn(T('링크 복사','Copy link'),async()=>{try{await navigator.clipboard.writeText(url);cp.textContent=T('복사됨!','Copied!')}catch(e){prompt(T('직접 복사해 주세요','Please copy it manually'),url)}});
   btn('✕',()=>bar.remove());
   const add=()=>document.body.appendChild(bar);document.body?add():document.addEventListener('DOMContentLoaded',add)})();
-</script></body>
+</script><script>
+// no browser zoom in the game: block pinch (iOS gesture events), double-tap zoom and ctrl+wheel; input fields keep normal behaviour
+(()=>{const no=e=>e.preventDefault();for(const ev of['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,no,{passive:false});
+  let lastT=0;document.addEventListener('touchend',e=>{const now=Date.now(),t=e.target;if(now-lastT<350&&!document.body.classList.contains('playing')&&!(t&&t.closest&&t.closest('input,textarea,select'))){e.preventDefault();if(t&&t.click&&t.closest&&t.closest('button,.chip,label'))t.click()}lastT=now},{passive:false});
+  document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
+  document.addEventListener('dblclick',no,{passive:false});window.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false})})();
+</script>
+</body>
 </html>
