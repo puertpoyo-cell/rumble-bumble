@@ -895,7 +895,7 @@ function ability(c,dt){c.slow=Math.max(0,(c.slow||0)-dt);if(c.dead>0)return;c.ab
   else if(c.dv==='sand'&&c.abT>=5){let t=null,bd=90;for(const o of tanks()){if(o===c||o.dead>0||ally(o,c))continue;const d=Math.hypot(o.x-c.x,o.y-c.y);if(d<bd){bd=d;t=o}}
     if(t){c.abT=0;t.sandC=1.6;sandFx(c.x,c.y,t.x,t.y);if(t.isBot||t===me){t.slow=2.5;if(t===me&&mode==='play')sandScreen()}else if(c===me&&ch)ch.send({type:'broadcast',event:'sand',payload:{id:myId,to:t.id,x:Math.round(c.x),y:Math.round(c.y)}});SND('sand',c.x,c.y)}}}
 const PK=[{label:'슈퍼 탱크 18초',col:'#ffc21a'},{label:'헬기 탑승 14초',col:'#5ec8ff'},{label:'드론 키트 15초',col:'#b6f04a'}];
-const HMG_DMG=.2,HMG_INT=.5,HMG_R=62,SUP_T=18,RIDE_T=14,DRN_T=15,CAP_T=2,PAD_R=14,DRN_R=72,DRN_DMG=.4,DRN_INT=.7,DRN_HEAL=.3,BOMB_CD=.45,RIDE_SP=80,SUP_DMG=2.5,SUP_TAKE=.4;
+const HMG_DMG=.2,HMG_INT=.5,HMG_R=62,SUP_T=18,RIDE_T=14,DRN_T=15,CAP_T=2,PAD_R=14,DRN_R=72,DRN_DMG=.4,DRN_INT=.4,DRN_HEAL=1,BOMB_CD=.45,RIDE_SP=80,SUP_DMG=2.5,SUP_TAKE=.4;
 // drop n: helicopter appears at FIRST+n*INT, reaches its pad after HELI_IN s, crate falls for CRATE_FALL s
 const HELI_FIRST=12,HELI_INT=32,HELI_IN=7,HELI_ALL=14,HELI_ALT=44,CRATE_FALL=1.2;let heliEl=0,heliSeen=-1,heliLand=-1,heliRot=0;const CRATES=[],TAKEN=new Set();
 const hh=n=>{let h=Math.imul(n+7,2654435761)^Math.imul((roomState.round|0)+3,40503);h^=h>>>15;h=Math.imul(h,2246822519);h^=h>>>13;return h>>>0};
