@@ -2581,7 +2581,14 @@ window.__rb={BRIDGES,extra:{SBALLS,QSAND,VINES,vineHit,caraPts,get CARAL(){retur
 fit();requestAnimationFrame(frame);
 }
 </script>
-<script>{const v=document.getElementById('demoV');if(v){const md=/[?&]m=ctf/.test(location.search)?'ctf':'ffa';let n=1;try{const k='rb.clip.'+md,l=+sessionStorage.getItem(k)||0;n=1+Math.floor(Math.random()*3);if(n===l)n=n%3+1;sessionStorage.setItem(k,n)}catch(e){n=1+Math.floor(Math.random()*3)}v.poster='media/'+md+n+'_poster.png';v.src='media/'+md+n+'.mp4';v.hidden=false;document.getElementById('pv0').style.display='none';v.play&&v.play().catch(()=>{})}}</script><script>if(new URLSearchParams(location.search).get('lit')!=='0'){const v=document.createElement('div');v.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 55%,rgba(14,10,48,.38) 100%)';document.getElementById('cv').after(v)}</script><script>
+<script>{const v=document.getElementById('demoV');if(v){
+  // landing clips (Han 12/06): FFA clips play one after another, the map picked by the map odds (main 55 / 설원·사막·정글 15 each), never the same file twice in a row; team mode cycles its 3 clips
+  const md=/[?&]m=ctf/.test(location.search)?'ctf':'ffa',FFA={main:['ffa1','ffa2','ffa3'],snow:['ffa_snow'],desert:['ffa_desert'],jungle:['ffa_jungle']},OD={main:55,snow:15,desert:15,jungle:15};let last='';
+  try{last=sessionStorage.getItem('rb.clip.'+md)||''}catch(e){}
+  const pick=()=>{let c;for(let t=0;t<8;t++){if(md==='ctf')c='ctf'+(1+Math.floor(Math.random()*3));else{let r=Math.random()*100,k='main';for(const m in OD){if(r<OD[m]){k=m;break}r-=OD[m]}const l=FFA[k];c=l[Math.floor(Math.random()*l.length)]}if(c!==last)break}last=c;try{sessionStorage.setItem('rb.clip.'+md,c)}catch(e){}return c};
+  const play=first=>{const c=pick();if(first)v.poster='media/'+c+'_poster.png';v.src='media/'+c+'.mp4';v.play&&v.play().catch(()=>{})};
+  v.loop=false;v.removeAttribute('loop');v.addEventListener('ended',()=>play(false));v.addEventListener('error',()=>{if(!v._err){v._err=1;play(false)}});
+  play(true);v.hidden=false;document.getElementById('pv0').style.display='none'}}</script><script>if(new URLSearchParams(location.search).get('lit')!=='0'){const v=document.createElement('div');v.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 55%,rgba(14,10,48,.38) 100%)';document.getElementById('cv').after(v)}</script><script>
 // KakaoTalk in-app browser: hand the same URL (room code + mode kept) to the default browser once, and keep a small banner as fallback; play is never blocked
 (()=>{if(!/KAKAOTALK/i.test(navigator.userAgent))return;const url=(()=>{const u=new URL(location.href),hc=u.hash.slice(1);if(/^[A-Za-z0-9]{3,8}$/.test(hc)){u.searchParams.set('r',hc.toUpperCase());u.hash=''}return u.toString()})(),go=()=>{location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(url)};
   let tried=false;try{tried=sessionStorage.getItem('rb.kx:'+url)==='1';sessionStorage.setItem('rb.kx:'+url,'1')}catch(e){}if(!tried)setTimeout(go,300);
