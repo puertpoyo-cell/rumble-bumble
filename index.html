@@ -356,7 +356,7 @@ body.wide.playing #sndBtn{top:calc(env(safe-area-inset-top) + 150px)!important}b
         <button class="ghost" id="mkRoom" type="button">🏠 방 만들고 친구 부르기</button>
         <label for="joinCode">🔗 받은 코드로 들어가기</label>
         <div class="row"><input type="text" id="joinCode" maxlength="8" autocomplete="off" placeholder="코드 5자리"><button class="ghost" id="joinGo" type="button" style="margin:0;flex:0 0 90px">입장</button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.06-새맵</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.06-새맵출현</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -486,8 +486,10 @@ const SB_URL="https://bdcoyusduqaapukqlfor.supabase.co",SB_KEY="sb_publishable_0
 const MODE=new URLSearchParams(location.search).get('m')==='ctf'?'ctf':'ffa',CTF=MODE==='ctf';
 // team mode rule: 땅따먹기 (zones) by default; the old flag rule is kept and comes back with ?rule=flag
 const KOTH=CTF&&new URLSearchParams(location.search).get('rule')!=='flag';const ZSPOT=[];
-// 대난투 extra maps (12/06 Han): ?map=snow picks 설원; default is the main map. Later: random 70/10/10/10
-const JRIV={VB:[4,18]},ROOFM=new Uint8Array(78*78),PLANKM=new Uint8Array(78*78);const MAPK=!CTF&&['snow','jungle','desert'].includes(new URLSearchParams(location.search).get('map'))?new URLSearchParams(location.search).get('map'):'main',SNOW=MAPK==='snow',JUNGLE=MAPK==='jungle',DESERT=MAPK==='desert';let CAMP=null;
+// 대난투 extra maps (12/06 Han): ?map=snow|jungle|desert|main picks one; without it the map is rolled 55/15/15/15 (rooms follow the host)
+const JRIV={VB:[4,18]},ROOFM=new Uint8Array(78*78),PLANKM=new Uint8Array(78*78);const MAPS=['main','snow','jungle','desert'];let MAPR=0;
+// map pick (Han 12/06 "15%씩 3개맵 출현"): ?map wins; a room guest (#CODE, ?r, ?tut) starts on main and the host's room payload moves it to the host's map; otherwise roll main 55% / 설원 15% / 사막 15% / 정글 15%
+const MAPK=(()=>{if(CTF)return'main';const q=new URLSearchParams(location.search),m=q.get('map');if(MAPS.includes(m))return m;if((location.hash||'').length>1||q.get('r')||q.get('tut'))return'main';const r=Math.random();MAPR=1;return r<.55?'main':r<.70?'snow':r<.85?'desert':'jungle'})(),SNOW=MAPK==='snow',JUNGLE=MAPK==='jungle',DESERT=MAPK==='desert';let CAMP=null;
 // in-game dot density: 1.5 dots per world unit (selection previews keep their own scale). ?z=1 shows the old density
 const Z=+(new URLSearchParams(location.search).get('z')||1.5),LIT=new URLSearchParams(location.search).get('lit')!=='0';let W=320,H=200;const T=16,MW=CTF||DESERT?78:68,MH=CTF||DESERT?78:68,WW=MW*T,WH=MH*T,TR=6,SEND_HZ=10;
 const COLORS=[["#d9442e","#8f2618","#ff9a85"],["#3a78d8","#1f4590","#9cc2ff"],["#e8b628","#9c7710","#fff0a0"],["#4aa84a","#25672a","#b2e8a8"],["#9a5ad0","#5b2d86","#dcb8ff"],["#e86fa6","#9a3765","#ffd0e4"],["#2bb3b0","#14706d","#a6f0ec"],["#e6e2d6","#8f8a7c","#ffffff"]];
@@ -1547,8 +1549,9 @@ function collapseMound(tx,ty){if(MC(tx,ty)!=='h')return;MAP[ty][tx]='g';MWEAR[ty
 function stepSnow(dt){if(!SNOW||mode!=='play')return;const N=MW*MH,occ=new Set();
   for(let i=0;i<N;i++){if(PACK[i]>0)PACK[i]-=dt;if(MWEAR[i]>0)MWEAR[i]=Math.max(0,MWEAR[i]-dt*.25)}
   for(const c of tanks()){if(!c||c.dead>0||c.ride>0||c.jump>0)continue;const tx=Math.floor(c.x/T),ty=Math.floor(c.y/T),i=ty*MW+tx,k=MC(tx,ty),mv=c._sx!=null&&Math.hypot(c.x-c._sx,c.y-c._sy)>.15;c._sx=c.x;c._sy=c.y;occ.add(i);
-    if(iceTile(tx,ty)&&!onBridge(c.x,c.y)){if(ICEB[i]<=0){if(c.u==='buggy')breakIce(tx,ty);else if(ICEC[i]<=0){ICEC[i]=ICE_FUSE;SND('crack',c.x,c.y,{v:.5})}}}
-    else if(k==='h'){if(mv){MWEAR[i]+=dt*1.25;if(MWEAR[i]>=MOUND_WEAR)collapseMound(tx,ty)}}
+    const loc=c===me||bots.includes(c);if(!loc){if(k!=='.'&&k!==':'&&mv&&!iceTile(tx,ty)&&k!=='h')PACK[i]=PACK_T;continue}
+    if(iceTile(tx,ty)&&!onBridge(c.x,c.y)){if(ICEB[i]<=0){if(c.u==='buggy'){breakIce(tx,ty);mapEv({k:'ib',i})}else if(ICEC[i]<=0){ICEC[i]=ICE_FUSE;SND('crack',c.x,c.y,{v:.5});mapEv({k:'ic',i})}}}
+    else if(k==='h'){if(mv){MWEAR[i]+=dt*1.25;if(MWEAR[i]>=MOUND_WEAR){collapseMound(tx,ty);mapEv({k:'md',i})}}}
     else if(mv&&k!=='.'&&k!==':')PACK[i]=PACK_T}
   for(let i=0;i<N;i++){if(ICEC[i]>0){ICEC[i]-=dt;if(ICEC[i]<=0){ICEC[i]=0;breakIce(i%MW,(i/MW)|0)}}if(ICEB[i]>0){ICEB[i]-=dt;if(ICEB[i]<=0){if(occ.has(i))ICEB[i]=.5;else{ICEB[i]=0;const x=(i%MW)*T+8,y=((i/MW)|0)*T+8;for(let k=0;k<5;k++)fx.push({x:x+(Math.random()-.5)*12,y:y+(Math.random()-.5)*12,vx:0,vy:-10,life:.5,col:'#e9fbff'})}}}}
   for(let j=MOUNDS.length-1;j>=0;j--){const q=MOUNDS[j];q.t-=dt;if(q.t<=0){if(occ.has(q.ty*MW+q.tx)){q.t=1;continue}MAP[q.ty][q.tx]='h';MOUNDS.splice(j,1);puff(q.tx*T+8,q.ty*T+8,'#ffffff')}}
@@ -1572,7 +1575,7 @@ function stepJungle(dt){if(!JUNGLE||mode!=='play')return;for(let i=0;i<MW*MH;i++
   for(let k=0;k<2;k++){if(!SWAMPT.length||Math.random()>dt*30)break;const q=SWAMPT[(Math.random()*SWAMPT.length)|0],x=q[0]*T+2+Math.random()*12,y=q[1]*T+2+Math.random()*12;if(cam&&Math.abs(x-cam.x)+Math.abs(y-cam.y)<260)fx.push({x,y,z:0,vz:12+Math.random()*10,g:0,vx:0,vy:0,life:.6,L:.6,pc:Math.random()<.6?'#8fdc4a':'#c8f070'})}
   const act=roomState.phase==='play';
   for(const c of[me,...bots]){if(!c||c.dead>0||c.dec)continue;const tx=Math.floor(c.x/T),ty=Math.floor(c.y/T),i=ty*MW+tx,k=MC(tx,ty);
-    if(k==='h'&&FRUIT[i]<=0&&c.hp<MAXHP(c)&&!(c.jump>0)){FRUIT[i]=FRUIT_RE;c.hp=Math.min(MAXHP(c),Math.round((c.hp+FRUIT_HP)*10)/10);for(let j=0;j<8;j++)fx.push({x:c.x+(Math.random()-.5)*10,y:c.y+(Math.random()-.5)*10,vx:0,vy:-24,life:.6,col:j%2?'#ff4a5a':'#7dff9a'});if(c===me){SND('heal',c.x,c.y,{v:.6});banner={t:1,s:'🍒 냠! 하트 +0.4'}}}
+    if(k==='h'&&FRUIT[i]<=0&&c.hp<MAXHP(c)&&!(c.jump>0)){FRUIT[i]=FRUIT_RE;mapEv({k:'fr',i});c.hp=Math.min(MAXHP(c),Math.round((c.hp+FRUIT_HP)*10)/10);for(let j=0;j<8;j++)fx.push({x:c.x+(Math.random()-.5)*10,y:c.y+(Math.random()-.5)*10,vx:0,vy:-24,life:.6,col:j%2?'#ff4a5a':'#7dff9a'});if(c===me){SND('heal',c.x,c.y,{v:.6});banner={t:1,s:'🍒 냠! 하트 +0.4'}}}
     if(swampAt(c.x,c.y)&&act&&!(c.jump>0)&&!(c.ride>0)){c.mudA=(c.mudA||0)+dt;if(c.mudA>=MUD_T){c.mudA-=MUD_T;damage(c,null,MUD_DMG);for(let j=0;j<5;j++)fx.push({x:c.x+(Math.random()-.5)*10,y:c.y,vx:0,vy:-18,life:.5,col:'#8fdc4a'});if(c===me&&!c._mudSaid){c._mudSaid=1;banner={t:1.2,s:'☠ 독 늪! 체력이 줄어요'}}}}else c.mudA=0;
     if(act&&TH(k)>=2&&c.hp<MAXHP(c)){c.tpA=(c.tpA||0)+CAMP_HEAL*dt;if(c.tpA>=.2){c.tpA-=.2;c.hp=Math.min(MAXHP(c),Math.round((c.hp+.2)*10)/10);fx.push({x:c.x+(Math.random()-.5)*8,y:c.y,vx:0,vy:-22,life:.5,col:'#7dff9a'})}}}}
 function rainFall(dt){const tg=blizTarget();if(tg&&SQUALL<.05&&squallSaid!==Math.floor(performance.now()/20000)&&me){squallSaid=Math.floor(performance.now()/20000);banner={t:2,s:'🌧 스콜! 열매가 다시 열리고, 늪이 넓어지고, 물살이 세져요'}}SQUALL+=Math.max(-dt/1.5,Math.min(dt/1.5,tg-SQUALL));if(SQUALL<.01)return;
@@ -1621,14 +1624,22 @@ if(SNOW){const cand=[];for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){if(MAP[y][x]!=
 if(DESERT){const cand=[];for(let ty=2;ty<MH-2;ty++)for(let tx=2;tx<MW-2;tx++){let ok=MC(tx,ty)==='g';for(let j=-2;j<=2&&ok;j++)for(let i=-2;i<=2;i++){const k=MC(tx+i,ty+j);if(!'gh'.includes(k||' ')){ok=false;break}}if(ok)cand.push([tx,ty,((tx*92821)^(ty*68917))>>>0])}
   cand.sort((a,b2)=>a[2]-b2[2]);const pick=[];for(const c of cand){if(pick.length>=5)break;if(pick.every(q=>Math.hypot(q[0]-c[0],q[1]-c[1])>=12))pick.push(c)}for(const[tx,ty]of pick){for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)MAP[ty+j][tx+i]='g';QSAND.push({x:tx*T+8,y:ty*T+8})}}
 function quickAt(x,y){for(const q of QSAND)if(Math.hypot(q.x-x,(q.y-y))<QS_R)return q;return null}
+// map state sync in rooms (ice cracks, mound collapse, fruit, snowball bursts, vine cuts): the client that caused it tells the others; snowball positions come from the authority (decoyOwner) 4x/s
+let sbT=0;function mapEv(p){if(ch&&mode==='play')ch.send({type:'broadcast',event:'mev',payload:p})}
+function mapEvIn(p){const n=MW*MH,i=p.i|0,ok=i>=0&&i<n;
+  if(p.k==='ic'&&SNOW&&ok){if(ICEB[i]<=0&&ICEC[i]<=0)ICEC[i]=ICE_FUSE}else if(p.k==='ib'&&SNOW&&ok)breakIce(i%MW,(i/MW)|0);else if(p.k==='md'&&SNOW&&ok)collapseMound(i%MW,(i/MW)|0);
+  else if(p.k==='fr'&&JUNGLE&&ok)FRUIT[i]=FRUIT_RE;else if(p.k==='sb'&&SNOW){const s=SBALLS[p.n|0];if(s&&s.ok)sbBurst(s)}else if(p.k==='vc'&&JUNGLE){const v=VINES[p.n|0];if(v&&!(v.cut>0)){v.hp=0;v.cut=VB_RE}}
+  else if(p.k==='sbs'&&SNOW&&Array.isArray(p.l)&&!decoyOwner())p.l.slice(0,SBALLS.length).forEach((q,j)=>{const s=SBALLS[j];if(!s||!Array.isArray(q))return;const[x,y,vx,vy,r,o]=q.map(Number);if(!o){if(s.ok)sbBurst(s);return}if(!s.ok)Object.assign(s,{ok:1,rest:0});
+    if(Math.hypot(x-s.x,y-s.y)>40){s.x=x;s.y=y}else{s.x+=(x-s.x)*.5;s.y+=(y-s.y)*.5}s.vx=vx;s.vy=vy;s.r=Math.max(6,Math.min(13,r))})}
 function sbBurst(s){for(let i=0;i<16;i++){const a=Math.random()*7,sp=40+Math.random()*80;fx.push({x:s.x,y:s.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:.5,col:i%2?'#ffffff':'#cfe0f0'})}SND('crack',s.x,s.y,{v:.5});s.ok=0;s.t=SB_RE}
-function stepExtras(dt){if(mode!=='play')return;const act=roomState.phase==='play';
+function stepExtras(dt){if(mode!=='play')return;const act=roomState.phase==='play';const sbAu=SNOW&&decoyOwner();
+  if(SNOW&&ch){for(const r of live()){r._rmv=r._ex!=null&&Math.hypot(r.x-r._ex,r.y-r._ey)>.3;r._ex=r.x;r._ey=r.y}if(sbAu){sbT-=dt;if(sbT<=0){sbT=.25;if(SBALLS.some(s=>s.ok&&(s.vx||s.vy)||s._snt!==s.ok)){SBALLS.forEach(s=>s._snt=s.ok);ch.send({type:'broadcast',event:'mev',payload:{k:'sbs',l:SBALLS.map(s=>[Math.round(s.x),Math.round(s.y),Math.round(s.vx),Math.round(s.vy),Math.round(s.r*10)/10,s.ok?1:0])}})}}}}
   for(const s of SBALLS){if(!s.ok){s.t-=dt;if(s.t<=0){Object.assign(s,{x:s.hx,y:s.hy,vx:0,vy:0,r:6,rest:0,ok:1})}continue}
     for(const q of bullets){if(q.arc||q.laser||q.life<=0)continue;if(Math.hypot(q.x-s.x,q.y-s.y)<s.r+2){const v=Math.hypot(q.vx,q.vy)||1;s.vx+=q.vx/v*85;s.vy+=q.vy/v*85;q.life=0;puff(s.x,s.y,'#ffffff')}}
     const sp=Math.hypot(s.vx,s.vy);
-    for(const c of[me,...bots]){if(!c||c.dead>0||c.jump>0||c.ride>0)continue;const d=Math.hypot(c.x-s.x,c.y-s.y);if(d>s.r+TR)continue;
-      if(sp>35){const a=Math.atan2(s.vy,s.vx),pw=130+12*s.r;c.kbx=Math.cos(a)*pw;c.kby=Math.sin(a)*pw;c.kbz=.4;c.stun=Math.max(c.stun||0,.35);if(act)damage(c,null,s.r>=10?.4:.2);if(c===me){shake=Math.max(shake,6);banner={t:1,s:'⛄ 눈덩이에 맞았어요!'}}sbBurst(s);break}
-      else if(c.mv){const a=c.a;s.vx+=Math.cos(a)*90*dt*6;s.vy+=Math.sin(a)*90*dt*6;const m=Math.hypot(s.vx,s.vy);if(m>70){s.vx*=70/m;s.vy*=70/m}}}
+    for(const c of sbAu?tanks():[me,...bots]){if(!c||c.dead>0||c.jump>0||c.ride>0)continue;const d=Math.hypot(c.x-s.x,c.y-s.y);if(d>s.r+TR)continue;const loc=c===me||bots.includes(c);
+      if(sp>35&&loc){const a=Math.atan2(s.vy,s.vx),pw=130+12*s.r;c.kbx=Math.cos(a)*pw;c.kby=Math.sin(a)*pw;c.kbz=.4;c.stun=Math.max(c.stun||0,.35);if(act)damage(c,null,s.r>=10?.4:.2);if(c===me){shake=Math.max(shake,6);banner={t:1,s:'⛄ 눈덩이에 맞았어요!'}}sbBurst(s);mapEv({k:'sb',n:SBALLS.indexOf(s)});break}
+      else if(sp<=35&&(loc?c.mv:c._rmv)){const a=c.a;s.vx+=Math.cos(a)*90*dt*6;s.vy+=Math.sin(a)*90*dt*6;const m=Math.hypot(s.vx,s.vy);if(m>70){s.vx*=70/m;s.vy*=70/m}}}
     if(!s.ok)continue;
     const tx=Math.floor(s.x/T),ty=Math.floor(s.y/T),k=MC(tx,ty);if(k==='/'){const d=RAMPS[ty*MW+tx];if(d){s.vx-=d[0]*140*dt;s.vy-=d[1]*140*dt}}
     const fr=Math.exp(-dt*(k==='/'?.2:.55));s.vx*=fr;s.vy*=fr;const v2=Math.hypot(s.vx,s.vy);
@@ -1641,7 +1652,7 @@ function stepExtras(dt){if(mode!=='play')return;const act=roomState.phase==='pla
   for(const v of VINES){if(v.cut>0){v.cut-=dt;if(v.cut<=0)v.hp=VB_HP;continue}
     for(const q of bullets){if(q.arc||q.laser||q.air||q.life<=0||q.vn===v)continue;const u=bridgeUV(q.x,q.y);if(u&&u.b===v&&Math.abs(u.v)<=1){q.vn=v;vineHit(v,1)}}}}
 function vineHit(v,n){if(v.cut>0)return;v.hp-=n;for(let i=0;i<5;i++){const p=vinePt(v,(Math.random()-.5)*v.tl*1.6,(Math.random()-.5)*1.6);fx.push({x:p[0],y:p[1],vx:(Math.random()-.5)*50,vy:(Math.random()-.5)*50,life:.4,col:i%2?'#6b4a2a':'#3f8a3a'})}
-  if(v.hp<=0){v.cut=VB_RE;SND('crack',...vinePt(v,0,0),{v:.8});const p=vinePt(v,0,0);if(me&&Math.hypot(me.x-p[0],me.y-p[1])<160)banner={t:1.2,s:'🌉 덩굴 다리가 끊어졌어요!'}}}
+  if(v.hp<=0){v.cut=VB_RE;mapEv({k:'vc',n:VINES.indexOf(v)});SND('crack',...vinePt(v,0,0),{v:.8});const p=vinePt(v,0,0);if(me&&Math.hypot(me.x-p[0],me.y-p[1])<160)banner={t:1.2,s:'🌉 덩굴 다리가 끊어졌어요!'}}}
 function vineBlast(x,y,R){for(const v of VINES){if(v.cut>0)continue;for(let u=-v.tl;u<=v.tl;u+=.5){const p=vinePt(v,u,0);if(Math.hypot(p[0]-x,p[1]-y)<R+6){vineHit(v,VB_HP);break}}}}
 const vinePt=(v,u,w)=>{const S=v.tc+u,D=v.c+w*v.hw,X=(S+1+D)/2,Y=(S+1-D)/2;return[X*T,Y*T]};
 function extrasDraw(list){const D=1/Z;
@@ -2189,6 +2200,7 @@ function connect(code){roomCode=code;if(!window.supabase){ui();return}
     r.vest=Array.isArray(p.vs)?{x:num(p.vs[0],0,WW),y:num(p.vs[1],0,WH),a:num(p.vs[2],-7,7),ph:((r.vest&&r.vest.ph)||0)+.4,t:num(p.vs[3],0,5)||1}:null;if(r.bur>0&&!p.bu&&!p.dd&&r.dead<=0)burPop(r);Object.assign(r,{tx:num(p.x,0,WW),ty:num(p.y,0,WH),a:num(p.a,-7,7),tt:num(p.t,-7,7),u:UNITS[p.u]?p.u:"tank",dv:DRIVERS[p.dv]?p.dv:"shield",shield:p.sh?1:0,pow:p.pw?1:0,slow:p.sl?1:0,wetN:p.sl>1?Math.min(3,(p.sl|0)-1):0,frz:p.fz?.25:0,hp:Math.max(0,Math.min(20,Math.round((+p.hp||0)*10)/10)),god:p.gd?1:0,sup:p.su?1:0,ride:p.rd?1:0,drn:p.dr?1:0,bur:p.bu?1:0,flee:p.fl?.3:0,rv:p.rv?1:0,team:CTF&&(p.tm===0||p.tm===1)?p.tm:null,ammo:p.am==null?null:Math.max(0,Math.min(9,p.am|0)),inv:p.i?1:0,name:clean(p.n,10)||"플레이어",ci:Math.abs(p.c|0)%COLORS.length,s:Math.max(-999,Math.min(9999,p.s|0)),ry:p.ry?1:0,sp:p.sp?1:0,spAt:p.sp?(r.spAt||performance.now()):0,seen:performance.now()});
     if(r.lastHp!=null&&r.hp<r.lastHp){r.wob=.5;const dd=Math.round((r.lastHp-r.hp)*10)/10;hitFx(r.x,r.y,dd,dd>=2);dmgTxt(r.x,r.y,dd,r)}r.lastHp=r.hp;const wasDead=r.dead>0;r.dead=p.dd?1:0;if(r.dead&&!wasDead)boom(r.x,r.y,r.ci,D(r));if(!r.dead&&wasDead){r.x=r.tx;r.y=r.ty}}
   ch.on('broadcast',{event:'flag'},({payload:p})=>{if(!p||!CTF||!['take','drop','ret','cap'].includes(p.k))return;flagEv({k:p.k,f:(p.f|0)&1,by:typeof p.by==='string'?p.by:null,x:p.x,y:p.y,ts:Array.isArray(p.ts)?p.ts:null},false)});
+  ch.on('broadcast',{event:'mev'},({payload:p})=>{if(p&&typeof p.k==='string'&&mode==='play')try{mapEvIn(p)}catch(e){}});
   ch.on('broadcast',{event:'brk'},({payload:p})=>{if(p)ruin(p.x|0,p.y|0,false)});
   ch.on('broadcast',{event:'sk'},({payload:p})=>{if(!p||p.id===myId)return;const r=remotes.get(p.id);if(!r||r.dead)return;
     if(p.k==='wall')addVWall(r.id,num(p.x,0,WW),num(p.y,0,WH),num(p.a,-7,7));else if(p.k==='leap'){r.lw=.08;r.j1=[num(p.x,0,WW),num(p.y,0,WH)]}else if(p.k==='dash'){r.dash=.5;r.rm=new Set()}else if(p.k==='burrow')puff(r.x,r.y,'#8a6a3a');else if(p.k==='mine')mineKick(r.id,num(p.x,0,WW),num(p.y,0,WH),num(p.a,-7,7),p.n|0);else if(p.k==='zap')zapBurst(r.id,num(p.x,0,WW),num(p.y,0,WH));else if(p.k==='slam')blast(r.id,num(p.x,0,WW),num(p.y,0,WH),42,2,2,'#c9f27a')});
@@ -2199,6 +2211,7 @@ function connect(code){roomCode=code;if(!window.supabase){ui();return}
   ch.on('broadcast',{event:'pick'},({payload:p})=>{const n=p&&p.n|0;TAKEN.add(n);for(let i=0;i<CRATES.length;i++){const q=CRATES[i];if(q&&q.n===n){CRATES[i]=null;puff(q.x,q.y,PK[q.k].col)}}});
   ch.on('broadcast',{event:'die'},({payload:p})=>{if(!p)return;kothDeath(remotes.get(p.id),p.by);if(p.by===myId&&me)gotKill(!!p.lead);else{const o=bots.find(x=>x.ai&&x.id===p.by);if(o)o.s+=(CTF?1:3)+(p.lead?CLUTCH_PTS:0)}});
   ch.on('broadcast',{event:'room'},({payload:p})=>{if(!p)return;hostSeen=performance.now();
+    if(!CTF&&!HOST&&mode!=='host'){const pm=MAPS.includes(p.map)?p.map:'main';if(pm!==MAPK){const k='rb.mapgo.'+roomCode,n=+(sessionStorage.getItem(k)||0);if(n<3){sessionStorage.setItem(k,n+1);const q=new URLSearchParams(location.search);q.set('map',pm);q.delete('r');if($('nick')&&$('nick').value)store.set('dt.n',$('nick').value);location.replace(location.pathname+'?'+q.toString()+'#'+roomCode);return}}}
     const ph=["lobby","play","end","count"].includes(p.phase)?p.phase:"lobby";roomState={phase:ph,left:Math.max(0,+p.left||0),len:+p.len||120,max:Math.max(2,Math.min(16,p.max|0||8)),title:clean(p.title,20),round:p.round|0,ai:Math.max(0,Math.min(8,p.ai|0))};
     if(ph==="play")endAt=performance.now()+roomState.left;if(CTF&&Array.isArray(p.ts)&&mode!=='host')TS=KOTH?[+p.ts[0]||0,+p.ts[1]||0]:[p.ts[0]|0,p.ts[1]|0];if(KOTH&&Array.isArray(p.z)&&mode!=='host')p.z.forEach((q,i)=>{const z=ZONES[i];if(!z)return;const[a,o]=String(q).split('/');z.p=Math.max(-1,Math.min(1,+a||0));const no=Math.max(-1,Math.min(1,o|0));if(no!==z.o){const w=z.o;z.o=no;zoneEv(z,w,[])}});
     roomLocal();
@@ -2219,7 +2232,7 @@ function sendState(dt){if(!ch||!me)return;sendT-=dt;if(sendT>0)return;sendT=1/SE
 let hostT=0;setInterval(()=>{if(mode==="host"||HOST&&ch)hostTick(.25)},250);
 function hostTick(dt){hostT-=dt;if(HOST)hostSeen=performance.now();if(roomState.phase==="count"&&performance.now()>=cntAt){startMatch();return}if(roomState.phase==="play"&&(performance.now()>=endAt||CTF&&Math.max(TS[0],TS[1])>=WINS())){roomState.phase="end";hostT=0;if(HOST)roomLocal()}
   if(hostT>0||!ch)return;hostT=1;roomState.left=roomState.phase==="play"?Math.max(0,endAt-performance.now()):roomState.phase==="count"?Math.max(0,cntAt-performance.now()):0;
-  ch.send({type:'broadcast',event:'room',payload:CTF?{...roomState,ts:KOTH?TS.map(v=>Math.round(v*10)/10):TS,...(KOTH?{z:ZONES.map(z=>Math.round(z.p*100)/100+'/'+z.o)}:{})}:roomState});store.set('dt.host.'+roomCode,JSON.stringify({title:roomState.title,len:roomState.len,max:roomState.max}))}
+  ch.send({type:'broadcast',event:'room',payload:CTF?{...roomState,ts:KOTH?TS.map(v=>Math.round(v*10)/10):TS,...(KOTH?{z:ZONES.map(z=>Math.round(z.p*100)/100+'/'+z.o)}:{})}:{...roomState,map:MAPK}});store.set('dt.host.'+roomCode,JSON.stringify({title:roomState.title,len:roomState.len,max:roomState.max}))}
 
 /* ---------- loop ---------- */
 let last=performance.now();
@@ -2253,7 +2266,7 @@ $('stopBtn').onclick=stopMatch;
 $('sLen').onchange=e=>{roomState.len=+e.target.value;hostT=0};$('sMax').onchange=e=>{roomState.max=+e.target.value;hostT=0};$('sAi').onchange=e=>{roomState.ai=+e.target.value;store.set('dt.ai',e.target.value);hostT=0};
 // ---------- 방장도 참가: the host picks a vehicle and plays; this device also runs the room clock (hostTick) ----------
 let lbFirst=0,cntSeen=-1,cntEnd=0,cntN=-1;let HOST=false,lobbyOff=true,reSel=false,lobbyK='';const PVIMG={};
-function beginHostPlay(code,cfg){HOST=true;roomState={phase:"lobby",left:0,len:cfg.len,max:cfg.max,title:cfg.title,round:0,ai:+(store.get('dt.ai')??6)};store.set('dt.host.'+code,JSON.stringify(cfg));location.hash='host-'+code;connect(code);hostSeen=performance.now();
+function beginHostPlay(code,cfg){HOST=true;if(!CTF){const q=new URLSearchParams(location.search);if(q.get('map')!==MAPK){q.set('map',MAPK);history.replaceState(null,'',location.pathname+'?'+q.toString()+location.hash)}}roomState={phase:"lobby",left:0,len:cfg.len,max:cfg.max,title:cfg.title,round:0,ai:+(store.get('dt.ai')??6)};store.set('dt.host.'+code,JSON.stringify(cfg));location.hash='host-'+code;connect(code);hostSeen=performance.now();
   show('joinForm');page(0);$('jTitle').textContent=cfg.title||'방 만들기';$('jSub').textContent='방장도 같이 뛰어요. 이름 정하고 탈것을 고르면 대기실로 가요.'}
 const roomLink=()=>base()+'#'+roomCode;
 async function shareLink(btn){const link=roomLink(),t=tr('럼블범블 같이 해요!'),o=btn.textContent;if(navigator.share){try{await navigator.share({title:tr('럼블범블'),text:t,url:link});return}catch(e){if(e&&e.name==='AbortError')return}}try{await navigator.clipboard.writeText(link);btn.textContent=tr('복사됨! 카톡에 붙여넣기')}catch(e){prompt(tr('직접 복사해 주세요'),link)}setTimeout(()=>btn.textContent=o,1800)}
@@ -2433,13 +2446,13 @@ const HERO={};function hero(g,t,x,y,K,a){const w=g.canvas.width,h=g.canvas.heigh
 function cycLbl(){document.querySelectorAll('.cyc').forEach(b=>{const sl=$(b.dataset.sel);b.querySelector('b').textContent=sl.options[sl.selectedIndex].text})}
 document.querySelectorAll('.cyc').forEach(b=>b.onclick=()=>{const sl=$(b.dataset.sel);sl.selectedIndex=(sl.selectedIndex+1)%sl.options.length;cycLbl();sfx&&sfx(520,.05)});cycLbl();
 {const lb=$('langBtn');if(lb){lb.textContent=LANG==='en'?'🌐 KO':'🌐 EN';lb.onclick=()=>{try{localStorage.setItem('rb.lang',LANG==='en'?'ko':'en')}catch(e){}const u=new URL(location.href);u.searchParams.delete('lang');location.href=u.toString()}}}
-{const mr=$('mapRow');if(mr&&!CTF){mr.hidden=false;mr.querySelectorAll('.mapc').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.map===MAPK);b.onclick=()=>{if(b.dataset.map===MAPK)return;const q=new URLSearchParams(location.search);if(b.dataset.map==='main')q.delete('map');else q.set('map',b.dataset.map);const qs=q.toString();location.href=location.pathname+(qs?'?'+qs:'')}});if(JUNGLE){const t=$('lTitle');if(t)t.textContent=tr('정글 대난투!');const sb=$('lSub');if(sb)sb.textContent=tr('큰 강, 독 늪, 열매 수풀, 신전!')}if(DESERT){const t=$('lTitle');if(t)t.textContent=tr('사막 대난투!');const sb=$('lSub');if(sb)sb.textContent=tr('넓은 모래밭, 오아시스, 모래 회오리!')}if(SNOW){const t=$('lTitle');if(t)t.textContent=tr('설원 대난투!');const sb=$('lSub');if(sb)sb.textContent=tr('추워서 장전·탄속 10% 느려요. 얼음 조심!')}}}
+{const mr=$('mapRow');if(mr&&!CTF){mr.hidden=false;mr.querySelectorAll('.mapc').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.map===MAPK);b.onclick=()=>{if(b.dataset.map===MAPK)return;const q=new URLSearchParams(location.search);q.set('map',b.dataset.map);const qs=q.toString();location.href=location.pathname+(qs?'?'+qs:'')}});if(JUNGLE){const t=$('lTitle');if(t)t.textContent=tr('정글 대난투!');const sb=$('lSub');if(sb)sb.textContent=tr('큰 강, 독 늪, 열매 수풀, 신전!')}if(DESERT){const t=$('lTitle');if(t)t.textContent=tr('사막 대난투!');const sb=$('lSub');if(sb)sb.textContent=tr('넓은 모래밭, 오아시스, 모래 회오리!')}if(SNOW){const t=$('lTitle');if(t)t.textContent=tr('설원 대난투!');const sb=$('lSub');if(sb)sb.textContent=tr('추워서 장전·탄속 10% 느려요. 얼음 조심!')}}}
 document.querySelectorAll('.chip.mode').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.m===MODE);b.onclick=()=>{if(b.dataset.m!==MODE)location.href=location.pathname+(b.dataset.m==='ctf'?'?m=ctf':'')}});
 if(CTF){$('lTitle').textContent=KOTH?'땅따먹기 한 판!':'깃발뺏기 한 판!';$('lSub').textContent=KOTH?'거점 3곳을 차지하고 점수를 먼저 쌓아요!':'두 팀으로 나눠 상대 깃발을 우리 기지로!';$('hTitle').value=KOTH?'땅따먹기 한 판!':'깃발뺏기 한 판!';document.querySelector('#board h2').textContent='팀전 점수';
   [...$('botN').options].forEach((o,i)=>o.text=['2 vs 2','3 vs 3','4 vs 4','5 vs 5'][i]);document.querySelector('.cyc[data-sel=botN] small').textContent='팀';cycLbl()}
 $('soloGo').onclick=()=>{solo={n:5,lv:1};$('soloOpts').hidden=false;show('joinForm');page(0);$('jTitle').textContent="혼자 하기";$('jSub').textContent="이름만 정하면 바로 시작해요.";};
 $('again').onclick=()=>{RES=null;againSel=true;reSel=true;show('joinForm');page(1)};let againSel=false;
-$('toLand').onclick=()=>{location.href=location.pathname+(CTF?'?m=ctf':MAPK!=='main'?'?map='+MAPK:'')};
+$('toLand').onclick=()=>{location.href=location.pathname+(CTF?'?m=ctf':!MAPR?'?map='+MAPK:'')};
 function openJoin(code){show('joinForm');page(0);$('jSub').textContent=`방 ${code} · 이름만 정하면 바로 들어가요.`;$('nick').focus();if(!ch)connect(code)}
 $('joinForm').addEventListener('submit',e=>{e.preventDefault();if(!$('pg0').hidden){page(CTF&&solo?'T':1);return}if(!$('pgT').hidden){page(1);return}if($('pg2').hidden){page(2);return}if(reSel&&me){reSel=false;me.u=upick;me.dv=dpick;me.hp=MAXHP(me);me.ammo=U(me).ammo;store.set('dt.u',upick);store.set('dt.d',dpick);show(null);lobbyK='';if(wasRy&&!HOST&&!solo)me.ry=1;wasRy=0;if(againSel){againSel=false;if(solo)soloLobby();else{lobbyOff=!CTF;banner={t:2,s:HOST?'준비되면 ▶ 시작!':'방장이 시작하면 바로 출발해요'}}}return}autoFire=$('autoF').checked;store.set('dt.auto',autoFire?'1':'0');document.body.classList.toggle('auto',autoFire);const lefty=$('leftyF').checked;store.set('dt.lefty',lefty?'1':'0');document.body.classList.toggle('lefty',lefty);$('tipLt').textContent=lefty?'발사 · 기술':'화면을 끌어서 이동';$('tipRt').textContent=lefty?'화면을 끌어서 이동':'발사 · 기술';const name=clean($('nick').value.trim(),10)||"플레이어";store.set('dt.n',name);let team=null;if(CTF){team=tpick!=null?tpick:solo?0:autoTeam();if(!solo){const n=teamCounts();if(n[team]-n[1-team]>=2)team=1-team}pick=TEAMS[team].ci}else if(!solo)pick=autoColor();
   document.body.classList.add("playing");if(store.get('dt.tip')!=='1'){$('tip').hidden=false;const off=()=>{$('tip').hidden=true;store.set('dt.tip','1')};setTimeout(off,4500);$('tip').onpointerdown=off}$('mini').hidden=false;$('sndBtn').hidden=false;sndIcon();me=newTank(name,pick,myId,upick,dpick,team);store.set('dt.u',upick);store.set('dt.d',dpick);mode="play";show(null);fit();cam={x:me.x,y:me.y};if(solo){solo.n=+$('botN').value;solo.lv=+$('botLv').value;soloLobby()}else{syncBots();banner={t:1.5,s:"출동!"}}SND('start');if(roomState.phase==="play")roundSeen=roomState.round});
