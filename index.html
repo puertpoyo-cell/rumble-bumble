@@ -354,7 +354,7 @@ body.wide.playing #sndBtn{top:calc(env(safe-area-inset-top) + 150px)!important}b
         <button class="ghost" id="mkRoom" type="button">🏠 방 만들고 친구 부르기</button>
         <label for="joinCode">🔗 받은 코드로 들어가기</label>
         <div class="row"><input type="text" id="joinCode" maxlength="8" autocomplete="off" placeholder="코드 5자리"><button class="ghost" id="joinGo" type="button" style="margin:0;flex:0 0 90px">입장</button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.06-다리램프</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.06-8방향램프</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -633,7 +633,10 @@ const elevAt=(x,y)=>subCell(x,y,HC,HOK);
 const hgtAt=(x,y)=>{const e3=subCell(x,y,HC3,HOK2);if(e3===1)return 3;if(e3===2)return 2.5;const e2=subCell(x,y,HC2,HOK2);if(e2===1)return 2;if(e2===2)return 1.5;const e1=elevAt(x,y);return e1===1?1:e1===2?.5:0};const tierOf=c=>{const h=hgtAt(c.x,c.y);return h>=3?3:h>=2?2:h>=1?1:0};const HB=hi=>hi>=3?1.55:hi>=2?1.4:hi?1.25:1;const HL=c=>Math.round(hgtAt(c.x,c.y)*6);
 const onHill=c=>tierOf(c)>0;const onRamp=c=>{const k=cellAt(c.x,c.y);return k==='/'||k==='%'};
 const TH=c=>c==='u'||c==='K'?1:c==='/'?.5:c==='U'||c==='Y'?2:c==='%'?1.5:c==='V'?3:c==='&'?2.5:0,TRAMP=c=>c==='/'||c==='%'||c==='&',stepOK=(a,b2)=>{const h0=TH(a),h1=TH(b2);if(h1<=h0+.01)return true;return TRAMP(b2)&&h1-h0<=1.01||TRAMP(a)&&h1-h0<=.51};
-for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const c=MAP[y][x];if(!TRAMP(c))continue;const h=TH(c),d=RAMPS[y*MW+x],up=(dx,dy)=>{const r=MAP[y+dy];return r&&TH(r[x+dx])>h};if(d&&up(d[0],d[1]))continue;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]])if(up(dx,dy)){RAMPS[y*MW+x]=[dx,dy];break}}
+for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const c=MAP[y][x];if(!TRAMP(c))continue;const h=TH(c),d=RAMPS[y*MW+x],up=(dx,dy)=>{const r=MAP[y+dy];return r&&TH(r[x+dx])>h};
+  // 8-direction ramps (Han 12/06): on a corner or a diagonal rim (higher ground on two perpendicular sides) the ramp climbs diagonally
+  {const ux=up(1,0)&&!up(-1,0)?1:up(-1,0)&&!up(1,0)?-1:0,uy=up(0,1)&&!up(0,-1)?1:up(0,-1)&&!up(0,1)?-1:0;if(ux&&uy){RAMPS[y*MW+x]=[ux,uy];continue}}
+  if(d&&(d[0]&&d[1]||up(d[0],d[1])))continue;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]])if(up(dx,dy)){RAMPS[y*MW+x]=[dx,dy];break}}
 const canStep=(x0,y0,x1,y1)=>{const h0=hgtAt(x0,y0),h1=hgtAt(x1,y1);if(h1<=h0+.01)return true;const r0=h0%1===.5,r1=h1%1===.5;return r1&&h1-h0<=1.01||r0&&h1-h0<=.51};const BHP={},RUINS=[];const bushW={};
 const cellAt=(x,y)=>{const r=MAP[y>>4|0];return r?r[x>>4|0]:" "};
 const inBush=c=>cellAt(c.x,c.y)==='h';
@@ -946,10 +949,14 @@ const RAMPSPR={};function rampSpr(d){const k=d.join();if(RAMPSPR[k])return RAMPS
   // dot ramp: each slice is shorter toward the high side (+d); the exposed lip of every slice is the walkable surface:
   // grass shoulders, a worn dirt (stone in CTF) path in the middle with a dark step edge, soil strata underneath
   const G=['#5cae4c','#68bf57'],GL='#8ad66f',P=CTF?['#b9c0c8','#cfd4da']:['#b88f58','#d0a86e'],PS=CTF?'#8e959e':'#8a6239',SO=['#5e4026','#7a5531','#8a6239','#6e4b2b','#7a5531','#8a6239'];
+  // colour of one dot: a = distance from the low edge (0..T), v = position across the slope (0..T), e = depth into this slice's lip
+  const col=(i,a,v,e,lip,side)=>{let c;if(e<lip){const mid=v>=4&&v<=11;c=e===0?(mid?PS:'#4f9a42'):mid?P[(a+v+i)%5?1:0]:(e===1&&i<5?GL:G[(a*3+v)%4?1:0]);if(side)c='#3f7a34';if(mid&&e===lip-1&&lip>2&&(v===5||v===10))c=P[0]}
+    else{c=SO[i];if(((a*7+v*5+i*3)%13)===0)c='#a07848';else if(((a*5+v*11+i)%17)===0)c='#4a321c';if(side)c='#4a321c'}return c};
+  const dg=d[0]&&d[1];
   return RAMPSPR[k]=shade([...Array(6)].map((_,i)=>mk(T,T,g=>{const len=Math.round(T*(6-i)/6),nx=i<5?Math.round(T*(5-i)/6):0,lip=len-nx;
-    for(let a=T-len;a<T;a++)for(let v=0;v<T;v++){const e=a-(T-len),top=e<lip,side=v<1||v>T-2;let c;
-      if(top){const mid=v>=4&&v<=11;c=e===0?(mid?PS:'#4f9a42'):mid?P[(a+v+i)%5?1:0]:(e===1&&i<5?GL:G[(a*3+v)%4?1:0]);if(side)c='#3f7a34';if(mid&&e===lip-1&&lip>2&&(v===5||v===10))c=P[0]}
-      else{c=SO[i];if(((a*7+v*5+i*3)%13)===0)c='#a07848';else if(((a*5+v*11+i)%17)===0)c='#4a321c';if(side)c='#4a321c'}
+    if(dg){ // 8-direction: climbs corner to corner; a runs along the diagonal (0..T), v across it, so the steps are diagonal lines
+      for(let y=0;y<T;y++)for(let x=0;x<T;x++){const U=d[0]===1?x:T-1-x,V=d[1]===1?y:T-1-y,a=Math.floor((U+V+1)/2);if(a<T-len)continue;const v=Math.max(0,Math.min(T-1,Math.round((U-V)/2+T/2-.5)));g.fillStyle=col(i,a,v,a-(T-len),lip,false);g.fillRect(x,y,1,1)}return}
+    for(let a=T-len;a<T;a++)for(let v=0;v<T;v++){const side=v<1||v>T-2,c=col(i,a,v,a-(T-len),lip,side);
       const X=d[0]===1?a:d[0]===-1?T-1-a:v,Y=d[1]===1?a:d[1]===-1?T-1-a:v;const XX=d[0]?X:v,YY=d[0]?v:Y;g.fillStyle=c;g.fillRect(XX,YY,1,1)}})),.45)}
 const BCACHE={};
 function bldg(sz,st,h){const key=sz+'-'+st+'-'+h;if(BCACHE[key])return BCACHE[key];if(h>=30)return BCACHE[key]=tower(sz,st,h);const S=BSTY[st],w=sz*T-2,L=[],lit=(k,i)=>((k*7+i*13+st*5+h)%9)<2;
