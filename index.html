@@ -20,9 +20,9 @@
 const LANG=(()=>{const q=new URLSearchParams(location.search).get('lang');if(q==='en'||q==='ko'){try{localStorage.setItem('rb.lang',q)}catch(e){}return q}let v=null;try{v=localStorage.getItem('rb.lang')}catch(e){}return v||((navigator.language||'').toLowerCase().startsWith('ko')?'ko':'en')})();
 const EN={
 "AI 상대 수":"AI rivals","난이도":"Level","다른 이름 추천":"Suggest another name","대난투 한 판!":"Brawl time!","발사":"FIRE","체력":"HP","코드 5자리":"5-letter code","탄환":"Ammo","특수기술":"Special",
-"1 / 2 · 탈것":"1 / 2 · Ride","1 / 3 · 팀":"1 / 3 · Team","1분":"1 min","2 / 2 · 캐릭터":"2 / 2 · Driver","2분":"2 min","3분":"3 min","5분":"5 min","AI 3명":"3 AI","AI 5명":"5 AI","AI 7명":"7 AI","A팀":"Team A","B팀":"Team B",
+"1 / 2 · 탈것":"1 / 2 · Ride","1 / 3 · 팀":"1 / 3 · Team","1분":"1 min","2 / 2 · 캐릭터":"2 / 2 · Driver","2분":"2 min","3분":"3 min","5분":"5 min","AI 3명":"3 AI","AI 5명":"5 AI","AI 7명":"7 AI","AI 9명":"9 AI","A팀":"Team A","B팀":"Team B",
 "⏱ 시간":"⏱ Time","■ 경기 끝내기":"■ End match","▶ 경기 시작":"▶ Start match","◀ 이전":"◀ Back","⚔ 대난투":"⚔ Brawl","격파 순위":"KO ranking","점수 순위":"Score ranking","경기":"Match","경기 끝!":"Match over!","기술":"SKILL","내 이름":"My name","다음 ▶":"Next ▶",
-"대기 중 · 자유 연습":"Waiting · free practice","뒤로":"Back","럼블범블":"Rumble Bumble","발사 · 기술":"Fire · Skill","방 만들기":"Create room","🤖 AI 채우기":"🤖 AI fill","끄기":"Off","4명까지":"Up to 4","6명까지":"Up to 6","8명까지":"Up to 8","방 열기":"Open room","방 이름":"Room name","방 코드":"Room code","방에 참가하기":"Join a room","방장 패널":"Host panel",
+"대기 중 · 자유 연습":"Waiting · free practice","뒤로":"Back","럼블범블":"Rumble Bumble","발사 · 기술":"Fire · Skill","방 만들기":"Create room","🤖 AI 채우기":"🤖 AI fill","끄기":"Off","4명까지":"Up to 4","6명까지":"Up to 6","8명까지":"Up to 8","10명까지":"Up to 10","방 열기":"Open room","방 이름":"Room name","방 코드":"Room code","방에 참가하기":"Join a room","방장 패널":"Host panel",
 "방장이 다시 시작하면 바로 이어서 해요.":"You'll jump back in when the host restarts.","버튼 왼쪽":"Buttons left","보통":"Normal","빨강 · 아래 기지":"Red · bottom base","상대":"Rivals","설정":"Settings","쉬움":"Easy","어느 팀으로 뛸까요?":"Which team?","어려움":"Hard",
 "오른손":"Right hand","왼손":"Left hand","이름만 정하면 바로 들어가요.":"Pick a name and you're in.","입장":"Enter","입장하기":"Let's go","자동 발사":"Auto fire","참가자":"Players","출동!":"Roll out!","탈것 고르고, 링크로 친구 불러서 쾅!":"Pick a ride, send a link, and bump!",
 "파랑 · 위 기지":"Blue · top base","화면을 끌어서 이동":"Drag to move","🎮 나도 하기":"🎮 Join in","🎮 다른 게임":"🎮 Other mode","🎮 혼자 하기":"🎮 Play solo","🎲를 누르면 다른 이름이 나와요.":"Tap 🎲 for another name.","🏠 방 만들고 친구 부르기":"🏠 Make a room, invite friends",
@@ -350,7 +350,7 @@ body.wide.playing #sndBtn{top:calc(env(safe-area-inset-top) + 150px)!important}b
         <button class="ghost" id="mkRoom" type="button">🏠 방 만들고 친구 부르기</button>
         <label for="joinCode">🔗 받은 코드로 들어가기</label>
         <div class="row"><input type="text" id="joinCode" maxlength="8" autocomplete="off" placeholder="코드 5자리"><button class="ghost" id="joinGo" type="button" style="margin:0;flex:0 0 90px">입장</button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.06-삼단언덕</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.06-거점보너스</p>
       </div>
     </div>
     <div class="over" id="lobby" hidden>
@@ -403,7 +403,7 @@ body.wide.playing #sndBtn{top:calc(env(safe-area-inset-top) + 150px)!important}b
         <div class="row"><div><label for="hLen">⏱ 시간</label>
         <select id="hLen"><option value="60">1분</option><option value="120" selected>2분</option><option value="180">3분</option><option value="300">5분</option></select>
         </div><div><label for="hMax">👥 인원</label>
-        <select id="hMax"><option>4</option><option selected>8</option><option>12</option></select></div></div>
+        <select id="hMax"><option>4</option><option>6</option><option>8</option><option selected>10</option><option>12</option></select></div></div>
         <button class="big" type="submit">방 열기</button>
         <button class="ghost" type="button" id="hBack">뒤로</button>
       </div>
@@ -439,7 +439,7 @@ body.wide.playing #sndBtn{top:calc(env(safe-area-inset-top) + 150px)!important}b
           <div class="units drv" id="drvs"></div>
           <div class="opts">
             <div id="soloOpts" hidden><button type="button" class="chip cyc" data-sel="botN"><small>상대</small><b></b></button><button type="button" class="chip cyc" data-sel="botLv"><small>난이도</small><b></b></button>
-              <select id="botN" hidden aria-label="AI 상대 수"><option value="3">AI 3명</option><option value="5" selected>AI 5명</option><option value="7">AI 7명</option></select><select id="botLv" hidden aria-label="난이도"><option value="0">쉬움</option><option value="1" selected>보통</option><option value="2">어려움</option></select></div>
+              <select id="botN" hidden aria-label="AI 상대 수"><option value="3">AI 3명</option><option value="5" selected>AI 5명</option><option value="7">AI 7명</option><option value="9">AI 9명</option></select><select id="botLv" hidden aria-label="난이도"><option value="0">쉬움</option><option value="1" selected>보통</option><option value="2">어려움</option></select></div>
             <div class="togs"><label class="chip tog"><input type="checkbox" id="autoF"><i></i>자동 발사</label><label class="chip tog"><input type="checkbox" id="leftyF"><i></i>버튼 왼쪽</label></div>
           </div>
           <div class="navr"><button class="ghost" type="button" id="back2">◀ 이전</button><button class="big" type="submit">출동!</button></div>
@@ -462,8 +462,8 @@ body.wide.playing #sndBtn{top:calc(env(safe-area-inset-top) + 150px)!important}b
     <h3>설정</h3>
     <div class="row">
       <div><label for="sLen">⏱ 시간</label><select id="sLen"><option value="60">1분</option><option value="120">2분</option><option value="180">3분</option><option value="300">5분</option></select></div>
-      <div><label for="sMax">👥 인원</label><select id="sMax"><option>4</option><option>8</option><option>12</option></select></div>
-      <div><label for="sAi">🤖 AI 채우기</label><select id="sAi"><option value="0">끄기</option><option value="4">4명까지</option><option value="6" selected>6명까지</option><option value="8">8명까지</option></select></div>
+      <div><label for="sMax">👥 인원</label><select id="sMax"><option>4</option><option>6</option><option>8</option><option>10</option><option>12</option></select></div>
+      <div><label for="sAi">🤖 AI 채우기</label><select id="sAi"><option value="0">끄기</option><option value="4">4명까지</option><option value="6" selected>6명까지</option><option value="8">8명까지</option><option value="10">10명까지</option></select></div>
     </div>
     <h3>참가자 <span id="pCount"></span></h3>
     <ol class="rank" id="plist"></ol>
@@ -927,7 +927,7 @@ const bH=(x,y)=>isTower(x,y)?32+((x*3+y)%7):14+((x*7+y*13)%9),bS=(x,y)=>(x*5+y*3
 
 /* ---------- state ---------- */
 const MORTAR_MIN=26,PUDDLES=[],VWALLS=[];const VW_HW=22,VW_T=4,VW_RL=2;let fly=[],mode="land",me=null,bots=[],remotes=new Map(),bullets=[],fx=[],cam={x:WW/2,y:WH/2},banner={t:0,s:""},sendT=0,shake=0,tm=0;
-let sb=null,ch=null,roomCode="",hostSeen=0,roomState={phase:"lobby",left:0,len:120,max:8,title:"",round:0,ai:0},roundSeen=0,endAt=0;
+let sb=null,ch=null,roomCode="",hostSeen=0,roomState={phase:"lobby",left:0,len:120,max:10,title:"",round:0,ai:0},roundSeen=0,endAt=0;
 const keys={},touch={on:false,id:null,ox:0,oy:0,dx:0,dy:0};
 function spawnPt(team){if(ISLE&&lobbyNow()){for(let i=0;i<300;i++){const tx=ISLE.x0+1+Math.floor(Math.random()*(ISLE.S-2)),ty=ISLE.y0+1+Math.floor(Math.random()*(ISLE.S-2));if(REACH[ty*MW+tx]&&!wall(tx,ty)&&TH(MAP[ty][tx])===0&&!wall(tx+1,ty)&&!wall(tx,ty+1))return[tx*T+T/2,ty*T+T/2]}return[ISLE.cx,ISLE.cy]}if(CTF&&team!=null&&BASES[team]){const b=BASES[team];for(let i=0;i<300;i++){const a=Math.random()*7,r=20+Math.random()*50,tx=Math.floor((b.x+Math.cos(a)*r)/T),ty=Math.floor((b.y+Math.sin(a)*r)/T);if(MAP[ty]&&REACH[ty*MW+tx]&&!wall(tx,ty)&&MAP[ty][tx]!=='u')return[tx*T+T/2,ty*T+T/2]}}for(let i=0;i<300;i++){const tx=1+Math.floor(Math.random()*(MW-2)),ty=1+Math.floor(Math.random()*(MH-2));if(REACH[ty*MW+tx]&&!isleT(tx,ty)&&!wall(tx,ty)&&!wall(tx+1,ty)&&!wall(tx,ty+1))return[tx*T+T/2,ty*T+T/2]}return[WW/2,T*1.5]}
 function lobbyNow(){return !!ISLE&&mode==='play'&&(!!solo||!!ch)&&roomState.phase!=='play'}
@@ -966,7 +966,7 @@ function stepFlags(dt){if(!CTF)return;
 const ZONES=ZSPOT.map(([x,y],i)=>({i,x:x*T+8,y:y*T+8,p:0,o:-1,n:[0,0]})),ZR=22,ZCAP=3,ZWIN=220,ZLET=['A','B','C'];
 const WINS=()=>KOTH?ZWIN:CAPWIN,KDEATH=5;
 // 땅따먹기: every death costs the team KDEATH points (applied by the authority: host/solo)
-function kothDeath(c){if(!KOTH||!c||c.team==null||roomState.phase!=='play')return;if(!(mode==='host'||HOST||solo))return;TS[c.team]=Math.max(0,TS[c.team]-KDEATH)}
+function kothDeath(c){if(!KOTH||!c||c.dec||String(c.id).startsWith('ai-dec')||c.team==null||roomState.phase!=='play')return;if(!(mode==='host'||HOST||solo))return;TS[c.team]=Math.max(0,TS[c.team]-KDEATH)}
 function stepZones(dt){if(!KOTH)return;
   const auth=mode==='host'||HOST||solo,act=roomState.phase==='play';
   for(const z of ZONES){const n=[0,0],who=[];for(const c of tanks()){if(!c||c.team==null||c.dead>0||c.ride>0||c.vest)continue;if(Math.hypot(c.x-z.x,c.y-z.y)<ZR){n[c.team]++;who.push(c)}}z.n=n;
@@ -979,6 +979,32 @@ function zoneEv(z,was,who){const myT=me?me.team:null,L=ZLET[z.i];
   if(z.o>=0){for(const c of who)if(c.team===z.o&&(c===me||c.isBot))c.s+=2;for(let i=0;i<18;i++)fx.push({x:z.x,y:z.y,vx:(Math.random()-.5)*120,vy:(Math.random()-.5)*120,life:.6,col:i%2?TEAMS[z.o].col:'#ffffff'})}
   if(myT==null||mode!=='play')return;
   if(z.o===myT){banner={t:1.4,s:`${L} 거점 점령!`};SND('flag_take')}else if(z.o>=0){banner={t:1.4,s:`${L} 거점을 뺏겼어요!`};SND('flag_lost')}else if(was===myT){banner={t:1.2,s:`${L} 거점이 흔들려요!`}}}
+// 거점 보너스 (Han 12/06, kept mild): 1 정비소 = owners heal slowly inside + respawn 1.0s instead of 1.5s;
+// 2 군수창고 = two weak decoy tanks for the owners (run by the AI owner, broadcast like AI bots); 3 레이더 = an airstrike on a random enemy every RADAR_T s
+const ZNAME=['정비소','군수창고','레이더'],WS_HEAL=.25,DECOY_HP=2,DECOY_RE=12,RADAR_T=14,STRIKE_DMG=.8,STRIKE_R=28,STRIKE_WARN=3,STRIKE_N=5,STRIKE_GAP=22,STRIKES=[];let radarT=RADAR_T,decT=[0,0],decN=0;
+const wsOwn=c=>KOTH&&ZONES[0]&&c.team!=null&&ZONES[0].o===c.team;
+function decoyOwner(){if(solo)return true;if(mode!=='play'||!ch)return false;const hum=live().filter(r=>!String(r.id).startsWith('ai-'));return[myId,...hum.map(r=>r.id)].sort()[0]===myId}
+function stepZoneBonus(dt){if(!KOTH||mode!=='play'||!ZONES.length)return;const act=roomState.phase==='play';
+  // 1 workshop heal (victim-side: me and my bots)
+  const z0=ZONES[0];for(const c of[me,...bots]){if(!c||c.dead>0||c.team==null||z0.o!==c.team||!act)continue;if(Math.hypot(c.x-z0.x,c.y-z0.y)>ZR||c.hp>=MAXHP(c)||c.dec)continue;c.wsA=(c.wsA||0)+WS_HEAL*dt;if(c.wsA>=.2){c.wsA-=.2;c.hp=Math.min(MAXHP(c),Math.round((c.hp+.2)*10)/10);fx.push({x:c.x+(Math.random()-.5)*8,y:c.y,vx:0,vy:-22,life:.5,col:'#7dff9a'})}}
+  // 2 depot decoys
+  const z1=ZONES[1];if(decoyOwner()&&act){for(const b of bots)if(b.dec&&b.dead>0){b.decGone=(b.decGone||0)+dt}bots=bots.filter(b=>!(b.dec&&(b.decGone>1.4||z1.o!==b.team&&b.dead<=0&&(damage(b,null,99),false))))
+    for(const t of[0,1]){if(z1.o!==t){decT[t]=0;continue}const have=bots.filter(b=>b.dec&&b.team===t&&b.dead<=0).length;if(have>=2){decT[t]=DECOY_RE;continue}decT[t]-=dt;if(decT[t]>0)continue;
+      for(let q=have;q<2;q++){const b=newTank('미끼 탱크',TEAMS[t].ci,'ai-dec'+t+'-'+(++decN),'tank','shield',t);b.isBot=1;b.ai=1;b.dec=1;b.s=0;b.role='def';b.mk=0;b.spT=0;b.dead=0;const a=decN*2.4;b.x=z1.x+Math.cos(a)*14;b.y=z1.y+Math.sin(a)*14;b.hp=DECOY_HP;b.god=1;bots.push(b);decT[t]=DECOY_RE;puff(b.x,b.y,TEAMS[t].col);SND('ready',b.x,b.y,{v:.5})}}}
+  // 3 radar strike (authority picks a target and broadcasts)
+  const z2=ZONES[2],auth=mode==='host'||HOST||solo;if(auth&&act&&z2.o>=0){radarT-=dt;if(radarT<=0){radarT=RADAR_T;const foes=tanks().filter(c=>c.team!=null&&c.team!==z2.o&&c.dead<=0&&!(c.ride>0));if(foes.length){const f=foes[Math.floor(Math.random()*foes.length)],n=Math.floor(Math.random()*1e4);radarStrike(z2.o,Math.round(f.x),Math.round(f.y),n);if(ch)ch.send({type:'broadcast',event:'zstrike',payload:{t:z2.o,x:Math.round(f.x),y:Math.round(f.y),n}})}}}else if(z2.o<0)radarT=RADAR_T;
+  const now=performance.now()/1000;for(const k of STRIKES){if(k.done||now<k.at)continue;k.done=1;for(const[x,y]of strikePts(k)){
+      fx.push({ring:1,x,y,r:3,R:STRIKE_R,life:.45,col:'#ff7a1a'});fx.push({flash:1,x,y,z:3,r:10,life:.12,L:.12,col:'#fff3b0'});smoke(x,y,2,8,.9,'#5a5560',4);sparks(x,y,8,90);
+      for(const c of[me,...bots]){if(!c||c.dead>0||c.ride>0||c.team===k.t)continue;const d=Math.hypot(c.x-x,c.y-y);if(d<STRIKE_R+TR)damage(c,null,ringDmg(STRIKE_DMG,Math.max(0,d-TR),STRIKE_R))}}
+    SND('boom',k.x,k.y);SND('heli_in',k.x,k.y,{v:.6});if(me&&Math.hypot(me.x-k.x,me.y-k.y)<140)shake=Math.max(shake,5)}
+  for(let i=STRIKES.length-1;i>=0;i--)if(STRIKES[i].done&&now>STRIKES[i].at+1.2)STRIKES.splice(i,1)}
+// carpet bombing: STRIKE_N blasts in a line through the target along a random heading; the bomber streaks past at the drop moment
+const strikePts=k=>{const a=k.n*2.399,ca=Math.cos(a),sa=Math.sin(a);return Array.from({length:STRIKE_N},(_,i)=>{const d=(i-(STRIKE_N-1)/2)*STRIKE_GAP;return[k.x+ca*d,k.y+sa*d]})};
+const BOMBER=(()=>{const L=[],W=26,H=26,s=fn=>mk(W,H,fn),G='#4f5a66',GD='#363e48',GL='#8a96a3';
+  L.push(s(g=>{px(g,4,11,18,4,GD);px(g,10,2,5,22,GD);px(g,3,7,3,12,GD)}));
+  L.push(s(g=>{px(g,4,11,19,4,G);px(g,10,2,5,22,G);px(g,11,2,3,22,GL);px(g,3,7,3,12,G);px(g,22,12,2,2,'#9fd8ff');px(g,12,5,2,2,'#ff5d6c');px(g,12,19,2,2,'#ff5d6c')}));
+  L.push(s(g=>{px(g,6,12,14,2,GL);px(g,3,11,2,4,G);px(g,18,12,3,2,'#bfe8ff')}));return shade(L,.3)})();
+function radarStrike(t,x,y,n){STRIKES.push({t,x,y,n,at:performance.now()/1000+STRIKE_WARN});SND('ping',x,y,{v:.6});if(me&&me.team!=null&&me.team!==t&&Math.hypot(me.x-x,me.y-y)<60)banner={t:1.6,s:'📡 폭격 예고! 3초 뒤 표시된 곳'}}
 function zoneGoal(c){c.zT=(c.zT||0)-1/60;if(c.zg==null||c.zT<=0){c.zT=2.5+Math.random()*2;let best=0,bs=1e9;
     for(const z of ZONES){const d=Math.hypot(z.x-c.x,z.y-c.y),ours=z.o===c.team&&!z.n[1-c.team],mates=bots.filter(b=>b!==c&&b.team===c.team&&b.zg===z.i).length+(me&&me.team===c.team&&Math.hypot(me.x-z.x,me.y-z.y)<ZR*2?1:0);
       const sc=d/120+(ours?1.6:0)+mates*.7-(z.n[1-c.team]&&z.o===c.team?.8:0)+Math.random()*.4;if(sc<bs){bs=sc;best=z.i}}
@@ -1234,7 +1260,7 @@ function stepSkills(dt){for(const c of tanks()){c.dash=Math.max(0,(c.dash||0)-dt
   if(c.dash>0&&c.dead<=0){if(Math.random()<.6)fx.push({x:c.x,y:c.y,vx:-Math.cos(c.a)*40,vy:-Math.sin(c.a)*40,life:.25,col:'#fff'});
     for(const v of[me,...bots]){if(!v||v===c||v.dead>0||v.bur>0||ally(v,c)||c.rm&&c.rm.has(v.id))continue;if(Math.hypot(v.x-c.x,v.y-c.y)<15){c.rm&&c.rm.add(v.id);puff(v.x,v.y,'#fff');damage(v,c.id,2);gain(c.id,.3);SND('hit',v.x,v.y)}}}}}
 function damage(c,by,dmg){if(c.inv>0||c.dead>0||c.jump>0||c.ride>0)return;if(c.bur>0){c.bur=0;for(let i=0;i<3;i++)puff(c.x,c.y,'#8a6a3a');if(c===me)banner={t:.8,s:'들켰어요! 튀어나옴'}}{const at=by!=null?tankById(by):null;dmg=dmg||1;if(at&&at.sup>0)dmg*=SUP_DMG;if(c.sup>0)dmg*=SUP_TAKE;if(c.slow>0&&c.wetN>0)dmg*=1+WET_DMG*c.wetN;if(c.u==='buggy'&&onWet(c))dmg*=BUG_WDEF;dmg=Math.max(.2,Math.round(dmg*5)/5)}if(c.god>0){puff(c.x,c.y,'#b98cff');return}c.calm=0;if(c.shield){c.shield=0;c.god=Math.max(c.god||0,.8);puff(c.x,c.y,'#7fd8ff');puff(c.x,c.y,'#ffffff');SND('shield_break',c.x,c.y);return}c.hp=Math.round((c.hp-(dmg||1))*10)/10;c.wob=.5;hitFx(c.x,c.y,dmg||1,(dmg||1)>=2);dmgTxt(c.x,c.y,dmg||1,c);if(c.u==='van')c.sp=Math.min(1,(c.sp||0)+.15*(dmg||1));if(c===me){shake=Math.max(shake,Math.min(9,3+2*(dmg||1)));SND('hurt')}
-  if(c.hp<=0){const lead=clutch()&&by!=null&&by!==c.id&&isLeader(c);c.dead=1.5;c.mk=1;if(CTF)dropFlagOf(c);boom(c.x,c.y,c.ci,D(c));if(c.dv==='sand'&&(c===me||c.isBot))startVest(c);kothDeath(c);if(c===me){banner={t:2,s:KOTH?"격파당했어요! 팀 -"+KDEATH:CTF?"격파당했어요!":"격파당했어요! -1"};ch&&ch.send({type:'broadcast',event:'die',payload:{id:myId,by,lead:lead?1:0}})}else if(c.ai&&ch)ch.send({type:'broadcast',event:'die',payload:{id:c.id,by,lead:lead?1:0}});
+  if(c.hp<=0){const lead=clutch()&&by!=null&&by!==c.id&&isLeader(c);c.dead=wsOwn(c)?1:1.5;c.mk=1;if(CTF)dropFlagOf(c);boom(c.x,c.y,c.ci,D(c));if(c.dv==='sand'&&(c===me||c.isBot))startVest(c);kothDeath(c);if(c===me){banner={t:2,s:KOTH?"격파당했어요! 팀 -"+KDEATH:CTF?"격파당했어요!":"격파당했어요! -1"};ch&&ch.send({type:'broadcast',event:'die',payload:{id:myId,by,lead:lead?1:0}})}else if(c.ai&&ch)ch.send({type:'broadcast',event:'die',payload:{id:c.id,by,lead:lead?1:0}});
     if(!CTF)c.s=(c.s||0)-1;if(by===myId&&c!==me)gotKill(lead);else{const o=bots.find(x=>x.id===by);if(o){o.s+=(CTF?1:3)+(lead?CLUTCH_PTS:0);if(o.dv==='power'){o.ammo=U(o).ammo;if(o.hp<MAXHP(o))o.hp=MAXHP(o)}}}}}
 // 막판뒤집기: in the last 15s of a free-for-all, taking out the current #1 is worth +10 more
 const CLUTCH=15,CLUTCH_PTS=10;const clutch=()=>!CTF&&roomState.phase==='play'&&endAt-performance.now()<=CLUTCH*1000&&endAt>performance.now();
@@ -1253,7 +1279,7 @@ function vestBoom(c,x,y,send){c.vest=null;fx.push({txt:LANG==='en'?'BOOM!':'펑!
   fx.push({ring:1,x,y,r:3,R:VEST_R,life:.45,col:'#ffd23a'});fx.push({flash:1,x,y,z:4,r:12,life:.14,L:.14,col:'#fff3b0'});sparks(x,y,12,110);for(const o of[me,...bots]){if(!o||o===c||o.dead>0||o.ride>0||ally(o,c))continue;const d=Math.hypot(o.x-x,o.y-y);if(d<VEST_R+TR)damage(o,c.id,ringDmg(VEST_DMG,Math.max(0,d-TR),VEST_R))}
   if(send&&c===me&&ch)ch.send({type:'broadcast',event:'vboom',payload:{id:myId,x:Math.round(x),y:Math.round(y)}})}
 const SPAWN_WARN=3;
-function revive(c,dt){if(c.dead>0){c.dead-=dt;if(c.spT>0)c.spT=Math.max(.001,c.spT-dt);if(c.dead<=0){if(c.mk&&!(c.spT>0)&&!(c.vest)){c.mk=0;const q=spawnPt(c.team);c.x=q[0];c.y=q[1];c.spT=SPAWN_WARN;c.dead=SPAWN_WARN;if(c===me)banner={t:2.4,s:'곧 여기서 나와요 · 움직여서 옮기기'};return}c.mk=0;const p=c.spT>0?[c.x,c.y]:spawnPt(c.team);c.spT=0;Object.assign(c,{x:p[0],y:p[1],hp:MAXHP(c),ammo:U(c).ammo,inv:1.5,dead:0,abT:0,shield:0,pow:0,slow:0,bur:0,dash:0,god:0})}}}
+function revive(c,dt){if(c.dec)return;if(c.dead>0){c.dead-=dt;if(c.spT>0)c.spT=Math.max(.001,c.spT-dt);if(c.dead<=0){if(c.mk&&!(c.spT>0)&&!(c.vest)){c.mk=0;const q=spawnPt(c.team);c.x=q[0];c.y=q[1];c.spT=SPAWN_WARN;c.dead=SPAWN_WARN;if(c===me)banner={t:2.4,s:'곧 여기서 나와요 · 움직여서 옮기기'};return}c.mk=0;const p=c.spT>0?[c.x,c.y]:spawnPt(c.team);c.spT=0;Object.assign(c,{x:p[0],y:p[1],hp:MAXHP(c),ammo:U(c).ammo,inv:1.5,dead:0,abT:0,shield:0,pow:0,slow:0,bur:0,dash:0,god:0})}}}
 // juicier effects: impact flash + star + falling sparks, floating damage numbers, smoke, debris, scorch marks
 const SCORCH=[],WRECKS=[],DIRT=[],TRACKS=[];
 // tread marks on grass: dot pairs left behind for ~3s (mech leaves alternating footprints)
@@ -1308,10 +1334,10 @@ function botThink(c,dt){reload(c,dt);revive(c,dt);if(c.vest)stepVest(c,dt,0,0);i
     else if(bd<U(c).range&&Math.abs(da)<.15&&(c.u==='mortar'?bd>MORTAR_MIN+12:c.u==='buggy'||lineClear(c.x,c.y,t.x,t.y))&&Math.random()<[.03,.06,.12][lv])botShoot(c,c.u==='tank'?Math.min(1,bd/U(c).range+Math.random()*.3):0);
     if(c.u==='mech'&&(c.sp||0)>=1&&bullets.some(u=>u.owner!==c.id&&!u.laser&&Math.hypot((u.arc?u.tx:u.x)-c.x,(u.arc?u.ty:u.y)-c.y)<(u.arc?24:40))&&Math.random()<.25*(lv+1))useSkill(c);
     else if((c.sp||0)>=1&&bd<(U(c).sk.k==='wall'?U(c).range*.9:U(c).sk.k==='slam'?36:U(c).sk.k==='dash'?60:U(c).sk.k==='leap'?-1:U(c).sk.k==='rain'?(t&&(t.wetN>=2||PUDDLES.some(q=>q.o===c.id&&Math.hypot(q.x-t.x,q.y-t.y)<q.r+6))?70:34):U(c).sk.k==='mine'?34:U(c).range)&&Math.abs(da)<.3&&Math.random()<.02*(lv+1))useSkill(c)}}
-function botShoot(c,cg){const s=shoot(c,cg);if(s&&c.ai&&ch)ch.send({type:'broadcast',event:'fire',payload:{id:c.id,u:c.u,x2:s.x2,h:s.hi,d:Math.round(s.dist||0),g:Math.round((s.cg||0)*10),x:Math.round(s.x),y:Math.round(s.y),a:Math.round(s.a*100)/100}});return s}
+function botShoot(c,cg){if(c.dec&&Math.random()<.6)return null;const s=shoot(c,cg);if(s&&c.ai&&ch)ch.send({type:'broadcast',event:'fire',payload:{id:c.id,u:c.u,x2:s.x2,h:s.hi,d:Math.round(s.dist||0),g:Math.round((s.cg||0)*10),x:Math.round(s.x),y:Math.round(s.y),a:Math.round(s.a*100)/100}});return s}
 const BOTN=["AI 볼트","AI 너트","AI 기어","AI 나사","AI 톱니","AI 전구","AI 스프링","AI 배터리","AI 자석","AI 레버","AI 모터"];let solo=null;
 function syncBots(){if(mode!=="play")return;if(solo){if(!bots.length)makeBots(solo.n);return}
-  const hum=live().filter(r=>!String(r.id).startsWith('ai-')),fill=Math.min(roomState.ai|0,roomState.max||8);
+  const hum=live().filter(r=>!String(r.id).startsWith('ai-')),fill=Math.min(roomState.ai|0,roomState.max||10);
   if(fill>1&&hostSeen&&roomState.phase!=='end'){
     // room AI: the human with the smallest id runs every AI bot and broadcasts them; everyone else just sees them as remotes
     const own=[myId,...hum.map(r=>r.id)].sort()[0]===myId;bots=bots.filter(b=>b.ai);if(!own){bots=[];return}
@@ -1508,6 +1534,10 @@ function render(dt){b.setTransform(Z,0,0,Z,0,0);tm+=dt;shx=shake>0?(Math.random(
   if(LIT)shimmer();
   const list=[];
   if(CTF){for(let t=0;t<2;t++){const q=P(BASES[t].x,BASES[t].y),x=RZ(q[0]),y=RZ(q[1]);b.globalAlpha=.35;b.fillStyle=TEAMS[t].col;b.beginPath();b.ellipse(x,y,18,18*SQ,0,0,7);b.fill();b.globalAlpha=1;oval(x,y,18,TEAMS[t].col,true);oval(x,y,15,TEAMS[t].dk,true);oval(x,y,5,'#5a5f69')}
+    {const now=performance.now()/1000;for(const k of STRIKES){const left=k.at-now,pts=strikePts(k);
+      if(left>0){const bl=Math.floor(now*(left<1?10:5))%2;list.push({y:-1e6,f:()=>{for(const[x,y]of pts){const q=P(x,y),X=RZ(q[0]),Y=RZ(q[1]-hgtAt(x,y)*6);b.globalAlpha=.22+(1-left/STRIKE_WARN)*.25;oval(X,Y,STRIKE_R,'#ff3a2a');b.globalAlpha=1;oval(X,Y,STRIKE_R,bl?'#ff3a2a':'#ffd23a',true)}
+        const q=P(k.x,k.y),X=RZ(q[0]),Y=RZ(q[1]-hgtAt(k.x,k.y)*6)-18;b.save();b.font='12px Galmuri11, monospace';b.textAlign='center';b.textBaseline='middle';b.fillStyle='#0b0a07';for(const[ox,oy]of[[-1,0],[1,0],[0,-1],[0,1]])b.fillText(Math.ceil(left),X+ox,Y+oy);b.fillStyle=k.t===(me&&me.team)?'#7dff9a':'#ff3a2a';b.fillText(Math.ceil(left),X,Y);b.restore()}})}
+      const fl=now-k.at;if(fl>-.45&&fl<.45){const a=k.n*2.399,d=fl*700,bx=k.x+Math.cos(a)*d,by=k.y+Math.sin(a)*d,q=P(bx,by);list.push({y:1e6,f:()=>{b.globalAlpha=.35;oval(RZ(q[0]),RZ(q[1]),12,'#000');b.globalAlpha=1;stackH(BOMBER,bx,by,a,46)}})}}}
     for(const z of ZONES){const q=P(z.x,z.y),hl=Math.round(hgtAt(z.x,z.y)*6),x=RZ(q[0]),y=RZ(q[1])-hl,oc=z.o>=0?TEAMS[z.o].col:'#c8c2b0',cont=z.n[0]&&z.n[1];
       list.push({y:q[1]+2,f:()=>{{const rc=cont&&Math.floor(tm*6)%2?'#ffffff':oc;oval(x,y,ZR,rc,true);oval(x,y,ZR-1,rc,true)}oval(x,y,ZR-4,z.o>=0?TEAMS[z.o].dk:'#7a7466',true);
       if(Math.abs(z.p)>.01&&Math.abs(z.p)<1){const t=z.p<0?0:1,f=Math.abs(z.p);b.strokeStyle=TEAMS[t].col;b.lineWidth=3;b.beginPath();b.ellipse(x,y,ZR+3,(ZR+3)*SQ,0,-Math.PI/2,-Math.PI/2+f*Math.PI*2);b.stroke();b.lineWidth=1}}});
@@ -1650,7 +1680,7 @@ const ro=new ResizeObserver(fit);ro.observe(box);
 /* ---------- ui ---------- */
 let rankKey="";
 function fillRank(ol,rows){ol.textContent='';for(const r of rows){const li=document.createElement('li');if(r.me)li.className='me';const sw=document.createElement('span');sw.className='sw';sw.style.background=COLORS[r.c][0];const nm=document.createElement('span');nm.className='nm';if(/^AI /.test(r.n)){const bd=document.createElement('i');bd.className='aib';bd.textContent='AI';nm.append(bd,r.n.slice(3))}else nm.textContent=r.n;const sc=document.createElement('b');sc.textContent=r.s;const md=document.createElement('span');md.className='md';md.textContent=['🥇','🥈','🥉'][rows.indexOf(r)]||'';li.append(md,sw,nm,sc);ol.append(li)}}
-function rows(){const a=live().map(r=>({n:r.name,c:r.ci,s:r.s}));if(me)a.push({n:me.name,c:me.ci,s:me.s,me:1});for(const c of bots)a.push({n:c.name,c:c.ci,s:c.s});return a.sort((p,q)=>q.s-p.s)}
+function rows(){const a=live().filter(r=>!String(r.id).startsWith('ai-dec')).map(r=>({n:r.name,c:r.ci,s:r.s}));if(me)a.push({n:me.name,c:me.ci,s:me.s,me:1});for(const c of bots)if(!c.dec)a.push({n:c.name,c:c.ci,s:c.s});return a.sort((p,q)=>q.s-p.s)}
 const hudK={};
 function ui(){const rs=rows(),key=JSON.stringify(rs);if(key!==rankKey){rankKey=key;fillRank($('rank'),rs.slice(0,mode==='play'?5:8));if(mode==="host"){fillRank($('plist'),rs);$('pCount').textContent=`(${rs.length}/${roomState.max})`}}
   lobbyUI();if(!$('hpanel').hidden&&Math.floor(performance.now()/500)%2)hpUI();
@@ -1676,6 +1706,7 @@ function connect(code){roomCode=code;if(!window.supabase){ui();return}
   sb=sb||window.supabase.createClient(SB_URL,SB_KEY,{realtime:{params:{eventsPerSecond:40}}});
   ch=sb.channel('rumble-'+code,{config:{broadcast:{self:false},presence:{key:myId}}});
   ch.on('broadcast',{event:'st'},({payload:p})=>{if(!p||typeof p.id!=="string"||p.id===myId||p.id.startsWith("bot-")||p.id.startsWith("ai-"))return;applySt(p)});
+  ch.on('broadcast',{event:'zstrike'},({payload:p})=>{if(!p||!KOTH)return;radarStrike(p.t===1?1:0,num(p.x,0,WW),num(p.y,0,WH),p.n|0)});
   ch.on('broadcast',{event:'ai'},({payload:p})=>{if(!p||!Array.isArray(p.l))return;for(const q of p.l.slice(0,16))if(q&&typeof q.id==='string'&&q.id.startsWith('ai-')&&!bots.some(b=>b.id===q.id))applySt(q)});
   function applySt(p){
     let r=remotes.get(p.id);if(!r){r={id:p.id,x:num(p.x,0,WW),y:num(p.y,0,WH),a:0,t:0,s:0};remotes.set(p.id,r);syncBots()}
@@ -1721,7 +1752,7 @@ function frame(t){const dt=Math.max(0,Math.min(.05,(t-last)/1000));last=t;
   if(mode==="play"&&solo&&roomState.phase==="play"&&(performance.now()>=endAt||CTF&&Math.max(TS[0],TS[1])>=WINS()))soloEnd();
   if(mode==="play"){stepKB(me,dt);for(const c of bots)stepKB(c,dt);reload(me,dt);revive(me,dt);if(me.dead<=0)myControl(dt);else if(me.vest||me.spT>0){let mx=0,my=0;if(keys.w||keys.arrowup)my-=1;if(keys.s||keys.arrowdown)my+=1;if(keys.a||keys.arrowleft)mx-=1;if(keys.d||keys.arrowright)mx+=1;if(touch.on){const m=Math.hypot(touch.dx,touch.dy);if(m>8){mx=touch.dx/m*Math.min(1,m/45);my=touch.dy/m*Math.min(1,m/45)}}if(me.vest)stepVest(me,dt,mx,my);else{const m=Math.hypot(mx,my);if(m>.1){const k=Math.min(1,m)*SPAWN_MV*dt/m,nx=me.x+mx*k,ny=me.y+my*k;if(!hitWall(nx,me.y,TR)&&canStep(me.x,me.y,nx,me.y))me.x=nx;if(!hitWall(me.x,ny,TR)&&canStep(me.x,me.y,me.x,ny))me.y=ny}}}for(const c of bots)botThink(c,dt);
     {const f=me.vest||me;cam.x+=(f.x-cam.x)*(me.vest?.25:.12);cam.y+=(f.y-cam.y)*(me.vest?.25:.12)}ZM+=((me.vest?2.25:1)-ZM)*Math.min(1,dt*6);sendState(dt)}
-  stepBullets(dt);stepPuddles(dt);stepWrecks(dt);stepTracks(dt);stepDrones(dt);stepMines(dt);stepTrails(dt);stepVWalls(dt);stepAudio(dt);if(me&&mode==='play'){const r=(me.sp||0)>=1;if(r&&!me._rdy)SND('ready');me._rdy=r}if(mode==='play'){stepPicks(dt);stepSkills(dt)}if(mode==='play'||mode==='host')stepFlags(dt);stepZones(dt);
+  stepBullets(dt);stepPuddles(dt);stepWrecks(dt);stepTracks(dt);stepDrones(dt);stepMines(dt);stepTrails(dt);stepVWalls(dt);stepAudio(dt);if(me&&mode==='play'){const r=(me.sp||0)>=1;if(r&&!me._rdy)SND('ready');me._rdy=r}if(mode==='play'){stepPicks(dt);stepSkills(dt)}if(mode==='play'||mode==='host')stepFlags(dt);stepZones(dt);stepZoneBonus(dt);
   for(const k in bushW){bushW[k]-=dt;if(bushW[k]<=0)delete bushW[k]}
   for(const c of tanks()){if(c.dead>0)continue;const mv=Math.hypot(c.x-(c.px??c.x),c.y-(c.py??c.y))>.15;c.px=c.x;c.py=c.y;if(mv&&inBush(c))bushW[(c.y>>4)*MW+(c.x>>4)]=.35}
   banner.t-=dt;if((me&&me.u==='mortar'&&mode==='play')!==fitU)fit();ui();render(dt);if(!$('joinForm').hidden){drawPv('pv1',false);drawPv('pv2',true);if(!$('pgT').hidden&&(tm*2|0)!==(teamT|0)){teamT=tm*2;teamUI()}}if(!$('result').hidden)drawResult(dt);if(!$('land').hidden){const n=Math.max(0,Math.floor(tm/2.6)||0);drawPv('pv0',false,UKEYS[n%UKEYS.length],DKEYS[n%DKEYS.length],(n*3)%COLORS.length)}if(mode==='play'&&(tm*10|0)!==(miniT|0)){miniT=tm*10;drawMini()}requestAnimationFrame(frame)}
@@ -1752,8 +1783,8 @@ const roomLink=()=>base()+'#'+roomCode;
 async function shareLink(btn){const link=roomLink(),t=tr('럼블범블 같이 해요!'),o=btn.textContent;if(navigator.share){try{await navigator.share({title:tr('럼블범블'),text:t,url:link});return}catch(e){if(e&&e.name==='AbortError')return}}try{await navigator.clipboard.writeText(link);btn.textContent=tr('복사됨! 카톡에 붙여넣기')}catch(e){prompt(tr('직접 복사해 주세요'),link)}setTimeout(()=>btn.textContent=o,1800)}
 function pvIcon(uk,ci){const k=uk+'|'+ci;if(PVIMG[k])return PVIMG[k];try{drawPv('pvTmp',false,uk,dpick,ci);PVIMG[k]=$('pvTmp').toDataURL()}catch(e){PVIMG[k]=''}return PVIMG[k]}
 function hostIds(){try{const ps=ch&&ch.presenceState?ch.presenceState():{};return Object.keys(ps).filter(k=>(ps[k]||[]).some(x=>x.role==='host'))}catch(e){return[]}}
-function aiNow(){const hum=1+live().filter(r=>!String(r.id).startsWith('ai-')).length,fill=Math.min(roomState.ai|0,roomState.max||8);return[hum,fill>1?Math.max(0,fill-hum):0]}
-function setAi(d){const[hum,n]=aiNow(),m=Math.max(0,Math.min((roomState.max||8)-hum,n+d));roomState.ai=m?hum+m:0;store.set('dt.ai',String(roomState.ai));hostT=0;syncBots();lobbyK=''}
+function aiNow(){const hum=1+live().filter(r=>!String(r.id).startsWith('ai-')).length,fill=Math.min(roomState.ai|0,roomState.max||10);return[hum,fill>1?Math.max(0,fill-hum):0]}
+function setAi(d){const[hum,n]=aiNow(),m=Math.max(0,Math.min((roomState.max||10)-hum,n+d));roomState.ai=m?hum+m:0;store.set('dt.ai',String(roomState.ai));hostT=0;syncBots();lobbyK=''}
 const LENS=[60,120,180,300],MAXS=[4,8,12];
 function cyc(arr,v){const i=arr.indexOf(v);return arr[(i+1)%arr.length]}
 const lenTxt=v=>v>=60?`${v/60}분`:`${v}초`;
@@ -1765,7 +1796,7 @@ function lobbyUI(){const inRoom=mode==='play'&&(!!solo||!!ch)&&!!me,ph=roomState
   const showL=inRoom&&(ph==='lobby'||ph==='end'&&$('result').hidden)&&$('joinForm').hidden&&$('hpanel').hidden;
   $('lobby').hidden=!(showL&&!lobbyOff);$('lbBar').hidden=!(showL&&lobbyOff);$('lobbyBtn').hidden=!!solo;$('lbGo2').hidden=!HOST&&!solo;$('lbReady2').hidden=HOST||!!solo;$('lbTeam2').hidden=!CTF||!!solo;if(showL&&lobbyOff){$('lbReady2').classList.toggle('on',!!me.ry);const rt=tr(me.ry?'✅ 레디':'✋ 레디');if($('lbReady2').textContent!==rt)$('lbReady2').textContent=rt;if(CTF){const tt=tr(`⇄ ${TEAMS[me.team===1?1:0].n}팀`);if($('lbTeam2').textContent!==tt)$('lbTeam2').textContent=tt;$('lbTeam2').style.borderColor=TEAMS[me.team===1?1:0].col}}if(showL&&lobbyOff){const hc=1+live().filter(r=>!String(r.id).startsWith('ai-')).length,t=tr(`👥 ${hc}명`);if($('lobbyBtn').textContent!==t)$('lobbyBtn').textContent=t}$('gearBtn').hidden=!(inRoom&&HOST)||!$('hpanel').hidden||!$('lobby').hidden;$('lobby').classList.toggle('host',HOST);
   if($('lobby').hidden)return;
-  const hum=[me,...live().filter(r=>!String(r.id).startsWith('ai-'))],[,nAi]=aiNow(),hs=HOST?[myId]:hostIds(),mx=roomState.max||8;
+  const hum=[me,...live().filter(r=>!String(r.id).startsWith('ai-'))],[,nAi]=aiNow(),hs=HOST?[myId]:hostIds(),mx=roomState.max||10;
   const AIS=[...bots.filter(b=>b.ai),...live().filter(r=>String(r.id).startsWith('ai-'))];const key=JSON.stringify([hum.map(h=>[h.id,h.name,h.u,h.dv,h.ci,h.team,h.ry?1:0]),AIS.map(a=>[a.id,a.u,a.team]),nAi,mx,roomState.len,roomState.title,HOST,roomCode,hs]);if(key===lobbyK)return;lobbyK=key;
   $('lbTitle').textContent=tr(roomState.title||'대난투 한 판!');$('lbSub').textContent=tr(`⏱ ${lenTxt(roomState.len||120)} · 👥 최대 ${mx}명`);$('lbCode').textContent=roomCode;
   $('lbCount').textContent=tr(`👥 참가자 ${hum.length} / ${mx}`);$('lbAi').textContent=tr(`${nAi}명`);$('lbLen').textContent=tr(`⏱ ${lenTxt(roomState.len||120)}`);$('lbMax').textContent=tr(`👥 ${mx}명`);
@@ -1793,7 +1824,7 @@ $('lbTeam').onclick=$('lbTeam2').onclick=swTeam;$('lbReady').onclick=$('lbReady2
 $('lbRe').onclick=$('lbRe2').onclick=()=>{reSel=true;show('joinForm');page(1)};$('lbPrac').onclick=()=>{lobbyOff=true};$('lobbyBtn').onclick=()=>{lobbyOff=false;lobbyK=''};
 function hpUI(){if($('hpanel').hidden)return;const[hum,n]=aiNow(),ph=roomState.phase,left=Math.max(0,Math.ceil((endAt-performance.now())/1000));
   $('hpStat').textContent=tr(ph==='play'?`경기 중 · ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')} 남음 · 사람 ${hum} + AI ${n}`:ph==='end'?`경기 끝 · 사람 ${hum} + AI ${n}`:`대기 중 · 사람 ${hum} + AI ${n}`);
-  $('hpShare').textContent=tr(`📤 친구 더 부르기 (코드 ${roomCode})`);$('hpAi').textContent=tr(`${n}명`);$('hpLen').textContent=tr(`⏱ ${lenTxt(roomState.len||120)}`);$('hpMax').textContent=tr(`👥 ${roomState.max||8}명`);$('hpGo').hidden=ph==='play';$('hpEnd').hidden=ph!=='play'}
+  $('hpShare').textContent=tr(`📤 친구 더 부르기 (코드 ${roomCode})`);$('hpAi').textContent=tr(`${n}명`);$('hpLen').textContent=tr(`⏱ ${lenTxt(roomState.len||120)}`);$('hpMax').textContent=tr(`👥 ${roomState.max||10}명`);$('hpGo').hidden=ph==='play';$('hpEnd').hidden=ph!=='play'}
 $('gearBtn').onclick=()=>{$('hpanel').hidden=false;hpUI()};$('hpClose').onclick=()=>{$('hpanel').hidden=true;lobbyK=''};
 // join QR drawn locally (vendor/qrcode.js, MIT): 1 module = 1 canvas pixel, scaled up crisp by CSS
 function drawQR(link,id){const c=$(id||'qrCv');if(!c||typeof qrcode!=='function')return;const q=qrcode(0,'M');q.addData(link);q.make();const n=q.getModuleCount(),m=4,s=n+m*2;c.width=c.height=s;const g=c.getContext('2d');g.fillStyle='#f4ecd8';g.fillRect(0,0,s,s);g.fillStyle='#0b1a2a';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))g.fillRect(x+m,y+m,1,1)}
@@ -1890,9 +1921,9 @@ function drawPv(id,showDrv,uk,dk,ci){uk=uk||upick;dk=dk||dpick;ci=ci==null?pick:
   S.fx=S.fx.filter(f=>f.life>0);
   if(S.tt>0&&S.txt){g.font='700 11px Galmuri11, sans-serif';g.textAlign='center';const y=Math.round(h*.18-(1-Math.min(1,S.tt))*4);g.lineWidth=3;g.strokeStyle='#0b0a07';g.strokeText(S.txt,w/2,y);g.fillStyle=S.txt==='+♥'?'#ff5c8a':'#fff';g.fillText(S.txt,w/2,y)}}
 $('nick').value=suggestName();
-function soloStart(){roomState.phase="play";bots=[];MINES.length=0;heliEl=0;heliSeen=-1;heliLand=-1;CRATES.length=0;TAKEN.clear();VWALLS.length=0;if(CTF)resetFlags();makeBots(solo.n);me.s=0;respawn(me);for(const c of bots){c.s=0;respawn(c)}roomState={phase:"play",left:0,len:CTF?240:120,max:8,title:"혼자 하기",round:1};endAt=performance.now()+(CTF?240000:120000);banner={t:1.5,s:"경기 시작!"};show(null)}
+function soloStart(){roomState.phase="play";bots=[];MINES.length=0;heliEl=0;heliSeen=-1;heliLand=-1;CRATES.length=0;TAKEN.clear();VWALLS.length=0;if(CTF)resetFlags();makeBots(solo.n);me.s=0;respawn(me);for(const c of bots){c.s=0;respawn(c)}roomState={phase:"play",left:0,len:CTF?240:120,max:10,title:"혼자 하기",round:1};endAt=performance.now()+(CTF?240000:120000);banner={t:1.5,s:"경기 시작!"};show(null)}
 function respawn(c){c.mk=0;c.spT=0;c.dead=.001;revive(c,1)}
-function soloLobby(){bots=[];MINES.length=0;CRATES.length=0;TAKEN.clear();VWALLS.length=0;roomState={phase:'lobby',left:0,len:CTF?240:120,max:8,title:'혼자 하기',round:0,ai:0};makeBots(solo.n);me.s=0;respawn(me);for(const c of bots){c.s=0;respawn(c)}lobbyOff=true;show(null)}
+function soloLobby(){bots=[];MINES.length=0;CRATES.length=0;TAKEN.clear();VWALLS.length=0;roomState={phase:'lobby',left:0,len:CTF?240:120,max:10,title:'혼자 하기',round:0,ai:0};makeBots(solo.n);me.s=0;respawn(me);for(const c of bots){c.s=0;respawn(c)}lobbyOff=true;show(null)}
 function soloEnd(){roomState.phase="end";showResult()}
 // results: winner (or winning team with its MVP in the middle) on a little stage with confetti
 let RES=null;
@@ -1926,7 +1957,7 @@ document.querySelectorAll('.cyc').forEach(b=>b.onclick=()=>{const sl=$(b.dataset
 {const lb=$('langBtn');if(lb){lb.textContent=LANG==='en'?'🌐 KO':'🌐 EN';lb.onclick=()=>{try{localStorage.setItem('rb.lang',LANG==='en'?'ko':'en')}catch(e){}const u=new URL(location.href);u.searchParams.delete('lang');location.href=u.toString()}}}
 document.querySelectorAll('.chip.mode').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.m===MODE);b.onclick=()=>{if(b.dataset.m!==MODE)location.href=location.pathname+(b.dataset.m==='ctf'?'?m=ctf':'')}});
 if(CTF){$('lTitle').textContent=KOTH?'땅따먹기 한 판!':'깃발뺏기 한 판!';$('lSub').textContent=KOTH?'거점 3곳을 차지하고 점수를 먼저 쌓아요!':'두 팀으로 나눠 상대 깃발을 우리 기지로!';$('hTitle').value=KOTH?'땅따먹기 한 판!':'깃발뺏기 한 판!';document.querySelector('#board h2').textContent='팀전 점수';
-  [...$('botN').options].forEach((o,i)=>o.text=['2 vs 2','3 vs 3','4 vs 4'][i]);document.querySelector('.cyc[data-sel=botN] small').textContent='팀';cycLbl()}
+  [...$('botN').options].forEach((o,i)=>o.text=['2 vs 2','3 vs 3','4 vs 4','5 vs 5'][i]);document.querySelector('.cyc[data-sel=botN] small').textContent='팀';cycLbl()}
 $('soloGo').onclick=()=>{solo={n:5,lv:1};$('soloOpts').hidden=false;show('joinForm');page(0);$('jTitle').textContent="혼자 하기";$('jSub').textContent="이름만 정하면 바로 시작해요.";};
 $('again').onclick=()=>{RES=null;againSel=true;reSel=true;show('joinForm');page(1)};let againSel=false;
 $('toLand').onclick=()=>{location.href=location.pathname+(CTF?'?m=ctf':'')};
@@ -1937,7 +1968,7 @@ let h=(location.hash||'').slice(1).toUpperCase();
 {const q=new URLSearchParams(location.search),r=(q.get('r')||'').toUpperCase();if(!h&&validCode(r)){h=r;q.delete('r');const qs=q.toString();history.replaceState(null,'',location.pathname+(qs?'?'+qs:'')+'#'+r)}}
 if(h.startsWith('HOST-')&&validCode(h.slice(5))){const code=h.slice(5);let cfg=null;try{cfg=JSON.parse(store.get('dt.host.'+code))}catch(e){}if(cfg)beginHostPlay(code,cfg);else{location.hash=code;openJoin(code)}}
 else if(validCode(h))openJoin(h);else show('land');
-window.__rb={ISLE,onIsle,get PUD(){return PUDDLES},get TRACKS(){return TRACKS},night(v){__nightForce=v},get nightA(){return nightA},get room(){return roomState},get MINES(){return MINES},sndTest(){const bad=[];for(const k in SD){try{SD[k](SFXB,ac.currentTime+.01)}catch(e){bad.push(k+":"+e.message)}}return [Object.keys(SD).length,bad,ac.state,musOn]},baked,HELISPR,PADS,get CRATES(){return CRATES},takeCrate:(c,i)=>takeCrate(c,i),heliNow,setHeli(v){heliEl=v},get buf(){return buf},sandScreen:()=>sandScreen(),blast:(...a)=>blast(...a),useSkill:c=>useSkill(c),onWet:c=>onWet(c),get map(){return MAP},get me(){return me},get bots(){return bots},get bullets(){return bullets},groundAt,elevAt,GC,HMASK,canStep,hitWall,wall,PICKS,get puddles(){return PUDDLES.length},RAMPS,BASES,get flags(){return FLAGS},get zones(){return ZONES},lakeN(){let n=0;for(const v of LAKE)n+=v;return n},get ts(){return TS},endNow(){endAt=performance.now()-1},endIn(t){endAt=performance.now()+t*1000},more(){endAt=performance.now()+1e9},view(){return[W,H,SC,cv.width,cv.height]}};
+window.__rb={strike:(t,x,y,n)=>radarStrike(t,x,y,n),ISLE,onIsle,get PUD(){return PUDDLES},get TRACKS(){return TRACKS},night(v){__nightForce=v},get nightA(){return nightA},get room(){return roomState},get MINES(){return MINES},sndTest(){const bad=[];for(const k in SD){try{SD[k](SFXB,ac.currentTime+.01)}catch(e){bad.push(k+":"+e.message)}}return [Object.keys(SD).length,bad,ac.state,musOn]},baked,HELISPR,PADS,get CRATES(){return CRATES},takeCrate:(c,i)=>takeCrate(c,i),heliNow,setHeli(v){heliEl=v},get buf(){return buf},sandScreen:()=>sandScreen(),blast:(...a)=>blast(...a),useSkill:c=>useSkill(c),onWet:c=>onWet(c),get map(){return MAP},get me(){return me},get bots(){return bots},get bullets(){return bullets},groundAt,elevAt,GC,HMASK,canStep,hitWall,wall,PICKS,get puddles(){return PUDDLES.length},RAMPS,BASES,get flags(){return FLAGS},get zones(){return ZONES},lakeN(){let n=0;for(const v of LAKE)n+=v;return n},get ts(){return TS},endNow(){endAt=performance.now()-1},endIn(t){endAt=performance.now()+t*1000},more(){endAt=performance.now()+1e9},view(){return[W,H,SC,cv.width,cv.height]}};
 fit();requestAnimationFrame(frame);
 }
 </script>
