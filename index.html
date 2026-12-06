@@ -584,6 +584,9 @@ function genDesert(){const N=78,m=Array.from({length:N},()=>Array(N).fill(' '));
     m[y][x]=c}
   // rock outcrops: little sandstone ridges you can hide behind
   for(const[S0,D0,len,ax]of[[60,-6,3,1],[84,-20,3,0],[96,6,3,1],[72,12,2,0],[44,-16,2,1],[110,-6,2,0],[38,10,2,0]])for(let k=0;k<len;k++){const x=Math.round((S0+D0)/2)+(ax?k:0),y=Math.round((S0-D0)/2)+(ax?0:k);if(m[y]&&m[y][x]==='g')m[y][x]='w'}
+  // extra cover in the open sand (balance 12/06: long laser lanes were too strong here): sandstone ridges + cactus groves, never on trails or near oases
+  for(const[S0,D0,ax]of[[70,-22,1],[74,14,0],[84,4,1],[98,14,0],[104,-4,1],[58,-10,0],[46,24,1],[116,10,0],[90,-24,0],[62,14,1]]){for(let k=-1;k<=1;k++){const x=Math.round((S0+D0)/2)+(ax?k:0),y=Math.round((S0-D0)/2)+(ax?0:k);if(m[y]&&m[y][x]==='g')m[y][x]=k===0&&((S0+D0)&1)?'T':'w'}
+    const gx=Math.round((S0+D0)/2)+(ax?0:2),gy=Math.round((S0-D0)/2)+(ax?2:0);for(const[a,b2]of[[0,0],[1,1]])if(m[gy+b2]&&m[gy+b2][gx+a]==='g')m[gy+b2][gx+a]=a?'h':'T'}
   // villages: a 2x2 adobe compound in each, wells on the plaza
   for(const[S0,D0]of vil){const cx=(S0+D0)>>1,cy=(S0-D0)>>1;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)if(m[cy+j]&&m[cy+j][cx+i]==='B')m[cy+j][cx+i]=',';
     m[cy][cx]='Q';const bx=cx+2,by=cy-4;if([[0,0],[1,0],[0,1],[1,1]].every(([a,b2])=>m[by+b2]&&m[by+b2][bx+a]!==' ')){m[by][bx]='D';m[by][bx+1]='d';m[by+1][bx]='d';m[by+1][bx+1]='d'}}
@@ -1575,7 +1578,7 @@ let heatSaid=0;const SIZ=[...Array(60)].map(()=>[Math.random(),Math.random(),Mat
 // 열기: the sun suddenly burns hotter; warm glare, heat haze (rows of the picture sway by at most one dot, so aiming is not affected), sizzling sparks on the sand
 function heatWave(dt){const tg=blizTarget();if(tg&&BLIZ<.05&&heatSaid!==Math.floor(performance.now()/20000)&&me){heatSaid=Math.floor(performance.now()/20000);banner={t:2.2,s:'☀ 열기! 모두 빨라지고 세져요'};SND('dash',me.x,me.y,{v:.3})}BLIZ+=Math.max(-dt/1.5,Math.min(dt/1.5,tg-BLIZ));if(BLIZ<.01)return;
   const d=1/Z;b.save();b.setTransform(1,0,0,1,0,0);const cw=buf.width,ch=buf.height,amp=Math.round(BLIZ*Math.max(1,Z*.7));if(amp>=1){const rh=Math.max(4,Math.round(5*Z));for(let y=0;y<ch;y+=rh){const o=Math.round(Math.sin(tm*5+y*.045)*amp);if(o)b.drawImage(buf,0,y,cw,rh,o,y,cw,rh)}}b.restore();
-  b.globalAlpha=.16*BLIZ;b.fillStyle='#ff9a3a';b.fillRect(0,0,W,H);b.globalAlpha=.12*BLIZ;b.fillStyle='#fff6d0';b.fillRect(0,0,W,H*.35);b.globalAlpha=1;
+  b.globalAlpha=(.22+.04*Math.sin(tm*3))*BLIZ;b.fillStyle='#ff8a2a';b.fillRect(0,0,W,H);{const g=b.createLinearGradient(0,0,0,H*.5);g.addColorStop(0,`rgba(255,248,214,${.45*BLIZ})`);g.addColorStop(1,'rgba(255,248,214,0)');b.globalAlpha=1;b.fillStyle=g;b.fillRect(0,0,W,H*.5)}b.globalAlpha=1;
   for(let i=0;i<SIZ.length;i++){const f=SIZ[i],ph=(tm*1.6+f[2])%1,x=f[0]*W,y=f[1]*H-ph*10;b.globalAlpha=BLIZ*(1-ph)*.8;b.fillStyle=i%3?'#fff2b0':'#ffffff';b.fillRect(RZ(x),RZ(y),d,d);if(ph<.3&&i%2)b.fillRect(RZ(x+d),RZ(y),d,d)}b.globalAlpha=1}
 // map gimmicks (Han 12/06): 설원 snowballs on hilltops (shoot or push them; they roll downhill, grow, and shove the car they hit),
 // 사막 quicksand pits (stand still and you sink: slower and slower, then small damage), 정글 vine bridges (shots fray them, 3 hits or a blast cuts them, they regrow)
