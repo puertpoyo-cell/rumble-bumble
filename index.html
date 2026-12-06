@@ -1050,10 +1050,10 @@ function stepZoneBonus(dt){if(!KOTH||mode!=='play'||!ZONES.length)return;const a
   // 3 radar strike (authority picks a target and broadcasts)
   const z2=ZONES[2],auth=mode==='host'||HOST||solo;for(const t of[0,1]){if(!act||z2.o!==t){radW[t]=0;continue}if(radC[t]<1){radC[t]=Math.min(1,radC[t]+dt/RADAR_T);if(radC[t]>=1&&me&&me.team===t)banner={t:1.6,s:'📡 폭격 준비! 버튼으로 불러요'};continue}radW[t]+=dt;
     const hum=(me&&me.team===t&&!(me.dec))||live().some(r=>r.team===t&&!String(r.id).startsWith('ai-'));if(auth&&(radW[t]>RAD_AUTO||!hum)){const foes=tanks().filter(c=>c.team!=null&&c.team!==t&&c.dead<=0&&!(c.ride>0));if(foes.length){const f=foes[Math.floor(Math.random()*foes.length)];callStrike(t,f.x,f.y)}}}
-  const now=performance.now()/1000;for(const k of STRIKES){if(k.done||now<k.at)continue;k.done=1;for(const[x,y]of strikePts(k)){
+  const now=performance.now()/1000;for(const k of STRIKES){if(!k.fly&&now>=k.at-1.15){k.fly=1;SND('bomber',k.x,k.y,{R:900})}if(!k.wh&&now>=k.at-.75){k.wh=1;SND('whistle',k.x,k.y,{R:600,v:.8})}if(k.done||now<k.at)continue;k.done=1;strikePts(k).forEach(([x,y],i)=>i&&setTimeout(()=>SND('boom_s',x,y,{R:520}),i*90));for(const[x,y]of strikePts(k)){
       fx.push({ring:1,x,y,r:3,R:STRIKE_R,life:.45,col:'#ff7a1a'});fx.push({flash:1,x,y,z:3,r:10,life:.12,L:.12,col:'#fff3b0'});smoke(x,y,2,8,.9,'#5a5560',4);sparks(x,y,8,90);
       for(const c of[me,...bots]){if(!c||c.dead>0||c.ride>0||c.team===k.t)continue;const d=Math.hypot(c.x-x,c.y-y);if(d<STRIKE_R+TR)damage(c,null,ringDmg(STRIKE_DMG,Math.max(0,d-TR),STRIKE_R))}}
-    SND('boom',k.x,k.y);SND('heli_in',k.x,k.y,{v:.6});if(me&&Math.hypot(me.x-k.x,me.y-k.y)<140)shake=Math.max(shake,5)}
+    SND('boom',k.x,k.y,{R:520});if(me&&Math.hypot(me.x-k.x,me.y-k.y)<140)shake=Math.max(shake,5)}
   for(let i=STRIKES.length-1;i>=0;i--)if(STRIKES[i].done&&now>STRIKES[i].at+1.2)STRIKES.splice(i,1)}
 // carpet bombing: STRIKE_N blasts in a line through the target along a random heading; the bomber streaks past at the drop moment
 const strikePts=k=>{const a=k.n*2.399,ca=Math.cos(a),sa=Math.sin(a);return Array.from({length:STRIKE_N},(_,i)=>{const d=(i-(STRIKE_N-1)/2)*STRIKE_GAP;return[k.x+ca*d,k.y+sa*d]})};
@@ -1154,7 +1154,7 @@ function takeCrate(c,i){const q=CRATES[i];if(!q)return;CRATES[i]=null;TAKEN.add(
   pickFx(c,q.k);SND('pick',q.x,q.y,{v:c===me?1:.5});if(c===me)banner={t:2,s:PK[q.k].label+'!'};if((c===me||c.ai)&&ch)ch.send({type:'broadcast',event:'pick',payload:{n:q.n}})}
 function stepHeli(dt){if(solo)heliEl+=dt;heliRot+=dt;const h=heliNow();
   if(h&&h.t>=0){if(h.n!==heliSeen){heliSeen=h.n;banner={t:1.6,s:'보급 헬기 출동!'};SND('heli_in')}
-    if(Math.floor(heliRot*11)!==Math.floor((heliRot-dt)*11))SND('chop',h.x,h.y,{R:640,v:.8});
+    if(!loopSet('heli','rotor',h.x,h.y,1,640)&&Math.floor(heliRot*11)!==Math.floor((heliRot-dt)*11))SND('chop',h.x,h.y,{R:640,v:.8});
     if(h.t>=HELI_IN+CRATE_FALL&&heliLand<h.n){heliLand=h.n;if(!TAKEN.has(h.n)){CRATES[h.pi]={n:h.n,k:h.k,x:h.pad.x,y:h.pad.y,age:0};fx.push({ring:1,x:h.pad.x,y:h.pad.y,r:4,R:20,life:.45,col:'#e8e2d0'});for(let j=0;j<8;j++)fx.push({x:h.pad.x,y:h.pad.y,vx:(Math.random()-.5)*90,vy:(Math.random()-.5)*90,life:.35,col:'#c8a860'});SND('crate_land',h.pad.x,h.pad.y,{R:520})}}}}
 // helicopter as a sprite stack (baked to 32 directions like the vehicles); nose points +x
 const HELISPR=(()=>{const q=f=>mk(32,16,f),G='#3d6b4f',GD='#2a4a38',GL='#5d9070',SK='#6a6a72',Y='#ffd23a',WI='#9fd8ff';
@@ -1188,7 +1188,7 @@ function stepCapture(dt){for(let i=0;i<CRATES.length;i++){const q=CRATES[i];if(!
   if(me&&mode==='play'){const q=CRATES.find(q=>q&&Math.hypot(me.x-q.x,me.y-q.y)<PAD_R);if(q&&!(me.ride>0))banner={t:.25,s:q.con?'경합 중! 적을 밀어내요':q.by===me.id||ally(tankById(q.by),me)?'버티는 중… '+Math.max(0,CAP_T-(q.cap||0)).toFixed(1):'버티는 중…'}}}
 // drone kit: the owner's drones zap the nearest enemy in range for DRN_DMG every DRN_INT s (victim side applies it), plus self-repair
 function stepDroneHits(dt){for(const v of[me,...bots]){if(!v||v.dead>0||v.ride>0||v.bur>0)continue;let src=null,bd=DRN_R;for(const o of tanks()){if(o===v||!(o.drn>0)||o.dead>0||ally(o,v))continue;const d=Math.hypot(o.x-v.x,o.y-v.y);if(d<bd){bd=d;src=o}}
-  if(!src){v.dzT=Math.max(0,(v.dzT||0)-dt);continue}v.dzT=(v.dzT||0)+dt;if(v.dzT>=DRN_INT){v.dzT-=DRN_INT;zapFx(src,v);damage(v,src.id,DRN_DMG)}}
+  if(!src){v.dzT=Math.max(0,(v.dzT||0)-dt);continue}v.dzT=(v.dzT||0)+dt;if(v.dzT>=DRN_INT){v.dzT-=DRN_INT;zapFx(src,v);SND('dzap',v.x,v.y);damage(v,src.id,DRN_DMG)}}
   for(const o of tanks()){if(!(o.drn>0)||o.dead>0||o===me||o.isBot)continue}}
 function droneOrb(c,i){const a=tm*2.2+i*2.094;return[c.x+Math.cos(a)*13,c.y+Math.sin(a)*13,15+Math.sin(tm*5+i)*2]}
 function droneXY(c,i){return c.dvis&&c.dvis[i]?[c.dvis[i].x,c.dvis[i].y,c.dvis[i].z]:droneOrb(c,i)}
@@ -1530,8 +1530,10 @@ const SD={
   kill:(o,t)=>{arp(o,t,'square',[784,988,1319],.06,.12,.13);nz(o,t,.1,.2,'highpass',5000)},
   ready:(o,t)=>{tn(o,'triangle',1046,1046,t,.08,.14);tn(o,'triangle',1568,1568,t+.08,.18,.14)},
   bird:(o,t)=>{const f=2400+Math.random()*900;tn(o,'sine',f,f*1.25,t,.07,.05);tn(o,'sine',f*1.1,f*1.35,t+.11,.07,.04)},
+  dzap:(o,t)=>{tn(o,'square',2200,1400,t,.06,.04)},
+  bomber:(o,t)=>{nz(o,t,2.2,.3,'lowpass',260,900,.7);tn(o,'sawtooth',70,52,t,2.2,.05)},
   horn:(o,t)=>{tn(o,'square',330,330,t,.18,.025);tn(o,'square',415,415,t,.18,.02)}};
-const KC={};const SGAP={laugh:.5,zap:.11,wallhit:.07,hit:.04,mstep:.05,chop:.05,splash:.05,boom:.06,tap:.05},SLAST={};
+const KC={};const SGAP={dzap:.05,laugh:.5,zap:.11,wallhit:.07,hit:.04,mstep:.05,chop:.05,splash:.05,boom:.06,tap:.05},SLAST={};
 // positional play: falls off with distance from me (or the camera), pans left/right, skips when too many voices
 function SND(k,x,y,o){if(!ac||!VOL||!(SD[k]||SMP[k])||document.hidden)return;const now=ac.currentTime;if(now-(SLAST[k]||-9)<(SGAP[k]||.02))return;let v=(o&&o.v)||1,pan=0,lpf=0;
   if(x!=null){const L=me&&mode==='play'?me:cam,R=(o&&o.R)||380,d=Math.hypot(x-L.x,y-L.y);if(d>R)return;if(d>90)lpf=1200+9000*Math.pow(1-(d-90)/(R-90),1.3);v*=d<70?1:Math.pow(1-(d-70)/(R-70),1.6);if(v<.03)return;try{const a=P(x,y),b2=P(L.x,L.y);pan=Math.max(-.7,Math.min(.7,(a[0]-b2[0])/160))}catch(e){}}
@@ -1542,9 +1544,9 @@ function SND(k,x,y,o){if(!ac||!VOL||!(SD[k]||SMP[k])||document.hidden)return;con
   voices++;setTimeout(()=>voices--,900);try{playK(k,dst,now+.005)}catch(e){}}
 // ---- recorded samples (CC0, see sfx/CREDITS.md) layered over / replacing the synth; one path (playK) so map acoustics apply to everything ----
 // SMP[key] = {f:[files in sfx/], v:gain, r:[rate lo,hi], l:1 keep synth layer too, s:synth layer gain}
-const SMP={"shot_tank":{"f":["tank_shot"],"l":1,"s":0.45,"v":0.52},"shot_full":{"f":["tank_full"],"l":1,"s":0.45,"v":1.08},"shot_big":{"f":["mortar_big"],"l":1,"s":0.4,"v":0.75},"shot_mortar":{"f":["mortar_shot"],"l":1,"s":0.55,"v":0.24},"shot_van":{"f":["van_shot1","van_shot2"],"v":0.81},"shot_shotgun":{"f":["shotgun1","shotgun2"],"v":0.53},"shot_buggy":{"f":["buggy_shot"],"l":1,"s":0.5,"v":0.26},"splash":{"f":["splash1"],"l":1,"s":0.6,"v":0.17},"zap":{"f":["zap1","zap2","zap3"],"v":0.1},"laser":{"f":["laser1","laser2"],"v":0.21},"boom":{"f":["boom1","boom2","boom3"],"l":1,"s":0.5,"v":1.03},"boom_s":{"f":["boom_s"],"l":1,"s":0.35,"v":0.42},"die":{"f":["die"],"l":1,"s":0.4,"v":1.03},"hit":{"f":["hit1","hit2","hit3"],"v":0.19},"hurt":{"f":["hurt1","hurt2"],"v":0.26},"wallhit":{"f":["wallhit1","wallhit2"],"v":0.15},"brk":{"f":["brk"],"v":0.27},"mstep":{"f":["mstep1","mstep2"],"v":0.21},"stomp":{"f":["stomp"],"v":0.82},"slam":{"f":["stomp"],"l":1,"s":0.5,"v":0.88},"wall_up":{"f":["wall_up"],"v":0.16},"wall_down":{"f":["wall_down"],"v":0.1},"shield_on":{"f":["shield_on"],"v":0.14},"shield_break":{"f":["shield_break1","shield_break2"],"v":0.81},"shock":{"f":["shock"],"l":1,"s":0.5,"v":0.1},"reload":{"f":["reload"],"v":0.27},"crate_land":{"f":["crate_land"],"v":0.54},"tap":{"f":["tap"],"v":0.24},"ping":{"f":["ping"],"v":0.45},"tick":{"f":["tick"],"v":0.45},"burrow":{"f":["burrow"],"v":0.18},"burpop":{"f":["burpop"],"v":0.16},"sand":{"f":["sand"],"v":0.33},"flame":{"f":["flame"],"l":1,"s":0.4,"v":0.13},"dash":{"f":["dash"],"l":1,"s":0.5,"v":0.14},"laugh":{"f":["laugh1"],"r":[1,1],"v":0.55}};let SBUF={},smpOn=new URLSearchParams(location.search).get('sfx')!=='0';
+const SMP={"shot_tank":{"f":["tank_shot"],"l":1,"s":0.45,"v":0.52},"shot_full":{"f":["tank_full"],"l":1,"s":0.45,"v":1.08},"shot_big":{"f":["mortar_big"],"l":1,"s":0.4,"v":0.75},"shot_mortar":{"f":["mortar_shot"],"l":1,"s":0.55,"v":0.24},"shot_van":{"f":["van_shot1","van_shot2"],"v":0.81},"shot_shotgun":{"f":["shotgun1","shotgun2"],"v":0.53},"shot_buggy":{"f":["buggy_shot"],"l":1,"s":0.5,"v":0.26},"splash":{"f":["splash1"],"l":1,"s":0.6,"v":0.17},"zap":{"f":["zap1","zap2","zap3"],"v":0.1},"laser":{"f":["laser1","laser2"],"v":0.21},"boom":{"f":["boom1","boom2","boom3"],"l":1,"s":0.5,"v":1.03},"boom_s":{"f":["boom_s"],"l":1,"s":0.35,"v":0.42},"die":{"f":["die"],"l":1,"s":0.4,"v":1.03},"hit":{"f":["hit1","hit2","hit3"],"v":0.19},"hurt":{"f":["hurt1","hurt2"],"v":0.26},"wallhit":{"f":["wallhit1","wallhit2"],"v":0.15},"brk":{"f":["brk"],"v":0.27},"mstep":{"f":["mstep1","mstep2"],"v":0.21},"stomp":{"f":["stomp"],"v":0.82},"slam":{"f":["stomp"],"l":1,"s":0.5,"v":0.88},"wall_up":{"f":["wall_up"],"v":0.16},"wall_down":{"f":["wall_down"],"v":0.1},"shield_on":{"f":["shield_on"],"v":0.14},"shield_break":{"f":["shield_break1","shield_break2"],"v":0.81},"shock":{"f":["shock"],"l":1,"s":0.5,"v":0.1},"reload":{"f":["reload"],"v":0.27},"crate_land":{"f":["crate_land"],"v":0.54},"tap":{"f":["tap"],"v":0.24},"ping":{"f":["ping"],"v":0.45},"tick":{"f":["tick"],"v":0.45},"burrow":{"f":["burrow"],"v":0.18},"burpop":{"f":["burpop"],"v":0.16},"sand":{"f":["sand"],"v":0.33},"flame":{"f":["flame"],"l":1,"s":0.4,"v":0.13},"dash":{"f":["dash"],"l":1,"s":0.5,"v":0.14},"laugh":{"f":["laugh1"],"r":[1,1],"v":0.55},"rotor":{"f":["rotor"],"v":0.55,"loop":1.0,"r":[1,1]},"drone":{"f":["drone"],"v":0.22,"loop":0.8,"r":[1,1]},"bomber":{"f":["bomber"],"v":0.95,"r":[0.97,1.03]},"dzap":{"f":["dzap"],"v":0.12}};let SBUF={},smpOn=new URLSearchParams(location.search).get('sfx')!=='0';
 function smpLoad(){if(!smpOn)return;const fs=new Set();for(const k in SMP)SMP[k].f.forEach(f=>fs.add(f));const cache={};
-  fs.forEach(f=>{cache[f]=fetch('sfx/'+f+'.mp3?v=2').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).then(trimLead).catch(()=>null)});
+  fs.forEach(f=>{cache[f]=fetch('sfx/'+f+'.mp3?v=3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).then(trimLead).catch(()=>null)});
   for(const k in SMP)Promise.all(SMP[k].f.map(f=>cache[f])).then(bs=>{bs=bs.filter(Boolean);if(bs.length)SBUF[k]=bs})}
 // AAC adds a little silence at the start: cut it so shots stay snappy
 function trimLead(b){const d=b.getChannelData(0);let i=0;while(i<d.length&&Math.abs(d[i])<.004)i++;i=Math.max(0,i-32);if(i<64)return b;const n=b.length-i,o=ac.createBuffer(b.numberOfChannels,n,b.sampleRate);for(let c=0;c<b.numberOfChannels;c++)o.getChannelData(c).set(b.getChannelData(c).subarray(i));return o}
@@ -1557,7 +1559,15 @@ function roomInit(){const cv=ac.createConvolver(),lp=ac.createBiquadFilter(),wet
 function setRoom(k){roomK=ROOMS[k]?k:'main';if(!ROOM)return;const R=ROOMS[roomK],sr=ac.sampleRate,n=Math.max(1,R.dec*sr|0),b=ac.createBuffer(2,n,sr);
   for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.2)*(i<sr*.012?i/(sr*.012):1)}
   ROOM.cv.buffer=b;ROOM.lp.frequency.value=R.lp;ROOM.wet.gain.setTargetAtTime(R.wet,ac.currentTime,.05)}
-window.__snd={buf:()=>Object.keys(SBUF).length,SND:(...a)=>SND(...a),setRoom:k=>setRoom(k)};
+window.__snd={buf:()=>Object.keys(SBUF).length,loops:()=>Object.keys(LOOPS),SND:(...a)=>SND(...a),setRoom:k=>setRoom(k)};
+// looping engine sounds that follow something (supply heli, riding heli, drones): call loopSet every frame while it exists; stale loops fade out in stepAudio
+const LOOPS={};
+function loopSet(id,k,x,y,v,R){if(!ac||!VOL||!SBUF[k]||document.hidden)return false;R=R||380;let L=LOOPS[id];const now=ac.currentTime;
+  if(!L){const src=ac.createBufferSource();src.buffer=SBUF[k][0];src.loop=true;src.loopStart=0;src.loopEnd=Math.min(src.buffer.duration,SMP[k].loop||src.buffer.duration);const g=ac.createGain();g.gain.value=0;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=12000;src.connect(g);g.connect(f);let tail=f,p=null;if(ac.createStereoPanner){p=ac.createStereoPanner();f.connect(p);tail=p}tail.connect(SFXB);src.start(now);L=LOOPS[id]={src,g,f,p}}
+  L.t=performance.now();const Lr=me&&mode==='play'?me:cam,d=Math.hypot(x-Lr.x,y-Lr.y);let gv=d>R?0:(d<70?1:Math.pow(1-(d-70)/(R-70),1.6))*v*(SMP[k].v||1);
+  L.g.gain.setTargetAtTime(gv,now,.08);L.f.frequency.setTargetAtTime(d>90?1200+9000*Math.pow(Math.max(0,1-(d-90)/(R-90)),1.3):12000,now,.08);
+  if(L.p)try{const a=P(x,y),b2=P(Lr.x,Lr.y);L.p.pan.setTargetAtTime(Math.max(-.7,Math.min(.7,(a[0]-b2[0])/160)),now,.08)}catch(e){}return true}
+function loopsGC(){const t=performance.now();for(const id in LOOPS){const L=LOOPS[id];if(t-L.t>150||mode!=='play'||!VOL){L.g.gain.setTargetAtTime(0,ac.currentTime,.12);try{L.src.stop(ac.currentTime+.6)}catch(e){}delete LOOPS[id]}}}
 function sfx(f,len){if(!ac||!VOL)return;tn(SFXB,'square',f,f*.5,ac.currentTime,len,.06)}
 // chiptune music: lead square + triangle bass + noise drums on a lookahead scheduler; one 4-bar loop per mode
 const SONGS={ffa:{bpm:134,root:[45,41,48,43],lead:[[69,0,72,0,76,0,72,74,76,0,74,72,0,69,0,0],[65,0,69,0,72,0,69,72,74,0,72,69,0,65,0,0],[67,0,72,0,76,0,79,0,76,0,74,72,0,67,0,0],[67,0,71,0,74,0,71,74,79,0,77,76,74,0,71,0]],kick:[0,6,8,10],snare:[4,12]},
@@ -1571,7 +1581,7 @@ function music(on){if(on===musOn||!ac)return;musOn=on;if(on){musStep=0;musT=ac.c
 // zone ambience around me: river rush near water, low city hum near buildings, wind + birds in forests and fields
 let AMB=null,ambK=0,birdT=2;
 function ambInit(){const s=ac.createBufferSource();s.buffer=NOISE;s.loop=true;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=800;const g=ac.createGain();g.gain.value=0;s.connect(f);f.connect(g);g.connect(AMBB);s.start();AMB={f,g}}
-function stepAudio(dt){if(!ac)return;music(mode==='play'&&VOL>0);if(!AMB)return;ambK-=dt;birdT-=dt;if(ambK>0)return;ambK=.4;
+function stepAudio(dt){if(!ac)return;music(mode==='play'&&VOL>0);if(mode==='play')for(const c of tanks()){if(!c||c.dead>0)continue;if(c.ride>0)loopSet('ride'+c.id,'rotor',c.x,c.y,.8,560);if(c.drn>0)loopSet('drn'+c.id,'drone',c.x,c.y,1,300)}loopsGC();if(!AMB)return;ambK-=dt;birdT-=dt;if(ambK>0)return;ambK=.4;
   let w=0,tr=0,bd=0,n=0;if(me&&mode==='play'){const cx=me.x>>4,cy=me.y>>4;for(let y=cy-4;y<=cy+4;y++)for(let x=cx-4;x<=cx+4;x++){const c=MAP[y]&&MAP[y][x];if(!c)continue;n++;if(c==='r'||c==='f')w++;else if(c==='T'||c==='h')tr++;else if(c==='B'||c==='D'||c==='K'||c==='b')bd++}}
   const fw=n?w/n:0,ft=n?tr/n:0,fb=n?bd/n:0,t=ac.currentTime;
   const gain=mode!=='play'?0:Math.min(.35,.05+fw*.9+fb*.4),freq=fw>.12?900+fw*900:fb>.15?220:1400;AMB.g.gain.setTargetAtTime(gain,t,.6);AMB.f.frequency.setTargetAtTime(freq,t,.6);
