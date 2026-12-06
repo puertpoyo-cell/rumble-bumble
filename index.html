@@ -19,6 +19,7 @@
 // language: ?lang=en|ko, then the saved choice, then the browser language
 const LANG=(()=>{const q=new URLSearchParams(location.search).get('lang');if(q==='en'||q==='ko'){try{localStorage.setItem('rb.lang',q)}catch(e){}return q}let v=null;try{v=localStorage.getItem('rb.lang')}catch(e){}return v||((navigator.language||'').toLowerCase().startsWith('ko')?'ko':'en')})();
 const EN={
+"🎓 튜토리얼":"🎓 Tutorial","튜토리얼":"Tutorial","연습 탱크":"Practice tank","🎉 튜토리얼 완료!":"🎉 Tutorial complete!","튜토리얼 완료!":"Tutorial complete!","이제 진짜 한 판!":"Now for a real match!","준비 끝!":"Ready to roll!","기술 버튼을 눌러 보세요":"Tap the SKILL button","다른 탈것도 연습할 수 있어요.":"You can practise other rides too.","◀ 돌아가기":"◀ Back","✕ 끝내기":"✕ Quit","🔁 다시 하기":"🔁 Again","좋아요! 다음 단계":"Nice! Next step","🎓 1/4 · 이동":"🎓 1/4 · Move","🎓 2/4 · 공격":"🎓 2/4 · Attack","🎓 3/4 · 기술":"🎓 3/4 · Skill","🎓 4/4 · 격파":"🎓 4/4 · Knock out","화면을 끌어서 움직여 보세요":"Drag the screen to move","멈추면 포탑이 가까운 적을 자동으로 노려요.":"Your turret auto-aims at the nearest rival.","발사 버튼으로 연습 탱크를 3번 맞혀요":"Hit the practice tank 3 times with FIRE","연습 탱크를 격파해 보세요!":"Knock out the practice tank!","기술은 적을 맞힐수록 다시 차올라요.":"Your skill recharges as you land hits.","꾹 눌렀다 떼면 모아 쏘기! 정면은 단단하고 뒤가 약해요.":"Hold then release for a charged shot! Strong front, weak rear.","누르고 있으면 레이저가 계속 나가요. 같은 적을 계속 맞히면 점점 세져요.":"Hold to keep the laser going. It gets stronger on the same target.","물풍선은 벽 너머로 날아가요. 젖은 적은 느려지고 더 아파요.":"Balloons fly over walls. Wet rivals are slower and take more damage.","가까이 붙을수록 세요. 등 뒤를 맞히면 1.5배!":"Stronger up close. Hits from behind do 1.5x!","곧게 달리면 점점 빨라져요. 최고 속도로 들이받으면 박치기!":"Drive straight to build speed. Ram at top speed!","포탄은 벽을 넘어가요. 너무 가까우면 못 쏘니 거리를 벌려요.":"Shells fly over walls. Too close and you can't fire, so keep your distance.","모두 레디하면 시작 버튼이 켜져요 · 급하면 두 번 눌러 바로 시작":"Start lights up when everyone is ready · tap twice to start now","준비되면 ✋ 레디를 눌러 주세요":"Tap ✋ Ready when you're set","모두 레디! ▶ 시작을 눌러요":"Everyone's ready! Tap ▶ Start","▶ 시작":"▶ Start",
 "AI 상대 수":"AI rivals","난이도":"Level","다른 이름 추천":"Suggest another name","대난투 한 판!":"Brawl time!","발사":"FIRE","체력":"HP","코드 5자리":"5-letter code","탄환":"Ammo","특수기술":"Special",
 "1 / 2 · 탈것":"1 / 2 · Ride","1 / 3 · 팀":"1 / 3 · Team","1분":"1 min","2 / 2 · 캐릭터":"2 / 2 · Driver","2분":"2 min","3분":"3 min","5분":"5 min","AI 3명":"3 AI","AI 5명":"5 AI","AI 7명":"7 AI","AI 9명":"9 AI","A팀":"Team A","B팀":"Team B",
 "⏱ 시간":"⏱ Time","■ 경기 끝내기":"■ End match","▶ 경기 시작":"▶ Start match","◀ 이전":"◀ Back","⚔ 대난투":"⚔ Brawl","격파 순위":"KO ranking","점수 순위":"Score ranking","경기":"Match","경기 끝!":"Match over!","기술":"SKILL","내 이름":"My name","다음 ▶":"Next ▶",
@@ -238,7 +239,8 @@ ol.rank .md{width:20px;flex:none;text-align:center}ol.rank li:not(:has(.md:empty
 @keyframes drag{from{transform:translate(-20px,10px)}to{transform:translate(20px,-10px)}}
 .sel .step{margin:0 0 6px}
 .top2{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:center}.portrait{display:block;width:100%;max-width:260px;margin:0 auto;aspect-ratio:4/3;image-rendering:pixelated;filter:drop-shadow(0 4px 0 #0b0a07)}
-.top2 .pv{aspect-ratio:1/1;object-fit:cover}
+.top2 .pv{aspect-ratio:1/1;object-fit:cover}.top2{position:relative}.tutb{position:absolute;left:6px;top:6px;z-index:2;width:auto!important;margin:0!important;font:700 11px var(--pxf);padding:4px 7px!important;border-radius:6px;background:rgba(16,22,42,.85)!important;color:#f4ecd8!important;border:2px solid #0b0a07;cursor:pointer;opacity:.9}
+#tutBox{position:absolute;z-index:5;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 90px);width:min(300px,86vw);background:rgba(16,22,42,.92);border:3px solid #0b0a07;border-radius:10px;box-shadow:inset 0 0 0 2px #3a4a6e;padding:8px 10px;color:#f4ecd8;text-align:center;font-family:var(--pxf);pointer-events:auto}#tutBox b{color:#5ee0a0;font-size:13px}#tutBox p{margin:4px 0;font-size:14px;line-height:1.35}#tutBox small{display:block;font-size:11px;color:#9fb3d1;line-height:1.35}.tutbtns{display:flex;gap:6px;justify-content:center;margin-top:6px}.tutbtns button{font:700 12px var(--pxf);padding:5px 10px;margin:0;width:auto;color:#f4ecd8;background:#2a3456;border:2px solid #0b0a07;border-radius:6px;cursor:pointer}#tutAgain{background:#3aa8e8!important;color:#0a0e1c!important}
 .top2 .radar{max-width:none;margin:0;aspect-ratio:4/3}
 .sel .pinfo{margin:6px 0 8px}.sel .pinfo b{font-size:18px}.sel .pinfo p{font-size:13px;margin:2px 0 0}
 .sel .units{grid-template-columns:repeat(3,minmax(0,1fr))}.sel .units.drv{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -352,7 +354,7 @@ body.wide.playing #sndBtn{top:calc(env(safe-area-inset-top) + 150px)!important}b
         <button class="ghost" id="mkRoom" type="button">🏠 방 만들고 친구 부르기</button>
         <label for="joinCode">🔗 받은 코드로 들어가기</label>
         <div class="row"><input type="text" id="joinCode" maxlength="8" autocomplete="off" placeholder="코드 5자리"><button class="ghost" id="joinGo" type="button" style="margin:0;flex:0 0 90px">입장</button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.06-레디</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.06-튜토리얼</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -385,6 +387,7 @@ body.wide.playing #sndBtn{top:calc(env(safe-area-inset-top) + 150px)!important}b
       </div>
     </div>
     <button type="button" id="gearBtn" aria-label="방장 패널" hidden>⚙</button>
+    <div id="tutBox" hidden><b id="tutH"></b><p id="tutT"></p><small id="tutS"></small><div class="tutbtns"><button type="button" id="tutAgain" hidden>🔁 다시 하기</button><button type="button" id="tutExit">✕ 끝내기</button></div></div>
     <div id="lbBar" hidden><button type="button" id="lobbyBtn">👥 대기실</button><button type="button" id="lbRe2">🔄 탈것</button><button type="button" id="lbTeam2" hidden>⇄ 팀</button><button type="button" id="lbReady2">✋ 레디</button><button type="button" id="lbGo2" class="go">▶ 시작</button></div>
     <canvas id="pvTmp" width="128" height="80" style="position:fixed;left:-600px;top:0"></canvas>
     <div class="over" id="result" hidden>
@@ -430,7 +433,7 @@ body.wide.playing #sndBtn{top:calc(env(safe-area-inset-top) + 150px)!important}b
         </div>
         <div id="pg1" hidden class="sel">
           <div class="step">1 / 2 · 탈것</div>
-          <div class="top2"><canvas class="pv" id="pv1" width="128" height="80"></canvas><canvas class="radar" id="uRadar" width="400" height="300"></canvas></div>
+          <div class="top2"><button type="button" id="tutBtn" class="tutb">🎓 튜토리얼</button><canvas class="pv" id="pv1" width="128" height="80"></canvas><canvas class="radar" id="uRadar" width="400" height="300"></canvas></div>
           <div class="pinfo"><b id="uName"></b><p id="uDesc"></p><div class="stats" id="uStats" hidden></div></div>
           <div class="units" id="units"></div>
           <div class="navr"><button class="ghost" type="button" id="back1">◀ 이전</button><button class="big" type="button" id="next1">다음 ▶</button></div>
@@ -819,7 +822,7 @@ const DRIVERS={
 const DKEYS=Object.keys(DRIVERS);
 const DRV={};for(const k of DKEYS)DRV[k]=COLORS.map((_,i)=>driver(i,k));
 const D=c=>DRIVERS[c.dv]?c.dv:"shield";
-const MAXHP=c=>U(c).hp;
+const MAXHP=c=>c.tut?12:U(c).hp;
 // units: add a new entry here to add a new playable unit
 const UNITS={
   tank:{label:"철갑 탱크",desc:"꾹 눌러 충전 포격, 앞은 단단 뒤는 약함",tr:"충전 포격 · 앞 장갑",info:"튼튼하고, 꾹 눌러 꽉 채워 쏘면 한 방이 2칸이에요. 포탄이 벽에 한 번 튕겨서 모퉁이 뒤를 노릴 수 있어요. 대신 몸도 포탑도 느리게 돌아서 옆이나 뒤로 돌아 들어오는 적에 약해요.",bars:[4,2,2,3,2,2],aim:1.9,sk:{k:"bigshell",n:"포물선 미사일",d:"포물선 미사일이 벽을 넘어 날아가 떨어진 자리에서 크게 터져요. 범위 안 모두에게 3칸 피해."},hp:6,speed:56,ammo:3,reload:1.2,cool:.4,range:100,lift:5,dl:7,turn:2.6,
@@ -1126,7 +1129,7 @@ function puddleShock(c,dt){if(!(c===me||c.isBot)||c.dead>0||c.ride>0||c.jump>0){
   if(c.pzT>=1){c.pzT=0;const n=c.slow>0?Math.min(WET_MAX,c.wetN||0):0;damage(c,q.o,PUD_DPS[n]);bolt(q.x,q.y,c.x,c.y);SND('zap',c.x,c.y)}}
 function soak(c,t){c.wetN=Math.min(WET_MAX,(c.slow>0?c.wetN||0:0)+1);c.slow=Math.max(c.slow||0,t);c.wetT=.5}
 function ability(c,dt){c.slow=Math.max(0,(c.slow||0)-dt);if(c.frz>0)c.frz-=dt;puddleShock(c,dt);if(!(c.slow>0))c.wetN=0;if(c.wetT>0)c.wetT-=dt;if(c.dead>0)return;c.abT=(c.abT||0)+dt;c.calm=(c.calm||0)+dt;
-  if(c.dv==='heart'){c.hrT=c.hp<MAXHP(c)?(c.hrT||0)+dt:0}if(c.dv==='heart'&&c.hrT>=3&&c.hp<MAXHP(c)){c.hrT=0;c.hp=Math.min(MAXHP(c),Math.round((c.hp+1)*10)/10);for(let i=0;i<6;i++)fx.push({x:c.x+(Math.random()-.5)*10,y:c.y+(Math.random()-.5)*10,vx:0,vy:-25,life:.6,col:i%2?'#ff5c8a':'#ffffff'});SND('heal',c.x,c.y);if(c===me){banner={t:.8,s:'하트 회복!'}}}
+  if(c.dv==='heart'&&!c.tut){c.hrT=c.hp<MAXHP(c)?(c.hrT||0)+dt:0}if(c.dv==='heart'&&c.hrT>=3&&c.hp<MAXHP(c)){c.hrT=0;c.hp=Math.min(MAXHP(c),Math.round((c.hp+1)*10)/10);for(let i=0;i<6;i++)fx.push({x:c.x+(Math.random()-.5)*10,y:c.y+(Math.random()-.5)*10,vx:0,vy:-25,life:.6,col:i%2?'#ff5c8a':'#ffffff'});SND('heal',c.x,c.y);if(c===me){banner={t:.8,s:'하트 회복!'}}}
   if(c.dv==='shield'&&!c.shield&&c.abT>=8){c.abT=0;c.shield=1;SND('shield_on',c.x,c.y,{v:c===me?1:.6})}
   else if(c.dv==='power'&&!c.pow&&c.abT>=5){c.abT=0;c.pow=1;SND('flame',c.x,c.y,{v:c===me?1:.6})}
   else if(c.dv==='sand'&&c.abT>=5){let t=null,bd=90;for(const o of tanks()){if(o===c||o.dead>0||ally(o,c))continue;const d=Math.hypot(o.x-c.x,o.y-c.y);if(d<bd){bd=d;t=o}}
@@ -1327,7 +1330,7 @@ function stepSkills(dt){for(const c of tanks()){c.dash=Math.max(0,(c.dash||0)-dt
   if(ram)for(const v of[me,...bots]){if(!v||v===c||v.dead>0||v.bur>0||ally(v,c))continue;if(Math.hypot(v.x-c.x,v.y-c.y)<AR.r){c.ramT=1;if(c.rev)c.rev=AR.keep;puff(v.x,v.y,'#fff');damage(v,c.id,AR.dmg);gain(c.id,.2);const ka=Math.atan2(v.y-c.y,v.x-c.x);if(AR.kb&&v.dead<=0){v.kbx=Math.cos(ka)*AR.kb;v.kby=Math.sin(ka)*AR.kb;v.kbz=.3;v.stun=Math.max(v.stun||0,.35);fx.push({ring:1,x:v.x,y:v.y,r:3,R:16,life:.3,col:'#ffffff'});if(v===me)banner={t:.8,s:'뚱보 밴에 치였어요!'}}for(let i=0;i<6;i++){const bx=v.x+Math.cos(ka)*2,by=v.y+Math.sin(ka)*2;if(hitWall(bx,by,TR))break;v.x=bx;v.y=by}if(v===me||c===me){shake=4;SND('hit',v.x,v.y)}break}}
   if(c.dash>0&&c.dead<=0){if(Math.random()<.6)fx.push({x:c.x,y:c.y,vx:-Math.cos(c.a)*40,vy:-Math.sin(c.a)*40,life:.25,col:'#fff'});
     for(const v of[me,...bots]){if(!v||v===c||v.dead>0||v.bur>0||ally(v,c)||c.rm&&c.rm.has(v.id))continue;if(Math.hypot(v.x-c.x,v.y-c.y)<15){c.rm&&c.rm.add(v.id);puff(v.x,v.y,'#fff');damage(v,c.id,2);gain(c.id,.3);SND('hit',v.x,v.y)}}}}}
-function damage(c,by,dmg){if(c.inv>0||c.dead>0||c.jump>0||c.ride>0)return;
+function damage(c,by,dmg){if(c.inv>0||c.dead>0||c.jump>0||c.ride>0)return;if(by==="bot-tut")dmg*=.35;
   // 쫑 줄행랑 (Han 12/06): the first hit (once per FLEE_CD) sends him off at x2 speed for FLEE_T s
   if(c.dv==='sand'&&(c===me||c.isBot)&&!(c.fleeCd>0)&&!(c.bur>0)){c.flee=FLEE_T;c.fleeCd=FLEE_CD;puff(c.x,c.y,'#e0c070');SND('dash',c.x,c.y,{v:c===me?1:.5});if(c===me)banner={t:1,s:'줄행랑!'}}if(c.bur>0){c.bur=0;for(let i=0;i<3;i++)puff(c.x,c.y,'#8a6a3a');if(c===me)banner={t:.8,s:'들켰어요! 튀어나옴'}}{const at=by!=null?tankById(by):null;dmg=dmg||1;if(at&&at.sup>0)dmg*=SUP_DMG;if(c.sup>0)dmg*=SUP_TAKE;if(c.slow>0&&c.wetN>0)dmg*=1+WET_DMG*c.wetN;if(c.u==='buggy'&&onWet(c))dmg*=BUG_WDEF;dmg=Math.max(.2,Math.round(dmg*5)/5)}if(c.god>0){puff(c.x,c.y,'#b98cff');return}c.calm=0;if(c.shield){c.shield=0;c.god=Math.max(c.god||0,.8);puff(c.x,c.y,'#7fd8ff');puff(c.x,c.y,'#ffffff');SND('shield_break',c.x,c.y);return}c.hp=Math.round((c.hp-(dmg||1))*10)/10;c.wob=.5;hitFx(c.x,c.y,dmg||1,(dmg||1)>=2);dmgTxt(c.x,c.y,dmg||1,c);if(c.u==='van')c.sp=Math.min(1,(c.sp||0)+.15*(dmg||1));if(c===me){shake=Math.max(shake,Math.min(9,3+2*(dmg||1)));SND('hurt')}
   if(c.hp<=0){const lead=clutch()&&by!=null&&by!==c.id&&isLeader(c);c.dead=wsOwn(c)?1:1.5;c.mk=1;if(CTF)dropFlagOf(c);boom(c.x,c.y,c.ci,D(c));if(c.dv==='sand'&&(c===me||c.isBot))startVest(c);kothDeath(c,by);if(c===me){banner={t:2,s:KOTH?"격파당했어요! 팀 -"+KDEATH:CTF?"격파당했어요!":"격파당했어요! -1"};ch&&ch.send({type:'broadcast',event:'die',payload:{id:myId,by,lead:lead?1:0}})}else if(c.ai&&ch)ch.send({type:'broadcast',event:'die',payload:{id:c.id,by,lead:lead?1:0}});
@@ -1388,6 +1391,7 @@ function lineClear(x0,y0,x1,y1){const d=Math.hypot(x1-x0,y1-y0),n=Math.ceil(d/6)
 function crateGoal(c){if(CTF&&carrying(c))return null;const lv=solo?solo.lv:1,R0=CTF?150:220+60*lv;let best=null,bd=R0;for(const q of CRATES){if(!q)continue;const d=Math.hypot(q.x-c.x,q.y-c.y);if(d<bd){bd=d;best=q}}if(best)return best;
   const h=heliNow();if(h&&h.t>=0&&h.t>HELI_IN-4&&h.t<HELI_IN+CRATE_FALL&&!TAKEN.has(h.n)){const d=Math.hypot(h.pad.x-c.x,h.pad.y-c.y);if(d<R0*.8)return h.pad}return null}
 function botThink(c,dt){reload(c,dt);revive(c,dt);if(c.vest)stepVest(c,dt,0,0);if(c.dead>0)return;const lv=solo?solo.lv:1;
+  if(c.tut){tutAI(c,dt);return}
   if(c.ride>0){let t=null,bd=1e9;for(const o of tanks()){if(!o||o===c||o.dead>0||ally(o,c)||o.ride>0||o.bur>0)continue;const d=Math.hypot(o.x-c.x,o.y-c.y);if(d<bd){bd=d;t=o}}if(t){const lead=Math.min(1,bd/20);move(c,(t.x-c.x)/bd*lead,(t.y-c.y)/bd*lead,dt);if(bd<14&&!(c.bombCd>0))dropBomb(c,!!c.ai)}return}
   if((c.ai||solo)&&lobbyNow()){c.wt=(c.wt||0)-dt;if(c.wt<=0||hitWall(c.x+(c.wx||0)*8,c.y+(c.wy||0)*8,TR)){c.wt=1+Math.random()*2;const a=Math.random()*Math.PI*2;c.wx=Math.cos(a);c.wy=Math.sin(a)}move(c,c.wx*.35,c.wy*.35,dt);return}
   c.st=(c.st||0)+dt;c.stk=Math.max(0,(c.stk||0)-dt);if(c.st>.6){if(Math.hypot(c.x-(c.lx||0),c.y-(c.ly||0))<4){const a=Math.random()*Math.PI*2;c.wx=Math.cos(a);c.wy=Math.sin(a);c.wt=1;c.stk=.7}c.lx=c.x;c.ly=c.y;c.st=0}
@@ -1774,7 +1778,7 @@ function ui(){const rs=rows(),key=JSON.stringify(rs);if(key!==rankKey){rankKey=k
     const sb=$('skBtn'),spv=Math.min(1,me.sp||0);sb.style.setProperty('--sp',spv.toFixed(2));sb.classList.toggle('ready',spv>=1);if($('skName').textContent!==d.sk.n)$('skName').textContent=d.sk.n;
     $('fireBtn').style.setProperty('--rl',me.u==='mech'?(me.en==null?1:me.en).toFixed(2):me.u==='shotgun'?(me.mag>0?(1-me.mag/MAG_T):1).toFixed(2):me.ammo>=d.ammo?1:(me.rl/d.reload).toFixed(2))}
   const left=roomState.phase==="play"?Math.max(0,Math.ceil((endAt-performance.now())/1000)):0;
-  const tt0=roomState.phase==="play"?`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`:(ch||solo?(roomState.phase==="count"?"곧 시작":ISLE&&roomState.phase!=="end"?"대기실":"연습 중"):"");
+  const tt0=roomState.phase==="play"?`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`:(ch||solo?(roomState.phase==="count"?"곧 시작":ISLE&&roomState.phase!=="end"?(solo&&solo.tut?"튜토리얼":"대기실"):"연습 중"):"");
   if(!(CTF&&(mode==='play'||mode==='host')))$('timer').textContent=tt0;
   else{const el=$('timer'),k=TS.map(Math.floor).join(':')+'|'+tt0+(KOTH&&lcT>0?'x':'');if(el.dataset.k!==k){const tt=tt0;el.dataset.k=k;el.textContent='';const a=document.createElement('span'),m=document.createElement('span'),z=document.createElement('span');a.style.color=TEAMS[0].col;z.style.color=TEAMS[1].col;a.textContent=Math.floor(TS[0]);z.textContent=Math.floor(TS[1]);m.textContent=(tt?` ${tt} `:' : ')+(KOTH&&lcT>0?'⚔+5 ':'');m.style.cssText='font-size:.72em;color:#f4ecd8;margin:0 6px';el.append(a,m,z)}}
   if(mode==="host")$('sPhase').textContent=roomState.phase==="play"?`경기 중 · ${left}초 남음`:roomState.phase==="end"?"경기 끝 · 결과 표시 중":"대기 중 · 자유 연습";
@@ -1875,6 +1879,7 @@ function lobbyUI(){const inRoom=mode==='play'&&(!!solo||!!ch)&&!!me,ph=roomState
   if(inRoom&&ph==='count'){const n=Math.ceil((cntEnd-performance.now())/1000);if(n!==cntN&&n>=0){cntN=n;if(n>0){bigMsg(String(n),n>=5?'5초 뒤 시작!':'곧 시작해요',1);SND('ping')}}}
   if(inRoom&&ISLE&&ph!=='play'&&$('result').hidden){if(me.dead<=0&&!onIsle(me)){me.mk=0;me.dead=.01}for(const b of bots)if(b.ai&&b.dead<=0&&!onIsle(b))respawn(b);
     if(CTF){const n=[0,0];for(const h of[me,...live().filter(r=>!String(r.id).startsWith('ai-'))])if(h.team===0||h.team===1)n[h.team]++;for(const b of bots.filter(b=>b.ai)){const t=n[0]<=n[1]?0:1;n[t]++;if(b.team!==t){b.team=t;b.ci=TEAMS[t].ci}}}}
+  if(solo&&solo.tut){$('lobby').hidden=true;$('lbBar').hidden=true;$('gearBtn').hidden=true;if(inRoom)tutStep();return}
   if(inRoom&&CTF&&!solo&&!lbFirst){lbFirst=1;lobbyOff=false}
   const showL=inRoom&&(ph==='lobby'||ph==='end'&&$('result').hidden)&&$('joinForm').hidden&&$('hpanel').hidden;
   $('lobby').hidden=!(showL&&!lobbyOff);$('lbBar').hidden=!(showL&&lobbyOff);$('lobbyBtn').hidden=!!solo;$('lbGo2').hidden=!HOST&&!solo;$('lbReady2').hidden=HOST||!!solo;$('lbTeam2').hidden=!CTF||!!solo;if(showL&&lobbyOff){$('lbReady2').classList.toggle('on',!!me.ry);const rt=tr(me.ry?'✅ 레디':'✋ 레디');if($('lbReady2').textContent!==rt)$('lbReady2').textContent=rt;if(CTF){const tt=tr(`⇄ ${TEAMS[me.team===1?1:0].n}팀`);if($('lbTeam2').textContent!==tt)$('lbTeam2').textContent=tt;$('lbTeam2').style.borderColor=TEAMS[me.team===1?1:0].col}}if(showL&&HOST&&!solo){const[rd,gs]=rdyN(),al=rd>=gs,t=al?tr('▶ 시작'):tr(`⏳ 레디 ${rd}/${gs}`);if($('lbGo2').textContent!==t)$('lbGo2').textContent=t;$('lbGo2').classList.toggle('wait',!al);if(al&&gs>0&&!allRyW)banner={t:2.5,s:'모두 레디! ▶ 시작을 눌러요'};allRyW=al&&gs>0}if(showL&&lobbyOff){const hc=1+live().filter(r=>!String(r.id).startsWith('ai-')).length,t=tr(`👥 ${hc}명`);if($('lobbyBtn').textContent!==t)$('lobbyBtn').textContent=t}$('gearBtn').hidden=!(inRoom&&HOST)||!$('hpanel').hidden||!$('lobby').hidden;$('lobby').classList.toggle('host',HOST);
@@ -1952,7 +1957,7 @@ function selDrv(k){dpick=k;[...$('drvs').children].forEach((x,j)=>x.setAttribute
 for(const k of UKEYS){const bt=document.createElement('button');bt.type='button';const t=document.createElement('b');t.textContent=UNITS[k].label;bt.append(t);bt.onclick=()=>selUnit(k);$('units').append(bt)}
 for(const k of DKEYS){const bt=document.createElement('button');bt.type='button';const t=document.createElement('b');t.textContent=DRIVERS[k].label;t.style.color=DRIVERS[k].acc;bt.append(t);bt.onclick=()=>selDrv(k);$('drvs').append(bt)}
 selUnit(upick);selDrv(dpick);document.fonts&&document.fonts.ready.then(()=>{selUnit(upick);selDrv(dpick)});$('autoF').checked=autoFire;$('leftyF').checked=store.get('dt.lefty')==='1';
-function page(n){const t3=CTF&&solo;document.querySelector('#pg1 .step').textContent=tr(t3?'2 / 3 · 탈것':'1 / 2 · 탈것');document.querySelector('#pg2 .step').textContent=tr(t3?'3 / 3 · 캐릭터':'2 / 2 · 캐릭터');for(const i of[0,'T',1,2])$('pg'+i).hidden=n!==i;if(n==='T')teamUI();$('joinForm').scrollTop=0;if(n===0)setTimeout(()=>$('nick').focus(),50);$('jSub').hidden=n!==0}
+function page(n){const t3=CTF&&solo;document.querySelector('#pg1 .step').textContent=tr(t3?'2 / 3 · 탈것':'1 / 2 · 탈것');document.querySelector('#pg2 .step').textContent=tr(t3?'3 / 3 · 캐릭터':'2 / 2 · 캐릭터');for(const i of[0,'T',1,2])$('pg'+i).hidden=n!==i;$('tutBtn').hidden=HOST;if(n==='T')teamUI();$('joinForm').scrollTop=0;if(n===0)setTimeout(()=>$('nick').focus(),50);$('jSub').hidden=n!==0}
 $('next0').onclick=()=>page(CTF&&solo?'T':1);$('next1').onclick=()=>page(2);$('back2').onclick=()=>page(1);$('back1').onclick=()=>page(CTF&&solo?'T':0);$('nextT').onclick=()=>page(1);$('backT').onclick=()=>page(0);
 // team page (CTF): pick A or B; a team already two players bigger is closed so sides stay even
 let tpick=null,teamT=0,resRound=-1;function teamCounts(){const n=[0,0];for(const r of remotes.values())if(r.team===0||r.team===1)n[r.team]++;return n}
@@ -2048,10 +2053,34 @@ $('toLand').onclick=()=>{location.href=location.pathname+(CTF?'?m=ctf':'')};
 function openJoin(code){show('joinForm');page(0);$('jSub').textContent=`방 ${code} · 이름만 정하면 바로 들어가요.`;$('nick').focus();if(!ch)connect(code)}
 $('joinForm').addEventListener('submit',e=>{e.preventDefault();if(!$('pg0').hidden){page(CTF&&solo?'T':1);return}if(!$('pgT').hidden){page(1);return}if($('pg2').hidden){page(2);return}if(reSel&&me){reSel=false;me.u=upick;me.dv=dpick;me.hp=MAXHP(me);me.ammo=U(me).ammo;store.set('dt.u',upick);store.set('dt.d',dpick);show(null);lobbyK='';if(wasRy&&!HOST&&!solo)me.ry=1;wasRy=0;if(againSel){againSel=false;if(solo)soloLobby();else{lobbyOff=!CTF;banner={t:2,s:HOST?'준비되면 ▶ 시작!':'방장이 시작하면 바로 출발해요'}}}return}autoFire=$('autoF').checked;store.set('dt.auto',autoFire?'1':'0');document.body.classList.toggle('auto',autoFire);const lefty=$('leftyF').checked;store.set('dt.lefty',lefty?'1':'0');document.body.classList.toggle('lefty',lefty);$('tipLt').textContent=lefty?'발사 · 기술':'화면을 끌어서 이동';$('tipRt').textContent=lefty?'화면을 끌어서 이동':'발사 · 기술';const name=clean($('nick').value.trim(),10)||"플레이어";store.set('dt.n',name);let team=null;if(CTF){team=tpick!=null?tpick:solo?0:autoTeam();if(!solo){const n=teamCounts();if(n[team]-n[1-team]>=2)team=1-team}pick=TEAMS[team].ci}else if(!solo)pick=autoColor();
   document.body.classList.add("playing");if(store.get('dt.tip')!=='1'){$('tip').hidden=false;const off=()=>{$('tip').hidden=true;store.set('dt.tip','1')};setTimeout(off,4500);$('tip').onpointerdown=off}$('mini').hidden=false;$('sndBtn').hidden=false;sndIcon();me=newTank(name,pick,myId,upick,dpick,team);store.set('dt.u',upick);store.set('dt.d',dpick);mode="play";show(null);fit();cam={x:me.x,y:me.y};if(solo){solo.n=+$('botN').value;solo.lv=+$('botLv').value;soloLobby()}else{syncBots();banner={t:1.5,s:"출동!"}}SND('start');if(roomState.phase==="play")roundSeen=roomState.round});
+
+// ---- per-vehicle tutorial: tiny island, one sturdy practice tank, 4 steps ----
+const TUT_HINT={tank:'꾹 눌렀다 떼면 모아 쏘기! 정면은 단단하고 뒤가 약해요.',mech:'누르고 있으면 레이저가 계속 나가요. 같은 적을 계속 맞히면 점점 세져요.',buggy:'물풍선은 벽 너머로 날아가요. 젖은 적은 느려지고 더 아파요.',shotgun:'가까이 붙을수록 세요. 등 뒤를 맞히면 1.5배!',van:'곧게 달리면 점점 빨라져요. 최고 속도로 들이받으면 박치기!',mortar:'포탄은 벽을 넘어가요. 너무 가까우면 못 쏘니 거리를 벌려요.'};
+let tut=null,tutK='';
+function tutSteps(){const u=U(me);return[{h:'1/4 · 이동',t:'화면을 끌어서 움직여 보세요',s:'멈추면 포탑이 가까운 적을 자동으로 노려요.'},{h:'2/4 · 공격',t:'발사 버튼으로 연습 탱크를 3번 맞혀요',s:TUT_HINT[me.u]||''},{h:'3/4 · 기술',t:'기술 버튼을 눌러 보세요',n:u.sk.n,s:u.sk.d},{h:'4/4 · 격파',t:'연습 탱크를 격파해 보세요!',s:'기술은 적을 맞힐수록 다시 차올라요.'}]}
+function tutGo(u){store.set('dt.u',u);const n=clean($('nick').value.trim(),10);if(n)store.set('dt.n',n);sessionStorage.setItem('rb.tutBack',location.href);sessionStorage.setItem('rb.tutMode',solo?'solo':ch?'room':'');location.href=location.pathname+'?tut='+u}
+function tutBot(){const b=newTank('연습 탱크',me.ci===3?4:3,'bot-tut','tank','heart',null);b.tut=1;b.s=0;respawn(b);for(let i=0;i<40&&Math.hypot(b.x-me.x,b.y-me.y)<60;i++){const p=spawnPt(null);b.x=p[0];b.y=p[1]}b.inv=0;return b}
+function tutAI(c,dt){c.wt=(c.wt||0)-dt;if(c.wt<=0||hitWall(c.x+(c.wx||0)*8,c.y+(c.wy||0)*8,TR)){c.wt=1.5+Math.random()*2;const a=Math.random()*Math.PI*2;c.wx=Math.cos(a);c.wy=Math.sin(a)}move(c,c.wx*.25,c.wy*.25,dt);
+  if(!tut||tut.i<1||!me||me.dead>0)return;const d=Math.hypot(me.x-c.x,me.y-c.y),want=Math.atan2(me.y-c.y,me.x-c.x),da=Math.atan2(Math.sin(want-c.t),Math.cos(want-c.t)),ts=U(c).aim*dt*.6;c.t+=Math.max(-ts,Math.min(ts,da));c.aimT=me;c.ft=(c.ft||0)-dt;if(c.ft<=0&&d<U(c).range&&Math.abs(da)<.2&&!(me.bur>0)&&lineClear(c.x,c.y,me.x,me.y)){c.ft=3;botShoot(c,0)}}
+function startTut(u){solo={n:0,lv:0,tut:1};store.set('dt.tip','1');autoFire=store.get('dt.auto')==='1';document.body.classList.toggle('auto',autoFire);document.body.classList.toggle('lefty',store.get('dt.lefty')==='1');document.body.classList.add('playing');$('mini').hidden=false;$('sndBtn').hidden=false;sndIcon();
+  me=newTank(store.get('dt.n')||'플레이어',0,myId,u,store.get('dt.d')||'shield',null);mode='play';roomState={phase:'lobby',left:0,len:120,max:2,title:'튜토리얼',round:0,ai:0};lobbyOff=true;show(null);fit();respawn(me);me.inv=0;cam={x:me.x,y:me.y};tutReset();bigMsg('튜토리얼',tr(UNITS[u].label),1.6)}
+function tutReset(){if(me.dead>0)respawn(me);me.sp=0;tut={i:0,hit:0,x:me.x,y:me.y,hp:null,sk:0};bots=[tutBot()];tutK=''}
+function tutNext(){tut.i++;tut.hp=null;SND('ping');if(tut.i===2){me.sp=1;tut.sk=0}if(tut.i>=4){bigMsg('튜토리얼 완료!','이제 진짜 한 판!',2.4);SND('start')}else banner={t:1.4,s:'좋아요! 다음 단계'}}
+function tutStep(){if(!tut||!me)return;const b=bots.find(x=>x.tut);
+  if(tut.i===0&&me.dead<=0&&Math.hypot(me.x-tut.x,me.y-tut.y)>28)tutNext();
+  else if(tut.i===1&&b){if(b.dead<=0){if(tut.hp!=null&&b.hp<tut.hp-.05)tut.hit++;tut.hp=b.hp}else if(tut.hp!=null){tut.hit=3}if(tut.hit>=3)tutNext()}
+  else if(tut.i===2){if((me.sp||0)>=1)tut.sk=1;else if(tut.sk)tutNext();else if(me.dead<=0&&!(me.sp>0))me.sp=1}
+  else if(tut.i===3&&b&&b.dead>0)tutNext();
+  const st=tutSteps(),k=tut.i+':'+tut.hit+':'+LANG;if(k===tutK)return;tutK=k;$('tutBox').hidden=false;
+  if(tut.i>=4){$('tutH').textContent=tr('🎉 튜토리얼 완료!');$('tutT').textContent=tr(UNITS[me.u].label)+' · '+tr('준비 끝!');$('tutS').textContent=tr('다른 탈것도 연습할 수 있어요.');$('tutAgain').hidden=false;$('tutExit').textContent=tr('◀ 돌아가기');return}
+  const q=st[tut.i];$('tutH').textContent=tr('🎓 '+q.h);$('tutT').textContent=tr(q.t)+(q.n?': '+tr(q.n):'')+(tut.i===1?` (${Math.min(3,tut.hit)}/3)`:'');$('tutS').textContent=tr(q.s);$('tutAgain').hidden=true;$('tutExit').textContent=tr('✕ 끝내기')}
+$('tutBtn').onclick=()=>tutGo(upick);$('tutAgain').onclick=()=>{tutReset()};
+$('tutExit').onclick=()=>{sessionStorage.setItem('rb.tutRet',sessionStorage.getItem('rb.tutMode')||'');const b=sessionStorage.getItem('rb.tutBack');location.href=b&&!b.includes('tut=')?b:location.pathname};
 let h=(location.hash||'').slice(1).toUpperCase();
 {const q=new URLSearchParams(location.search),r=(q.get('r')||'').toUpperCase();if(!h&&validCode(r)){h=r;q.delete('r');const qs=q.toString();history.replaceState(null,'',location.pathname+(qs?'?'+qs:'')+'#'+r)}}
 if(h.startsWith('HOST-')&&validCode(h.slice(5))){const code=h.slice(5);let cfg=null;try{cfg=JSON.parse(store.get('dt.host.'+code))}catch(e){}if(cfg)beginHostPlay(code,cfg);else{location.hash=code;openJoin(code)}}
-else if(validCode(h))openJoin(h);else show('land');
+else if(validCode(h))openJoin(h);else{const tq=new URLSearchParams(location.search).get('tut');if(UNITS[tq])startTut(tq);else show('land')}
+{const r=sessionStorage.getItem('rb.tutRet');if(r!=null){sessionStorage.removeItem('rb.tutRet');if(r==='solo')$('soloGo').click();if(!$('joinForm').hidden){const n=store.get('dt.n');if(n)$('nick').value=n;page(1)}}}
 window.__rb={resetK(){resetFlags();bots=bots.filter(b=>!b.dec);for(const c of[me,...bots])if(c){respawn(c);c.inv=0}},get decN(){return decN},get strikeN(){return radarStrike.n||0},get radC(){return radC},callStrike:(t,x,y)=>callStrike(t,x,y),strike:(t,x,y,n)=>radarStrike(t,x,y,n),ISLE,onIsle,get PUD(){return PUDDLES},get TRACKS(){return TRACKS},night(v){__nightForce=v},get nightA(){return nightA},get room(){return roomState},get MINES(){return MINES},sndTest(){const bad=[];for(const k in SD){try{SD[k](SFXB,ac.currentTime+.01)}catch(e){bad.push(k+":"+e.message)}}return [Object.keys(SD).length,bad,ac.state,musOn]},baked,HELISPR,PADS,get CRATES(){return CRATES},takeCrate:(c,i)=>takeCrate(c,i),heliNow,setHeli(v){heliEl=v},get buf(){return buf},sandScreen:()=>sandScreen(),blast:(...a)=>blast(...a),useSkill:c=>useSkill(c),onWet:c=>onWet(c),get map(){return MAP},get me(){return me},get bots(){return bots},get bullets(){return bullets},groundAt,elevAt,GC,HMASK,canStep,hitWall,wall,PICKS,get puddles(){return PUDDLES.length},RAMPS,BASES,get flags(){return FLAGS},get zones(){return ZONES},lakeN(){let n=0;for(const v of LAKE)n+=v;return n},get ts(){return TS},endNow(){endAt=performance.now()-1},endIn(t){endAt=performance.now()+t*1000},more(){endAt=performance.now()+1e9},view(){return[W,H,SC,cv.width,cv.height]}};
 fit();requestAnimationFrame(frame);
 }
