@@ -350,7 +350,7 @@ body.wide.playing #sndBtn{top:calc(env(safe-area-inset-top) + 150px)!important}b
         <button class="ghost" id="mkRoom" type="button">🏠 방 만들고 친구 부르기</button>
         <label for="joinCode">🔗 받은 코드로 들어가기</label>
         <div class="row"><input type="text" id="joinCode" maxlength="8" autocomplete="off" placeholder="코드 5자리"><button class="ghost" id="joinGo" type="button" style="margin:0;flex:0 0 90px">입장</button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.06-물벼락</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.06-펑</p>
       </div>
     </div>
     <div class="over" id="lobby" hidden>
@@ -1232,7 +1232,7 @@ function stepVest(c,dt,mx,my){const v=c.vest;if(!v)return;const n0=Math.ceil(v.t
   const m=Math.hypot(mx,my);if(m>.1){const k=Math.min(1,m),nx=v.x+mx/m*VEST_SP*k*dt,ny=v.y+my/m*VEST_SP*k*dt;v.a=Math.atan2(my,mx);if(!hitWall(nx,v.y,4)&&canStep(v.x,v.y,nx,v.y))v.x=nx;if(!hitWall(v.x,ny,4)&&canStep(v.x,v.y,v.x,ny))v.y=ny;v.ph+=dt*14}
   let hit=false;for(const o of tanks()){if(o===c||o.dead>0||o.bur>0||ally(o,c))continue;if(Math.hypot(o.x-v.x,o.y-v.y)<TR+5){hit=true;break}}
   if(hit||v.t<=0)vestBoom(c,v.x,v.y,true)}
-function vestBoom(c,x,y,send){c.vest=null;fx.push({txt:'펑! BOOM!',big:1,x,y,z:16,vx:0,vy:0,life:1.1,L:1.1,col:'#ffd23a'});SND('laugh',x,y);fx.push({ring:1,x,y,r:3,R:20,life:.4,col:'#ff7a1a'});for(let i=0;i<16;i++)fx.push({x,y,vx:(Math.random()-.5)*120,vy:(Math.random()-.5)*120,life:.45,col:i%2?'#ff9a2a':'#3a352a'});SND('boom_s',x,y);if(me&&Math.hypot(me.x-x,me.y-y)<120)shake=Math.max(shake,4);
+function vestBoom(c,x,y,send){c.vest=null;fx.push({txt:LANG==='en'?'BOOM!':'펑!',big:1,x,y,z:16,vx:0,vy:0,life:1.1,L:1.1,col:'#ffd23a'});SND('laugh',x,y);fx.push({ring:1,x,y,r:3,R:20,life:.4,col:'#ff7a1a'});for(let i=0;i<16;i++)fx.push({x,y,vx:(Math.random()-.5)*120,vy:(Math.random()-.5)*120,life:.45,col:i%2?'#ff9a2a':'#3a352a'});SND('boom_s',x,y);if(me&&Math.hypot(me.x-x,me.y-y)<120)shake=Math.max(shake,4);
   fx.push({ring:1,x,y,r:3,R:VEST_R,life:.45,col:'#ffd23a'});fx.push({flash:1,x,y,z:4,r:12,life:.14,L:.14,col:'#fff3b0'});sparks(x,y,12,110);for(const o of[me,...bots]){if(!o||o===c||o.dead>0||o.ride>0||ally(o,c))continue;const d=Math.hypot(o.x-x,o.y-y);if(d<VEST_R+TR)damage(o,c.id,ringDmg(VEST_DMG,Math.max(0,d-TR),VEST_R))}
   if(send&&c===me&&ch)ch.send({type:'broadcast',event:'vboom',payload:{id:myId,x:Math.round(x),y:Math.round(y)}})}
 const SPAWN_WARN=3;
