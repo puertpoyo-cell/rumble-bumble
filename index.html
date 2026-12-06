@@ -350,7 +350,7 @@ body.wide.playing #sndBtn{top:calc(env(safe-area-inset-top) + 150px)!important}b
         <button class="ghost" id="mkRoom" type="button">🏠 방 만들고 친구 부르기</button>
         <label for="joinCode">🔗 받은 코드로 들어가기</label>
         <div class="row"><input type="text" id="joinCode" maxlength="8" autocomplete="off" placeholder="코드 5자리"><button class="ghost" id="joinGo" type="button" style="margin:0;flex:0 0 90px">입장</button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.06-군인</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.06-줌중심</p>
       </div>
     </div>
     <div class="over" id="lobby" hidden>
@@ -1583,7 +1583,7 @@ function render(dt){b.setTransform(Z,0,0,Z,0,0);tm+=dt;shx=shake>0?(Math.random(
   for(const c of tanks())if(c.wob>0)c.wob-=dt;
   for(const f of fly){f.life-=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.vz-=160*dt;f.z=Math.max(0,f.z+f.vz*dt);f.r+=dt*12;stack(DRV[f.dv||'shield'][f.ci],f.x,f.y,f.r,Math.min(1,f.life*2),f.z)}fly=fly.filter(f=>f.life>0);
   drawNight(dt);
-  const s=SC;ctx.imageSmoothingEnabled=false;ctx.fillStyle='#0b1020';if(W*s<cv.width||H*s<cv.height)ctx.fillRect(0,0,cv.width,cv.height);const ox=Math.max(0,Math.floor((cv.width-W*s)/2)),oy=Math.max(0,Math.floor((cv.height-H*s)/2));ctx.save();ctx.translate(ox,oy);if(ZM>1.01){const f=me&&me.vest?P(me.vest.x,me.vest.y):[W/2,H/2],cw=W/ZM,chh=H/ZM,sx=Math.max(0,Math.min(W-cw,f[0]-cw/2)),sy=Math.max(0,Math.min(H-chh,f[1]-chh/2));ctx.drawImage(buf,sx*Z,sy*Z,cw*Z,chh*Z,0,0,W*s,H*s)}else ctx.drawImage(buf,0,0,W*s,H*s);
+  const s=SC;ctx.imageSmoothingEnabled=false;ctx.fillStyle='#0b1020';if(W*s<cv.width||H*s<cv.height)ctx.fillRect(0,0,cv.width,cv.height);const ox=Math.max(0,Math.floor((cv.width-W*s)/2)),oy=Math.max(0,Math.floor((cv.height-H*s)/2));ctx.save();ctx.translate(ox,oy);if(ZM>1.01){const f=me&&me.vest?P(me.vest.x,me.vest.y):[W/2,H/2],cw=W/ZM,chh=H/ZM,sx=Math.max(0,Math.min(W-cw,f[0]-cw/2)),sy=Math.max(0,Math.min(H-chh,f[1]-chh/2-CAMY/ZM));ctx.drawImage(buf,sx*Z,sy*Z,cw*Z,chh*Z,0,0,W*s,H*s)}else ctx.drawImage(buf,0,0,W*s,H*s);
   ctx.font=`${Math.max(Math.round(12*DPR),Math.round(4.2*s))}px "Noto Sans KR",sans-serif`;ctx.textAlign='center';ctx.lineWidth=3;
   spawnMarks(s);
   for(const c of tanks()){if(ZM>1.05||c.dead>0||(me&&mode==='play'&&hiddenFrom(c,me)))continue;const p=P(c.x,c.y),x=p[0]*s,y=(p[1]-24)*s;ctx.strokeStyle='rgba(0,0,0,.75)';ctx.strokeText(c.name,x,y);ctx.fillStyle=c===me?'#8fd4ff':CTF&&me?(ally(c,me)?ALLYC:'#ff9a8a'):'#fff';ctx.fillText(c.name,x,y);
