@@ -1463,8 +1463,8 @@ let ac=null,MG=null,SFXB=null,MUSB=null,AMBB=null,NOISE=null,voices=0;const VOLS
 function audioInit(){if(ac){if(ac.state==='suspended')ac.resume();return}try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}
   const comp=ac.createDynamicsCompressor();comp.threshold.value=-16;comp.knee.value=8;comp.ratio.value=5;comp.attack.value=.003;comp.release.value=.2;
   MG=ac.createGain();MG.gain.value=VOLS[VOL];MG.connect(comp);comp.connect(ac.destination);
-  SFXB=ac.createGain();SFXB.gain.value=.85;SFXB.connect(MG);MUSB=ac.createGain();MUSB.gain.value=.22;MUSB.connect(MG);AMBB=ac.createGain();AMBB.gain.value=.6;AMBB.connect(MG);
-  const n=ac.sampleRate*2|0,bf=ac.createBuffer(1,n,ac.sampleRate),d=bf.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;NOISE=bf;ambInit()}
+  SFXB=ac.createGain();SFXB.gain.value=.85;SFXB.connect(MG);roomInit();MUSB=ac.createGain();MUSB.gain.value=.22;MUSB.connect(MG);AMBB=ac.createGain();AMBB.gain.value=.6;AMBB.connect(MG);
+  const n=ac.sampleRate*2|0,bf=ac.createBuffer(1,n,ac.sampleRate),d=bf.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;NOISE=bf;ambInit();smpLoad()}
 ['pointerdown','touchend','keydown'].forEach(e=>addEventListener(e,audioInit,{passive:true}));
 function sndIcon(){document.querySelectorAll('.sndB').forEach(b=>b.textContent=['🔇','🔈','🔉','🔊'][VOL])}
 addEventListener('DOMContentLoaded',sndIcon);document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.sndB');if(b){e.stopPropagation();audioInit();setVol((VOL+1)%4);SND('tap');return}if(e.target.closest&&e.target.closest('button,.chip'))SND('tap')},true);
@@ -1533,10 +1533,27 @@ const SD={
   horn:(o,t)=>{tn(o,'square',330,330,t,.18,.025);tn(o,'square',415,415,t,.18,.02)}};
 const SGAP={laugh:.5,zap:.11,wallhit:.07,hit:.04,mstep:.05,chop:.05,splash:.05,boom:.06,tap:.05},SLAST={};
 // positional play: falls off with distance from me (or the camera), pans left/right, skips when too many voices
-function SND(k,x,y,o){if(!ac||!VOL||!SD[k]||document.hidden)return;const now=ac.currentTime;if(now-(SLAST[k]||-9)<(SGAP[k]||.02))return;let v=(o&&o.v)||1,pan=0;
+function SND(k,x,y,o){if(!ac||!VOL||!(SD[k]||SMP[k])||document.hidden)return;const now=ac.currentTime;if(now-(SLAST[k]||-9)<(SGAP[k]||.02))return;let v=(o&&o.v)||1,pan=0;
   if(x!=null){const L=me&&mode==='play'?me:cam,R=(o&&o.R)||380,d=Math.hypot(x-L.x,y-L.y);if(d>R)return;v*=d<70?1:Math.pow(1-(d-70)/(R-70),1.6);if(v<.03)return;try{const a=P(x,y),b2=P(L.x,L.y);pan=Math.max(-.7,Math.min(.7,(a[0]-b2[0])/160))}catch(e){}}
   if(voices>26&&v<.6)return;SLAST[k]=now;const g=ac.createGain();g.gain.value=v;let dst=g;if(pan&&ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=pan;g.connect(p);p.connect(SFXB)}else g.connect(SFXB);
-  voices++;setTimeout(()=>voices--,900);try{SD[k](dst,now+.005)}catch(e){}}
+  voices++;setTimeout(()=>voices--,900);try{playK(k,dst,now+.005)}catch(e){}}
+// ---- recorded samples (CC0, see sfx/CREDITS.md) layered over / replacing the synth; one path (playK) so map acoustics apply to everything ----
+// SMP[key] = {f:[files in sfx/], v:gain, r:[rate lo,hi], l:1 keep synth layer too, s:synth layer gain}
+const SMP={};let SBUF={},smpOn=new URLSearchParams(location.search).get('sfx')!=='0';
+function smpLoad(){if(!smpOn)return;const fs=new Set();for(const k in SMP)SMP[k].f.forEach(f=>fs.add(f));const cache={};
+  fs.forEach(f=>{cache[f]=fetch('sfx/'+f+'.m4a').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).then(trimLead).catch(()=>null)});
+  for(const k in SMP)Promise.all(SMP[k].f.map(f=>cache[f])).then(bs=>{bs=bs.filter(Boolean);if(bs.length)SBUF[k]=bs})}
+// AAC adds a little silence at the start: cut it so shots stay snappy
+function trimLead(b){const d=b.getChannelData(0);let i=0;while(i<d.length&&Math.abs(d[i])<.004)i++;i=Math.max(0,i-32);if(i<64)return b;const n=b.length-i,o=ac.createBuffer(b.numberOfChannels,n,b.sampleRate);for(let c=0;c<b.numberOfChannels;c++)o.getChannelData(c).set(b.getChannelData(c).subarray(i));return o}
+function playK(k,o,t){const m=SMP[k],bs=SBUF[k];let done=0;
+  if(m&&bs){const src=ac.createBufferSource();src.buffer=bs[Math.random()*bs.length|0];const r=m.r||[.94,1.06];src.playbackRate.value=r[0]+Math.random()*(r[1]-r[0]);const g=ac.createGain();g.gain.value=m.v||1;src.connect(g);g.connect(o);src.start(t);done=1}
+  if(SD[k]&&(!done||m.l)){if(done&&m.s!=null){const g=ac.createGain();g.gain.value=m.s;g.connect(o);SD[k](g,t)}else SD[k](o,t)}}
+// map acoustics: a reverb send on the sfx bus. setRoom('main'|'snow'|'desert'|'jungle') — new maps call this on load
+const ROOMS={main:{wet:.14,dec:.55,lp:5200},snow:{wet:.22,dec:1.3,lp:7500},desert:{wet:.07,dec:.35,lp:4200},jungle:{wet:.24,dec:.9,lp:2600},none:{wet:0,dec:.3,lp:8000}};let ROOM=null,roomK='main';
+function roomInit(){const cv=ac.createConvolver(),lp=ac.createBiquadFilter(),wet=ac.createGain();lp.type='lowpass';SFXB.connect(cv);cv.connect(lp);lp.connect(wet);wet.connect(MG);ROOM={cv,lp,wet};setRoom(roomK)}
+function setRoom(k){roomK=ROOMS[k]?k:'main';if(!ROOM)return;const R=ROOMS[roomK],sr=ac.sampleRate,n=Math.max(1,R.dec*sr|0),b=ac.createBuffer(2,n,sr);
+  for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.2)*(i<sr*.012?i/(sr*.012):1)}
+  ROOM.cv.buffer=b;ROOM.lp.frequency.value=R.lp;ROOM.wet.gain.setTargetAtTime(R.wet,ac.currentTime,.05)}
 function sfx(f,len){if(!ac||!VOL)return;tn(SFXB,'square',f,f*.5,ac.currentTime,len,.06)}
 // chiptune music: lead square + triangle bass + noise drums on a lookahead scheduler; one 4-bar loop per mode
 const SONGS={ffa:{bpm:134,root:[45,41,48,43],lead:[[69,0,72,0,76,0,72,74,76,0,74,72,0,69,0,0],[65,0,69,0,72,0,69,72,74,0,72,69,0,65,0,0],[67,0,72,0,76,0,79,0,76,0,74,72,0,67,0,0],[67,0,71,0,74,0,71,74,79,0,77,76,74,0,71,0]],kick:[0,6,8,10],snare:[4,12]},
