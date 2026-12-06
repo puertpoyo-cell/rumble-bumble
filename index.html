@@ -51,7 +51,7 @@ const EN={
 "초록 눈, 노란 머리에 갈색 수염을 기른 작은 사나이예요. 5초마다 몸에 불꽃이 붙으며 다음 한 발이 2배 피해에 탄 크기와 맞는 범위가 1.5배인 불꽃탄이 돼요. 불꽃이 붙어 있는 동안은 10% 느려요. 적을 격파하면 탄창과 체력이 바로 가득 차요. 연속 격파를 노리세요.":"A small guy with green eyes, blond hair and a brown beard. Every 5s he catches fire and his next shot deals 2x damage with 1.5x size and hit area. He's 10% slower while burning. A KO refills his ammo instantly. Go for streaks.",
 "초록눈 열정가이":"Green-eyed hothead","충전 포격 · 앞 장갑":"Charge shot · front armor","쾅! 어질어질":"Bonk! Dizzy","쿵! 기절했어요":"Slam! Stunned","큰 몸이 총알 막는 벽, 맞을수록 기술 충전":"A big body that blocks bullets, skill charges when hit",
 "키 크고 건장한, 눈이 부리부리한 장사예요. 하트가 줄어 있으면 맞든 안 맞든 3초마다 1개씩 차올라요. 오래 버티는 싸움에 강해요.":"A tall, sturdy strongman with big eyes. When hurt, he regains a heart every 10s no matter what. Strong in long fights.",
-"탄약 가득":"Full ammo","탱크":"Tank","튼튼하고, 꾹 눌러 꽉 채워 쏘면 한 방이 2칸이에요. 포탄이 벽에 한 번 튕겨서 모퉁이 뒤를 노릴 수 있어요. 대신 몸도 포탑도 느리게 돌아서 옆이나 뒤로 돌아 들어오는 적에 약해요.":"Tough. Hold to fully charge for a 2-heart shot. Shells bounce off a wall once to hit around corners. Slow to turn, so flankers are a problem.",
+"탄약 가득":"Full ammo","철갑 탱크":"Iron Tank","탱크":"Tank","튼튼하고, 꾹 눌러 꽉 채워 쏘면 한 방이 2칸이에요. 포탄이 벽에 한 번 튕겨서 모퉁이 뒤를 노릴 수 있어요. 대신 몸도 포탑도 느리게 돌아서 옆이나 뒤로 돌아 들어오는 적에 약해요.":"Tough. Hold to fully charge for a 2-heart shot. Shells bounce off a wall once to hit around corners. Slow to turn, so flankers are a problem.",
 "팀":"Team","팀전 점수":"Team score","팅! 앞 장갑":"Ping! Front armor","포탄 세례":"Shell Storm","밀치고 지뢰":"Shove & Mines","쿵! 붙은 적을 밀어내고 주변에 지뢰 3개를 깔아요. 적이 밟으면 펑.":"Boom! Shoves close enemies away and drops 3 mines. Enemies that step on one go pop.","밀려났어요! 지뢰 조심":"Shoved! Watch for mines","포탑":"Turret","플레이어":"Player","하트 +1":"Heart +1","하트 가득 + 1":"Full hearts +1","격파! +3":"KO! +3","격파당했어요! -1":"You got KO'd! -1","슈퍼 탱크 18초!":"Super tank 18s!","헬기 탑승 14초!":"Heli ride 14s!","드론 키트 15초!":"Drone kit 15s!","경합 중! 적을 밀어내요":"Contested! Push them off","버티는 중…":"Hold on…","착지!":"Landed!","8초 무적":"8s invincible","8초 질주":"8s sprint","6초 무한 탄약":"6s infinite ammo","필살기 충전":"Skill charged","보급 헬기 출동!":"Supply chopper incoming!",
 "하트 8개로 제일 튼튼해요. 크고 느린 대포알을 쏘고, 몸도 포탑도 느리게 돌아요. 앞에서 버티며 길을 막고 친구를 지켜 주는 역할이에요. 기술 방벽은 적 탄만 막고 내 탄은 통과시켜요.":"The toughest with 8 hearts. Fires big slow cannonballs and turns slowly. Holds the line and protects friends. Its wall skill blocks enemy shots but lets yours through.",
 "하트 회복!":"Heart restored!","한 번에 산탄 5알이 부채꼴로 퍼져요. 3발을 연달아 쏘고 탄창을 갈아 끼우는 근접 전문이에요. 뒤에서 맞히면 피해가 1.5배예요. 사거리가 가장 짧아서 수풀에 숨었다가 덮치는 플레이가 좋아요.":"Fires 5 pellets in a fan. Fires 3 quick shots, then swaps the magazine. Hits from behind deal 1.5x. Shortest range, so ambush from bushes.",
@@ -350,8 +350,8 @@ body.wide.playing #sndBtn{top:calc(env(safe-area-inset-top) + 150px)!important}b
         <button class="ghost" id="mkRoom" type="button">🏠 방 만들고 친구 부르기</button>
         <label for="joinCode">🔗 받은 코드로 들어가기</label>
         <div class="row"><input type="text" id="joinCode" maxlength="8" autocomplete="off" placeholder="코드 5자리"><button class="ghost" id="joinGo" type="button" style="margin:0;flex:0 0 90px">입장</button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.06-한줄</p>
-        <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png" alt="" width="26" height="26" style="image-rendering:pixelated;filter:saturate(.6) brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.06-철갑탱크</p>
+        <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
     <div class="over" id="lobby" hidden>
@@ -551,8 +551,8 @@ const n=vn(S,D,3,4);return n>.58&&H(S,D)<.8?'T':n>.4?'h':'g'}
   // ramps between the centre hill's tiers, spread around every side (Han: lots of ramps): u->U ('%') and U->V ('&')
   const tierRamps=(lo,hi,rc,cnt)=>{const c=[];for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){if(m[y][x]!==lo)continue;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){if(m[y+dy][x+dx]!==hi||m[y-dy][x-dx]!==lo)continue;if(m[y+dx]&&m[y+dx][x+dy]!==lo&&m[y+dx][x+dy]!==hi)continue;if(m[y-dx]&&m[y-dx][x-dy]!==lo&&m[y-dx][x-dy]!==hi)continue;c.push([x,y,dx,dy])}}
     const pick=[];if(c.length){c.sort((a,b)=>(a[0]+a[1])-(b[0]+b[1]));pick.push(c[0])}while(pick.length<cnt){let bb=null,bd=1.9;for(const a of c){const d=Math.min(...pick.map(q=>Math.hypot(a[0]-q[0],a[1]-q[1])));if(d>bd){bd=d;bb=a}}if(!bb)break;pick.push(bb)}
-    for(const[x,y,dx,dy]of pick){m[y][x]=rc;RAMPS[y*N+x]=[dx,dy]}};
-  tierRamps('u','U','%',10);tierRamps('U','V','&',6);
+    for(const[x,y,dx,dy]of pick){m[y][x]=rc;RAMPS[y*N+x]=[dx,dy];for(const sg of[1,-1]){const q=c.find(a=>a[0]===x+dy*sg&&a[1]===y+dx*sg&&a[2]===dx&&a[3]===dy);if(q&&m[q[1]][q[0]]===lo){m[q[1]][q[0]]=rc;RAMPS[q[1]*N+q[0]]=[dx,dy];break}}}};
+  tierRamps('u','U','%',5);tierRamps('U','V','&',3);
   // city blocks on the plateau: single buildings on a loose grid, never next to the plateau rim
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(m[y][x]!=='u')continue;const S=x+y,D=x-y;const rim=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]].some(([a,b])=>m[y+b]&&m[y+b][x+a]!=='u');if(rim)continue;if(x%3===0&&y%3!==2&&H(x,y)<.75)m[y][x]='K'}
   for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(m[y][x]==='u')for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]])if(m[y+b]&&m[y+b][x+a]==='T')m[y+b][x+a]='g';
@@ -575,7 +575,11 @@ const n=vn(S,D,3,4);return n>.58&&H(S,D)<.8?'T':n>.4?'h':'g'}
   for(let y=1;y<MH-1;y++)for(let x=1;x<N-1;x++){if(!ok(m[y][x]))continue;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const u=m[y+dy][x+dx],back=m[y-dy]&&m[y-dy][x-dx];if(u!=='u'||!back||!ok(back))continue;
     // the plateau tile behind must be a real top (not a 1-wide sliver) and the ramp's sides must not be plateau
     cand.push([hz(x,y),x,y,dx,dy])}}
-  cand.sort((a,b)=>a[0]-b[0]);let n=n0;for(const[,x,y,dx,dy]of cand){if(n>=want)break;let near=false;for(let j=-1;j<=1&&!near;j++)for(let i=-1;i<=1;i++){const r=m[y+j];if(r&&r[x+i]==='/'){const q=RAMPS[(y+j)*N+x+i];if(!q||q[0]!==dx||q[1]!==dy){near=true;break}}}if(near)continue;m[y][x]='/';RAMPS[y*N+x]=[dx,dy];if('hTw'.includes(m[y-dy][x-dx]))m[y-dy][x-dx]='g';n++}
+  cand.sort((a,b)=>a[0]-b[0]);const ck=new Set(cand.map(([,x,y,dx,dy])=>x+','+y+','+dx+','+dy));let n=n0;
+  const bad=(x,y,dx,dy)=>{if(m[y][x]==='/')return true;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const r=m[y+j];if(r&&(r[x+i]==='/'||r[x+i]==='%')){const q=RAMPS[(y+j)*N+x+i];if(!q||q[0]!==dx||q[1]!==dy)return true}}return false};
+  // ramps come in pairs (Han): two side-by-side tiles facing the same straight stretch of cliff
+  for(const[,x,y,dx,dy]of cand){if(n>=want)break;if(bad(x,y,dx,dy))continue;let pr=null;for(const[ox,oy]of[[dy,dx],[-dy,-dx],[1,1],[-1,-1],[1,-1],[-1,1]]){const px2=x+ox,py2=y+oy;if(ck.has(px2+','+py2+','+dx+','+dy)&&!bad(px2,py2,dx,dy)){pr=[px2,py2];break}}if(!pr)continue;
+    for(const[qx,qy]of[[x,y],pr]){m[qy][qx]='/';RAMPS[qy*N+qx]=[dx,dy];if('hTw'.includes(m[qy-dy][qx-dx]))m[qy-dy][qx-dx]='g'}n+=2}
   window.__ramps=[n0,n]})();
 // second tier: the core of the biggest plateau rises one more level ('U'), reached by two upper ramps ('%');
 // its rim gets one-way barricades ('Y'): shots from the high side pass through, shots from below are blocked
@@ -587,13 +591,13 @@ function addTier2(m,cores){const N=MW,isU=(x,y)=>m[y]&&m[y][x]==='u',core=(x,y)=
     const rc=[];for(const[x,y]of reg)for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const rx=x+dx,ry=y+dy;if(isU(rx,ry)&&isU(rx+dy,ry+dx)&&isU(rx-dy,ry-dx))rc.push([rx,ry,-dx,-dy])}
     let r1=null,r2=null,best=-1;for(const a of rc)for(const b2 of rc){const d=Math.hypot(a[0]-b2[0],a[1]-b2[1]);if(d>best){best=d;r1=a;r2=b2}}
     const pick=[r1,r2].filter(Boolean);for(let t=0;t<4&&pick.length;t++){let bb=null,bdd=2.9;for(const a of rc){const dm=Math.min(...pick.map(q=>Math.hypot(a[0]-q[0],a[1]-q[1])));if(dm>bdd){bdd=dm;bb=a}}if(!bb)break;pick.push(bb)}
-    for(const r of pick){m[r[1]][r[0]]='%';RAMPS[r[1]*N+r[0]]=[r[2],r[3]]}
+    for(const r of pick){if(m[r[1]][r[0]]!=='U')continue;m[r[1]][r[0]]='%';RAMPS[r[1]*N+r[0]]=[r[2],r[3]];for(const sg of[1,-1]){const q=rc.find(a=>a[0]===r[0]+r[3]*sg&&a[1]===r[1]+r[2]*sg&&a[2]===r[2]&&a[3]===r[3]);if(q&&m[q[1]][q[0]]==='U'){m[q[1]][q[0]]='%';RAMPS[q[1]*N+q[0]]=[r[2],r[3]];break}}}
     // barricades on straight rim tiles, away from the ramps
     let k=0;for(const[x,y]of reg){const out=[[1,0],[-1,0],[0,1],[0,-1]].filter(([dx,dy])=>m[y+dy][x+dx]!=='U'&&m[y+dy][x+dx]!=='Y');if(out.length!==1)continue;let nr=false;for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++)if(m[y+j]&&m[y+j][x+i]==='%')nr=true;if(nr||(x+y)%2)continue;if(k++>=8)break;m[y][x]='Y';BARR[y*N+x]=out[0]}}}
 if(!CTF){let best=null,bn=0;const N=MW,seen=new Uint8Array(N*N);for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(MAP[y][x]!=='u'||seen[y*N+x])continue;const q=[[x,y]];seen[y*N+x]=1;let sx=0,sy=0;for(let i=0;i<q.length;i++){const[a,b2]=q[i];sx+=a;sy+=b2;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=a+dx,ny=b2+dy;if(MAP[ny]&&MAP[ny][nx]==='u'&&!seen[ny*N+nx]){seen[ny*N+nx]=1;q.push([nx,ny])}}}if(q.length>bn){bn=q.length;best=[sx/q.length|0,sy/q.length|0]}}
   if(best)addTier2(MAP,[[best[0],best[1],24]])}
 // lobby island: a small practice map in an empty sea corner; players wait (and test vehicles) here before the match
-const ISLE=(()=>{const P=["gggTggggggggTggg","gTgggghhhggggggg","ggBBgghhhhgggwgg","ggBBggghhggggwgg","gggggggggggggwgg","ggggguuuuuuggggg","ggggguUYYUugggTg","hhgg/uUUUUu/gggg","hhggguUUUUuggffg","ggggguu%uuugffff","gTggggg/ggggffff","gggwgggggggggffg","gggwggTgghhggggg","ggggggggghhggBBg","ggTggggggggggBBg","gggggTgggggTgggg"],S=16,N=MW;let best=null,bd=1e9;
+const ISLE=(()=>{const P=["gggTggggggggTggg","gTgggghhhggggggg","ggBBgghhhhgggwgg","ggBBggghhggggwgg","gggggggggggggwgg","ggggguuuuuuggggg","ggggguUYYUugggTg","hhgg/uUUUUu/gggg","hhgg/uUUUUu/gffg","ggggguu%%uugffff","gTggg//gggggffff","gggwgggggggggffg","gggwggTgghhggggg","ggggggggghhggBBg","ggTggggggggggBBg","gggggTgggggTgggg"],S=16,N=MW;let best=null,bd=1e9;
   for(const mg of[3,2,1]){if(best)break;for(let y0=1;y0+S<N;y0++)for(let x0=1;x0+S<N;x0++){let ok=true;for(let y=Math.max(0,y0-mg);y<Math.min(N,y0+S+mg)&&ok;y++)for(let x=Math.max(0,x0-mg);x<Math.min(N,x0+S+mg);x++)if(MAP[y][x]!==' '){ok=false;break}if(!ok)continue;const d=Math.hypot(x0+S/2-N/2,y0+S/2-N/2);if(d<bd){bd=d;best=[x0,y0]}}}
   if(!best)return null;const[x0,y0]=best;for(let y=0;y<S;y++)for(let x=0;x<S;x++)MAP[y0+y][x0+x]=P[y][x];BARR[(y0+6)*N+x0+7]=[0,-1];BARR[(y0+6)*N+x0+8]=[0,-1];
   return{x0,y0,S,cx:(x0+S/2)*T,cy:(y0+S/2)*T}})();
@@ -614,6 +618,7 @@ const elevAt=(x,y)=>subCell(x,y,HC,HOK);
 const hgtAt=(x,y)=>{const e3=subCell(x,y,HC3,HOK2);if(e3===1)return 3;if(e3===2)return 2.5;const e2=subCell(x,y,HC2,HOK2);if(e2===1)return 2;if(e2===2)return 1.5;const e1=elevAt(x,y);return e1===1?1:e1===2?.5:0};const tierOf=c=>{const h=hgtAt(c.x,c.y);return h>=3?3:h>=2?2:h>=1?1:0};const HB=hi=>hi>=3?1.55:hi>=2?1.4:hi?1.25:1;const HL=c=>Math.round(hgtAt(c.x,c.y)*6);
 const onHill=c=>tierOf(c)>0;const onRamp=c=>{const k=cellAt(c.x,c.y);return k==='/'||k==='%'};
 const TH=c=>c==='u'||c==='K'?1:c==='/'?.5:c==='U'||c==='Y'?2:c==='%'?1.5:c==='V'?3:c==='&'?2.5:0,TRAMP=c=>c==='/'||c==='%'||c==='&',stepOK=(a,b2)=>{const h0=TH(a),h1=TH(b2);if(h1<=h0+.01)return true;return TRAMP(b2)&&h1-h0<=1.01||TRAMP(a)&&h1-h0<=.51};
+for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const c=MAP[y][x];if(!TRAMP(c))continue;const h=TH(c),d=RAMPS[y*MW+x],up=(dx,dy)=>{const r=MAP[y+dy];return r&&TH(r[x+dx])>h};if(d&&up(d[0],d[1]))continue;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]])if(up(dx,dy)){RAMPS[y*MW+x]=[dx,dy];break}}
 const canStep=(x0,y0,x1,y1)=>{const h0=hgtAt(x0,y0),h1=hgtAt(x1,y1);if(h1<=h0+.01)return true;const r0=h0%1===.5,r1=h1%1===.5;return r1&&h1-h0<=1.01||r0&&h1-h0<=.51};const BHP={},RUINS=[];const bushW={};
 const cellAt=(x,y)=>{const r=MAP[y>>4|0];return r?r[x>>4|0]:" "};
 const inBush=c=>cellAt(c.x,c.y)==='h';
@@ -651,11 +656,12 @@ const myId=Math.random().toString(36).slice(2,10);
 function mk(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'));return c}
 function px(g,x,y,w,h,col){g.fillStyle=col;g.fillRect(x,y,w,h)}
 function hull(ci){const [m,d,l]=COLORS[ci];const tr=(g,c)=>{px(g,0,0,14,3,c);px(g,0,9,14,3,c)};return[
-  mk(14,12,g=>{tr(g,"#1e1c17");px(g,1,3,12,6,"#2d2a22")}),
-  mk(14,12,g=>{tr(g,"#3b372d");for(let x=0;x<14;x+=3){px(g,x,0,1,3,"#57513f");px(g,x,9,1,3,"#57513f")}px(g,1,3,12,6,d)}),
-  mk(14,12,g=>{tr(g,"#47423a");px(g,0,2,14,8,d);px(g,13,4,1,4,"#ffe9a0")}),
-  mk(14,12,g=>{px(g,0,2,14,8,m);px(g,0,2,14,1,l);px(g,1,5,12,2,l)}),
-  mk(14,12,g=>{px(g,1,3,12,6,m);px(g,2,4,3,4,d)})]}
+  // 철갑 탱크: thick riveted steel plate bolted across the front (x+) so the front armour reads at a glance
+  mk(17,12,g=>{tr(g,"#1e1c17");px(g,1,3,12,6,"#2d2a22");px(g,14,2,2,8,"#3a3f47")}),
+  mk(17,12,g=>{tr(g,"#3b372d");for(let x=0;x<14;x+=3){px(g,x,0,1,3,"#57513f");px(g,x,9,1,3,"#57513f")}px(g,1,3,12,6,d);px(g,13,1,3,10,"#5d636c");px(g,16,2,1,8,"#4a4f57")}),
+  mk(17,12,g=>{tr(g,"#47423a");px(g,0,2,14,8,d);px(g,13,1,3,10,"#7d848d");px(g,16,2,1,8,"#5d636c");px(g,15,3,1,1,"#d8dce2");px(g,15,8,1,1,"#d8dce2");px(g,15,5,1,2,"#ffe9a0")}),
+  mk(17,12,g=>{px(g,0,2,14,8,m);px(g,0,2,14,1,l);px(g,1,5,12,2,l);px(g,13,1,3,10,"#9aa1aa");px(g,13,1,3,1,"#c6ccd3");px(g,15,1,1,10,"#b8bec7")}),
+  mk(17,12,g=>{px(g,1,3,12,6,m);px(g,2,4,3,4,d);px(g,12,2,2,8,"#8d939c");px(g,13,2,1,8,"#c6ccd3")})]}
 function turret(ci){const [m,d,l]=COLORS[ci];return[
   mk(16,8,g=>{px(g,5,1,6,6,d);px(g,10,3,6,2,"#2b2822")}),
   mk(16,8,g=>{px(g,5,1,6,6,m);px(g,10,3,6,2,"#3c3830");px(g,15,3,1,2,"#18160f")}),
@@ -778,7 +784,7 @@ const D=c=>DRIVERS[c.dv]?c.dv:"shield";
 const MAXHP=c=>U(c).hp;
 // units: add a new entry here to add a new playable unit
 const UNITS={
-  tank:{label:"탱크",desc:"꾹 눌러 충전 포격, 앞은 단단 뒤는 약함",tr:"충전 포격 · 앞 장갑",info:"튼튼하고, 꾹 눌러 꽉 채워 쏘면 한 방이 2칸이에요. 포탄이 벽에 한 번 튕겨서 모퉁이 뒤를 노릴 수 있어요. 대신 몸도 포탑도 느리게 돌아서 옆이나 뒤로 돌아 들어오는 적에 약해요.",bars:[4,2,2,3,2,2],aim:1.9,sk:{k:"bigshell",n:"포물선 미사일",d:"포물선 미사일이 벽을 넘어 날아가 떨어진 자리에서 크게 터져요. 범위 안 모두에게 3칸 피해."},hp:6,speed:56,ammo:3,reload:1.2,cool:.4,range:100,lift:5,dl:7,turn:2.6,
+  tank:{label:"철갑 탱크",desc:"꾹 눌러 충전 포격, 앞은 단단 뒤는 약함",tr:"충전 포격 · 앞 장갑",info:"튼튼하고, 꾹 눌러 꽉 채워 쏘면 한 방이 2칸이에요. 포탄이 벽에 한 번 튕겨서 모퉁이 뒤를 노릴 수 있어요. 대신 몸도 포탑도 느리게 돌아서 옆이나 뒤로 돌아 들어오는 적에 약해요.",bars:[4,2,2,3,2,2],aim:1.9,sk:{k:"bigshell",n:"포물선 미사일",d:"포물선 미사일이 벽을 넘어 날아가 떨어진 자리에서 크게 터져요. 범위 안 모두에게 3칸 피해."},hp:6,speed:56,ammo:3,reload:1.2,cool:.4,range:100,lift:5,dl:7,turn:2.6,
     shot:{speed:118,life:.85,bounce:1,dmg:.8,count:1,spread:0,size:3,col:"#fff3b0"},snd:300,base:hull,top:turret},
   mech:{label:"메카 크랩",desc:"옆으로 사사삭 게걸음, 조준선 뒤 꿰뚫는 레이저",tr:"게걸음 · 관통 레이저",info:"다리 넷 달린 게 모양 메카예요. 몸은 옆으로 둔 채 사사삭 게걸음으로 다니고, 한 걸음마다 쑥 나갔다 멈칫하는 리듬이라 조금 느려요. 쏘면 빨간 조준선이 0.5초 보인 뒤, 적을 줄줄이 꿰뚫는 레이저가 나가요. 벽과 건물엔 막혀요.",bars:[3,3,5,4,4,4],aim:3.2,sk:{k:"leap",n:"껑충 회피",d:"가는 방향으로 가볍게 껑충 뛰어요. 공중에선 안 맞고, 수풀·물·바리케이드도 넘어가요. 3초마다 다시 써요."},hp:5,speed:62,ammo:1,reload:1.2,cool:.15,range:120,lift:6,dl:7,turn:3.2,
     shot:{speed:0,life:1,bounce:0,dmg:2,count:1,spread:0,size:2,col:"#ff5d6c"},snd:700,base:c=>mech(c,0),top:laserGun},
