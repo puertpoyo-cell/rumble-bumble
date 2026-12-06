@@ -359,7 +359,7 @@ body.wide.playing #sndBtn{top:calc(env(safe-area-inset-top) + 150px)!important}b
         <button class="ghost" id="mkRoom" type="button">🏠 방 만들고 친구 부르기</button>
         <label for="joinCode">🔗 받은 코드로 들어가기</label>
         <div class="row"><input type="text" id="joinCode" maxlength="8" autocomplete="off" placeholder="코드 5자리"><button class="ghost" id="joinGo" type="button" style="margin:0;flex:0 0 90px">입장</button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.07-램프상성</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.07-맵확률</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -502,8 +502,9 @@ const MODE=new URLSearchParams(location.search).get('m')==='ctf'?'ctf':'ffa',CTF
 // team mode rule: 땅따먹기 (zones) by default; the old flag rule is kept and comes back with ?rule=flag
 const KOTH=CTF&&new URLSearchParams(location.search).get('rule')!=='flag';const ZSPOT=[];
 // 대난투 extra maps (12/06 Han): ?map=snow|jungle|desert|main picks one; without it the map is rolled 55/15/15/15 (rooms follow the host)
-const JRIV={VB:[4,18]},ROOFM=new Uint8Array(78*78),PLANKM=new Uint8Array(78*78);const MAPS=['main','snow','jungle','desert'];let MAPR=0;// weights main 55 / 설원·사막·정글 15 each; the map just played is left out (Han 12/06 "연속피하게"), remembered in localStorage rb.lastMap
-function rollMap(prev){const W={main:55,snow:15,desert:15,jungle:15};if(prev===undefined)try{prev=localStorage.getItem('rb.lastMap')}catch(e){}const ks=MAPS.filter(k=>k!==prev),tot=ks.reduce((a,k)=>a+W[k],0);let r=Math.random()*tot,out=ks[ks.length-1];for(const k of ks){if(r<W[k]){out=k;break}r-=W[k]}return out}
+const JRIV={VB:[4,18]},ROOFM=new Uint8Array(78*78),PLANKM=new Uint8Array(78*78);const MAPS=['main','snow','jungle','desert'];let MAPR=0;// map weights (Han: 메인 55% · 설원/사막/정글 각 15%). No back-to-back repeat of a special map (Han "연속피하게"); main may repeat so it keeps its share. Last map in localStorage rb.lastMap
+const MAPW={main:46,snow:15,desert:15,jungle:15}; // main 46 so that, with the no-repeat rule, the long-run share comes out 55 / 15 / 15 / 15
+function rollMap(prev){if(prev===undefined)try{prev=localStorage.getItem('rb.lastMap')}catch(e){}const ks=MAPS.filter(k=>k==='main'||k!==prev),tot=ks.reduce((a,k)=>a+MAPW[k],0);let r=Math.random()*tot,out=ks[ks.length-1];for(const k of ks){if(r<MAPW[k]){out=k;break}r-=MAPW[k]}return out}
 // map pick (Han 12/06 "15%씩 3개맵 출현"): ?map wins; a room guest (#CODE, ?r, ?tut) starts on main and the host's room payload moves it to the host's map; otherwise roll main 55% / 설원 15% / 사막 15% / 정글 15%
 const MAPK=(()=>{if(CTF)return'main';const q=new URLSearchParams(location.search),m=q.get('map');if(MAPS.includes(m)){if(q.get('rr'))MAPR=1;return m}if((location.hash||'').length>1||q.get('r')||q.get('tut'))return'main';MAPR=1;return rollMap()})();try{if(!CTF)localStorage.setItem('rb.lastMap',MAPK)}catch(e){};const SNOW=MAPK==='snow',JUNGLE=MAPK==='jungle',DESERT=MAPK==='desert';let CAMP=null;
 // in-game dot density: 1.5 dots per world unit (selection previews keep their own scale). ?z=1 shows the old density
