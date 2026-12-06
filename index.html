@@ -1028,11 +1028,18 @@ function BUSH_JUNGLE(){return shade([...Array(6)].map((_,i)=>mk(16,16,g=>{const 
   if(i>=3){g.fillStyle='#5cb85a';for(let k=0;k<6;k++){const a=k*1.047+i*.5;g.fillRect(Math.round(8+Math.cos(a)*r*.5),Math.round(8+Math.sin(a)*r*.5),1,1)}}})),.4)}
 function HILL_JUNGLE(){return shade([...Array(6)].map((_,i)=>mk(T,T,g=>{if(i>=4){px(g,0,0,T,T,i===5?'#9aa290':'#868e7c');if(i===5){px(g,0,0,T,1,'#7a8270');px(g,0,8,T,1,'#7a8270');px(g,0,0,1,T,'#7a8270');px(g,8,0,1,T,'#7a8270');px(g,2,2,3,2,'#5a9a40');px(g,10,11,4,2,'#4f8a3a');px(g,12,3,2,1,'#6fb04a')}return}
   px(g,0,0,T,T,['#5f665a','#6e7568','#7d8476','#666d60'][i]);px(g,0,(i*5)%T,T,1,'#4c5248');px(g,(i*7)%T,0,1,T,'#4c5248');if(i%2)px(g,(i*3)%12,(i*9)%12,3,2,'#4f8a3a')})),.45)}
-function TREE_JUNGLE(){return shade([...Array(17)].map((_,i)=>mk(14,14,g=>{if(i<8){px(g,6,6,2,2,i<2?'#4a3020':'#5e3d26');if(i%3===1)px(g,6,7,1,1,'#3f8a3a');if(i===7){px(g,4,6,2,1,'#5e3d26');px(g,8,7,2,1,'#5e3d26')}return}
-  const t=i-8,r=Math.max(1.2,6.6*Math.sqrt(Math.max(0,1-((t-2.5)/6.5)**2)));g.fillStyle=['#0f4a22','#145428','#1a5e2e','#206834','#26723a','#2d7c40','#348646','#3c904c','#459a52'][t];g.beginPath();g.arc(7,7,r,0,7);g.fill();
-  if(r>2.5){g.fillStyle='#0b3a1a';g.fillRect(Math.round(7+r*.5),Math.round(7+r*.2),2,1);g.fillStyle='#5aa860';g.fillRect(Math.round(7-r*.5),Math.round(7-r*.5),2,1)}
-  if(t===0){g.fillStyle='#2b6a2a';for(let k=0;k<5;k++){const a=k*1.25;g.fillRect(Math.round(7+Math.cos(a)*(r-.5)),Math.round(7+Math.sin(a)*(r-.5)),1,1)}}
-  if(t===8){g.fillStyle='#ff7aa8';g.fillRect(5,6,1,1);g.fillStyle='#ffe07a';g.fillRect(8,8,1,1)}})),.4)}
+function TREE_JUNGLE(){ // 타잔 나무 (Han 12/06): thick buttressed trunk, a long side branch with a swinging liana, wide lumpy umbrella canopy with vines hanging off its rim
+  const N=25,C=11,BK=['#3a2618','#4a3020','#5a3a26','#4f3422'],L=['#0f4a22','#145428','#1a5e2e','#206834','#26723a','#2d7c40','#348646','#3c904c'],hz=(a,b2)=>((a*73+b2*151)%23);
+  const lobes=[[0,0,6.2],[4.5,-2.5,4.2],[-4.5,-1.5,4.4],[1.5,4.5,4.2],[-3,4,3.6],[4,3.5,3.4],[-1,-5,3.8]],vines=[[-7,1,9],[6,-5,10],[2,7,8],[-5,-6,11],[7,4,12],[-2,8,10]];
+  return shade([...Array(N)].map((_,i)=>mk(22,22,g=>{
+    if(i<3){const r=3-i;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]])px(g,C+dx*(1+r)-(dx<0?1:0),C+dy*(1+r)-(dy<0?1:0),dx?2:1,dy?2:1,BK[1]);px(g,C-2,C-2,4,4,BK[i?2:0])}
+    else if(i<17){px(g,C-1,C-1,3,3,BK[(i>>1)%4]);px(g,C-1,C-1,1,3,'#2a1a10');if(i%4===1)px(g,C+1,C-1,1,1,'#2f6a2a')}
+    if(i>=11&&i<=13){for(let k=2;k<=8;k++)px(g,C+k,C-Math.round(k*.3),1,1,i===13?BK[2]:BK[1])}
+    if(i>=4&&i<=12)px(g,C+7,C-2,1,1,i%3?'#2f7a34':'#4aa04e');
+    for(const[vx,vy,top]of vines)if(i>=top&&i<17)px(g,C+vx,C+vy,1,1,i%2?'#2a6a2e':'#3f8a3a');
+    if(i>=16){const t=i-16,sh=(t<2?.75:t>6?1-(t-6)*.22:1)*.88;for(const[lx,ly,r]of lobes){const R=r*sh;if(R<.8)continue;g.fillStyle=L[Math.min(7,t+(lx<0?0:1))];g.beginPath();g.ellipse(C+.5+lx,C+.5+ly,R,R*.92,0,0,7);g.fill()}
+      if(t>=3)for(let k=0;k<22;k++){const x=(k*7+t*3)%21,y=(k*11+t*5)%21,d=Math.hypot(x-C,y-C);if(d<8.5&&hz(x,y+t)<3)px(g,x,y,1,1,t>5?'#5aa860':'#0b3a1a')}
+      if(t===8){px(g,C-2,C-3,2,1,'#6cc35a');px(g,C+3,C+1,1,1,'#6cc35a')}}})),.4)}
 const MANGROVE=JUNGLE?gloom(shade([...Array(13)].map((_,i)=>mk(16,16,g=>{if(i<6){g.fillStyle=i<2?'#4a3020':'#6b4a30';for(let k=0;k<8;k++){const a=k*.785+.2,r=6.5-i*1.05;g.fillRect(Math.round(8+Math.cos(a)*r),Math.round(8+Math.sin(a)*r),i<3?2:1,i<3?2:1)}px(g,7,7,2,2,'#5a3d28');return}
   const t=i-6,r=7.4-Math.abs(t-2)*1.3;g.fillStyle=['#14502a','#1a5e30','#226c36','#2a7a3a','#34883f','#3f9446','#4aa04e'][t];g.beginPath();g.arc(8,8,Math.max(1.5,r),0,7);g.fill();if(t>=3){g.fillStyle='#1a5e30';g.fillRect(Math.round(8+r*.3),Math.round(8-r*.2),2,1)}})),.4)):null;
 // 사막 sprites: sandstone rocks, dry shrubs, rippled dunes, saguaro cacti, oasis palms, adobe houses (outside stairs, wooden poles with birds), wells, tumbleweed
@@ -1971,7 +1978,7 @@ function render(dt){b.setTransform(Z,0,0,Z,0,0);tm+=dt;shx=shake>0?(Math.random(
     if(k==='x'){list.push({y:p[1]-2,f:()=>stack(RUBBLE,cx,cy,(tx*3+ty)%4*.4,1,0)});continue}
     if(k==='w')list.push({y:p[1]+2,f:()=>stack(BARRIER,cx,cy,0,1,0)});
     else if(k==='h'){const sw=bushW[ty*MW+tx]||0;list.push({y:p[1]+3,f:()=>{const o=sw>0?Math.sin(tm*45)*1.6:0;stack(BUSH,cx+o,cy-o,sw>0?Math.sin(tm*30)*.15:0,inBush(me||{x:-1,y:-1})&&Math.hypot(me.x-cx,me.y-cy)<24?.55:1,0);if(JUNGLE&&FRUIT[ty*MW+tx]<=0)fruitDraw(cx+o,cy-o,tx,ty);if(sw>0&&Math.random()<.15)fx.push({x:cx+(Math.random()-.5)*10,y:cy+(Math.random()-.5)*10,vx:(Math.random()-.5)*20,vy:(Math.random()-.5)*20,life:.35,col:SNOW?'#ffffff':'#6cc35a'})}})}
-    else if(k==='T')list.push({y:p[1],f:()=>{oval(RZ(p[0])+2,RZ(p[1])+1,6,'rgba(0,0,0,.25)');stack(DESERT&&DPALM.has(ty*MW+tx)?PALM:TREE,cx,cy,0,1,0)}});
+    else if(k==='T')list.push({y:p[1],f:()=>{oval(RZ(p[0])+2,RZ(p[1])+1,6,'rgba(0,0,0,.25)');stack(DESERT&&DPALM.has(ty*MW+tx)?PALM:TREE,cx,cy,0,JUNGLE&&me&&mode==='play'&&Math.hypot(me.x-cx,me.y-cy)<34?.45:1,0)}});
     else list.push({y:p[1]+(big?8:4),f:()=>stack(bldg(big?2:1,bS(tx,ty),bH(tx,ty)+(big?4:0),DESERT&&birdOn(tx,ty)),cx,cy,0,hideFade(cx,cy,bH(tx,ty)+(big?4:0),big),0)})}
   if(CAMP)campDraw(list);if(DESERT)desertDraw(list);extrasDraw(list);caravanDraw(list);
   for(const w of VWALLS){const bl=w.t<1.2&&Math.floor(tm*10)%2;for(let i=-1;i<=1;i++){const cx=w.x-Math.sin(w.a)*i*15-Math.cos(w.a)*5,cy=w.y+Math.cos(w.a)*i*15-Math.sin(w.a)*5,p=P(cx,cy),hl=Math.round(hgtAt(cx,cy)*6);list.push({y:p[1]+3,f:()=>{stack(BARRSPR,cx,cy,w.a,bl?.45:1,hl);if(i===0){const q=P(w.x,w.y),x=RZ(q[0]),y=RZ(q[1])-hl-17,f=Math.max(0,w.t/VW_T);b.fillStyle='#0b0a07';b.fillRect(x-9,y,19,3);b.fillStyle=f<.3?'#ff5d6c':'#7fd8ff';b.fillRect(x-8,y+1,Math.round(17*f),1)}}})}}
