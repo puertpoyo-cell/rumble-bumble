@@ -342,6 +342,10 @@ body:has(#result:not([hidden])) #topbar,body:has(#result:not([hidden])) #sndBtn,
 #land .logo{max-height:max(88px,calc(100dvh - 485px));object-fit:cover}
 @media(max-height:700px){#land h2{margin:4px 0 2px}#land #lSub{margin:0 0 8px}#land #copyTag{margin-top:2px!important}#land label{margin-top:6px}}
 @media(max-height:600px){#land .card{padding-top:10px;padding-bottom:10px}#land .modes{margin-bottom:6px}#land #lSub{margin-bottom:2px}#land .big{margin-top:6px}#land #copyTag{display:none!important}}
+/* 12/07 (Han "거점내용 및 음량버튼 컴팩트하게, 상단패널 정리"): sound button and zone-bonus chips sit in one small row under the minimap */
+body.playing #topbar .tbrow{display:flex;gap:2px;align-items:center;justify-content:center;pointer-events:auto}
+body.playing #topbar #sndBtn{position:static!important;width:20px;height:18px;font-size:10px;line-height:1;border-width:1px;box-shadow:inset 0 0 0 1px #33406b;border-radius:3px;top:auto!important;left:auto!important}
+body.playing #topbar #zbon{margin:0;gap:2px}body.playing #topbar #zbon .zb{width:18px;height:18px;font-size:10px;line-height:15px;border-width:1px;border-radius:3px;box-shadow:none}body.playing #topbar #zbon .zb.m{box-shadow:0 0 4px rgba(94,255,138,.7)}
 </style>
 </head>
 <body>
@@ -349,7 +353,7 @@ body:has(#result:not([hidden])) #topbar,body:has(#result:not([hidden])) #sndBtn,
 <div class="wrap" id="wrap">
   <div class="box" id="box">
     <canvas id="cv"></canvas>
-    <div id="topbar"><div class="tbm" id="tbMini"><canvas id="mini" hidden></canvas></div><div class="tbc"><div id="timer"></div><div id="hearts" aria-label="체력"></div><div id="zbon" hidden></div></div><div id="board"><h2>점수 순위</h2><ol class="rank" id="rank"></ol></div><div class="bph" hidden></div></div>
+    <div id="topbar"><div class="tbm" id="tbMini"><canvas id="mini" hidden></canvas><div class="tbrow" id="tbRow"></div></div><div class="tbc"><div id="timer"></div><div id="hearts" aria-label="체력"></div><div id="zbon" hidden></div></div><div id="board"><h2>점수 순위</h2><ol class="rank" id="rank"></ol></div><div class="bph" hidden></div></div>
     <div id="ammoHud" aria-label="탄환"></div>
     <button id="fireBtn" class="rb" type="button" aria-label="발사"><span><em>발사</em><small id="fireAm"></small></span></button>
     <button id="skBtn" class="rb" type="button" aria-label="특수기술"><span id="skName">기술</span></button>
@@ -368,7 +372,7 @@ body:has(#result:not([hidden])) #topbar,body:has(#result:not([hidden])) #sndBtn,
         <button class="ghost" id="mkRoom" type="button">🏠 방 만들고 친구 부르기</button>
         <label for="joinCode">🔗 받은 코드로 들어가기</label>
         <div class="row"><input type="text" id="joinCode" maxlength="8" autocomplete="off" placeholder="코드 5자리"><button class="ghost" id="joinGo" type="button" style="margin:0;flex:0 0 90px">입장</button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.07-결과화면</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.07-상단정리</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -981,7 +985,7 @@ const bakeFloor=ICEM=>mk(FW,FH,g=>{const nz=(x,y)=>((x*928371+y*192837)>>>0)%97,
       if(ICEM&&c==='r'){ // frozen river: pale ice, wind streaks, a few hairline cracks, snowy rim along the banks
         const v=vn(FX,FY,12);col=ICEP[Math.min(3,Math.floor(v*4))];if(((FX+2*FY+Math.round(vn(FX,FY,20)*12))%23+23)%23===0)col='#eefaff';else if(((2*FX-FY+Math.round(vn(FX+99,FY,9)*14))%37+37)%37===0&&vn(FX,FY+300,6)<.45)col='#86bcd8';
         if(coastT&&nearLand(wx,wy,1.2))col='#eaf3f9';else if(coastT&&nearLand(wx,wy,2.4)&&h<.5)col='#d9eef8'}
-      else if(c===' '||c==='r'||c==='f'&&!(!plain&&(eL&&x<3||eT&&y<3||eR&&x>E-2||eB&&y>E-2))){
+      else if(c===' '||c==='r'||c==='f'&&(!DESERT||!(!plain&&(eL&&x<3||eT&&y<3||eR&&x>E-2||eB&&y>E-2)))){ // 12/07 Han "호수에 흰색선 삭제": lakes no longer get the light stone rim
         let dep=c==='r'?2:3;if(coastT){if(nearLand(wx,wy,2))dep=0;else if(nearLand(wx,wy,4))dep=1;else if(nearLand(wx,wy,7))dep=Math.min(dep,2)}
         const wv=((FX-FY+Math.round(vn(FX,FY,14)*9))%16+16)%16===0&&((FX+FY)%11<4);col=dep===0?SEA[5]:dep===1?SEA[4]:dep===2?SEA[3]:(vn(FX,FY,18)<.45?SEA[1]:SEA[2]);if(wv&&dep>0)col=dep>1?SEA[4]:SEA[5];if(c==='r'&&dep>0&&((FX+FY*3)%19===0))col=SEA[4];
         if(dep>0&&wv&&((FX+FY)%11===0))col='#d8f0ff';if(c==='r'&&BRIDGES.length){const q=bridgeUV(wx,wy);if(q&&Math.abs(q.v)>1&&Math.abs(q.v)<1.1)col=SEA[0]}}
@@ -1009,7 +1013,7 @@ const bakeFloor=ICEM=>mk(FW,FH,g=>{const nz=(x,y)=>((x*928371+y*192837)>>>0)%97,
       put(FX,FY,col)}}
   g.putImageData(img,0,0);
   // shoreline foam
-  g.fillStyle='rgba(255,255,255,.6)';for(let ty=0;ty<MH;ty++)for(let tx=0;tx<MW;tx++){const k=MAP[ty][tx];if(k!==' '&&!['r','.'].includes(GC(k))&&!(MC(tx+1,ty)===' '||MC(tx-1,ty)===' '||MC(tx,ty+1)===' '||MC(tx,ty-1)===' '))continue;
+  g.fillStyle='rgba(255,255,255,.6)';for(let ty=0;ty<MH;ty++)for(let tx=0;tx<MW;tx++){const k=MAP[ty][tx];if(k==='f'||[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]].some(([a,b2])=>MC(tx+a,ty+b2)==='f'))continue;if(k!==' '&&!['r','.'].includes(GC(k))&&!(MC(tx+1,ty)===' '||MC(tx-1,ty)===' '||MC(tx,ty+1)===' '||MC(tx,ty-1)===' '))continue;
     for(let y=0;y<TF;y++)for(let x=0;x<TF;x++){const X=(tx*TF+x+.5)/FR,Y=(ty*TF+y+.5)/FR;if(groundAt(X,Y)!==' ')continue;if(groundAt(X+2,Y)!==' '||groundAt(X-2,Y)!==' '||groundAt(X,Y+2)!==' '||groundAt(X,Y-2)!==' ')g.fillRect(tx*TF+x,ty*TF+y,1,1)}}
   const sh=mk(FW,FH,q=>{q.scale(FR,FR);q.fillStyle='#000';for(let ty=0;ty<MH;ty++)for(let tx=0;tx<MW;tx++){const k=MAP[ty][tx],X=tx*T,Y=ty*T;
     if(k==='B'||k==='D'||k==='d')q.fillRect(X+5,Y+5,T,T);else if(k==='w')q.fillRect(X+3,Y+3,T-2,T-2);else if(k==='u'){q.fillRect(X+3,Y+3,T,T)}
@@ -1892,7 +1896,7 @@ function audioInit(){if(ac){if(ac.state==='suspended')ac.resume();return}try{ac=
   const n=ac.sampleRate*2|0,bf=ac.createBuffer(1,n,ac.sampleRate),d=bf.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;NOISE=bf;ambInit();smpLoad()}
 ['pointerdown','touchend','keydown'].forEach(e=>addEventListener(e,audioInit,{passive:true}));
 function sndIcon(){document.querySelectorAll('.sndB').forEach(b=>b.textContent=['🔇','🔈','🔉','🔊'][VOL])}
-addEventListener('DOMContentLoaded',sndIcon);document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.sndB');if(b){e.stopPropagation();audioInit();setVol((VOL+1)%4);SND('tap');return}if(e.target.closest&&e.target.closest('button,.chip'))SND('tap')},true);
+addEventListener('DOMContentLoaded',sndIcon);{const r=document.getElementById('tbRow');if(r){r.append(document.getElementById('sndBtn'),document.getElementById('zbon'))}}document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.sndB');if(b){e.stopPropagation();audioInit();setVol((VOL+1)%4);SND('tap');return}if(e.target.closest&&e.target.closest('button,.chip'))SND('tap')},true);
 function setVol(v){VOL=v;store.set('rb.vol',v);sndIcon();if(MG)MG.gain.setTargetAtTime(VOLS[v],ac.currentTime,.05)}
 // primitives
 function tn(out,type,f0,f1,t0,dur,v){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f0,t0);if(f1!==f0)o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t0+dur);g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(v,t0+.006);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(g);g.connect(out);o.start(t0);o.stop(t0+dur+.03)}
