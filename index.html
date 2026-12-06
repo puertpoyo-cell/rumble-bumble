@@ -33,7 +33,7 @@ const EN={
 "5초 무적":"5s invincible","5초마다 2배 불꽃탄(그동안 10% 느림), 격파하면 탄창·체력 가득":"2x fire shot every 5s (10% slower meanwhile), full ammo and hearts on KO","5초마다 눈에 모래(느리게 + 자동 조준 풀림), 위기 땐 줄행랑":"Sand in the eyes every 5s (slow + no auto-aim), dashes off when low","눈에 모래! 조준이 풀렸어요":"Sand in your eyes! Auto-aim lost","줄행랑!":"Run away!",
 "방패":"Shield","무적":"Invincible","↻ 회전":"↻ Turn","◎ 사거리":"◎ Range","⚡ 속도":"⚡ Speed","거대 포탄":"Mega Shell","포물선 미사일":"Arc Missile","포물선 미사일이 벽을 넘어 날아가 떨어진 자리에서 크게 터져요. 범위 안 모두에게 3칸 피해.":"An arcing missile flies over walls and blows up where it lands. 3 damage to everyone in range.",
 "검은 머리에 뿔테 안경, 늘 과하게 씩 웃는 매드 사이언티스트예요. 직접 만든 모래 폭탄을 던져요. 5초마다 가까운 적 눈에 모래를 뿌려 느리게 하고 2초간 자동 조준을 풀어 버리고, 본인은 10% 더 빨라요. 체력이 1칸 이하가 되면 3초간 줄행랑(1.6배 속도)을 쳐요. 격파되면 폭탄 조끼를 입고 달려가 3, 2, 1 카운트 뒤 펑! 크게 터져요. 쫓고 도망치는 데 강해요.":"A grinning mad scientist with black hair and thick glasses. Every 5s he throws a homemade sand bomb at the nearest foe to slow them, and he's 10% faster. Great at chasing and escaping.",
-"게걸음 · 관통 레이저":"Crab walk · piercing laser","격파! +1":"KO! +1","격파당했어요!":"You got KO'd!","경기 끝 · 결과 표시 중":"Match over · results","경기 시작!":"Match start!","공격":"Attack","근접 강타 · 반동":"Close blast · recoil","기동":"Mobility",
+"게걸음 · 관통 레이저":"Crab walk · piercing laser","격파! +1":"KO! +1","격파당했어요!":"You got KO'd!","격파당했어요! 팀 -5":"You got KO'd! Team -5","경기 끝 · 결과 표시 중":"Match over · results","경기 시작!":"Match start!","공격":"Attack","근접 강타 · 반동":"Close blast · recoil","기동":"Mobility",
 "깃발 획득! 우리 기지로!":"Got the flag! Take it home!","깃발뺏기 한 판!":"Flag Grab time!","깃발이 떨어졌어요!":"Flag dropped!","껑충 쿵!":"Hop Slam!","꾹 눌러 충전 포격, 앞은 단단 뒤는 약함":"Hold to charge, tough front, weak rear","나 + AI":"Me + AI",
 "남은 자리는 AI가 채워요.":"AI fills empty spots.","내 포탄에 맞았어요!":"Hit by your own shell!","주변에 전기를 터뜨려 감전·마비시켜요. 웅덩이를 타고 퍼지고, 젖은 적일수록 세게.":"Discharges electricity around you to shock and paralyze. It runs through puddles and hits soaked foes harder.",
 "포물선 미사일이 벽을 넘어 날아가 떨어진 자리에서 크게 터져요. 범위 안 모두에게 3칸 피해.":"A slow giant shell that explodes big where it lands. 3 hearts to everyone inside.",
@@ -350,7 +350,7 @@ body.wide.playing #sndBtn{top:calc(env(safe-area-inset-top) + 150px)!important}b
         <button class="ghost" id="mkRoom" type="button">🏠 방 만들고 친구 부르기</button>
         <label for="joinCode">🔗 받은 코드로 들어가기</label>
         <div class="row"><input type="text" id="joinCode" maxlength="8" autocomplete="off" placeholder="코드 5자리"><button class="ghost" id="joinGo" type="button" style="margin:0;flex:0 0 90px">입장</button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.06-산탄연사</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.06-삼단언덕</p>
       </div>
     </div>
     <div class="over" id="lobby" hidden>
@@ -533,19 +533,25 @@ function genCTF(){const N=78,m=Array.from({length:N},()=>Array(N).fill(' '));
     const base=Math.hypot((S-BS)*.62,D)<=6.5;if(base)return Math.hypot((S-BS)*.62,D)>5.2&&Math.abs(D)>2&&H(S,D)<.5?'w':',';
     const near=Math.hypot((S-BS)*.62,D)<=9;if(near)return 'g';
     const path=Math.abs(D-2.5*Math.sin(S*.13))<=.8;
+    // 땅따먹기: river between lane 1 (forest) and lane 2 (middle), with bridges; buggy rides it, everyone else wades slowly
+    if(KOTH&&S>=24&&Math.abs(D+8.5-.9*Math.sin(S*.21))<=1.5){for(const bS of[38,54,70])if(Math.abs(S-bS)<=1.2)return 'b';return 'r'}
     if(D<-9&&S>=30&&Math.abs(D+20-1.5*Math.sin(S*.15))<=1.3)return 'r'; // stream along the forest lane: amphibious buggy highway
     if(D<-9){const fp=Math.abs(D+16+2*Math.sin(S*.15))<=1;if(fp)return ':';if(S>=36&&S<=60)return H(S,D)<.05?'h':'g'; // open green meadow along the stream
 const n=vn(S,D,3,4);return n>.58&&H(S,D)<.8?'T':n>.4?'h':'g'}
     if(D>9){if(S>=40)return 'u';const n=vn(S,D,4,5);return n>.68?'T':n>.6?'h':'g'}
     if(Math.abs(D)>=8){return (S%14<9)&&H(S,D)<.85?(S<36?'T':'w'):'g'} // lane dividers with gaps
     if(Math.abs(D)<8&&((S-38)/5.5)**2+((D+.5*Math.sin(S*.4))/3.6)**2<=1)return 'f'; // a lake in each half of the middle lane (buggy shortcut)
-    if(S>=MID-8&&Math.abs(D)<=5)return S>=MID-3&&Math.abs(D)<=2?'U':'u';if(path)return ':';const n=vn(S,D,3,6);return n>.72?'h':H(S,D)<.015?'T':'g'};
+    if(S>=MID-11&&Math.abs(D)<=6)return S>=MID-3&&Math.abs(D)<=2?'V':S>=MID-7&&Math.abs(D)<=4?'U':'u';if(path)return ':';const n=vn(S,D,3,6);return n>.72?'h':H(S,D)<.015?'T':'g'};
   for(let S=0;S<=144;S++)for(let D=-24;D<=24;D++){if((S+D)&1||!inside(S,D))continue;const[x,y]=XY(S,D);if(x<0||y<0||x>=N||y>=N)continue;const S2=S<=MID?S:144-S;m[y][x]=cell(S2,D)}
   // fill parity holes (tiles with odd S+D) from their upper neighbour so the band is solid
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){const S=x+y,D=x-y;if(m[y][x]!==' '||!inside(S,D))continue;const a=m[y][x-1],b=m[y-1]&&m[y-1][x];m[y][x]=(a&&a!==' '?a:b&&b!==' '?b:'g')}
   // centre hill: tier-2 core, an upper ramp facing each base, barricades on the long sides (shots from the lanes are blocked, defenders on top shoot out)
-  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const S=x+y,D=x-y;if(m[y][x]!=='U')continue;if(Math.abs(D)===2&&(Math.abs(S-MID)===1||Math.abs(S-MID)===2)){m[y][x]='Y';BARR[y*N+x]=D>0?[1,-1]:[-1,1]}}
-  {const a=XY(MID-4,0),b2=XY(MID+4,0);m[a[1]][a[0]]='%';RAMPS[a[1]*N+a[0]]=[1,0];m[b2[1]][b2[0]]='%';RAMPS[b2[1]*N+b2[0]]=[-1,0]}
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const S=x+y,D=x-y;if(m[y][x]!=='U')continue;if(Math.abs(D)===4&&(Math.abs(S-MID)===1||Math.abs(S-MID)===2)){m[y][x]='Y';BARR[y*N+x]=D>0?[1,-1]:[-1,1]}}
+  // ramps between the centre hill's tiers, spread around every side (Han: lots of ramps): u->U ('%') and U->V ('&')
+  const tierRamps=(lo,hi,rc,cnt)=>{const c=[];for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){if(m[y][x]!==lo)continue;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){if(m[y+dy][x+dx]!==hi||m[y-dy][x-dx]!==lo)continue;if(m[y+dx]&&m[y+dx][x+dy]!==lo&&m[y+dx][x+dy]!==hi)continue;if(m[y-dx]&&m[y-dx][x-dy]!==lo&&m[y-dx][x-dy]!==hi)continue;c.push([x,y,dx,dy])}}
+    const pick=[];if(c.length){c.sort((a,b)=>(a[0]+a[1])-(b[0]+b[1]));pick.push(c[0])}while(pick.length<cnt){let bb=null,bd=1.9;for(const a of c){const d=Math.min(...pick.map(q=>Math.hypot(a[0]-q[0],a[1]-q[1])));if(d>bd){bd=d;bb=a}}if(!bb)break;pick.push(bb)}
+    for(const[x,y,dx,dy]of pick){m[y][x]=rc;RAMPS[y*N+x]=[dx,dy]}};
+  tierRamps('u','U','%',10);tierRamps('U','V','&',6);
   // city blocks on the plateau: single buildings on a loose grid, never next to the plateau rim
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(m[y][x]!=='u')continue;const S=x+y,D=x-y;const rim=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]].some(([a,b])=>m[y+b]&&m[y+b][x+a]!=='u');if(rim)continue;if(x%3===0&&y%3!==2&&H(x,y)<.75)m[y][x]='K'}
   for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(m[y][x]==='u')for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]])if(m[y+b]&&m[y+b][x+a]==='T')m[y+b][x+a]='g';
@@ -562,13 +568,13 @@ const n=vn(S,D,3,4);return n>.58&&H(S,D)<.8?'T':n>.4?'h':'g'}
   for(const[S,D]of[[50,-16],[50,0],[60,16],[94,-16],[94,0],[84,16]]){const[x,y]=XY(S,D);if(m[y]&&m[y][x]&&!' rbBDdTwfK'.includes(m[y][x])){if(m[y][x]==='u')PLATEPICK.push([x,y]);else m[y][x]='+'}}
   return m}
 
-// many more ramps: about 4.5x the hand-placed ones, spread around every plateau rim so hills are easy to get on and off from most sides
+// many more ramps (Han 12/06: 3x again, same-direction neighbours may merge into wide ramps): about 13.5x the hand-placed ones, spread around every plateau rim so hills are easy to get on and off from most sides
 (()=>{const N=MW,m=MAP,ok=c=>'g:,.hTw'.includes(c),hz=(x,y)=>((Math.imul(x,73856093)^Math.imul(y,19349663))>>>0)%1000;let n0=0;for(const r of m)for(const c of r)if(c==='/')n0++;
-  const want=Math.round(Math.max(n0,4)*4.5),cand=[];
+  const want=Math.round(Math.max(n0,4)*13.5),cand=[];
   for(let y=1;y<MH-1;y++)for(let x=1;x<N-1;x++){if(!ok(m[y][x]))continue;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const u=m[y+dy][x+dx],back=m[y-dy]&&m[y-dy][x-dx];if(u!=='u'||!back||!ok(back))continue;
     // the plateau tile behind must be a real top (not a 1-wide sliver) and the ramp's sides must not be plateau
     cand.push([hz(x,y),x,y,dx,dy])}}
-  cand.sort((a,b)=>a[0]-b[0]);let n=n0;for(const[,x,y,dx,dy]of cand){if(n>=want)break;let near=false;for(let j=-1;j<=1&&!near;j++)for(let i=-1;i<=1;i++){const r=m[y+j];if(r&&r[x+i]==='/'){near=true;break}}if(near)continue;m[y][x]='/';RAMPS[y*N+x]=[dx,dy];if('hTw'.includes(m[y-dy][x-dx]))m[y-dy][x-dx]='g';n++}
+  cand.sort((a,b)=>a[0]-b[0]);let n=n0;for(const[,x,y,dx,dy]of cand){if(n>=want)break;let near=false;for(let j=-1;j<=1&&!near;j++)for(let i=-1;i<=1;i++){const r=m[y+j];if(r&&r[x+i]==='/'){const q=RAMPS[(y+j)*N+x+i];if(!q||q[0]!==dx||q[1]!==dy){near=true;break}}}if(near)continue;m[y][x]='/';RAMPS[y*N+x]=[dx,dy];if('hTw'.includes(m[y-dy][x-dx]))m[y-dy][x-dx]='g';n++}
   window.__ramps=[n0,n]})();
 // second tier: the core of the biggest plateau rises one more level ('U'), reached by two upper ramps ('%');
 // its rim gets one-way barricades ('Y'): shots from the high side pass through, shots from below are blocked
@@ -579,7 +585,8 @@ function addTier2(m,cores){const N=MW,isU=(x,y)=>m[y]&&m[y][x]==='u',core=(x,y)=
     // upper ramps on two far-apart sides
     const rc=[];for(const[x,y]of reg)for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const rx=x+dx,ry=y+dy;if(isU(rx,ry)&&isU(rx+dy,ry+dx)&&isU(rx-dy,ry-dx))rc.push([rx,ry,-dx,-dy])}
     let r1=null,r2=null,best=-1;for(const a of rc)for(const b2 of rc){const d=Math.hypot(a[0]-b2[0],a[1]-b2[1]);if(d>best){best=d;r1=a;r2=b2}}
-    for(const r of [r1,r2])if(r){m[r[1]][r[0]]='%';RAMPS[r[1]*N+r[0]]=[r[2],r[3]]}
+    const pick=[r1,r2].filter(Boolean);for(let t=0;t<4&&pick.length;t++){let bb=null,bdd=2.9;for(const a of rc){const dm=Math.min(...pick.map(q=>Math.hypot(a[0]-q[0],a[1]-q[1])));if(dm>bdd){bdd=dm;bb=a}}if(!bb)break;pick.push(bb)}
+    for(const r of pick){m[r[1]][r[0]]='%';RAMPS[r[1]*N+r[0]]=[r[2],r[3]]}
     // barricades on straight rim tiles, away from the ramps
     let k=0;for(const[x,y]of reg){const out=[[1,0],[-1,0],[0,1],[0,-1]].filter(([dx,dy])=>m[y+dy][x+dx]!=='U'&&m[y+dy][x+dx]!=='Y');if(out.length!==1)continue;let nr=false;for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++)if(m[y+j]&&m[y+j][x+i]==='%')nr=true;if(nr||(x+y)%2)continue;if(k++>=8)break;m[y][x]='Y';BARR[y*N+x]=out[0]}}}
 if(!CTF){let best=null,bn=0;const N=MW,seen=new Uint8Array(N*N);for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(MAP[y][x]!=='u'||seen[y*N+x])continue;const q=[[x,y]];seen[y*N+x]=1;let sx=0,sy=0;for(let i=0;i<q.length;i++){const[a,b2]=q[i];sx+=a;sy+=b2;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=a+dx,ny=b2+dy;if(MAP[ny]&&MAP[ny][nx]==='u'&&!seen[ny*N+nx]){seen[ny*N+nx]=1;q.push([nx,ny])}}}if(q.length>bn){bn=q.length;best=[sx/q.length|0,sy/q.length|0]}}
@@ -600,13 +607,13 @@ function cornerOf(tx,ty,sx,sy,cls,ok){const a=cls(MC(tx+sx,ty)),b2=cls(MC(tx,ty+
 function subCell(x,y,cls,ok){const tx=Math.floor(x/T),ty=Math.floor(y/T),u=x-tx*T,v=y-ty*T,sx=u<8?-1:1,sy=v<8?-1:1;const du=sx<0?u:T-u,dv=sy<0?v:T-v;const own=cls(MC(tx,ty));if(du+dv>=8)return own;const c=cornerOf(tx,ty,sx,sy,cls,ok);return c===null?own:c}
 const GOK=(o,a)=>o!=='b'&&a!=='b';
 const groundAt=(x,y)=>subCell(x,y,GC,GOK);
-const HC=c=>c==='u'||c==='K'||c==='U'||c==='Y'||c==='%'?1:c==='/'?2:0;const HC2=c=>c==='U'||c==='Y'?1:c==='%'?2:0;const HOK2=(o,a)=>o!==2&&a!==2;
+const HC=c=>c==='u'||c==='K'||c==='U'||c==='Y'||c==='%'||c==='V'||c==='&'?1:c==='/'?2:0;const HC2=c=>c==='U'||c==='Y'||c==='V'||c==='&'?1:c==='%'?2:0;const HOK2=(o,a)=>o!==2&&a!==2;const HC3=c=>c==='V'?1:c==='&'?2:0;
 const HOK=(o,a,tx,ty)=>o!==2&&a!==2&&(o===1&&MC(tx+1,ty)!==' '&&MC(tx-1,ty)!==' '&&MC(tx,ty+1)!==' '&&MC(tx,ty-1)!==' '||!WALLS.includes(MC(tx,ty)||' ')&&MC(tx+1,ty)!==' '&&MC(tx-1,ty)!==' '&&MC(tx,ty+1)!==' '&&MC(tx,ty-1)!==' ');
 const elevAt=(x,y)=>subCell(x,y,HC,HOK);
-const hgtAt=(x,y)=>{const e2=subCell(x,y,HC2,HOK2);if(e2===1)return 2;if(e2===2)return 1.5;const e1=elevAt(x,y);return e1===1?1:e1===2?.5:0};const tierOf=c=>{const h=hgtAt(c.x,c.y);return h>=2?2:h>=1?1:0};const HB=hi=>hi>=2?1.4:hi?1.25:1;const HL=c=>Math.round(hgtAt(c.x,c.y)*6);
+const hgtAt=(x,y)=>{const e3=subCell(x,y,HC3,HOK2);if(e3===1)return 3;if(e3===2)return 2.5;const e2=subCell(x,y,HC2,HOK2);if(e2===1)return 2;if(e2===2)return 1.5;const e1=elevAt(x,y);return e1===1?1:e1===2?.5:0};const tierOf=c=>{const h=hgtAt(c.x,c.y);return h>=3?3:h>=2?2:h>=1?1:0};const HB=hi=>hi>=3?1.55:hi>=2?1.4:hi?1.25:1;const HL=c=>Math.round(hgtAt(c.x,c.y)*6);
 const onHill=c=>tierOf(c)>0;const onRamp=c=>{const k=cellAt(c.x,c.y);return k==='/'||k==='%'};
-const TH=c=>c==='u'||c==='K'?1:c==='/'?.5:c==='U'||c==='Y'?2:c==='%'?1.5:0,TRAMP=c=>c==='/'||c==='%',stepOK=(a,b2)=>{const h0=TH(a),h1=TH(b2);if(h1<=h0+.01)return true;return TRAMP(b2)&&h1-h0<=1.01||TRAMP(a)&&h1-h0<=.51};
-const canStep=(x0,y0,x1,y1)=>{const h0=hgtAt(x0,y0),h1=hgtAt(x1,y1);if(h1<=h0+.01)return true;const r0=h0===.5||h0===1.5,r1=h1===.5||h1===1.5;return r1&&h1-h0<=1.01||r0&&h1-h0<=.51};const BHP={},RUINS=[];const bushW={};
+const TH=c=>c==='u'||c==='K'?1:c==='/'?.5:c==='U'||c==='Y'?2:c==='%'?1.5:c==='V'?3:c==='&'?2.5:0,TRAMP=c=>c==='/'||c==='%'||c==='&',stepOK=(a,b2)=>{const h0=TH(a),h1=TH(b2);if(h1<=h0+.01)return true;return TRAMP(b2)&&h1-h0<=1.01||TRAMP(a)&&h1-h0<=.51};
+const canStep=(x0,y0,x1,y1)=>{const h0=hgtAt(x0,y0),h1=hgtAt(x1,y1);if(h1<=h0+.01)return true;const r0=h0%1===.5,r1=h1%1===.5;return r1&&h1-h0<=1.01||r0&&h1-h0<=.51};const BHP={},RUINS=[];const bushW={};
 const cellAt=(x,y)=>{const r=MAP[y>>4|0];return r?r[x>>4|0]:" "};
 const inBush=c=>cellAt(c.x,c.y)==='h';
 // hidden in a bush unless close or just fired
@@ -816,7 +823,7 @@ const FLOOR=mk(FW,FH,g=>{const nz=(x,y)=>((x*928371+y*192837)>>>0)%97,hz=(x,y)=>
         else if(nb(0,1)&&nb(0,-1)&&!nb(1,0)&&!nb(-1,0)&&(x===MID||x===MID-1)&&FY%(2*DS)<DS+1)col=x===MID?'#f2c230':'#ffe07a'}}
       else if(c==='b'){col=(y%6===0)?'#6b4423':(y%6===1?'#c08a50':(n<8?'#a8743e':'#b98447'));if(n===5&&y%6===3)col='#7d4e22';if(x<3||x>E-3)col='#5a3a1e';if(x===2||x===E-2)col='#c9945a'}
       else if(c===':'){const v=vn(FX,FY,7.5);col=DIRT[Math.min(3,Math.floor(v*4))];if(h<.012)col='#7a5f3a';else if(h>.992)col='#e0c896'}
-      else if(c==='g'||c==='T'||c==='h'||c==='u'||c==='/'||c==='U'||c==='Y'||c==='%'){const v=vn(FX,FY,10.5)*.7+vn(FX,FY,4.5)*.3;let k=Math.min(4,Math.floor(v*5));if(!city&&vn(FX+450,FY,21)<.3)k=Math.max(0,k-1);col=GR[k];
+      else if(c==='g'||c==='T'||c==='h'||c==='u'||c==='/'||c==='U'||c==='Y'||c==='%'||c==='V'||c==='&'){const v=vn(FX,FY,10.5)*.7+vn(FX,FY,4.5)*.3;let k=Math.min(4,Math.floor(v*5));if(!city&&vn(FX+450,FY,21)<.3)k=Math.max(0,k-1);col=GR[k];
         // grass tufts on the fine grid: 2-dot blade with a dark root
         const cx=Math.floor(FX/6),cy=Math.floor(FY/6),tf=hz(cx,cy),ox=(tf*40|0)%5,mx=FX-cx*6,my=FY-cy*6;
         if(tf<.26){if(mx===ox&&my===1||mx===ox+1&&my===2)col=GR[Math.min(4,k+2)];else if(mx===ox&&my===3)col=GR[Math.max(0,k-1)]}
@@ -838,7 +845,7 @@ const FLOOR=mk(FW,FH,g=>{const nz=(x,y)=>((x*928371+y*192837)>>>0)%97,hz=(x,y)=>
       for(let ty=0;ty<MH;ty++)for(let tx=0;tx<MW;tx++){const k=MAP[ty][tx],X=tx*T,Y=ty*T,bh=14+((tx*7+ty*13)%9);
         if(k==='B'||k==='K')sweep(bh*.55,()=>q.fillRect(X+1,Y+1,T-2,T-2));else if(k==='D')sweep(bh*.7,()=>q.fillRect(X+1,Y+1,2*T-2,2*T-2));else if(k==='d')sweep(8,()=>q.fillRect(X+2,Y+2,T-4,T-4));
         else if(k==='u'||k==='/')sweep(4,()=>q.fillRect(X,Y,T,T));else if(k==='w')sweep(3,()=>q.fillRect(X+3,Y+3,T-6,T-6));
-        else if(k==='U'||k==='Y')sweep(9,()=>q.fillRect(X,Y,T,T));else if(k==='T')sweep(13,()=>{q.beginPath();q.arc(X+8,Y+8,4.5,0,7);q.fill()});else if(k==='h')sweep(4,()=>{q.beginPath();q.arc(X+8,Y+8,5,0,7);q.fill()})}});
+        else if(k==='U'||k==='Y')sweep(9,()=>q.fillRect(X,Y,T,T));else if(k==='V'||k==='&')sweep(14,()=>q.fillRect(X,Y,T,T));else if(k==='T')sweep(13,()=>{q.beginPath();q.arc(X+8,Y+8,4.5,0,7);q.fill()});else if(k==='h')sweep(4,()=>{q.beginPath();q.arc(X+8,Y+8,5,0,7);q.fill()})}});
     const tint=mk(FW,FH,q=>{q.drawImage(cast,0,0);q.globalCompositeOperation='source-in';q.fillStyle='#1c1850';q.fillRect(0,0,FW,FH)});
     g.globalAlpha=.34;g.drawImage(tint,0,0);g.globalAlpha=.25;g.drawImage(sh,0,0);g.globalAlpha=1}});
 const QR=Math.PI/4,QC=Math.cos(QR),QS=Math.sin(QR),SQ=.62,LZ=1,MECH_UP=Math.atan2(-QC,-QS);
@@ -849,7 +856,7 @@ const MB=(()=>{let a=1e9,b2=1e9,c=-1e9,d=-1e9;for(let y=0;y<MH;y++)for(let x=0;x
 const mP=(x,y)=>{const p=mR(x,y);return[p[0]-MB[0],p[1]-MB[1]]};
 // minimap: no tile detail, just soft muted zones (city / forest / field / water / hills) and players
 const MBASE=(()=>{const w=Math.ceil(MB[2]-MB[0]),h=Math.ceil(MB[3]-MB[1]);
-  const zone=(x,y)=>{const c=MAP[y][x];if(c===' '||isleT(x,y))return null;if(c==='r'||c==='f')return'#33507a';if(c==='b')return'#5a5a5a';if(c==='u'||c==='/')return'#5d7350';
+  const zone=(x,y)=>{const c=MAP[y][x];if(c===' '||isleT(x,y))return null;if(c==='r'||c==='f')return'#33507a';if(c==='b')return'#5a5a5a';if(c==='u'||c==='/'||c==='V'||c==='&')return'#5d7350';
     if(c==='K'||CTF&&c==='u')return'#565b6e';if(!CTF&&x+y<64&&c!=='T'&&c!=='h'&&c!=='g')return'#4f5466';let n=0,m=0;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const q=MAP[y+dy]&&MAP[y+dy][x+dx];if(q===undefined)continue;m++;if(q==='T'||q==='h')n++}return n/m>.35?'#2f4a3a':!CTF&&x+y<64?'#4f5466':'#465e42'};
   return mk(w,h,g=>{for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const col=zone(x,y);if(!col)continue;const p=mP(x*T+8,y*T+8);g.fillStyle=col;g.fillRect(Math.round(p[0])-2,Math.round(p[1])-1,4,3)}})})();
 MINI.width=MBASE.width;MINI.height=MBASE.height;
@@ -870,6 +877,7 @@ const HILL=shade([...Array(6)].map((_,i)=>mk(T,T,g=>{if(i>=4&&CTF){px(g,0,0,T,T,
   px(g,0,0,T,T,['#5e4026','#7a5531','#8a6239','#6e4b2b'][i]);for(let k=0;k<5;k++){const x=(k*7+i*5)%15,y=(k*11+i*3)%15;px(g,x,y,1,1,i%2?'#a07848':'#4a321c')}px(g,0,0,T,1,'#4a321c')})),.45);
 // per-tile plateau piece: full block with cut corners, or a corner triangle on a neighbouring tile
 const HMASK=(()=>{const a=new Int8Array(MW*MH);for(let ty=0;ty<MH;ty++)for(let tx=0;tx<MW;tx++){let m=0;[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx,sy],i)=>{if(cornerOf(tx,ty,sx,sy,HC,HOK)!==null)m|=1<<i});a[ty*MW+tx]=m}return a})();
+const HMASK3=(()=>{const a=new Int8Array(MW*MH);for(let ty=0;ty<MH;ty++)for(let tx=0;tx<MW;tx++){let m=0;[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx,sy],i)=>{if(cornerOf(tx,ty,sx,sy,HC3,HOK2)!==null)m|=1<<i});a[ty*MW+tx]=m}return a})();
 const HMASK2=(()=>{const a=new Int8Array(MW*MH);for(let ty=0;ty<MH;ty++)for(let tx=0;tx<MW;tx++){let m=0;[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx,sy],i)=>{if(cornerOf(tx,ty,sx,sy,HC2,HOK2)!==null)m|=1<<i});a[ty*MW+tx]=m}return a})();
 const HSPR={};function hillSpr(full,m,t2){const k=(full?16:0)+m+(t2?64:0);if(HSPR[k])return HSPR[k];
   const inC=(u,v,i)=>{const sx=i&1?1:-1,sy=i&2?1:-1,du=sx<0?u+.5:T-u-.5,dv=sy<0?v+.5:T-v-.5;return du+dv<8};
@@ -882,8 +890,15 @@ const HSPR={};function hillSpr(full,m,t2){const k=(full?16:0)+m+(t2?64:0);if(HSP
 const BARRSPR=shade([...Array(8)].map((_,i)=>mk(T,T,g=>{const top=i===7;px(g,13,1,3,14,top?'#2a2f38':'#4f5d6b');px(g,15,1,1,14,top?'#2a2f38':'#3b4652');if(top)for(let y=1;y<15;y+=4){px(g,13,y,3,2,'#ffd23a')}
   for(let y=1;y<15;y++)if((y+i)%2===0)px(g,11,y,1,1,'#a9bccb');if(i===0||i===7||i===4){px(g,11,1,2,14,'#8396a6')}px(g,11,1,2,1,'#c8d6e2');px(g,11,14,2,1,'#c8d6e2')})),.35);
 const RUBBLE=shade([...Array(3)].map((_,i)=>mk(T,T,g=>{for(let k=0;k<9-i*3;k++){const x=(k*37+i*11)%12,y=(k*53+i*7)%12;px(g,x,y,3+(k%2),3,k%3?'#9a9a9a':'#c8693e')}})),.4);
-const RAMPSPR={};function rampSpr(d){const k=d.join();if(RAMPSPR[k])return RAMPSPR[k];return RAMPSPR[k]=shade([...Array(6)].map((_,i)=>mk(T,T,g=>{const len=Math.round(T*(6-i)/6),top=i===5;g.fillStyle=i>3?'#6cc35a':'#8a6a3a';
-  if(d[0]===1)g.fillRect(T-len,0,len,T);else if(d[0]===-1)g.fillRect(0,0,len,T);else if(d[1]===1)g.fillRect(0,T-len,T,len);else g.fillRect(0,0,T,len);g.fillStyle='rgba(255,255,255,.18)';for(let k=2;k<T;k+=4)if(d[0])g.fillRect(0,k,T,1);else g.fillRect(k,0,1,T)})),.45)}
+const RAMPSPR={};function rampSpr(d){const k=d.join();if(RAMPSPR[k])return RAMPSPR[k];
+  // dot ramp: each slice is shorter toward the high side (+d); the exposed lip of every slice is the walkable surface:
+  // grass shoulders, a worn dirt (stone in CTF) path in the middle with a dark step edge, soil strata underneath
+  const G=['#5cae4c','#68bf57'],GL='#8ad66f',P=CTF?['#b9c0c8','#cfd4da']:['#b88f58','#d0a86e'],PS=CTF?'#8e959e':'#8a6239',SO=['#5e4026','#7a5531','#8a6239','#6e4b2b','#7a5531','#8a6239'];
+  return RAMPSPR[k]=shade([...Array(6)].map((_,i)=>mk(T,T,g=>{const len=Math.round(T*(6-i)/6),nx=i<5?Math.round(T*(5-i)/6):0,lip=len-nx;
+    for(let a=T-len;a<T;a++)for(let v=0;v<T;v++){const e=a-(T-len),top=e<lip,side=v<1||v>T-2;let c;
+      if(top){const mid=v>=4&&v<=11;c=e===0?(mid?PS:'#4f9a42'):mid?P[(a+v+i)%5?1:0]:(e===1&&i<5?GL:G[(a*3+v)%4?1:0]);if(side)c='#3f7a34';if(mid&&e===lip-1&&lip>2&&(v===5||v===10))c=P[0]}
+      else{c=SO[i];if(((a*7+v*5+i*3)%13)===0)c='#a07848';else if(((a*5+v*11+i)%17)===0)c='#4a321c';if(side)c='#4a321c'}
+      const X=d[0]===1?a:d[0]===-1?T-1-a:v,Y=d[1]===1?a:d[1]===-1?T-1-a:v;const XX=d[0]?X:v,YY=d[0]?v:Y;g.fillStyle=c;g.fillRect(XX,YY,1,1)}})),.45)}
 const BCACHE={};
 function bldg(sz,st,h){const key=sz+'-'+st+'-'+h;if(BCACHE[key])return BCACHE[key];if(h>=30)return BCACHE[key]=tower(sz,st,h);const S=BSTY[st],w=sz*T-2,L=[],lit=(k,i)=>((k*7+i*13+st*5+h)%9)<2;
   for(let i=0;i<h;i++)L.push(mk(w,w,g=>{px(g,0,0,w,w,i<2?S.dark:S.body);px(g,0,0,w,1,S.dark);px(g,0,0,1,w,S.dark);px(g,w-1,0,1,w,S.dark);px(g,0,w-1,w,1,S.dark);
@@ -949,7 +964,9 @@ function stepFlags(dt){if(!CTF)return;
 // ---------- 땅따먹기 (KOTH) ----------
 // p runs from -1 (team 0 owns) to +1 (team 1 owns); standing alone on a zone pushes it toward your team, both teams on it freezes it (경합)
 const ZONES=ZSPOT.map(([x,y],i)=>({i,x:x*T+8,y:y*T+8,p:0,o:-1,n:[0,0]})),ZR=22,ZCAP=3,ZWIN=220,ZLET=['A','B','C'];
-const WINS=()=>KOTH?ZWIN:CAPWIN;
+const WINS=()=>KOTH?ZWIN:CAPWIN,KDEATH=5;
+// 땅따먹기: every death costs the team KDEATH points (applied by the authority: host/solo)
+function kothDeath(c){if(!KOTH||!c||c.team==null||roomState.phase!=='play')return;if(!(mode==='host'||HOST||solo))return;TS[c.team]=Math.max(0,TS[c.team]-KDEATH)}
 function stepZones(dt){if(!KOTH)return;
   const auth=mode==='host'||HOST||solo,act=roomState.phase==='play';
   for(const z of ZONES){const n=[0,0],who=[];for(const c of tanks()){if(!c||c.team==null||c.dead>0||c.ride>0||c.vest)continue;if(Math.hypot(c.x-z.x,c.y-z.y)<ZR){n[c.team]++;who.push(c)}}z.n=n;
@@ -1217,7 +1234,7 @@ function stepSkills(dt){for(const c of tanks()){c.dash=Math.max(0,(c.dash||0)-dt
   if(c.dash>0&&c.dead<=0){if(Math.random()<.6)fx.push({x:c.x,y:c.y,vx:-Math.cos(c.a)*40,vy:-Math.sin(c.a)*40,life:.25,col:'#fff'});
     for(const v of[me,...bots]){if(!v||v===c||v.dead>0||v.bur>0||ally(v,c)||c.rm&&c.rm.has(v.id))continue;if(Math.hypot(v.x-c.x,v.y-c.y)<15){c.rm&&c.rm.add(v.id);puff(v.x,v.y,'#fff');damage(v,c.id,2);gain(c.id,.3);SND('hit',v.x,v.y)}}}}}
 function damage(c,by,dmg){if(c.inv>0||c.dead>0||c.jump>0||c.ride>0)return;if(c.bur>0){c.bur=0;for(let i=0;i<3;i++)puff(c.x,c.y,'#8a6a3a');if(c===me)banner={t:.8,s:'들켰어요! 튀어나옴'}}{const at=by!=null?tankById(by):null;dmg=dmg||1;if(at&&at.sup>0)dmg*=SUP_DMG;if(c.sup>0)dmg*=SUP_TAKE;if(c.slow>0&&c.wetN>0)dmg*=1+WET_DMG*c.wetN;if(c.u==='buggy'&&onWet(c))dmg*=BUG_WDEF;dmg=Math.max(.2,Math.round(dmg*5)/5)}if(c.god>0){puff(c.x,c.y,'#b98cff');return}c.calm=0;if(c.shield){c.shield=0;c.god=Math.max(c.god||0,.8);puff(c.x,c.y,'#7fd8ff');puff(c.x,c.y,'#ffffff');SND('shield_break',c.x,c.y);return}c.hp=Math.round((c.hp-(dmg||1))*10)/10;c.wob=.5;hitFx(c.x,c.y,dmg||1,(dmg||1)>=2);dmgTxt(c.x,c.y,dmg||1,c);if(c.u==='van')c.sp=Math.min(1,(c.sp||0)+.15*(dmg||1));if(c===me){shake=Math.max(shake,Math.min(9,3+2*(dmg||1)));SND('hurt')}
-  if(c.hp<=0){const lead=clutch()&&by!=null&&by!==c.id&&isLeader(c);c.dead=1.5;c.mk=1;if(CTF)dropFlagOf(c);boom(c.x,c.y,c.ci,D(c));if(c.dv==='sand'&&(c===me||c.isBot))startVest(c);if(c===me){banner={t:2,s:CTF?"격파당했어요!":"격파당했어요! -1"};ch&&ch.send({type:'broadcast',event:'die',payload:{id:myId,by,lead:lead?1:0}})}else if(c.ai&&ch)ch.send({type:'broadcast',event:'die',payload:{id:c.id,by,lead:lead?1:0}});
+  if(c.hp<=0){const lead=clutch()&&by!=null&&by!==c.id&&isLeader(c);c.dead=1.5;c.mk=1;if(CTF)dropFlagOf(c);boom(c.x,c.y,c.ci,D(c));if(c.dv==='sand'&&(c===me||c.isBot))startVest(c);kothDeath(c);if(c===me){banner={t:2,s:KOTH?"격파당했어요! 팀 -"+KDEATH:CTF?"격파당했어요!":"격파당했어요! -1"};ch&&ch.send({type:'broadcast',event:'die',payload:{id:myId,by,lead:lead?1:0}})}else if(c.ai&&ch)ch.send({type:'broadcast',event:'die',payload:{id:c.id,by,lead:lead?1:0}});
     if(!CTF)c.s=(c.s||0)-1;if(by===myId&&c!==me)gotKill(lead);else{const o=bots.find(x=>x.id===by);if(o){o.s+=(CTF?1:3)+(lead?CLUTCH_PTS:0);if(o.dv==='power'){o.ammo=U(o).ammo;if(o.hp<MAXHP(o))o.hp=MAXHP(o)}}}}}
 // 막판뒤집기: in the last 15s of a free-for-all, taking out the current #1 is worth +10 more
 const CLUTCH=15,CLUTCH_PTS=10;const clutch=()=>!CTF&&roomState.phase==='play'&&endAt-performance.now()<=CLUTCH*1000&&endAt>performance.now();
@@ -1503,9 +1520,11 @@ function render(dt){b.setTransform(Z,0,0,Z,0,0);tm+=dt;shx=shake>0?(Math.random(
   for(const q of DIRT){const p=P(q.x,q.y),hl=Math.round(hgtAt(q.x,q.y)*6);list.push({y:p[1]-9,f:()=>{const x=RZ(p[0]),y=RZ(p[1])-hl;b.globalAlpha=Math.min(1,q.t)*.8;const sd=(q.x*7+q.y*13)|0;for(let i=0;i<3;i++){const ox=((sd>>(i*3))&7)-3,oy=((sd>>(i*3+1))&3)-1;b.fillStyle=i?'#8a6a3a':'#5a4228';b.fillRect(x+ox*2,y+oy*2,2,1)}b.globalAlpha=1}})}
   for(const q of SCORCH){const p=P(q.x,q.y),hl=Math.round(hgtAt(q.x,q.y)*6);list.push({y:p[1]-9,f:()=>{const x=RZ(p[0]),y=RZ(p[1])-hl;b.globalAlpha=Math.min(1,q.t/3)*.34;oval(x,y,q.r,'#1e1a16');oval(x+2,y,Math.round(q.r*.55),'#120f0c');b.globalAlpha=Math.min(1,q.t/3)*.6;b.fillStyle='#2a221a';for(let i=0;i<6;i++){const a=i*1.05+q.x;b.fillRect(Math.round(x+Math.cos(a)*q.r*1.1),Math.round(y+Math.sin(a)*q.r*.6),1,1)}b.globalAlpha=1}})}
   for(const q of PUDDLES){const p=P(q.x,q.y),hl=Math.round(hgtAt(q.x,q.y)*6);list.push({y:p[1]-8.5,f:()=>{const a=Math.min(1,q.t/1.2,(q.T-q.t)*6),x=RZ(p[0]),y=RZ(p[1])-hl;const G=b;G.globalAlpha=a>.66?.9:a>.33?.6:.3;const sp=puddleSpr(q.r,Math.floor(tm*3+q.x)%3,q.zap>0?1:0);G.save();G.setTransform(1,0,0,1,0,0);G.drawImage(sp,Math.round(x*Z)-(sp.width>>1),Math.round(y*Z)-(sp.height>>1));G.restore();G.globalAlpha=1}})}
-  for(let ty=0;ty<MH;ty++)for(let tx=0;tx<MW;tx++){const k=MAP[ty][tx],hm=HMASK[ty*MW+tx];if(hm&&k!=='u'){const cx=tx*T+T/2,cy=ty*T+T/2,p=P(cx,cy);if(p[0]>-40&&p[0]<W+40&&p[1]>-10&&p[1]<H+60)list.push({y:p[1]-9,f:()=>stack(hillSpr(false,hm),cx,cy,0,1,0)})}if(k!=='B'&&k!=='D'&&k!=='T'&&k!=='w'&&k!=='h'&&k!=='u'&&k!=='x'&&k!=='/'&&k!=='K'&&k!=='U'&&k!=='Y'&&k!=='%')continue;const big=k==='D',cx=tx*T+(big?T:T/2),cy=ty*T+(big?T:T/2),p=P(cx,cy);if(p[0]<-40||p[0]>W+40||p[1]<-10||p[1]>H+60)continue;
+  for(let ty=0;ty<MH;ty++)for(let tx=0;tx<MW;tx++){const k=MAP[ty][tx],hm=HMASK[ty*MW+tx];if(hm&&k!=='u'){const cx=tx*T+T/2,cy=ty*T+T/2,p=P(cx,cy);if(p[0]>-40&&p[0]<W+40&&p[1]>-10&&p[1]<H+60)list.push({y:p[1]-9,f:()=>stack(hillSpr(false,hm),cx,cy,0,1,0)})}if(k!=='B'&&k!=='D'&&k!=='T'&&k!=='w'&&k!=='h'&&k!=='u'&&k!=='x'&&k!=='/'&&k!=='K'&&k!=='U'&&k!=='Y'&&k!=='%'&&k!=='V'&&k!=='&')continue;const big=k==='D',cx=tx*T+(big?T:T/2),cy=ty*T+(big?T:T/2),p=P(cx,cy);if(p[0]<-40||p[0]>W+40||p[1]<-10||p[1]>H+60)continue;
     if(k==='K'){list.push({y:p[1]-9,f:()=>stack(hm?hillSpr(true,hm):HILL,cx,cy,0,1,0)});list.push({y:p[1]+4,f:()=>stack(bldg(1,(tx*3+ty*7+tx*ty)%BSTY.length,bH(tx,ty)-4),cx,cy,0,1,6)});continue}
+    if(k==='V'||k==='&'){const h2=HMASK2[ty*MW+tx],h3=HMASK3[ty*MW+tx];list.push({y:p[1]-9,f:()=>stack(hm?hillSpr(true,hm):HILL,cx,cy,0,1,0)});list.push({y:p[1]-8,f:()=>stack(hillSpr(true,h2,1),cx,cy,0,1,6)});if(k==='&'){const d=RAMPS[ty*MW+tx]||[1,0];list.push({y:p[1]-7,f:()=>stack(rampSpr(d),cx,cy,0,1,12)})}else list.push({y:p[1]-7,f:()=>stack(hillSpr(true,h3,1),cx,cy,0,1,12)});continue}
     if(k==='U'||k==='Y'||k==='%'){const h2=HMASK2[ty*MW+tx];list.push({y:p[1]-9,f:()=>stack(hm?hillSpr(true,hm):HILL,cx,cy,0,1,0)});if(k==='%'){const d=RAMPS[ty*MW+tx]||[1,0];list.push({y:p[1]-8,f:()=>stack(rampSpr(d),cx,cy,0,1,6)})}else list.push({y:p[1]-8,f:()=>stack(hillSpr(true,h2,1),cx,cy,0,1,6)});
+      if(k==='U'&&HMASK3[ty*MW+tx]){const h3=HMASK3[ty*MW+tx];list.push({y:p[1]-7,f:()=>stack(hillSpr(false,h3,1),cx,cy,0,1,12)})}
       if(k==='Y'){const d=BARR[ty*MW+tx]||[1,0];list.push({y:p[1]+2,f:()=>stack(BARRSPR,cx,cy,Math.atan2(d[1],d[0]),1,12)})}continue}
     if(k==='u'&&HMASK2[ty*MW+tx]){const h2=HMASK2[ty*MW+tx];list.push({y:p[1]-8,f:()=>stack(hillSpr(false,h2,1),cx,cy,0,1,6)})}
     if(k==='u'){list.push({y:p[1]-9,f:()=>stack(hm?hillSpr(true,hm):HILL,cx,cy,0,1,0)});continue}
@@ -1671,7 +1690,7 @@ function connect(code){roomCode=code;if(!window.supabase){ui();return}
   ch.on('broadcast',{event:'vboom'},({payload:p})=>{if(!p)return;const r=remotes.get(p.id)||{id:p.id};vestBoom(r,num(p.x,0,WW),num(p.y,0,WH),false)});
   ch.on('broadcast',{event:'mboom'},({payload:p})=>{if(p&&typeof p.id==='string')mineBoom(p.id,false)});
   ch.on('broadcast',{event:'pick'},({payload:p})=>{const n=p&&p.n|0;TAKEN.add(n);for(let i=0;i<CRATES.length;i++){const q=CRATES[i];if(q&&q.n===n){CRATES[i]=null;puff(q.x,q.y,PK[q.k].col)}}});
-  ch.on('broadcast',{event:'die'},({payload:p})=>{if(!p)return;if(p.by===myId&&me)gotKill(!!p.lead);else{const o=bots.find(x=>x.ai&&x.id===p.by);if(o)o.s+=(CTF?1:3)+(p.lead?CLUTCH_PTS:0)}});
+  ch.on('broadcast',{event:'die'},({payload:p})=>{if(!p)return;kothDeath(remotes.get(p.id));if(p.by===myId&&me)gotKill(!!p.lead);else{const o=bots.find(x=>x.ai&&x.id===p.by);if(o)o.s+=(CTF?1:3)+(p.lead?CLUTCH_PTS:0)}});
   ch.on('broadcast',{event:'room'},({payload:p})=>{if(!p)return;hostSeen=performance.now();
     const ph=["lobby","play","end","count"].includes(p.phase)?p.phase:"lobby";roomState={phase:ph,left:Math.max(0,+p.left||0),len:+p.len||120,max:Math.max(2,Math.min(16,p.max|0||8)),title:clean(p.title,20),round:p.round|0,ai:Math.max(0,Math.min(8,p.ai|0))};
     if(ph==="play")endAt=performance.now()+roomState.left;if(CTF&&Array.isArray(p.ts)&&mode!=='host')TS=KOTH?[+p.ts[0]||0,+p.ts[1]||0]:[p.ts[0]|0,p.ts[1]|0];if(KOTH&&Array.isArray(p.z)&&mode!=='host')p.z.forEach((q,i)=>{const z=ZONES[i];if(!z)return;const[a,o]=String(q).split('/');z.p=Math.max(-1,Math.min(1,+a||0));const no=Math.max(-1,Math.min(1,o|0));if(no!==z.o){const w=z.o;z.o=no;zoneEv(z,w,[])}});
