@@ -310,6 +310,7 @@ body.playing #board{top:calc(8px + env(safe-area-inset-top))!important;right:cal
 body.playing #hearts{right:auto;left:50%;transform:translateX(-50%);top:calc(52px + env(safe-area-inset-top))}
 #tip .tl::before{content:'👆'}#tip .tr::before{content:'💥'}
 body.playing #mini{height:min(118px,16vh)}#sndBtn{position:absolute;z-index:6;left:calc(8px + env(safe-area-inset-left));top:calc(8px + min(118px,16vh) + 16px + env(safe-area-inset-top));width:34px;height:30px;padding:0;font-size:15px;border-radius:4px;border:2px solid #0a0e1c;background:rgba(16,22,42,.8);color:#fff;box-shadow:inset 0 0 0 2px #33406b}body.wide #sndBtn{top:calc(8px + min(230px,26vh) + 16px + env(safe-area-inset-top))}
+#airBtn{display:none!important;width:58px;height:58px;padding:4px;right:calc(44px + env(safe-area-inset-right));bottom:calc(236px + env(safe-area-inset-bottom));background:conic-gradient(#ff7a1a calc(var(--sp,0)*360deg),#1a2440 0);border-color:var(--ol)}body.playing.airOn #airBtn{display:grid!important}body.lefty #airBtn{right:auto;left:calc(44px + env(safe-area-inset-left))}body.wide #airBtn{bottom:calc(300px + env(safe-area-inset-bottom));right:calc(77px + env(safe-area-inset-right))}#airBtn span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:#1a2440;font-size:22px;filter:grayscale(1);opacity:.6}#airBtn.ready span{background:radial-gradient(circle at 35% 30%,#ffd9a0 0 16%,#ff7a1a 17% 62%,#c04a10 63%);filter:none;opacity:1;animation:glow .6s ease-in-out infinite alternate}
 #skBtn{word-break:keep-all}html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}body.playing,body.playing *{touch-action:none}body.playing .over,body.playing .over *{touch-action:pan-y}input,textarea{touch-action:manipulation}button,.chip{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 /* top HUD: one panel strip (minimap | timer + hearts | ranking) */
 #topbar,#topbar .tbm,#topbar .tbc{display:contents}
@@ -337,6 +338,7 @@ body.wide.playing #sndBtn{top:calc(env(safe-area-inset-top) + 150px)!important}b
     <div id="ammoHud" aria-label="탄환"></div>
     <button id="fireBtn" class="rb" type="button" aria-label="발사"><span><em>발사</em><small id="fireAm"></small></span></button>
     <button id="skBtn" class="rb" type="button" aria-label="특수기술"><span id="skName">기술</span></button>
+    <button id="airBtn" class="rb" type="button" aria-label="폭격 요청"><span>📡</span></button>
     <button type="button" class="sndB" id="sndBtn" aria-label="sound" hidden>🔉</button>
     <div id="msg"></div><div id="big" hidden><b id="bigT"></b><small id="bigS"></small></div>
     <div id="tip" hidden><div class="tl"><b id="tipL">왼손</b><span id="tipLt">화면을 끌어서 이동</span></div><div class="tr"><b id="tipR">오른손</b><span id="tipRt">발사 · 기술</span></div></div>
@@ -350,7 +352,7 @@ body.wide.playing #sndBtn{top:calc(env(safe-area-inset-top) + 150px)!important}b
         <button class="ghost" id="mkRoom" type="button">🏠 방 만들고 친구 부르기</button>
         <label for="joinCode">🔗 받은 코드로 들어가기</label>
         <div class="row"><input type="text" id="joinCode" maxlength="8" autocomplete="off" placeholder="코드 5자리"><button class="ghost" id="joinGo" type="button" style="margin:0;flex:0 0 90px">입장</button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.06-두더지자주포</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.06-거점보너스</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -975,7 +977,7 @@ const tankById=id=>tanks().find(t=>t.id===id);
 // carrier destroyed = flag drops there; a teammate touching your dropped flag sends it home; dropped flags go home after 15s; first to 3 wins
 const TEAMS=[{n:'A',ci:0,col:'#ff5d4a',dk:'#a8281a'},{n:'B',ci:1,col:'#4a9cff',dk:'#1f4fa8'}],CAPWIN=3,ALLYC='#5ee0a0';
 let FLAGS=KOTH?[]:BASES.map((b,t)=>({t,st:'home',x:b.x,y:b.y,by:null,dt:0})),TS=[0,0];
-function resetFlags(){for(const f of FLAGS){f.st='home';f.x=BASES[f.t].x;f.y=BASES[f.t].y;f.by=null;f.dt=0}TS=[0,0];for(const z of ZONES){z.p=0;z.o=-1}}
+function resetFlags(){for(const f of FLAGS){f.st='home';f.x=BASES[f.t].x;f.y=BASES[f.t].y;f.by=null;f.dt=0}TS=[0,0];for(const z of ZONES){z.p=0;z.o=-1}radC[0]=radC[1]=radW[0]=radW[1]=0;decT.fill(0)}
 const carrying=c=>FLAGS.find(f=>f.st==='carried'&&f.by===c.id);
 function dropFlagOf(c){const f=carrying(c);if(!f)return;flagEv({k:'drop',f:f.t,x:Math.round(c.x),y:Math.round(c.y)},true)}
 const FLAG_HP=5,FLAG_SP=.7;
@@ -1014,20 +1016,22 @@ function zoneEv(z,was,who){const myT=me?me.team:null,L=ZLET[z.i];
   if(z.o>=0){for(const c of who)if(c.team===z.o&&(c===me||c.isBot))c.s+=2;for(let i=0;i<18;i++)fx.push({x:z.x,y:z.y,vx:(Math.random()-.5)*120,vy:(Math.random()-.5)*120,life:.6,col:i%2?TEAMS[z.o].col:'#ffffff'})}
   if(myT==null||mode!=='play')return;
   if(z.o===myT){banner={t:1.4,s:`${L} 거점 점령!`};SND('flag_take')}else if(z.o>=0){banner={t:1.4,s:`${L} 거점을 뺏겼어요!`};SND('flag_lost')}else if(was===myT){banner={t:1.2,s:`${L} 거점이 흔들려요!`}}}
-// 거점 보너스 (Han 12/06, kept mild): 1 정비소 = owners heal slowly inside + respawn 1.0s instead of 1.5s;
-// 2 군수창고 = two weak decoy tanks for the owners (run by the AI owner, broadcast like AI bots); 3 레이더 = an airstrike on a random enemy every RADAR_T s
-const ZNAME=['정비소','군수창고','레이더'],WS_HEAL=.25,DECOY_HP=2,DECOY_RE=12,RADAR_T=14,STRIKE_DMG=.8,STRIKE_R=28,STRIKE_WARN=3,STRIKE_N=5,STRIKE_GAP=22,STRIKES=[];let radarT=RADAR_T,decT=[0,0],decN=0;
+// 거점 보너스: 정비소 also gives owners respawn 1.0s instead of 1.5s; decoys are run by the AI owner and broadcast like AI bots
+// 12/06 (Han): bonuses are weak and team-wide. 정비소 = heal WS_HEAL inside ANY zone your team owns; 군수창고 = one decoy per owned zone;
+// 레이더 = a team-shared airstrike charge (RADAR_T) that a player calls with the 📡 button (AI calls it after RAD_AUTO s or if no human is on the team)
+const ZNAME=['정비소','군수창고','레이더'],WS_HEAL=.2,DECOY_HP=2,DECOY_RE=15,RADAR_T=20,RAD_AUTO=6,radC=[0,0],radW=[0,0],STRIKE_DMG=.8,STRIKE_R=28,STRIKE_WARN=3,STRIKE_N=5,STRIKE_GAP=22,STRIKES=[];let decT=[0,0,0,0,0,0],decN=0;
 const wsOwn=c=>KOTH&&ZONES[0]&&c.team!=null&&ZONES[0].o===c.team;
 function decoyOwner(){if(solo)return true;if(mode!=='play'||!ch)return false;const hum=live().filter(r=>!String(r.id).startsWith('ai-'));return[myId,...hum.map(r=>r.id)].sort()[0]===myId}
 function stepZoneBonus(dt){if(!KOTH||mode!=='play'||!ZONES.length)return;const act=roomState.phase==='play';
   // 1 workshop heal (victim-side: me and my bots)
-  const z0=ZONES[0];for(const c of[me,...bots]){if(!c||c.dead>0||c.team==null||z0.o!==c.team||!act)continue;if(Math.hypot(c.x-z0.x,c.y-z0.y)>ZR||c.hp>=MAXHP(c)||c.dec)continue;c.wsA=(c.wsA||0)+WS_HEAL*dt;if(c.wsA>=.2){c.wsA-=.2;c.hp=Math.min(MAXHP(c),Math.round((c.hp+.2)*10)/10);fx.push({x:c.x+(Math.random()-.5)*8,y:c.y,vx:0,vy:-22,life:.5,col:'#7dff9a'})}}
+  const z0=ZONES[0];for(const c of[me,...bots]){if(!c||c.dead>0||c.team==null||z0.o!==c.team||!act)continue;if(!ZONES.some(z=>z.o===c.team&&Math.hypot(c.x-z.x,c.y-z.y)<=ZR)||c.hp>=MAXHP(c)||c.dec)continue;c.wsA=(c.wsA||0)+WS_HEAL*dt;if(c.wsA>=.2){c.wsA-=.2;c.hp=Math.min(MAXHP(c),Math.round((c.hp+.2)*10)/10);fx.push({x:c.x+(Math.random()-.5)*8,y:c.y,vx:0,vy:-22,life:.5,col:'#7dff9a'})}}
   // 2 depot decoys
-  const z1=ZONES[1];if(decoyOwner()&&act){for(const b of bots)if(b.dec&&b.dead>0){b.decGone=(b.decGone||0)+dt}bots=bots.filter(b=>!(b.dec&&(b.decGone>1.4||z1.o!==b.team&&b.dead<=0&&(damage(b,null,99),false))))
-    for(const t of[0,1]){if(z1.o!==t){decT[t]=0;continue}const have=bots.filter(b=>b.dec&&b.team===t&&b.dead<=0).length;if(have>=2){decT[t]=DECOY_RE;continue}decT[t]-=dt;if(decT[t]>0)continue;
-      for(let q=have;q<2;q++){const b=newTank('미끼 탱크',TEAMS[t].ci,'ai-dec'+t+'-'+(++decN),'tank','shield',t);b.isBot=1;b.ai=1;b.dec=1;b.s=0;b.role='def';b.mk=0;b.spT=0;b.dead=0;const a=decN*2.4;b.x=z1.x+Math.cos(a)*14;b.y=z1.y+Math.sin(a)*14;b.hp=DECOY_HP;b.god=1;bots.push(b);decT[t]=DECOY_RE;puff(b.x,b.y,TEAMS[t].col);SND('ready',b.x,b.y,{v:.5})}}}
+  const z1=ZONES[1];if(decoyOwner()&&act){for(const b of bots)if(b.dec&&b.dead>0){b.decGone=(b.decGone||0)+dt}bots=bots.filter(b=>!(b.dec&&(b.decGone>1.4||(z1.o!==b.team||ZONES[b.zi|0].o!==b.team)&&b.dead<=0&&(damage(b,null,99),false))))
+    for(const t of[0,1])for(let zi=0;zi<ZONES.length;zi++){const k=t*3+zi;if(z1.o!==t||ZONES[zi].o!==t){decT[k]=0;continue}if(bots.some(b=>b.dec&&b.team===t&&(b.zi|0)===zi&&b.dead<=0)){decT[k]=DECOY_RE;continue}decT[k]-=dt;if(decT[k]>0)continue;
+      const z=ZONES[zi],b=newTank('미끼 탱크',TEAMS[t].ci,'ai-dec'+t+'-'+(++decN),'tank','shield',t);b.isBot=1;b.ai=1;b.dec=1;b.zi=zi;b.s=0;b.role='def';b.mk=0;b.spT=0;b.dead=0;const a=decN*2.4;b.x=z.x+Math.cos(a)*12;b.y=z.y+Math.sin(a)*12;if(hitWall(b.x,b.y,TR)){b.x=z.x;b.y=z.y}b.hp=DECOY_HP;b.god=1;bots.push(b);decT[k]=DECOY_RE;puff(b.x,b.y,TEAMS[t].col);SND('ready',b.x,b.y,{v:.5})}}
   // 3 radar strike (authority picks a target and broadcasts)
-  const z2=ZONES[2],auth=mode==='host'||HOST||solo;if(auth&&act&&z2.o>=0){radarT-=dt;if(radarT<=0){radarT=RADAR_T;const foes=tanks().filter(c=>c.team!=null&&c.team!==z2.o&&c.dead<=0&&!(c.ride>0));if(foes.length){const f=foes[Math.floor(Math.random()*foes.length)],n=Math.floor(Math.random()*1e4);radarStrike(z2.o,Math.round(f.x),Math.round(f.y),n);if(ch)ch.send({type:'broadcast',event:'zstrike',payload:{t:z2.o,x:Math.round(f.x),y:Math.round(f.y),n}})}}}else if(z2.o<0)radarT=RADAR_T;
+  const z2=ZONES[2],auth=mode==='host'||HOST||solo;for(const t of[0,1]){if(!act||z2.o!==t){radW[t]=0;continue}if(radC[t]<1){radC[t]=Math.min(1,radC[t]+dt/RADAR_T);if(radC[t]>=1&&me&&me.team===t)banner={t:1.6,s:'📡 폭격 준비! 버튼으로 불러요'};continue}radW[t]+=dt;
+    const hum=(me&&me.team===t&&!(me.dec))||live().some(r=>r.team===t&&!String(r.id).startsWith('ai-'));if(auth&&(radW[t]>RAD_AUTO||!hum)){const foes=tanks().filter(c=>c.team!=null&&c.team!==t&&c.dead<=0&&!(c.ride>0));if(foes.length){const f=foes[Math.floor(Math.random()*foes.length)];callStrike(t,f.x,f.y)}}}
   const now=performance.now()/1000;for(const k of STRIKES){if(k.done||now<k.at)continue;k.done=1;for(const[x,y]of strikePts(k)){
       fx.push({ring:1,x,y,r:3,R:STRIKE_R,life:.45,col:'#ff7a1a'});fx.push({flash:1,x,y,z:3,r:10,life:.12,L:.12,col:'#fff3b0'});smoke(x,y,2,8,.9,'#5a5560',4);sparks(x,y,8,90);
       for(const c of[me,...bots]){if(!c||c.dead>0||c.ride>0||c.team===k.t)continue;const d=Math.hypot(c.x-x,c.y-y);if(d<STRIKE_R+TR)damage(c,null,ringDmg(STRIKE_DMG,Math.max(0,d-TR),STRIKE_R))}}
@@ -1039,7 +1043,8 @@ const BOMBER=(()=>{const L=[],W=26,H=26,s=fn=>mk(W,H,fn),G='#4f5a66',GD='#363e48
   L.push(s(g=>{px(g,4,11,18,4,GD);px(g,10,2,5,22,GD);px(g,3,7,3,12,GD)}));
   L.push(s(g=>{px(g,4,11,19,4,G);px(g,10,2,5,22,G);px(g,11,2,3,22,GL);px(g,3,7,3,12,G);px(g,22,12,2,2,'#9fd8ff');px(g,12,5,2,2,'#ff5d6c');px(g,12,19,2,2,'#ff5d6c')}));
   L.push(s(g=>{px(g,6,12,14,2,GL);px(g,3,11,2,4,G);px(g,18,12,3,2,'#bfe8ff')}));return shade(L,.3)})();
-function radarStrike(t,x,y,n){STRIKES.push({t,x,y,n,at:performance.now()/1000+STRIKE_WARN});SND('ping',x,y,{v:.6});if(me&&me.team!=null&&me.team!==t&&Math.hypot(me.x-x,me.y-y)<60)banner={t:1.6,s:'📡 폭격 예고! 3초 뒤 표시된 곳'}}
+function callStrike(t,x,y){const n=Math.floor(Math.random()*1e4);x=Math.round(x);y=Math.round(y);radarStrike(t,x,y,n);if(ch)ch.send({type:'broadcast',event:'zstrike',payload:{t,x,y,n}})}
+function radarStrike(t,x,y,n){radC[t]=0;radW[t]=0;STRIKES.push({t,x,y,n,at:performance.now()/1000+STRIKE_WARN});SND('ping',x,y,{v:.6});if(me&&me.team!=null&&me.team!==t&&Math.hypot(me.x-x,me.y-y)<60)banner={t:1.6,s:'📡 폭격 예고! 3초 뒤 표시된 곳'}}
 function zoneGoal(c){c.zT=(c.zT||0)-1/60;if(c.zg==null||c.zT<=0){c.zT=2.5+Math.random()*2;let best=0,bs=1e9;
     for(const z of ZONES){const d=Math.hypot(z.x-c.x,z.y-c.y),ours=z.o===c.team&&!z.n[1-c.team],mates=bots.filter(b=>b!==c&&b.team===c.team&&b.zg===z.i).length+(me&&me.team===c.team&&Math.hypot(me.x-z.x,me.y-z.y)<ZR*2?1:0);
       const sc=d/120+(ours?1.6:0)+mates*.7-(z.n[1-c.team]&&z.o===c.team?.8:0)+Math.random()*.4;if(sc<bs){bs=sc;best=z.i}}
@@ -1398,6 +1403,7 @@ addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 cv.addEventListener('pointerdown',e=>{if(mode!=="play"||touch.on)return;e.preventDefault();
   Object.assign(touch,{on:true,id:e.pointerId,ox:e.clientX,oy:e.clientY,dx:0,dy:0});cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{if(touch.on&&e.pointerId===touch.id){touch.dx=e.clientX-touch.ox;touch.dy=e.clientY-touch.oy}});
+{const ab=$('airBtn');ab.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(!KOTH||!me||me.team==null||me.dead>0||!ZONES[2]||ZONES[2].o!==me.team||radC[me.team]<1)return;let t=me.aimT&&me.aimT.dead<=0&&me.aimT.team!==me.team?me.aimT:null;if(!t){let bd=170;for(const o of tanks()){if(o.team==null||o.team===me.team||o.dead>0||o.ride>0)continue;const d=Math.hypot(o.x-me.x,o.y-me.y);if(d<bd){bd=d;t=o}}}const x=t?t.x:me.x+Math.cos(me.t)*100,y=t?t.y:me.y+Math.sin(me.t)*100;callStrike(me.team,Math.max(0,Math.min(WW,x)),Math.max(0,Math.min(WH,y)))});ab.addEventListener('contextmenu',e=>e.preventDefault())}
 let skHeld=false;{const sb=$('skBtn');sb.addEventListener('pointerdown',e=>{e.preventDefault();skHeld=true});sb.addEventListener('contextmenu',e=>e.preventDefault())}
 let fireHeld=false,autoFire=store.get('dt.auto')==='1';
 {const fb=$('fireBtn');const up=e=>{fireHeld=false;fb.classList.remove('dn')};fb.addEventListener('pointerdown',e=>{e.preventDefault();fireHeld=true;fb.classList.add('dn');try{fb.setPointerCapture(e.pointerId)}catch(_){}});fb.addEventListener('pointerup',up);fb.addEventListener('pointercancel',up);fb.addEventListener('contextmenu',e=>e.preventDefault())}
@@ -1733,6 +1739,7 @@ function ui(){const rs=rows(),key=JSON.stringify(rs);if(key!==rankKey){rankKey=k
   if(mode==='play'&&roomState.phase==='play'){const lf=Math.ceil((endAt-performance.now())/1000),k=solo?'s'+Math.round(endAt/1000):'r'+roomState.round;if(!CTF&&lf<=CLUTCH&&lf>10&&annK.c!==k){annK.c=k;bigMsg('막판뒤집기!','지금 1등 잡으면 +10점',2.4);SND('flag_take')}if(lf<=10&&lf>0&&annK.t!==k){annK.t=k;bigMsg('10초 남음!',CTF?'':'1등 잡으면 +10점',2);SND('flag_lost')}}
   if(mode==="play"&&me){const mh=MAXHP(me),hk=me.hp+'/'+mh+(me.shield?'s':'')+(me.god>0?'g':'');if(hk!==hudK.h){hudK.h=hk;$('hearts').innerHTML=(me.god>0?'<span class="bd" style="background:#7a4fd6">무적</span>':'')+(me.shield?'<span class="bd" style="background:#2f7fd6">방패</span>':'')+Array.from({length:Math.max(mh,Math.ceil(me.hp))},(_,i)=>{const v=me.hp-i;return v>=1?'<i></i>':v<=0?'<i class="off"></i>':`<i class="pt" style="--f:${Math.round(v*100)}%"></i>`}).join('')}
     const d=U(me),ak=me.ammo+'/'+d.ammo+'/'+Math.round((me.en||0)*5)+'/'+(me.mag>0?1:0)+me.u;if(ak!==hudK.a){hudK.a=ak;$('ammoHud').innerHTML=me.u==='mech'?Array.from({length:5},(_,i)=>`<i class="${i<Math.round((me.en==null?1:me.en)*5)?'on':''}"></i>`).join('')+`<b>⚡</b>`:Array.from({length:d.ammo},(_,i)=>`<i class="${i<me.ammo?'on':''}"></i>`).join('')+`<b>${me.mag>0?'↻':me.ammo}</b>`;$('fireAm').innerHTML=Array.from({length:d.ammo},(_,i)=>`<i class="${i<me.ammo?'on':''}"></i>`).join('');$('fireBtn').classList.toggle('empty',me.ammo<=0)}
+    {const on=KOTH&&me.team!=null&&ZONES[2]&&ZONES[2].o===me.team&&roomState.phase==='play';document.body.classList.toggle('airOn',!!on);if(on){const ab=$('airBtn');ab.style.setProperty('--sp',radC[me.team].toFixed(2));ab.classList.toggle('ready',radC[me.team]>=1)}}
     const sb=$('skBtn'),spv=Math.min(1,me.sp||0);sb.style.setProperty('--sp',spv.toFixed(2));sb.classList.toggle('ready',spv>=1);if($('skName').textContent!==d.sk.n)$('skName').textContent=d.sk.n;
     $('fireBtn').style.setProperty('--rl',me.u==='mech'?(me.en==null?1:me.en).toFixed(2):me.u==='shotgun'?(me.mag>0?(1-me.mag/MAG_T):1).toFixed(2):me.ammo>=d.ammo?1:(me.rl/d.reload).toFixed(2))}
   const left=roomState.phase==="play"?Math.max(0,Math.ceil((endAt-performance.now())/1000)):0;
@@ -2013,7 +2020,7 @@ let h=(location.hash||'').slice(1).toUpperCase();
 {const q=new URLSearchParams(location.search),r=(q.get('r')||'').toUpperCase();if(!h&&validCode(r)){h=r;q.delete('r');const qs=q.toString();history.replaceState(null,'',location.pathname+(qs?'?'+qs:'')+'#'+r)}}
 if(h.startsWith('HOST-')&&validCode(h.slice(5))){const code=h.slice(5);let cfg=null;try{cfg=JSON.parse(store.get('dt.host.'+code))}catch(e){}if(cfg)beginHostPlay(code,cfg);else{location.hash=code;openJoin(code)}}
 else if(validCode(h))openJoin(h);else show('land');
-window.__rb={strike:(t,x,y,n)=>radarStrike(t,x,y,n),ISLE,onIsle,get PUD(){return PUDDLES},get TRACKS(){return TRACKS},night(v){__nightForce=v},get nightA(){return nightA},get room(){return roomState},get MINES(){return MINES},sndTest(){const bad=[];for(const k in SD){try{SD[k](SFXB,ac.currentTime+.01)}catch(e){bad.push(k+":"+e.message)}}return [Object.keys(SD).length,bad,ac.state,musOn]},baked,HELISPR,PADS,get CRATES(){return CRATES},takeCrate:(c,i)=>takeCrate(c,i),heliNow,setHeli(v){heliEl=v},get buf(){return buf},sandScreen:()=>sandScreen(),blast:(...a)=>blast(...a),useSkill:c=>useSkill(c),onWet:c=>onWet(c),get map(){return MAP},get me(){return me},get bots(){return bots},get bullets(){return bullets},groundAt,elevAt,GC,HMASK,canStep,hitWall,wall,PICKS,get puddles(){return PUDDLES.length},RAMPS,BASES,get flags(){return FLAGS},get zones(){return ZONES},lakeN(){let n=0;for(const v of LAKE)n+=v;return n},get ts(){return TS},endNow(){endAt=performance.now()-1},endIn(t){endAt=performance.now()+t*1000},more(){endAt=performance.now()+1e9},view(){return[W,H,SC,cv.width,cv.height]}};
+window.__rb={get radC(){return radC},callStrike:(t,x,y)=>callStrike(t,x,y),strike:(t,x,y,n)=>radarStrike(t,x,y,n),ISLE,onIsle,get PUD(){return PUDDLES},get TRACKS(){return TRACKS},night(v){__nightForce=v},get nightA(){return nightA},get room(){return roomState},get MINES(){return MINES},sndTest(){const bad=[];for(const k in SD){try{SD[k](SFXB,ac.currentTime+.01)}catch(e){bad.push(k+":"+e.message)}}return [Object.keys(SD).length,bad,ac.state,musOn]},baked,HELISPR,PADS,get CRATES(){return CRATES},takeCrate:(c,i)=>takeCrate(c,i),heliNow,setHeli(v){heliEl=v},get buf(){return buf},sandScreen:()=>sandScreen(),blast:(...a)=>blast(...a),useSkill:c=>useSkill(c),onWet:c=>onWet(c),get map(){return MAP},get me(){return me},get bots(){return bots},get bullets(){return bullets},groundAt,elevAt,GC,HMASK,canStep,hitWall,wall,PICKS,get puddles(){return PUDDLES.length},RAMPS,BASES,get flags(){return FLAGS},get zones(){return ZONES},lakeN(){let n=0;for(const v of LAKE)n+=v;return n},get ts(){return TS},endNow(){endAt=performance.now()-1},endIn(t){endAt=performance.now()+t*1000},more(){endAt=performance.now()+1e9},view(){return[W,H,SC,cv.width,cv.height]}};
 fit();requestAnimationFrame(frame);
 }
 </script>
