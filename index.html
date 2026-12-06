@@ -1995,10 +1995,27 @@ function musTick(){if(!ac||!musOn)return;const S=SONGS[CTF?'ctf':'ffa'],sd=60/S.
     if(S.kick.includes(st))tn(MUSB,'sine',130,40,t,.12,.55);if(S.snare.includes(st))nz(MUSB,t,.1,.3,'bandpass',1900,1200,.9);if(st%2===0)nz(MUSB,t,.03,.1,'highpass',7000);
     musStep++;musT+=sd}}
 function music(on){if(on===musOn||!ac)return;musOn=on;if(on){musStep=0;musT=ac.currentTime+.1;musTimer=setInterval(musTick,90)}else{clearInterval(musTimer);musTimer=null}}
+// ---- recorded BGM (AI-made tracks in bgm/, see bgm/CREDITS.md): one base track per mode/map + a 'late' track for night / last chance.
+// The chiptune above is the fallback when a track is missing or failed. ?bgm=0 = chiptune only. Only this page's tracks are fetched; the late one is decoded once the match is under way (mobile memory).
+// BGM[key]={f:file in bgm/ (m4a), ls:loop start s, le:loop end s (0 = file end), v:gain}; keys: ffa, ctf, koth, snow, desert, jungle, late
+const BGM={};const BGMON=new URLSearchParams(location.search).get('bgm')!=='0',BBUF={},BST={},BRAW={};let BGMB=null,bgmCur=null,bgmK=null;
+const bgmBase=()=>BGM[MAPK]&&MAPK!=='main'?MAPK:KOTH?'koth':CTF?'ctf':'ffa';
+function bgmFetch(k){if(!BGMON||!BGM[k]||BST[k])return;BST[k]='load';BRAW[k]=fetch('bgm/'+BGM[k].f+'.m4a?v='+(BGM[k].ver||1)).then(r=>r.ok?r.arrayBuffer():Promise.reject()).catch(()=>{BST[k]='fail';return null})}
+function bgmDecode(k){if(!ac||BST[k]!=='load'||!BRAW[k]||BRAW[k].dec)return;BRAW[k].dec=1;BRAW[k].then(b=>b?new Promise((ok,no)=>ac.decodeAudioData(b,ok,no)):Promise.reject()).then(b=>{BBUF[k]=b;BST[k]='ok';delete BRAW[k]}).catch(()=>{BST[k]='fail'})}
+function bgmLate(){return mode==='play'&&(nightA>.5||lcT>0)}
+// which track should play now: null = silence (still loading), 'chip' = synth fallback
+function bgmWant(){if(mode!=='play'||!VOL)return null;const b=bgmBase();if(BGM.late&&bgmLate()&&BST.late==='ok')return'late';if(BST[b]==='ok')return b;if(BST[b]==='load')return null;return'chip'}
+function bgmSet(k){if(k===bgmK)return;const now=ac.currentTime;if(bgmCur){const c=bgmCur;c.g.gain.cancelScheduledValues(now);c.g.gain.setTargetAtTime(0,now,.35);try{c.src.stop(now+1.6)}catch(e){}bgmCur=null}bgmK=k;if(!k||!BBUF[k])return;
+  if(!BGMB){BGMB=ac.createGain();BGMB.gain.value=.55;BGMB.connect(MG)}const m=BGM[k],b=BBUF[k],src=ac.createBufferSource(),g=ac.createGain();src.buffer=b;src.loop=true;src.loopStart=Math.min(m.ls||0,b.duration-1);src.loopEnd=m.le&&m.le<=b.duration?m.le:b.duration;
+  g.gain.value=0;g.gain.setTargetAtTime(m.v||1,now+(bgmCur?.2:0),k==='late'?.25:.5);src.connect(g);g.connect(BGMB);src.start(now+.05);bgmCur={src,g}}
+function stepMusic(){if(!BGMON||!BGM[bgmBase()]){music(mode==='play'&&VOL>0);return}bgmFetch(bgmBase());bgmDecode(bgmBase());
+  if(BGM.late&&mode==='play'){bgmFetch('late');if(BST[bgmBase()]!=='load')bgmDecode('late')}
+  const k=bgmWant();music(k==='chip');bgmSet(k==='chip'?null:k)}
+window.__bgm={st:()=>({...BST}),cur:()=>bgmK,BGM,set:(k,m)=>{BGM[k]=m}};
 // zone ambience around me: river rush near water, low city hum near buildings, wind + birds in forests and fields
 let AMB=null,ambK=0,birdT=2;
 function ambInit(){const s=ac.createBufferSource();s.buffer=NOISE;s.loop=true;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=800;const g=ac.createGain();g.gain.value=0;s.connect(f);f.connect(g);g.connect(AMBB);s.start();AMB={f,g}}
-function stepAudio(dt){if(!ac)return;music(mode==='play'&&VOL>0);if(mode==='play')for(const c of tanks()){if(!c||c.dead>0)continue;if(c.ride>0)loopSet('ride'+c.id,'rotor',c.x,c.y,.8,560);if(c.drn>0)loopSet('drn'+c.id,'drone',c.x,c.y,1,300)}loopsGC();if(!AMB)return;ambK-=dt;birdT-=dt;if(ambK>0)return;ambK=.4;
+function stepAudio(dt){if(!ac)return;stepMusic();if(mode==='play')for(const c of tanks()){if(!c||c.dead>0)continue;if(c.ride>0)loopSet('ride'+c.id,'rotor',c.x,c.y,.8,560);if(c.drn>0)loopSet('drn'+c.id,'drone',c.x,c.y,1,300)}loopsGC();if(!AMB)return;ambK-=dt;birdT-=dt;if(ambK>0)return;ambK=.4;
   let w=0,tr=0,bd=0,n=0;if(me&&mode==='play'){const cx=me.x>>4,cy=me.y>>4;for(let y=cy-4;y<=cy+4;y++)for(let x=cx-4;x<=cx+4;x++){const c=MAP[y]&&MAP[y][x];if(!c)continue;n++;if(c==='r'||c==='f')w++;else if(c==='T'||c==='h')tr++;else if(c==='B'||c==='D'||c==='K'||c==='b')bd++}}
   const fw=n?w/n:0,ft=n?tr/n:0,fb=n?bd/n:0,t=ac.currentTime;
   let gain=mode!=='play'?0:Math.min(.35,.05+fw*.9+fb*.4),freq=fw>.12?900+fw*900:fb>.15?220:1400;
