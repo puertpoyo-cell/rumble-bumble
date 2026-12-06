@@ -19,6 +19,7 @@
 // language: ?lang=en|ko, then the saved choice, then the browser language
 const LANG=(()=>{const q=new URLSearchParams(location.search).get('lang');if(q==='en'||q==='ko'){try{localStorage.setItem('rb.lang',q)}catch(e){}return q}let v=null;try{v=localStorage.getItem('rb.lang')}catch(e){}return v||((navigator.language||'').toLowerCase().startsWith('ko')?'ko':'en')})();
 const EN={
+"친구 부르기":"Invite friends","QR을 찍거나 링크를 보내면 바로 들어와요":"Scan the QR or send the link to join","📤 초대 링크 보내기":"📤 Send invite link","다음 ▶ 탈것 고르기":"Next ▶ Pick a ride","대기실에서도 📤 초대 · QR로 다시 볼 수 있어요":"You can reopen 📤 Invite · QR in the lobby",
 "🎓 튜토리얼":"🎓 Tutorial","튜토리얼":"Tutorial","연습 탱크":"Practice tank","🎉 튜토리얼 완료!":"🎉 Tutorial complete!","튜토리얼 완료!":"Tutorial complete!","이제 진짜 한 판!":"Now for a real match!","준비 끝!":"Ready to roll!","기술 버튼을 눌러 보세요":"Tap the SKILL button","다른 탈것도 연습할 수 있어요.":"You can practise other rides too.","◀ 돌아가기":"◀ Back","✕ 끝내기":"✕ Quit","🔁 다시 하기":"🔁 Again","좋아요! 다음 단계":"Nice! Next step","🎓 1/4 · 이동":"🎓 1/4 · Move","🎓 2/4 · 공격":"🎓 2/4 · Attack","🎓 3/4 · 기술":"🎓 3/4 · Skill","🎓 4/4 · 격파":"🎓 4/4 · Knock out","화면을 끌어서 움직여 보세요":"Drag the screen to move","멈추면 포탑이 가까운 적을 자동으로 노려요.":"Your turret auto-aims at the nearest rival.","발사 버튼으로 연습 탱크를 3번 맞혀요":"Hit the practice tank 3 times with FIRE","연습 탱크를 격파해 보세요!":"Knock out the practice tank!","기술은 적을 맞힐수록 다시 차올라요.":"Your skill recharges as you land hits.","꾹 눌렀다 떼면 모아 쏘기! 방패가 포신을 따라 돌아요. 등 뒤가 약해요.":"Hold then release for a charged shot! The shield turns with the gun. Weak from behind.","누르고 있으면 레이저가 계속 나가요. 같은 적을 계속 맞히면 점점 세져요.":"Hold to keep the laser going. It gets stronger on the same target.","물풍선은 벽 너머로 날아가요. 젖은 적은 느려지고 더 아파요.":"Balloons fly over walls. Wet rivals are slower and take more damage.","가까이 붙을수록 세요. 등 뒤를 맞히면 1.5배!":"Stronger up close. Hits from behind do 1.5x!","곧게 달리면 점점 빨라져요. 최고 속도로 들이받으면 박치기!":"Drive straight to build speed. Ram at top speed!","포탄은 벽을 넘어가요. 너무 가까우면 못 쏘니 거리를 벌려요.":"Shells fly over walls. Too close and you can't fire, so keep your distance.","모두 레디하면 시작 버튼이 켜져요 · 급하면 두 번 눌러 바로 시작":"Start lights up when everyone is ready · tap twice to start now","준비되면 ✋ 레디를 눌러 주세요":"Tap ✋ Ready when you're set","모두 레디! ▶ 시작을 눌러요":"Everyone's ready! Tap ▶ Start","▶ 시작":"▶ Start",
 "AI 상대 수":"AI rivals","난이도":"Level","다른 이름 추천":"Suggest another name","대난투 한 판!":"Brawl time!","발사":"FIRE","체력":"HP","코드 5자리":"5-letter code","탄환":"Ammo","특수기술":"Special",
 "1 / 2 · 탈것":"1 / 2 · Ride","1 / 3 · 팀":"1 / 3 · Team","1분":"1 min","2 / 2 · 캐릭터":"2 / 2 · Driver","2분":"2 min","3분":"3 min","5분":"5 min","AI 3명":"3 AI","AI 5명":"5 AI","AI 7명":"7 AI","AI 9명":"9 AI","A팀":"Team A","B팀":"Team B",
@@ -177,7 +178,7 @@ body.playing #mini{border:3px solid #0b0a07;box-shadow:inset 0 0 0 2px #3a3527;b
 .big{margin-top:14px;width:100%;min-height:48px;border:0;border-radius:10px;background:var(--acc);color:#2a1a00;font:400 22px var(--pxf);cursor:pointer;box-shadow:0 4px 0 #8a5a00}
 .ghost{margin-top:10px;width:100%;min-height:44px;border:2px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font:400 18px var(--pxf);cursor:pointer}
 .side{background:var(--panel);border-radius:10px;padding:16px;align-self:start}
-.qrbox{display:grid;justify-items:center;gap:6px;margin:10px 0}.qrbox canvas{image-rendering:pixelated;width:168px;height:168px;border:3px solid #0b0a07;box-shadow:0 4px 0 #0b0a07;background:#f4ecd8}.qrbox small{opacity:.75}
+.invc h2{margin-bottom:2px}.invcode{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:6px 0 0}.invcode b{font-size:28px;letter-spacing:4px;color:#3aa8e8}.invc .qrbox canvas{width:200px;height:200px}.invnext{background:#5ee0a0!important;color:#0a0e1c!important;margin-top:10px}.qrbox{display:grid;justify-items:center;gap:6px;margin:10px 0}.qrbox canvas{image-rendering:pixelated;width:168px;height:168px;border:3px solid #0b0a07;box-shadow:0 4px 0 #0b0a07;background:#f4ecd8}.qrbox small{opacity:.75}
 .side h2{font:400 22px var(--pxf);margin:0 0 8px}
 .side h3{font:400 17px var(--pxf);margin:16px 0 6px;color:var(--dim)}
 .code{font:400 40px/1 var(--pxf);letter-spacing:4px;color:var(--acc)}
@@ -356,7 +357,7 @@ body.wide.playing #sndBtn{top:calc(env(safe-area-inset-top) + 150px)!important}b
         <button class="ghost" id="mkRoom" type="button">🏠 방 만들고 친구 부르기</button>
         <label for="joinCode">🔗 받은 코드로 들어가기</label>
         <div class="row"><input type="text" id="joinCode" maxlength="8" autocomplete="off" placeholder="코드 5자리"><button class="ghost" id="joinGo" type="button" style="margin:0;flex:0 0 90px">입장</button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.06-판마다맵</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.06-초대먼저</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -416,6 +417,18 @@ body.wide.playing #sndBtn{top:calc(env(safe-area-inset-top) + 150px)!important}b
         <button class="ghost" type="button" id="hBack">뒤로</button>
       </div>
     </form>
+    <div class="over" id="invite" hidden>
+      <div class="card invc">
+        <h2>친구 부르기</h2>
+        <p class="hint ctr" id="invSub">QR을 찍거나 링크를 보내면 바로 들어와요</p>
+        <div class="invcode"><small>방 코드</small><b id="invCode"></b></div>
+        <div class="qrbox"><canvas id="invQrCv" width="10" height="10" aria-label="참가 QR"></canvas></div>
+        <button class="big" type="button" id="invShare">📤 초대 링크 보내기</button>
+        <button class="ghost" type="button" id="invCopy">📋 링크 복사</button>
+        <button class="big invnext" type="button" id="invNext">다음 ▶ 탈것 고르기</button>
+        <p class="hint ctr" style="font-size:11px;opacity:.7;margin:6px 0 0">대기실에서도 📤 초대 · QR로 다시 볼 수 있어요</p>
+      </div>
+    </div>
     <form class="over" id="joinForm" hidden>
       <div class="card">
         <h2 id="jTitle">방에 참가하기</h2>
@@ -2247,7 +2260,7 @@ function frame(t){const dt=Math.max(0,Math.min(.05,(t-last)/1000));last=t;
   banner.t-=dt;if((me&&me.u==='mortar'&&mode==='play')!==fitU)fit();ui();render(dt);if(!$('joinForm').hidden){drawPv('pv1',false);drawPv('pv2',true);if(!$('pgT').hidden&&(tm*2|0)!==(teamT|0)){teamT=tm*2;teamUI()}}if(!$('result').hidden)drawResult(dt);if(!$('land').hidden){const n=Math.max(0,Math.floor(tm/2.6)||0);drawPv('pv0',false,UKEYS[n%UKEYS.length],DKEYS[n%DKEYS.length],(n*3)%COLORS.length)}if(mode==='play'&&(tm*10|0)!==(miniT|0)){miniT=tm*10;drawMini()}requestAnimationFrame(frame)}
 
 /* ---------- screens ---------- */
-function show(id){for(const x of['land','hostForm','joinForm','result'])$(x).hidden=x!==id}
+function show(id){for(const x of['land','hostForm','invite','joinForm','result'])$(x).hidden=x!==id}
 function setView(host){$('wrap').classList.toggle('host',host);$('side').hidden=!host;document.body.classList.toggle('hosting',host);fit()}
 const ALPH="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",newCode=()=>Array.from({length:5},()=>ALPH[Math.floor(Math.random()*ALPH.length)]).join('');
 const validCode=s=>/^[A-Z0-9]{4,8}$/.test(s),base=()=>location.href.split('#')[0];
@@ -2267,8 +2280,12 @@ $('sLen').onchange=e=>{roomState.len=+e.target.value;hostT=0};$('sMax').onchange
 // ---------- 방장도 참가: the host picks a vehicle and plays; this device also runs the room clock (hostTick) ----------
 let lbFirst=0,cntSeen=-1,cntEnd=0,cntN=-1;let HOST=false,lobbyOff=true,reSel=false,lobbyK='';const PVIMG={};
 function beginHostPlay(code,cfg){HOST=true;if(!CTF){const q=new URLSearchParams(location.search);if(q.get('map')!==MAPK||MAPR&&!q.get('rr')){q.set('map',MAPK);if(MAPR)q.set('rr','1');history.replaceState(null,'',location.pathname+'?'+q.toString()+location.hash)}}roomState={phase:"lobby",left:0,len:cfg.len,max:cfg.max,title:cfg.title,round:0,ai:+(store.get('dt.ai')??6)};store.set('dt.host.'+code,JSON.stringify(cfg));location.hash='host-'+code;connect(code);hostSeen=performance.now();
-  show('joinForm');page(0);$('jTitle').textContent=cfg.title||'방 만들기';$('jSub').textContent='방장도 같이 뛰어요. 이름 정하고 탈것을 고르면 대기실로 가요.'}
+  showInvite();$('jTitle').textContent=cfg.title||'방 만들기';$('jSub').textContent='방장도 같이 뛰어요. 이름 정하고 탈것을 고르면 대기실로 가요.'}
 const roomLink=()=>base()+'#'+roomCode;
+// right after opening a room the host sees the invite card first (big QR + share), then picks a ride (Han 12/06)
+function showInvite(){show('invite');$('invCode').textContent=roomCode;drawQR(roomLink(),'invQrCv')}
+$('invShare').onclick=()=>shareLink($('invShare'));$('invCopy').onclick=async()=>{const b=$('invCopy'),o=b.textContent;try{await navigator.clipboard.writeText(roomLink());b.textContent=tr('복사됨! 카톡에 붙여넣기')}catch(e){prompt(tr('직접 복사해 주세요'),roomLink())}setTimeout(()=>b.textContent=o,1800)};
+$('invNext').onclick=()=>{show('joinForm');page(0)};
 async function shareLink(btn){const link=roomLink(),t=tr('럼블범블 같이 해요!'),o=btn.textContent;if(navigator.share){try{await navigator.share({title:tr('럼블범블'),text:t,url:link});return}catch(e){if(e&&e.name==='AbortError')return}}try{await navigator.clipboard.writeText(link);btn.textContent=tr('복사됨! 카톡에 붙여넣기')}catch(e){prompt(tr('직접 복사해 주세요'),link)}setTimeout(()=>btn.textContent=o,1800)}
 function pvIcon(uk,ci){const k=uk+'|'+ci;if(PVIMG[k])return PVIMG[k];try{drawPv('pvTmp',false,uk,dpick,ci);PVIMG[k]=$('pvTmp').toDataURL()}catch(e){PVIMG[k]=''}return PVIMG[k]}
 function hostIds(){try{const ps=ch&&ch.presenceState?ch.presenceState():{};return Object.keys(ps).filter(k=>(ps[k]||[]).some(x=>x.role==='host'))}catch(e){return[]}}
