@@ -354,7 +354,7 @@ body.wide.playing #sndBtn{top:calc(env(safe-area-inset-top) + 150px)!important}b
         <button class="ghost" id="mkRoom" type="button">🏠 방 만들고 친구 부르기</button>
         <label for="joinCode">🔗 받은 코드로 들어가기</label>
         <div class="row"><input type="text" id="joinCode" maxlength="8" autocomplete="off" placeholder="코드 5자리"><button class="ghost" id="joinGo" type="button" style="margin:0;flex:0 0 90px">입장</button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.06-아이삭너프</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.06-2단램프</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -595,10 +595,10 @@ function addTier2(m,cores){const N=MW,isU=(x,y)=>m[y]&&m[y][x]==='u',core=(x,y)=
     const reg=[st],seen=new Set([st[1]*N+st[0]]);for(let i=0;i<reg.length&&reg.length<lim;i++){const[x,y]=reg[i];for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,k=ny*N+nx;if(seen.has(k)||!core(nx,ny))continue;seen.add(k);reg.push([nx,ny]);if(reg.length>=lim)break}}
     if(reg.length<5)continue;for(const[x,y]of reg)m[y][x]='U';
     // upper ramps on two far-apart sides
-    const rc=[];for(const[x,y]of reg)for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const rx=x+dx,ry=y+dy;if(isU(rx,ry)&&isU(rx+dy,ry+dx)&&isU(rx-dy,ry-dx))rc.push([rx,ry,-dx,-dy])}
+    const rc=[];for(const[x,y]of reg)for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const rx=x+dx,ry=y+dy;if(isU(rx,ry)&&isU(rx+dy,ry+dx)&&isU(rx-dy,ry-dx)&&(isU(rx+dx,ry+dy)||m[ry+dy]&&m[ry+dy][rx+dx]==='/'))rc.push([rx,ry,-dx,-dy])}
     let r1=null,r2=null,best=-1;for(const a of rc)for(const b2 of rc){const d=Math.hypot(a[0]-b2[0],a[1]-b2[1]);if(d>best){best=d;r1=a;r2=b2}}
     const pick=[r1,r2].filter(Boolean);for(let t=0;t<4&&pick.length;t++){let bb=null,bdd=2.9;for(const a of rc){const dm=Math.min(...pick.map(q=>Math.hypot(a[0]-q[0],a[1]-q[1])));if(dm>bdd){bdd=dm;bb=a}}if(!bb)break;pick.push(bb)}
-    for(const r of pick){if(m[r[1]][r[0]]!=='U')continue;m[r[1]][r[0]]='%';RAMPS[r[1]*N+r[0]]=[r[2],r[3]];for(const sg of[1,-1]){const q=rc.find(a=>a[0]===r[0]+r[3]*sg&&a[1]===r[1]+r[2]*sg&&a[2]===r[2]&&a[3]===r[3]);if(q&&m[q[1]][q[0]]==='U'){m[q[1]][q[0]]='%';RAMPS[q[1]*N+q[0]]=[r[2],r[3]];break}}}
+    for(const r of pick){if(m[r[1]][r[0]]!=='u')continue;m[r[1]][r[0]]='%';RAMPS[r[1]*N+r[0]]=[r[2],r[3]];for(const sg of[1,-1]){const q=rc.find(a=>a[0]===r[0]+r[3]*sg&&a[1]===r[1]+r[2]*sg&&a[2]===r[2]&&a[3]===r[3]);if(q&&m[q[1]][q[0]]==='u'){m[q[1]][q[0]]='%';RAMPS[q[1]*N+q[0]]=[r[2],r[3]];break}}}
     // barricades on straight rim tiles, away from the ramps
     let k=0;for(const[x,y]of reg){const out=[[1,0],[-1,0],[0,1],[0,-1]].filter(([dx,dy])=>m[y+dy][x+dx]!=='U'&&m[y+dy][x+dx]!=='Y');if(out.length!==1)continue;let nr=false;for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++)if(m[y+j]&&m[y+j][x+i]==='%')nr=true;if(nr||(x+y)%2)continue;if(k++>=8)break;m[y][x]='Y';BARR[y*N+x]=out[0]}}}
 if(!CTF){let best=null,bn=0;const N=MW,seen=new Uint8Array(N*N);for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(MAP[y][x]!=='u'||seen[y*N+x])continue;const q=[[x,y]];seen[y*N+x]=1;let sx=0,sy=0;for(let i=0;i<q.length;i++){const[a,b2]=q[i];sx+=a;sy+=b2;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=a+dx,ny=b2+dy;if(MAP[ny]&&MAP[ny][nx]==='u'&&!seen[ny*N+nx]){seen[ny*N+nx]=1;q.push([nx,ny])}}}if(q.length>bn){bn=q.length;best=[sx/q.length|0,sy/q.length|0]}}
@@ -606,7 +606,7 @@ if(!CTF){let best=null,bn=0;const N=MW,seen=new Uint8Array(N*N);for(let y=0;y<N;
 // team maps must be fair: after every generation pass, copy the blue half (S<72) onto the red half as an exact mirror (x,y)->(72-y,72-x), ramps and barricades included
 if(CTF){const N=MW;for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(x+y<=72)continue;const sx=72-y,sy=72-x;if(sx<0||sy<0||sx>=N||sy>=N)continue;const k=y*N+x,ks=sy*N+sx;MAP[y][x]=MAP[sy][sx];delete RAMPS[k];delete BARR[k];if(RAMPS[ks])RAMPS[k]=[-RAMPS[ks][1],-RAMPS[ks][0]];if(BARR[ks])BARR[k]=[-BARR[ks][1],-BARR[ks][0]]}}
 // lobby island: a small practice map in an empty sea corner; players wait (and test vehicles) here before the match
-const ISLE=(()=>{const P=["gggTggggggggTggg","gTgggghhhggggggg","ggBBgghhhhgggwgg","ggBBggghhggggwgg","gggggggggggggwgg","ggggguuuuuuggggg","ggggguUYYUugggTg","hhgg/uUUUUu/gggg","hhgg/uUUUUu/gffg","ggggguu%%uugffff","gTggg//gggggffff","gggwgggggggggffg","gggwggTgghhggggg","ggggggggghhggBBg","ggTggggggggggBBg","gggggTgggggTgggg"],S=16,N=MW;let best=null,bd=1e9;
+const ISLE=(()=>{const P=["gggTggggggggTggg","gTgggghhhggggggg","ggBBgghhhhgggwgg","ggBBggghhggggwgg","gggggggggggggwgg","ggggguuuuuuggggg","ggggguUYYUugggTg","hhgg/uUUUUu/gggg","hhgg/uUUUUu/gffg","ggggguu%%uugffff","gTggggg//gggffff","gggwgggggggggffg","gggwggTgghhggggg","ggggggggghhggBBg","ggTggggggggggBBg","gggggTgggggTgggg"],S=16,N=MW;let best=null,bd=1e9;
   for(const mg of[3,2,1]){if(best)break;for(let y0=1;y0+S<N;y0++)for(let x0=1;x0+S<N;x0++){let ok=true;for(let y=Math.max(0,y0-mg);y<Math.min(N,y0+S+mg)&&ok;y++)for(let x=Math.max(0,x0-mg);x<Math.min(N,x0+S+mg);x++)if(MAP[y][x]!==' '){ok=false;break}if(!ok)continue;const d=Math.hypot(x0+S/2-N/2,y0+S/2-N/2);if(d<bd){bd=d;best=[x0,y0]}}}
   if(!best)return null;const[x0,y0]=best;for(let y=0;y<S;y++)for(let x=0;x<S;x++)MAP[y0+y][x0+x]=P[y][x];BARR[(y0+6)*N+x0+7]=[0,-1];BARR[(y0+6)*N+x0+8]=[0,-1];
   return{x0,y0,S,cx:(x0+S/2)*T,cy:(y0+S/2)*T}})();
