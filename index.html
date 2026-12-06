@@ -45,7 +45,7 @@ const EN={
 "방장이 다시 시작하면 이어서 해요":"Continues when the host restarts","방해":"Disrupt","벽 너머 포물선 포탄, 내 포탄 폭발에 나도 다쳐요":"Arcing shells over walls, but your own blasts hurt you","물에서 더 빠른 수륙양용, 물풍선 맞으면 점점 느려져요":"Amphibious and faster on water; balloons slow foes more and more","벽에 1번 튕김":"Bounces once","벽에 쾅! 물대포":"Slammed into a wall!",
 "복사됨!":"Copied!","부리부리 장사":"Big-eyed strongman","붙을수록 센 산탄, 쏠 때마다 뒤로 밀림":"Stronger up close, kicks back on each shot","사거리":"Range","산탄 픽업":"Scatter Pickup","상대 깃발이 돌아갔어요":"Enemy flag returned","생존":"Survive","속도":"Speed","승리":"Victory",
 "앞에 넓은 방벽을 4초 동안 세워요. 세우는 자리의 적은 밀려나며 1칸 피해. 적 탄은 막고 내 탄은 통과하고, 서 있는 동안 장전이 빨라져요.":"Raises a wide wall in front for 4s. Enemies where it lands are shoved back and take 1 damage. Blocks enemy shots, yours pass through, and you reload faster while it stands.",
-"얍삽이 쫑":"Sneaky JJONG","어깨 넓은 럭비 선수":"Broad-shouldered rugby player","어깨 도선생":"Coach Shoulders","어깨가 떡 벌어진 럭비 선수예요. 10초마다 파란 보호막이 생겨 공격을 한 번 막고, 보호막이 깨지면 0.8초 동안 무적이 돼요. 앞에서 버티는 역할이에요.":"A rugby player with huge shoulders. Every 10s a blue shield blocks one hit, and when it breaks he's invincible for 0.8s. He holds the front line.",
+"얍삽이 쫑":"Sneaky JJONG","어깨 넓은 건장한 군인":"Broad-shouldered soldier","어깨 도선생":"Coach Shoulders","어깨가 떡 벌어진 건장한 군인이에요. 10초마다 파란 보호막이 생겨 공격을 한 번 막고, 보호막이 깨지면 0.8초 동안 무적이 돼요. 앞에서 버티는 역할이에요.":"A burly soldier with huge shoulders. Every 10s a blue shield blocks one hit, and when it breaks he's invincible for 0.8s. He holds the front line.",
 "연습 중":"Practicing","열정 ISAAC":"Fiery ISAAC","옆으로 사사삭 게걸음, 조준선 뒤 꿰뚫는 레이저":"Scuttles sideways, piercing laser after an aim line","우리 깃발 복귀!":"Our flag is back!","우리 깃발이 떨어졌어요! 주우면 복귀":"Our flag dropped! Touch it to return it","우승":"Win","움직이는 벽":"Moving wall",
 "이름만 정하면 바로 시작해요.":"Pick a name and start.","일직선":"Straight","자폭 주의":"Self-damage","젖음 중첩 + 웅덩이":"Stacking wet + puddles","직접 복사해 주세요":"Please copy it manually","질주":"Dash","체력왕 SNG":"Iron SNG",
 "초록 눈, 노란 머리에 갈색 수염을 기른 작은 사나이예요. 5초마다 몸에 불꽃이 붙으며 다음 한 발이 2배 피해에 탄 크기와 맞는 범위가 1.5배인 불꽃탄이 돼요. 불꽃이 붙어 있는 동안은 10% 느려요. 적을 격파하면 탄창과 체력이 바로 가득 차요. 연속 격파를 노리세요.":"A small guy with green eyes, blond hair and a brown beard. Every 5s he catches fire and his next shot deals 2x damage with 1.5x size and hit area. He's 10% slower while burning. A KO refills his ammo instantly. Go for streaks.",
@@ -350,7 +350,7 @@ body.wide.playing #sndBtn{top:calc(env(safe-area-inset-top) + 150px)!important}b
         <button class="ghost" id="mkRoom" type="button">🏠 방 만들고 친구 부르기</button>
         <label for="joinCode">🔗 받은 코드로 들어가기</label>
         <div class="row"><input type="text" id="joinCode" maxlength="8" autocomplete="off" placeholder="코드 5자리"><button class="ghost" id="joinGo" type="button" style="margin:0;flex:0 0 90px">입장</button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.06-펑</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.06-군인</p>
       </div>
     </div>
     <div class="over" id="lobby" hidden>
@@ -434,7 +434,7 @@ body.wide.playing #sndBtn{top:calc(env(safe-area-inset-top) + 150px)!important}b
         </div>
         <div id="pg2" hidden class="sel">
           <div class="step">2 / 2 · 캐릭터</div>
-          <div class="top2"><canvas class="pv" id="pv2" width="128" height="80"></canvas><img class="portrait" id="dPort" alt="" src="media/portraits/shield.png"></div>
+          <div class="top2"><canvas class="pv" id="pv2" width="128" height="80"></canvas><img class="portrait" id="dPort" alt="" src="media/portraits/shield.png?v=2"></div>
           <div class="pinfo"><b id="dName"></b><span class="role" id="dRole"></span><p id="dDesc"></p></div>
           <div class="units drv" id="drvs"></div>
           <div class="opts">
@@ -718,17 +718,16 @@ function mtube(ci){const [m,d,l]=COLORS[ci];const L=[mk(18,12,g=>{g.fillStyle='#
 function driver(ci,k){const [m,d,l]=COLORS[ci],A=DRIVERS[k].acc,S=DRIVERS[k].skin,E="#1a1a22",WH="#ffffff";const sl=f=>mk(12,12,f);
   // models face +x; eyes sit on the front column (x=8), y=4/7
   const hands=g=>{px(g,7,2,3,2,S);px(g,7,8,3,2,S)};
-  if(k==='shield'){const q=f=>mk(16,16,g=>{g.translate(2,2);f(g)});return[ // 도선생: rugby player with huge, comically oversized shoulders
-    q(g=>{px(g,3,3,5,6,'#2a2a33');hands(g)}),
-    q(g=>{px(g,3,2,5,8,d);px(g,3,2,5,1,'#f4ecd8');px(g,3,9,5,1,'#f4ecd8')}),
-    q(g=>{px(g,2,0,6,12,d);px(g,3,-1,4,14,d);px(g,3,4,4,1,'#f4ecd8');px(g,3,7,4,1,'#f4ecd8')}),
-    q(g=>{px(g,1,-2,7,16,m);px(g,2,-2,5,1,l);px(g,2,13,5,1,d);px(g,3,4,4,4,'#f4ecd8');px(g,4,5,2,2,A)}), // shoulder pads start
-    q(g=>{px(g,1,-2,7,16,m);px(g,2,-1,5,3,l);px(g,2,11,5,3,l);px(g,3,4,4,4,'#f4ecd8')}),
-    q(g=>{px(g,2,-1,5,4,l);px(g,2,9,5,4,l);px(g,3,3,4,6,m);px(g,4,4,4,4,S)}), // pad tops + thick neck
-    q(g=>{px(g,3,3,6,6,S);px(g,8,4,1,1,E);px(g,8,7,1,1,E);px(g,3,3,2,6,'#15151c')}),
-    q(g=>{px(g,3,3,6,6,S);px(g,8,4,1,1,'#15151c');px(g,8,7,1,1,'#15151c');px(g,3,3,3,6,'#15151c');px(g,6,3,2,1,'#15151c');px(g,6,8,2,1,'#15151c')}),
-    q(g=>{px(g,3,3,6,6,'#15151c');px(g,4,5,5,1,'#e8b890');px(g,4,4,4,1,'#3a3a4a');px(g,4,7,4,1,'#3a3a4a')}),
-    q(g=>{px(g,4,3,4,2,'#15151c');px(g,4,7,4,2,'#15151c');px(g,4,5,3,1,'#e8b890')})]}
+  if(k==='shield'){const q=f=>mk(16,16,g=>{g.translate(2,2);f(g)}),O="#5b6a30",OD="#3f4a22",OL="#7d8a48",BR="#4a3a22",HR="#3a3630";return[ // 도선생: burly soldier (olive camo, dog tags, buzz cut), huge team-colour shoulder pads
+    q(g=>{px(g,3,3,5,6,'#2a2a22');hands(g)}),
+    q(g=>{px(g,3,2,5,8,OD);px(g,4,3,1,1,BR);px(g,6,7,1,1,BR)}),
+    q(g=>{px(g,2,0,6,12,O);px(g,3,-1,4,14,O);px(g,4,2,2,1,OD);px(g,5,8,2,1,BR);px(g,3,5,1,2,OL)}),
+    q(g=>{px(g,1,-2,7,16,O);px(g,1,-2,7,3,m);px(g,1,11,7,3,m);px(g,3,4,4,4,OD);px(g,7,5,1,2,'#c8ccd2')}),
+    q(g=>{px(g,1,-2,7,16,O);px(g,2,-1,5,3,m);px(g,2,11,5,3,m);px(g,2,-1,5,1,l);px(g,3,4,4,4,OD);px(g,7,6,1,1,'#e2e6ea')}),
+    q(g=>{px(g,2,-1,5,4,m);px(g,2,9,5,4,m);px(g,3,3,4,6,O);px(g,4,4,4,4,S)}),
+    q(g=>{px(g,3,3,6,6,S);px(g,8,4,1,1,E);px(g,8,7,1,1,E);px(g,3,3,2,6,HR)}),
+    q(g=>{px(g,3,3,6,6,S);px(g,8,4,1,1,'#15151c');px(g,8,7,1,1,'#15151c');px(g,3,3,3,6,HR);px(g,6,3,1,1,HR);px(g,6,8,1,1,HR)}),
+    q(g=>{px(g,3,3,6,6,HR);px(g,4,4,4,4,'#45403a')})]}
   if(k==='heart')return[ // SNG: tall and sturdy, big bold eyes, heart on the chest
     sl(g=>{px(g,3,3,5,6,'#30343e');hands(g)}),
     sl(g=>{px(g,3,3,5,6,'#30343e')}),
@@ -761,7 +760,7 @@ function driver(ci,k){const [m,d,l]=COLORS[ci],A=DRIVERS[k].acc,S=DRIVERS[k].ski
     sl(g=>{px(g,2,2,2,2,'#1c1a20');px(g,5,7,2,2,'#1c1a20');px(g,2,7,1,1,'#24202a');px(g,4,4,1,1,'#24202a')})]}
 // characters: one passive ability each, triggers by itself (one-handed)
 const DRIVERS={
-  shield:{label:"어깨 도선생",role:"어깨 넓은 럭비 선수",desc:"10초마다 보호막, 깨지면 잠깐 무적",info:"어깨가 떡 벌어진 럭비 선수예요. 10초마다 파란 보호막이 생겨 공격을 한 번 막고, 보호막이 깨지면 0.8초 동안 무적이 돼요. 앞에서 버티는 역할이에요.",st:[5,2,2,1,2],acc:"#7fd8ff",skin:"#f0c39a"},
+  shield:{label:"어깨 도선생",role:"어깨 넓은 건장한 군인",desc:"10초마다 보호막, 깨지면 잠깐 무적",info:"어깨가 떡 벌어진 건장한 군인이에요. 10초마다 파란 보호막이 생겨 공격을 한 번 막고, 보호막이 깨지면 0.8초 동안 무적이 돼요. 앞에서 버티는 역할이에요.",st:[5,2,2,1,2],acc:"#7fd8ff",skin:"#f0c39a"},
   heart:{label:"체력왕 SNG",role:"부리부리 장사",desc:"3초마다 하트 1 회복",info:"키 크고 건장한, 눈이 부리부리한 장사예요. 하트가 줄어 있으면 맞든 안 맞든 3초마다 1개씩 차올라요. 오래 버티는 싸움에 강해요.",st:[3,5,1,1,2],acc:"#ff5c8a",skin:"#f6d2b0"},
   power:{label:"열정 ISAAC",role:"초록눈 열정가이",desc:"5초마다 2배 불꽃탄(그동안 10% 느림), 격파하면 탄창·체력 가득",info:"초록 눈, 노란 머리에 갈색 수염을 기른 작은 사나이예요. 5초마다 몸에 불꽃이 붙으며 다음 한 발이 2배 피해에 탄 크기와 맞는 범위가 1.5배인 불꽃탄이 돼요. 불꽃이 붙어 있는 동안은 10% 느려요. 적을 격파하면 탄창과 체력이 바로 가득 차요. 연속 격파를 노리세요.",st:[1,1,5,2,3],acc:"#ff7a1a",skin:"#d9a57a"},
   sand:{label:"얍삽이 쫑",role:"도파민 중독자",desc:"5초마다 눈에 모래(느리게 + 자동 조준 풀림), 위기 땐 줄행랑",info:"검은 머리에 뿔테 안경, 늘 과하게 씩 웃는 매드 사이언티스트예요. 직접 만든 모래 폭탄을 던져요. 5초마다 가까운 적 눈에 모래를 뿌려 느리게 하고 2초간 자동 조준을 풀어 버리고, 본인은 10% 더 빨라요. 체력이 1칸 이하가 되면 3초간 줄행랑(1.6배 속도)을 쳐요. 격파되면 폭탄 조끼를 입고 달려가 3, 2, 1 카운트 뒤 펑! 크게 터져요. 쫓고 도망치는 데 강해요.",st:[2,1,2,5,5],acc:"#e0c070",skin:"#eebd92"}};
@@ -1814,7 +1813,7 @@ function selUnit(k){upick=k;[...$('units').children].forEach((x,j)=>x.setAttribu
   const sh=u.shot,wp=sh.count>1?`${sh.count}발 부채꼴`:sh.bounce?'벽에 1번 튕김':'일직선';
   radar('uRadar',['체력','속도','회전','사거리','화력','포탑'],u.bars,'#3aa8e8');
   $('uStats').innerHTML=''}
-function selDrv(k){dpick=k;[...$('drvs').children].forEach((x,j)=>x.setAttribute('aria-pressed',DKEYS[j]===k));const d=DRIVERS[k];$('dName').textContent=d.label;$('dName').style.color=d.acc;$('dRole').textContent=d.role;$('dDesc').textContent=d.desc;{const im=$('dPort');im.src='media/portraits/'+k+'.png'}}
+function selDrv(k){dpick=k;[...$('drvs').children].forEach((x,j)=>x.setAttribute('aria-pressed',DKEYS[j]===k));const d=DRIVERS[k];$('dName').textContent=d.label;$('dName').style.color=d.acc;$('dRole').textContent=d.role;$('dDesc').textContent=d.desc;{const im=$('dPort');im.src='media/portraits/'+k+'.png?v=2'}}
 for(const k of UKEYS){const bt=document.createElement('button');bt.type='button';const t=document.createElement('b');t.textContent=UNITS[k].label;bt.append(t);bt.onclick=()=>selUnit(k);$('units').append(bt)}
 for(const k of DKEYS){const bt=document.createElement('button');bt.type='button';const t=document.createElement('b');t.textContent=DRIVERS[k].label;t.style.color=DRIVERS[k].acc;bt.append(t);bt.onclick=()=>selDrv(k);$('drvs').append(bt)}
 selUnit(upick);selDrv(dpick);document.fonts&&document.fonts.ready.then(()=>{selUnit(upick);selDrv(dpick)});$('autoF').checked=autoFire;$('leftyF').checked=store.get('dt.lefty')==='1';
