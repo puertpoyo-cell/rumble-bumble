@@ -357,7 +357,7 @@ body.wide.playing #sndBtn{top:calc(env(safe-area-inset-top) + 150px)!important}b
         <button class="ghost" id="mkRoom" type="button">🏠 방 만들고 친구 부르기</button>
         <label for="joinCode">🔗 받은 코드로 들어가기</label>
         <div class="row"><input type="text" id="joinCode" maxlength="8" autocomplete="off" placeholder="코드 5자리"><button class="ghost" id="joinGo" type="button" style="margin:0;flex:0 0 90px">입장</button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.06-초대먼저</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.06-펑웃음</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -1536,13 +1536,13 @@ let bigT=0;const annK={};function bigMsg(t,sub,dur){$('bigT').textContent=tr(t);
 function gotKill(lead){me.s+=CTF?1:3;if(lead){me.s+=CLUTCH_PTS;bigMsg('1등 격파!','막판뒤집기 +10점',2);SND('score_us')}if(me.dv==='power'){if(me.hp<MAXHP(me))me.hp=MAXHP(me);me.hpl=1;for(let i=0;i<10;i++)fx.push({star:1,x:me.x+(Math.random()-.5)*16,y:me.y+(Math.random()-.5)*10,z:6,vz:25,s:3,life:.6,L:.6,col:'#ff7a1a'})}if(!lead)banner={t:1.2,s:CTF?"격파! +1":"격파! +3"};SND('kill')}
 // 쫑's last trick: when his vehicle is destroyed he jumps out in a bomb vest and runs at an enemy for up to 2.5s; touching a vehicle = 1 heart, otherwise he just pops
 const SPAWN_MV=24,SG_BACK=1.5,VEST_T=3,VEST_SP=56,VEST_R=32,VEST_DMG=3;let ZM=1;
-function startVest(c){c.vest={x:c.x,y:c.y,t:VEST_T,a:c.t,ph:0};c.dead=Math.max(c.dead,VEST_T+.9);c.mk=1;if(c===me)banner={t:1.4,s:'폭탄 조끼! 적에게 붙어요!'};SND('laugh',c.x,c.y)}
+function startVest(c){c.vest={x:c.x,y:c.y,t:VEST_T,a:c.t,ph:0};c.dead=Math.max(c.dead,VEST_T+.9);c.mk=1;if(c===me)banner={t:1.4,s:'폭탄 조끼! 적에게 붙어요!'};SND('laugh',c.x,c.y,{v:1.3,R:520})}
 function stepVest(c,dt,mx,my){const v=c.vest;if(!v)return;const n0=Math.ceil(v.t);v.t-=dt;if(Math.ceil(v.t)<n0&&v.t>0)SND('tick',v.x,v.y);
   if(c.isBot){let t=null,bd=1e9;for(const o of tanks()){if(o===c||o.dead>0||ally(o,c))continue;const d=Math.hypot(o.x-v.x,o.y-v.y);if(d<bd){bd=d;t=o}}if(t){const s2=steer(v,t.x,t.y);mx=s2[0];my=s2[1]}}
   const m=Math.hypot(mx,my);if(m>.1){const k=Math.min(1,m),nx=v.x+mx/m*VEST_SP*k*dt,ny=v.y+my/m*VEST_SP*k*dt;v.a=Math.atan2(my,mx);if(!hitWall(nx,v.y,4)&&canStep(v.x,v.y,nx,v.y))v.x=nx;if(!hitWall(v.x,ny,4)&&canStep(v.x,v.y,v.x,ny))v.y=ny;v.ph+=dt*14}
   let hit=false;for(const o of tanks()){if(o===c||o.dead>0||o.bur>0||ally(o,c))continue;if(Math.hypot(o.x-v.x,o.y-v.y)<TR+5){hit=true;break}}
   if(hit||v.t<=0)vestBoom(c,v.x,v.y,true)}
-function vestBoom(c,x,y,send){c.vest=null;fx.push({txt:LANG==='en'?'BOOM!':'펑!',big:1,x,y,z:16,vx:0,vy:0,life:1.1,L:1.1,col:'#ffd23a'});SND('laugh_s',x,y);fx.push({ring:1,x,y,r:3,R:20,life:.4,col:'#ff7a1a'});for(let i=0;i<16;i++)fx.push({x,y,vx:(Math.random()-.5)*120,vy:(Math.random()-.5)*120,life:.45,col:i%2?'#ff9a2a':'#3a352a'});SND('boom_s',x,y);if(me&&Math.hypot(me.x-x,me.y-y)<120)shake=Math.max(shake,4);
+function vestBoom(c,x,y,send){c.vest=null;fx.push({txt:LANG==='en'?'BOOM!':'펑!',big:1,x,y,z:16,vx:0,vy:0,life:1.1,L:1.1,col:'#ffd23a'});setTimeout(()=>SND('laugh_s',x,y,{v:1.7,R:560}),380);fx.push({ring:1,x,y,r:3,R:20,life:.4,col:'#ff7a1a'});for(let i=0;i<16;i++)fx.push({x,y,vx:(Math.random()-.5)*120,vy:(Math.random()-.5)*120,life:.45,col:i%2?'#ff9a2a':'#3a352a'});SND('boom_s',x,y);if(me&&Math.hypot(me.x-x,me.y-y)<120)shake=Math.max(shake,4);
   fx.push({ring:1,x,y,r:3,R:VEST_R,life:.45,col:'#ffd23a'});fx.push({flash:1,x,y,z:4,r:12,life:.14,L:.14,col:'#fff3b0'});sparks(x,y,12,110);for(const o of[me,...bots]){if(!o||o===c||o.dead>0||o.ride>0||ally(o,c))continue;const d=Math.hypot(o.x-x,o.y-y);if(d<VEST_R+TR)damage(o,c.id,ringDmg(VEST_DMG,Math.max(0,d-TR),VEST_R))}
   if(send&&c===me&&ch)ch.send({type:'broadcast',event:'vboom',payload:{id:myId,x:Math.round(x),y:Math.round(y)}})}
 const SPAWN_WARN=3;
