@@ -359,7 +359,7 @@ body.wide.playing #sndBtn{top:calc(env(safe-area-inset-top) + 150px)!important}b
         <button class="ghost" id="mkRoom" type="button">🏠 방 만들고 친구 부르기</button>
         <label for="joinCode">🔗 받은 코드로 들어가기</label>
         <div class="row"><input type="text" id="joinCode" maxlength="8" autocomplete="off" placeholder="코드 5자리"><button class="ghost" id="joinGo" type="button" style="margin:0;flex:0 0 90px">입장</button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.07-레이저5단</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.07-유사</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -1715,11 +1715,26 @@ function vineHit(v,n){if(v.cut>0)return;v.hp-=n;for(let i=0;i<5;i++){const p=vin
   if(v.hp<=0){v.cut=VB_RE;mapEv({k:'vc',n:VINES.indexOf(v)});SND('crack',...vinePt(v,0,0),{v:.8});const p=vinePt(v,0,0);if(me&&Math.hypot(me.x-p[0],me.y-p[1])<160)banner={t:1.2,s:'🌉 덩굴 다리가 끊어졌어요!'}}}
 function vineBlast(x,y,R){for(const v of VINES){if(v.cut>0)continue;for(let u=-v.tl;u<=v.tl;u+=.5){const p=vinePt(v,u,0);if(Math.hypot(p[0]-x,p[1]-y)<R+6){vineHit(v,VB_HP);break}}}}
 const vinePt=(v,u,w)=>{const S=v.tc+u,D=v.c+w*v.hw,X=(S+1+D)/2,Y=(S+1-D)/2;return[X*T,Y*T]};
+// quicksand pit baked once per pit at dot size (Han 12/06: more natural dots): ragged edge, stepped sand bands with dithered borders, darker wet middle, lit rim on the upper left
+function qsSpr(q){if(q.spr)return q.spr;const R=QS_R*Z,w=Math.ceil(R*2.3),h=Math.ceil(R*SQ*2.3),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),sd=q.x*.013+q.y*.007;
+  const hs=(x,y)=>{const n=Math.sin(x*127.1+y*311.7+sd*91)*43758.5;return n-Math.floor(n)};
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const u=(x-w/2+.5)/R,v=(y-h/2+.5)/(R*SQ),r=Math.hypot(u,v),a=Math.atan2(v,u),e=.86+.07*Math.sin(a*3+sd*5)+.05*Math.sin(a*5+sd*11)+.03*Math.sin(a*9+sd*3),t=r/e,ch=(x+y)&1,n=hs(x,y);let col=null;
+    if(t>1){if(t<1.06)col=(u+v<0)?(ch?'#f3d99f':null):(ch?null:'#c9995c');else if(t<1.15&&n<.2)col=n<.07?'#d4a964':'#dcb571'}
+    else if(t>.88){col=(u+v<0)?'#f0d49a':'#c39257';if(ch&&t>.95)col=(u+v<0)?'#e8c98c':'#cf9f62'}
+    else if(t>.64){col=t>.84&&ch?'#cfa264':'#bf8f55';if(n<.06)col='#a87a47'}
+    else if(t>.38){col=t>.6&&ch?'#bf8f55':'#a5764a';if(n<.07)col='#8f623a'}
+    else{col=t>.34&&ch?'#a5764a':'#8a5c33';if(n<.14)col='#74492a';else if(n>.95)col='#b98a55'}
+    if(t<.86&&t>.12&&Math.sin(a*2-t*11+sd)>.86)col=t<.4?'#6e4426':'#94673c';
+    if(col){g.fillStyle=col;g.fillRect(x,y,1,1)}}
+  return q.spr=c}
 function extrasDraw(list){const D=1/Z;
   for(const s of SBALLS){if(!s.ok)continue;const p=P(s.x,s.y);if(p[0]<-30||p[0]>W+30||p[1]<-30||p[1]>H+30)continue;const hl=Math.round(hgtAt(s.x,s.y)*6),r=s.r,ang=(s.x+s.y)*.08;
     list.push({y:p[1]+2,f:()=>{const X=RZ(p[0]),Y=RZ(p[1])-hl;oval(X+1,Y+1,r*.9,'rgba(0,0,0,.25)');b.fillStyle='#0b0a07';b.beginPath();b.arc(X,Y-r*.8,r+D,0,7);b.fill();b.fillStyle='#c6d6e8';b.beginPath();b.arc(X,Y-r*.8,r,0,7);b.fill();b.fillStyle='#f4f8fc';b.beginPath();b.arc(X-r*.18,Y-r*.95,r*.82,0,7);b.fill();b.fillStyle='#ffffff';b.fillRect(RZ(X-r*.45),RZ(Y-r*1.35),2*D,D);
       b.fillStyle='#b4c6da';for(let i=0;i<4;i++){const a=ang+i*1.57;b.fillRect(RZ(X+Math.cos(a)*r*.55),RZ(Y-r*.8+Math.sin(a)*r*.45),D,D)}}})}
-  for(const q of QSAND){const p=P(q.x,q.y);if(p[0]<-40||p[0]>W+40||p[1]<-30||p[1]>H+30)continue;list.push({y:-1e5,f:()=>{const X=RZ(p[0]),Y=RZ(p[1]);b.globalAlpha=.55;oval(X,Y,QS_R,'#b8884f');b.globalAlpha=.7;oval(X,Y,QS_R*.55,'#9a6c3e');b.globalAlpha=1;b.fillStyle='#e6c27e';for(let i=0;i<14;i++){const a=tm*1.3+i*.9,rr=(i*37%17)/17*QS_R;b.fillRect(RZ(X+Math.cos(a+rr*.15)*rr),RZ(Y+Math.sin(a+rr*.15)*rr*SQ),2*D,D)}}})}
+  for(const q of QSAND){const p=P(q.x,q.y);if(p[0]<-40||p[0]>W+40||p[1]<-30||p[1]>H+30)continue;list.push({y:-1e5,f:()=>{const X=RZ(p[0]),Y=RZ(p[1]),sp=qsSpr(q),b=BASE;b.drawImage(sp,RZ(X-sp.width*D/2),RZ(Y-sp.height*D/2),sp.width*D,sp.height*D);
+    // slow inward swirl: grains spiral toward the middle and vanish, so the pit reads as sucking in
+    for(let i=0;i<10;i++){const ph=(tm*.22+i/10)%1,rr=(1-ph)*.78*QS_R,a=i*2.4+ph*5.5;b.fillStyle=ph>.7?'#8e6238':i%3?'#a37545':'#e3bd7c';b.fillRect(RZ(X+Math.cos(a)*rr),RZ(Y+Math.sin(a)*rr*SQ),D,D)}
+    if(((tm*.7+q.x)%3)<.35){const k=((tm*.7+q.x)%3)/.35;b.fillStyle='#7d552f';b.fillRect(RZ(X-D),RZ(Y-D*k),2*D,D)}}})}
   for(const v of VINES){const c=P(...vinePt(v,0,0));if(c[0]<-80||c[0]>W+80||c[1]<-80||c[1]>H+80)continue;
     list.push({y:-1e5+1,f:()=>{const cut=v.cut>0,grow=cut&&v.cut<1.5?1-v.cut/1.5:0,sw=Math.sin(tm*2)*.04;
       for(let u=-v.tl;u<=v.tl;u+=.07){const reach=Math.abs(u)/v.tl;if(cut&&reach<1-.3-grow*.7)continue;const sag=cut?(1-reach)*4:0,pl=Math.floor((u+v.tl)/.36)%2;
