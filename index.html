@@ -354,7 +354,7 @@ body.wide.playing #sndBtn{top:calc(env(safe-area-inset-top) + 150px)!important}b
         <button class="ghost" id="mkRoom" type="button">🏠 방 만들고 친구 부르기</button>
         <label for="joinCode">🔗 받은 코드로 들어가기</label>
         <div class="row"><input type="text" id="joinCode" maxlength="8" autocomplete="off" placeholder="코드 5자리"><button class="ghost" id="joinGo" type="button" style="margin:0;flex:0 0 90px">입장</button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.06-튜토리얼</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.06-길찾기</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -1077,7 +1077,7 @@ function field(gx,gy){const k=gy*MW+gx,now=performance.now();let f=FF.get(k);if(
   if(FF.size>60)FF.clear();FF.set(k,{d,t:now});return d}
 function steer(c,gx,gy){let tx=gx>>4,ty=gy>>4;if(!passT(tx,ty)){let best=null,bd=1e9;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)if(passT(tx+dx,ty+dy)&&dx*dx+dy*dy<bd){bd=dx*dx+dy*dy;best=[tx+dx,ty+dy]}if(best)[tx,ty]=best}
   const d=field(tx,ty),cx=c.x>>4,cy=c.y>>4,cur=d[cy*MW+cx];let vx=gx-c.x,vy=gy-c.y;
-  if(cur>1){let b=cur,bx=null,by=null;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const nx=cx+dx,ny=cy+dy;if(nx<0||ny<0||nx>=MW||ny>=MH)continue;const v=d[ny*MW+nx];if(v>=0&&v<b){b=v;bx=nx;by=ny}}if(bx!=null){vx=bx*T+8-c.x;vy=by*T+8-c.y}}
+  if(cur>1){let b=cur,bx=null,by=null,bs=-9;const gm=Math.hypot(vx,vy)||1;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const nx=cx+dx,ny=cy+dy;if(nx<0||ny<0||nx>=MW||ny>=MH)continue;const v=d[ny*MW+nx];if(v<0||v>=cur)continue;const al=(dx*vx+dy*vy)/gm/Math.hypot(dx,dy)-(dx&&dy?.15:0);if(v<b||v===b&&al>bs){b=v;bx=nx;by=ny;bs=al}}if(bx!=null){vx=bx*T+8-c.x;vy=by*T+8-c.y}} // ties go to the step most in line with the goal (orthogonal preferred), so both halves of a mirrored map path the same way
   const m=Math.hypot(vx,vy)||1;return[vx/m,vy/m]}
 function ctfGoal(c){const my=FLAGS[c.team],en=FLAGS[1-c.team],base=BASES[c.team];
   if(carrying(c))return[base.x,base.y];
