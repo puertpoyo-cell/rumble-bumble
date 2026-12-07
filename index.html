@@ -2072,23 +2072,34 @@ function musTick(){if(!ac||!musOn)return;const S=SONGS[CTF?'ctf':'ffa'],sd=60/S.
     if(S.kick.includes(st))tn(MUSB,'sine',130,40,t,.12,.55);if(S.snare.includes(st))nz(MUSB,t,.1,.3,'bandpass',1900,1200,.9);if(st%2===0)nz(MUSB,t,.03,.1,'highpass',7000);
     musStep++;musT+=sd}}
 function music(on){if(on===musOn||!ac)return;musOn=on;if(on){musStep=0;musT=ac.currentTime+.1;musTimer=setInterval(musTick,90)}else{clearInterval(musTimer);musTimer=null}}
-// ---- recorded BGM (AI-made tracks in bgm/, see bgm/CREDITS.md): one base track per mode/map + a 'late' track for night / last chance.
-// The chiptune above is the fallback when a track is missing or failed. ?bgm=0 = chiptune only. Only this page's tracks are fetched; the late one is decoded once the match is under way (mobile memory).
-// BGM[key]={f:file in bgm/ (m4a), ls:loop start s, le:loop end s (0 = file end), v:gain}; keys: ffa, ctf, koth, snow, desert, jungle, late
-const BGM={};const BGMON=new URLSearchParams(location.search).get('bgm')!=='0',BBUF={},BST={},BRAW={};let BGMB=null,bgmCur=null,bgmK=null;
-const bgmBase=()=>BGM[MAPK]&&MAPK!=='main'?MAPK:KOTH?'koth':CTF?'ctf':'ffa';
-function bgmFetch(k){if(!BGMON||!BGM[k]||BST[k])return;BST[k]='load';BRAW[k]=fetch('bgm/'+BGM[k].f+'.m4a?v='+(BGM[k].ver||1)).then(r=>r.ok?r.arrayBuffer():Promise.reject()).catch(()=>{BST[k]='fail';return null})}
-function bgmDecode(k){if(!ac||BST[k]!=='load'||!BRAW[k]||BRAW[k].dec)return;BRAW[k].dec=1;BRAW[k].then(b=>b?new Promise((ok,no)=>ac.decodeAudioData(b,ok,no)):Promise.reject()).then(b=>{BBUF[k]=b;BST[k]='ok';delete BRAW[k]}).catch(()=>{BST[k]='fail'})}
-function bgmLate(){return mode==='play'&&(nightA>.5||lcT>0)}
-// which track should play now: null = silence (still loading), 'chip' = synth fallback
-function bgmWant(){if(mode!=='play'||!VOL)return null;const b=bgmBase();if(BGM.late&&bgmLate()&&BST.late==='ok')return'late';if(BST[b]==='ok')return b;if(BST[b]==='load')return null;return'chip'}
+// ---- recorded BGM (AI-made with Suno Pro, see bgm/CREDITS.md). Scenes: title (landing) / lobby (join, vehicle pick, waiting room) / battle / late (night, last chance) / result jingles.
+// Battle and late alternate between 2 songs per match (rb.bgmN); 설원·정글·사막 have their own battle song. Chiptune = fallback when a file fails. ?bgm=0 = chiptune only.
+// Files are fetched as compressed bytes and decoded only while needed (a 60 s stereo buffer is ~20 MB on a phone), unused buffers are dropped after 8 s.
+// BGM[key]={f:file in bgm/ (m4a), ls:loop start s, le:loop end s (0 = no loop, one-shot), v:gain}
+const BGM={"ffa1":{"f":"ffa1","ls":6.0,"le":70.3053,"v":1.0},"ffa2":{"f":"ffa2","ls":6.0,"le":60.8814,"v":1.1},"koth1":{"f":"koth1","ls":6.0,"le":49.4616,"v":0.88},"koth2":{"f":"koth2","ls":6.0,"le":67.3604,"v":0.93},"late1":{"f":"late1","ls":6.0,"le":47.1544,"v":0.79},"late2":{"f":"late2","ls":6.0,"le":48.0481,"v":0.95},"snow":{"f":"snow","ls":6.0,"le":39.328,"v":0.88},"jungle":{"f":"jungle","ls":6.0,"le":48.7532,"v":0.88},"desert":{"f":"desert","ls":6.0,"le":41.2003,"v":0.8},"title":{"f":"title","ls":6.0,"le":40.1301,"v":1.0},"lobby":{"f":"lobby","ls":6.0,"le":40.7514,"v":0.92},"win":{"f":"win","ls":0,"le":0,"v":1.12},"lose":{"f":"lose","ls":0,"le":0,"v":1.08}};const BGMON=new URLSearchParams(location.search).get('bgm')!=='0',BBUF={},BST={},BRAW={},BUSE={};let BGMB=null,bgmCur=null,bgmK=null,bgmJ=null;
+const BGMN=(()=>{let n=0;try{n=+(localStorage.getItem('rb.bgmN')||0)||0;localStorage.setItem('rb.bgmN',String(n+1))}catch(e){}return n%2})();
+const bgmBase=()=>BGM[MAPK]&&MAPK!=='main'?MAPK:KOTH?'koth'+(BGMN+1):'ffa'+(BGMN+1),bgmLateK=()=>'late'+(BGMN+1);
+function bgmFetch(k){if(!BGMON||!BGM[k]||BST[k])return;BST[k]='load';BRAW[k]=fetch('bgm/'+BGM[k].f+'.m4a?v=1').then(r=>r.ok?r.arrayBuffer():Promise.reject()).catch(()=>{BST[k]='fail';return null})}
+// decode a copy (decodeAudioData detaches its input) so a dropped buffer can be decoded again later
+function bgmNeed(k){if(!BGM[k])return false;BUSE[k]=performance.now();bgmFetch(k);if(BBUF[k])return true;if(BST[k]==='load'&&BRAW[k]&&!BRAW[k].dec){BRAW[k].dec=1;const P=BRAW[k];P.then(b=>b?new Promise((ok,no)=>ac.decodeAudioData(b.slice(0),ok,no)):Promise.reject()).then(b=>{BBUF[k]=b;BST[k]='ok';P.dec=0}).catch(()=>{BST[k]='fail'})}return false}
+function bgmGC(){const t=performance.now();for(const k in BBUF)if(BBUF[k]&&k!==bgmK&&t-(BUSE[k]||0)>8000){BBUF[k]=null;if(BST[k]==='ok')BST[k]='load'}}
+function bgmLate(){return mode==='play'&&roomState.phase==='play'&&(nightA>.5||lcT>0)}
+function bgmScene(){if(!$('result').hidden)return'result';if(mode==='play'&&me&&roomState.phase==='play'&&$('joinForm').hidden)return'battle';if(mode==='play'||!$('joinForm').hidden||!$('hostForm').hidden||!$('invite').hidden)return'lobby';return'title'}
+// which song should play now: null = silence (loading / jingle), 'chip' = synth fallback
+function bgmWant(){if(!VOL)return null;const sc=bgmScene();
+  if(sc==='result')return bgmJ&&ac.currentTime<bgmJ.end?null:(bgmNeed('lobby')?'lobby':null);
+  if(sc==='title')return bgmNeed('title')?'title':null;if(sc==='lobby')return bgmNeed('lobby')?'lobby':null;
+  const b=bgmBase();bgmNeed(b);const L=bgmLateK();if(BGM[L]&&BST[b]!=='load')bgmNeed(L);
+  if(BGM[L]&&bgmLate()&&BBUF[L])return L;if(BBUF[b])return b;if(BST[b]==='fail'||!BGM[b])return'chip';return null}
 function bgmSet(k){if(k===bgmK)return;const now=ac.currentTime;if(bgmCur){const c=bgmCur;c.g.gain.cancelScheduledValues(now);c.g.gain.setTargetAtTime(0,now,.35);try{c.src.stop(now+1.6)}catch(e){}bgmCur=null}bgmK=k;if(!k||!BBUF[k])return;
-  if(!BGMB){BGMB=ac.createGain();BGMB.gain.value=.55;BGMB.connect(MG)}const m=BGM[k],b=BBUF[k],src=ac.createBufferSource(),g=ac.createGain();src.buffer=b;src.loop=true;src.loopStart=Math.min(m.ls||0,b.duration-1);src.loopEnd=m.le&&m.le<=b.duration?m.le:b.duration;
-  g.gain.value=0;g.gain.setTargetAtTime(m.v||1,now+(bgmCur?.2:0),k==='late'?.25:.5);src.connect(g);g.connect(BGMB);src.start(now+.05);bgmCur={src,g}}
-function stepMusic(){if(!BGMON||!BGM[bgmBase()]){music(mode==='play'&&VOL>0);return}bgmFetch(bgmBase());bgmDecode(bgmBase());
-  if(BGM.late&&mode==='play'){bgmFetch('late');if(BST[bgmBase()]!=='load')bgmDecode('late')}
-  const k=bgmWant();music(k==='chip');bgmSet(k==='chip'?null:k)}
-window.__bgm={st:()=>({...BST}),cur:()=>bgmK,BGM,set:(k,m)=>{BGM[k]=m}};
+  if(!BGMB){BGMB=ac.createGain();BGMB.gain.value=.5;BGMB.connect(MG)}const m=BGM[k],b=BBUF[k],src=ac.createBufferSource(),g=ac.createGain();src.buffer=b;src.loop=true;src.loopStart=Math.min(m.ls||0,b.duration-1);src.loopEnd=m.le&&m.le<=b.duration?m.le:b.duration;
+  // late songs jump straight into the loop body; others play their short lead-in first
+  g.gain.value=0;g.gain.setTargetAtTime(m.v||1,now+.05,/^late/.test(k)?.25:.5);src.connect(g);g.connect(BGMB);src.start(now+.05,/^late/.test(k)?src.loopStart:0);bgmCur={src,g}}
+// one-shot result jingle; returns true when the recorded one plays (the synth jingle is skipped then)
+function bgmJingle(k){if(!ac||!VOL||!BGMON||!bgmNeed(k))return false;if(!BGMB){BGMB=ac.createGain();BGMB.gain.value=.5;BGMB.connect(MG)}bgmSet(null);const now=ac.currentTime,src=ac.createBufferSource(),g=ac.createGain();src.buffer=BBUF[k];g.gain.value=BGM[k].v||1;src.connect(g);g.connect(BGMB);src.start(now+.05);bgmJ={end:now+BBUF[k].duration+.6};return true}
+function stepMusic(){if(!BGMON){music(mode==='play'&&VOL>0);return}if(bgmScene()!=='result')bgmJ=null;else{bgmNeed('win');bgmNeed('lose')}if(bgmScene()==='battle'){bgmNeed('win');bgmNeed('lose')}
+  const k=bgmWant();music(k==='chip'&&mode==='play');bgmSet(k==='chip'?null:k);bgmGC()}
+window.__bgm={st:()=>({...BST}),cur:()=>bgmK,scene:()=>bgmScene(),dec:()=>Object.keys(BBUF).filter(k=>BBUF[k]),BGM,n:BGMN};
 // zone ambience around me: river rush near water, low city hum near buildings, wind + birds in forests and fields
 let AMB=null,ambK=0,birdT=2;
 function ambInit(){const s=ac.createBufferSource();s.buffer=NOISE;s.loop=true;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=800;const g=ac.createGain();g.gain.value=0;s.connect(f);f.connect(g);g.connect(AMBB);s.start();AMB={f,g}}
@@ -2616,7 +2627,7 @@ function showResult(){if(KOTH)TS=TS.map(Math.floor);const all=tanks().filter(t=>
   else{heroes=all.slice(0,3);const w=heroes[0];title=w?(w===me?'🏆 우승! 축하해요!':`🎉 ${w.name} 우승!`):'경기 끝!';sub=w?`${w.s}점`:'';}
   $('rCon').textContent=con;$('rTitle').textContent=title;$('rSub').textContent=sub;
   const rs=rows();fillRank($('rList'),rs);const winN=new Set(CTF?heroes.map(h=>h.name):heroes.slice(0,1).map(h=>h.name));[...$('rList').children].forEach((li,i)=>{if(winN.has(rs[i].n))li.classList.add('win')});
-  $('rWait').hidden=!!solo;$('again').hidden=!solo&&mode==='play'&&false;RES={heroes:heroes.map(h=>({u:h.u,dv:D(h),ci:h.ci,name:h.name,s:h.s,me:h===me})),t:0,conf:[]};show('result');SND((CTF?RES.heroes.some(h=>h.me):RES.heroes[0]&&RES.heroes[0].me)?'win':'lose')}
+  $('rWait').hidden=!!solo;$('again').hidden=!solo&&mode==='play'&&false;RES={heroes:heroes.map(h=>({u:h.u,dv:D(h),ci:h.ci,name:h.name,s:h.s,me:h===me})),t:0,conf:[]};show('result');{const wk=(CTF?RES.heroes.some(h=>h.me):RES.heroes[0]&&RES.heroes[0].me)?'win':'lose';if(!bgmJingle(wk))SND(wk)}}
 function drawResult(dt){if(!RES)return;const c=$('rCv'),g=c.getContext('2d'),w=c.width,h=c.height;RES.t+=dt;g.imageSmoothingEnabled=false;
   const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#26386a');gr.addColorStop(1,'#141c36');g.fillStyle=gr;g.fillRect(0,0,w,h);
   // spotlight + stage
