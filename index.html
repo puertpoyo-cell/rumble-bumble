@@ -413,7 +413,7 @@ body:has(#land[hidden]) header #verTag{display:none}
         <button class="ghost" id="mkRoom" type="button">🏠 방 만들고 친구 부르기</button>
         <label for="joinCode">🔗 받은 코드로 들어가기</label>
         <div class="row"><input type="text" id="joinCode" maxlength="8" autocomplete="off" placeholder="코드 5자리"><button class="ghost" id="joinGo" type="button" style="margin:0;flex:0 0 90px">입장</button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.08-톱니밴</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.08-폭격확대</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -1304,7 +1304,7 @@ function zoneEv(z,was,who){const myT=me?me.team:null,L=ZLET[z.i];
 // 거점 보너스: 정비소 also gives owners respawn 1.0s instead of 1.5s; decoys are run by the AI owner and broadcast like AI bots
 // 12/06 (Han): bonuses are weak and team-wide. 정비소 = heal WS_HEAL inside ANY zone your team owns; 군수창고 = one decoy per owned zone;
 // 레이더 = a team-shared airstrike charge (RADAR_T); the strike drops on a random enemy automatically when it is full (📡 button removed 12/06)
-const ZNAME=['정비소','군수창고','레이더'],WS_HEAL=.2,DECOY_HP=4,DECOY_RE=15,RADAR_T=20,RAD_AUTO=6,radC=[0,0],radW=[0,0],STRIKE_DMG=.8,STRIKE_R=28,STRIKE_WARN=3,STRIKE_N=5,STRIKE_GAP=22,STRIKES=[];let decT=[0,0,0,0,0,0],decN=0;
+const ZNAME=['정비소','군수창고','레이더'],WS_HEAL=.2,DECOY_HP=4,DECOY_RE=15,RADAR_T=20,RAD_AUTO=6,radC=[0,0],radW=[0,0],STRIKE_DMG=.8,STRIKE_R=48,STRIKE_WARN=3,STRIKE_N=5,STRIKE_GAP=22,STRIKES=[];let decT=[0,0,0,0,0,0],decN=0;
 const wsOwn=c=>KOTH&&ZONES[0]&&c.team!=null&&ZONES[0].o===c.team;
 // 12/06 시인성 (Han "안보이는 느낌", "수리될 때 스패너표시에 플러스 표시"): zone icons + names on the map, bonus chips in the top bar,
 // rising wrench+plus while the workshop repairs a tank, decoy drop-in fx + '미끼 출동!' text
