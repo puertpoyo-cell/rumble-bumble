@@ -407,7 +407,7 @@ body:has(#land[hidden]) header #verTag{display:none}
         <button class="ghost" id="mkRoom" type="button">🏠 방 만들고 친구 부르기</button>
         <label for="joinCode">🔗 받은 코드로 들어가기</label>
         <div class="row"><input type="text" id="joinCode" maxlength="8" autocomplete="off" placeholder="코드 5자리"><button class="ghost" id="joinGo" type="button" style="margin:0;flex:0 0 90px">입장</button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.07-물줄기</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.07-포신십자</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -1541,7 +1541,7 @@ const MECH_STK=8,MAG_T=2.55,EN_PULSE=.05,EN_REGEN=.32,EN_WAIT=.5;
 // 12/07 (Han "물풍선 대신 포물선 물줄기, 소방 호스처럼 토글"): buggy sprays a short arcing water stream from a water tank (c.en 0..1).
 // Each pulse = one drip: tiny dmg, wet builds by an accumulator (WD_WET per hit), every WD_PUD-th drip leaves a puddle.
 // Arcs over low cover (barricades, walls, trees) but a building stops it. Near empty (< WT_LOW) the stream dribbles: shorter + thinner.
-const WT_PULSE=.035,WT_REGEN=.3,WT_WET=2.5,WT_LOW=.3,WD_R=74,WD_DMG=.08,WD_WET=.2,WD_PUD=6,WD_HIT=10,WD_GAIN=.04;
+const WT_PULSE=.022,WT_REGEN=.55,WT_WET=2.5,WT_LOW=.3,WD_R=74,WD_DMG=.08,WD_WET=.2,WD_PUD=6,WD_HIT=10,WD_GAIN=.04;
 const isTankU=u=>u==='mech'||u==='buggy',pulseOf=c=>c.u==='buggy'?WT_PULSE:EN_PULSE;
 function dripLand(u){const q=groundAt(u.x,u.y),wet=q===' '||q==='f'||q==='r';for(let i=0;i<4;i++)fx.push({x:u.x,y:u.y,vx:(Math.random()-.5)*40,vy:(Math.random()-.5)*30,z:1,vz:20+Math.random()*25,g:1,life:.3,L:.3,col:i%2?'#d8f0ff':'#7fd8ff'});
   if(u.pud&&!wet){PUDDLES.push({x:u.x,y:u.y,r:8+Math.random()*3,t:5,T:5,o:u.owner});if(PUDDLES.length>36)PUDDLES.shift()}
@@ -2277,11 +2277,13 @@ function render(dt){b.setTransform(Z,0,0,Z,0,0);tm+=dt;shx=shake>0?(Math.random(
   spawnMarks(s);
   for(const c of tanks()){if(ZM>1.05||c.dead>0||(me&&mode==='play'&&hiddenFrom(c,me)))continue;const p=P(c.x,c.y),x=p[0]*s,y=(p[1]-24)*s;ctx.strokeStyle='rgba(0,0,0,.75)';ctx.strokeText(c.name,x,y);ctx.fillStyle=c===me?'#8fd4ff':CTF&&me?(ally(c,me)?ALLYC:'#ff9a8a'):'#fff';ctx.fillText(c.name,x,y);
     const hw=7*s,hy=y+3*s;const HPm=Math.max(MAXHP(c),Math.ceil(c.hp));for(let i=0;i<HPm;i++){const sw=hw*2/HPm-2,sx=x-hw+i*(hw*2/HPm)+1,f=Math.max(0,Math.min(1,c.hp-i)),sh=Math.max(3,1.4*s);ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(sx,hy,sw,sh);if(f>0){ctx.fillStyle='#5ee05a';ctx.fillRect(sx,hy,sw*f,sh)}}
-    const am=c.u==='mech'?5:U(c).ammo,ay=hy+Math.max(4,2*s),aw=hw*2/am,amn=c.u==='mech'?Math.round((c.en==null?1:c.en)*5):c.ammo==null?am:c.ammo;for(let i=0;i<am;i++){ctx.fillStyle=i<amn?'#f4ecd8':'rgba(0,0,0,.5)';ctx.fillRect(x-hw+i*aw+1,ay,aw-2,Math.max(2,s))}}
-  if(me&&mode==="play"&&me.dead<=0){const rg=U(me).range*HB(tierOf(me)),tg=me.aimT&&me.aimT.dead<=0?me.aimT:null,ax=tg?tg.x:me.x+Math.cos(me.t)*rg,ay=tg?tg.y:me.y+Math.sin(me.t)*rg,q=P(ax,ay),qx=q[0]*s,qy=(q[1]-4)*s,r=(tg?7:5)*s,rot=tg?tm*3:0;
-    const m0=P(me.x+Math.cos(me.t)*10,me.y+Math.sin(me.t)*10);ctx.save();ctx.setLineDash([2*s,3*s]);ctx.strokeStyle=tg?'rgba(255,80,60,.75)':'rgba(255,255,255,.45)';ctx.lineWidth=Math.max(1,s*.6);ctx.beginPath();ctx.moveTo(m0[0]*s,(m0[1]-6)*s);ctx.lineTo(qx,qy);ctx.stroke();ctx.setLineDash([]);
-    ctx.translate(qx,qy);ctx.rotate(rot);ctx.strokeStyle='#0b0a07';ctx.lineWidth=Math.max(3,s*1.4);for(const k of[0,1,2,3]){ctx.rotate(Math.PI/2);ctx.beginPath();ctx.moveTo(r*.45,0);ctx.lineTo(r,0);ctx.stroke()}
-    ctx.strokeStyle=tg?'#ff4a3a':'#ffffff';ctx.lineWidth=Math.max(1.5,s*.7);for(const k of[0,1,2,3]){ctx.rotate(Math.PI/2);ctx.beginPath();ctx.moveTo(r*.45,0);ctx.lineTo(r,0);ctx.stroke()}ctx.beginPath();ctx.arc(0,0,r*.7,0,7);ctx.stroke();ctx.fillStyle=ctx.strokeStyle;ctx.fillRect(-s*.6,-s*.6,s*1.2,s*1.2);ctx.restore();
+    const am=isTankU(c.u)?5:U(c).ammo,ay=hy+Math.max(4,2*s),aw=hw*2/am,amn=isTankU(c.u)?Math.round((c.en==null?1:c.en)*5):c.ammo==null?am:c.ammo;for(let i=0;i<am;i++){ctx.fillStyle=i<amn?'#f4ecd8':'rgba(0,0,0,.5)';ctx.fillRect(x-hw+i*aw+1,ay,aw-2,Math.max(2,s))}}
+  if(me&&mode==="play"&&me.dead<=0){const rg=U(me).range*HB(tierOf(me)),tg=me.aimT&&me.aimT.dead<=0?me.aimT:null;
+    // 12/07 Han: target = dashed line + dashed ring; where the barrel points NOW = red cross (it matters more), at the target's distance
+    const m0=P(me.x+Math.cos(me.t)*10,me.y+Math.sin(me.t)*10);ctx.save();ctx.setLineDash([2*s,3*s]);ctx.lineWidth=Math.max(1,s*.6);
+    if(tg){const q=P(tg.x,tg.y),tx=q[0]*s,ty=(q[1]-4)*s;ctx.strokeStyle='rgba(255,255,255,.6)';ctx.beginPath();ctx.moveTo(m0[0]*s,(m0[1]-6)*s);ctx.lineTo(tx,ty);ctx.stroke();ctx.beginPath();ctx.ellipse(tx,ty+3*s,9*s,9*SQ*s,0,0,7);ctx.stroke()}
+    ctx.setLineDash([]);const bd=tg?Math.min(rg,Math.hypot(tg.x-me.x,tg.y-me.y)):rg*.8,q=P(me.x+Math.cos(me.t)*bd,me.y+Math.sin(me.t)*bd),qx=q[0]*s,qy=(q[1]-4)*s,r=5*s,on=tg&&Math.abs(Math.atan2(Math.sin(Math.atan2(tg.y-me.y,tg.x-me.x)-me.t),Math.cos(Math.atan2(tg.y-me.y,tg.x-me.x)-me.t)))<.12;
+    ctx.translate(qx,qy);for(const [cl,lw] of [['#0b0a07',Math.max(3,s*1.4)],[on?'#ff2a1a':'#ff6a5a',Math.max(1.5,s*.7)]]){ctx.strokeStyle=cl;ctx.lineWidth=lw;ctx.beginPath();ctx.moveTo(-r,0);ctx.lineTo(-r*.3,0);ctx.moveTo(r*.3,0);ctx.lineTo(r,0);ctx.moveTo(0,-r);ctx.lineTo(0,-r*.3);ctx.moveTo(0,r*.3);ctx.lineTo(0,r);ctx.stroke()}if(on){ctx.fillStyle='#ff2a1a';ctx.fillRect(-s*.7,-s*.7,s*1.4,s*1.4)}ctx.restore();
     const p=P(me.x,me.y),x=p[0]*s,y=(p[1]+8)*s;
     ctx.strokeStyle='rgba(255,240,200,.2)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(p[0]*s,p[1]*s,U(me).range*s,U(me).range*SQ*s,0,0,7);ctx.stroke();if(me.u==='mortar'){ctx.strokeStyle='rgba(255,93,108,.35)';ctx.setLineDash([3*s,3*s]);ctx.beginPath();ctx.ellipse(p[0]*s,p[1]*s,MORTAR_MIN*s,MORTAR_MIN*SQ*s,0,0,7);ctx.stroke();ctx.setLineDash([])}}
   if(me&&mode==="play"&&me.dead<=0){edgeArrows(s);supplyArrows(s)}
