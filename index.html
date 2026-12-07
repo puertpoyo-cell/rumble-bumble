@@ -340,6 +340,12 @@ body:has(#result:not([hidden])) #topbar,body:has(#result:not([hidden])) #sndBtn,
 #result{z-index:20}
 /* 12/07 (Han "한 페이지에, 뒤에 맵 안 보이게 UI 꽉 채워도 됨"): landing and result fill the box with a solid panel; the demo clip shrinks on short phones */
 #land,#result{background:#121a33}
+#result.rwin #rTitle{animation:rStamp .6s cubic-bezier(.2,1.6,.4,1) .15s both}#result.rwin #rCon{animation:rGlow 1.4s ease-in-out infinite}#result.rwin #rCv{animation:rPop .5s ease-out both}
+#result.rlose #rTitle{animation:rDrop .8s ease-out .1s both;opacity:.92}#result.rlose #rCon{opacity:.7}
+@keyframes rStamp{0%{transform:scale(2.4);opacity:0}55%{transform:scale(.9);opacity:1}75%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes rGlow{0%,100%{text-shadow:0 0 0 rgba(143,212,255,0)}50%{text-shadow:0 0 8px rgba(143,212,255,.9)}}
+@keyframes rPop{0%{transform:scale(.94)}60%{transform:scale(1.02)}100%{transform:scale(1)}}
+@keyframes rDrop{0%{transform:translateY(-16px) rotate(-5deg);opacity:0}60%{transform:translateY(2px) rotate(2deg);opacity:1}80%{transform:rotate(-1deg)}100%{transform:none}}
 #land .logo{object-fit:cover}#land{align-content:start}
 @media(max-height:700px){#land h2{margin:4px 0 2px}#land #lSub{margin:0 0 8px}#land #copyTag{margin-top:2px!important}#land label{margin-top:6px}}
 @media(max-height:600px){#land .card{padding-top:10px;padding-bottom:10px}#land .modes{margin-bottom:6px}#land #lSub{margin-bottom:2px}#land .big{margin-top:6px}#land #copyTag{display:none!important}}
@@ -2720,20 +2726,34 @@ function showResult(){if(KOTH)TS=TS.map(Math.floor);const all=tanks().filter(t=>
   else{heroes=all.slice(0,3);const w=heroes[0];title=w?(w===me?'🏆 우승! 축하해요!':`🎉 ${w.name} 우승!`):'경기 끝!';sub=w?`${w.s}점`:'';}
   $('rCon').textContent=con;$('rTitle').textContent=title;$('rSub').textContent=sub;
   const rs=rows();fillRank($('rList'),rs);const winN=new Set(CTF?heroes.map(h=>h.name):heroes.slice(0,1).map(h=>h.name));[...$('rList').children].forEach((li,i)=>{if(winN.has(rs[i].n))li.classList.add('win')});
-  $('rWait').hidden=!!solo;$('again').hidden=!solo&&mode==='play'&&false;RES={heroes:heroes.map(h=>({u:h.u,dv:D(h),ci:h.ci,name:h.name,s:h.s,me:h===me})),t:0,conf:[]};show('result');{const wk=(CTF?RES.heroes.some(h=>h.me):RES.heroes[0]&&RES.heroes[0].me)?'win':'lose';if(!bgmJingle(wk))SND(wk)}}
-function drawResult(dt){if(!RES)return;const c=$('rCv'),g=c.getContext('2d'),w=c.width,h=c.height;RES.t+=dt;g.imageSmoothingEnabled=false;
-  const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#26386a');gr.addColorStop(1,'#141c36');g.fillStyle=gr;g.fillRect(0,0,w,h);
+  $('rWait').hidden=!!solo;$('again').hidden=!solo&&mode==='play'&&false;RES={heroes:heroes.map(h=>({u:h.u,dv:D(h),ci:h.ci,name:h.name,s:h.s,me:h===me})),t:0,conf:[]};show('result');{const wk=(CTF?RES.heroes.some(h=>h.me):RES.heroes[0]&&RES.heroes[0].me)?'win':'lose';RES.win=wk==='win';if(!RES.win){$('rCon').textContent='GOOD GAME!';$('rTitle').textContent=$('rTitle').textContent.replace(/^🎉 /,'🏁 ')}{const r=$('result');r.classList.remove('rwin','rlose');void r.offsetWidth;r.classList.add(RES.win?'rwin':'rlose')}if(!bgmJingle(wk))SND(wk)}}
+// 결과 연출 (Han 12/08 "승리 패배화면 연출 강화"): win = sunburst, drop-in landing, fireworks, sparkles; lose = dim stage, rain, storm cloud + lightning
+function drawResult(dt){if(!RES)return;const c=$('rCv'),g=c.getContext('2d'),w=c.width,h=c.height;RES.t+=dt;g.imageSmoothingEnabled=false;const t=RES.t,WIN=RES.win!==false;
+  RES.sh=Math.max(0,(RES.sh||0)-dt*14);g.save();if(RES.sh>0)g.translate(Math.round((Math.random()-.5)*RES.sh),Math.round((Math.random()-.5)*RES.sh));
+  const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,WIN?'#26386a':'#232b3e');gr.addColorStop(1,WIN?'#141c36':'#0e121c');g.fillStyle=gr;g.fillRect(-4,-4,w+8,h+8);
+  if(WIN){g.save();g.translate(w/2,h*.62);g.rotate(t*.22);g.fillStyle='rgba(143,212,255,.07)';for(let i=0;i<14;i++){const a=i/14*6.283;g.beginPath();g.moveTo(0,0);g.arc(0,0,w,a,a+.2);g.fill()}g.restore()}
+  else{g.fillStyle='rgba(0,0,0,.18)';g.fillRect(0,0,w,h)}
   // spotlight + stage
-  g.fillStyle='rgba(255,240,180,.10)';g.beginPath();g.moveTo(w/2-20,0);g.lineTo(w/2+20,0);g.lineTo(w/2+60,h*.86);g.lineTo(w/2-60,h*.86);g.fill();
+  g.fillStyle=WIN?'rgba(255,240,180,.10)':`rgba(200,210,230,${.04+(Math.random()<.06?.04:0)})`;g.beginPath();g.moveTo(w/2-20,0);g.lineTo(w/2+20,0);g.lineTo(w/2+60,h*.86);g.lineTo(w/2-60,h*.86);g.fill();
   g.fillStyle='#3a2a20';g.beginPath();g.ellipse(w/2,h*.84,w*.46,14,0,0,7);g.fill();g.fillStyle='#5a4030';g.beginPath();g.ellipse(w/2,h*.82,w*.46,13,0,0,7);g.fill();
   const H=RES.heroes,mvp=H[0],rest=H.slice(1,CTF?5:3),ang=RES.t*.8;
   const slots=rest.map((_,i)=>{const side=i%2?1:-1,k=Math.floor(i/2);return{x:w/2+side*(52+k*34),y:h*.8-k*4,K:2}});
-  rest.forEach((t,i)=>hero(g,t,slots[i].x,slots[i].y,slots[i].K,ang+i));if(mvp)hero(g,mvp,w/2,h*.8-Math.abs(Math.sin(RES.t*3))*3,3,ang);
+  RES.ld=RES.ld||{};const drop=(i,x,y,big)=>{const k=Math.max(0,1-(t-.15-i*.18)/.42);if(k<=0&&!RES.ld[i]){RES.ld[i]=1;RES.sh=Math.max(RES.sh,big?5:2.5);RES.fx=RES.fx||[];for(let j=0;j<(big?14:8);j++){const a=j/(big?14:8)*6.283;RES.fx.push({x:x+Math.cos(a)*6,y,vx:Math.cos(a)*(big?46:30),vy:Math.sin(a)*8-6,l:.45,L:.45,c:WIN?'#e8e2d0':'#8a90a0',s:2})}if(big&&WIN)RES.fx.push({ring:1,x,y,r:4,l:.4,L:.4})}return -Math.round(h*k*k)};
+  rest.forEach((t0,i)=>hero(g,t0,slots[i].x,slots[i].y+drop(i+1,slots[i].x,slots[i].y),slots[i].K,ang+i));if(mvp){const dy=drop(0,w/2,h*.8,1);hero(g,mvp,w/2,h*.8+dy-(dy===0&&WIN?Math.abs(Math.sin(t*3))*3:0),3,WIN?ang:ang*.4)}
   g.font='700 9px Galmuri11, sans-serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#0b0a07';
   const sn=n=>{n=String(n).replace(/^AI /,'');return n.length>5?n.slice(0,4)+'…':n};rest.forEach((t,i)=>{g.strokeText(sn(t.name),slots[i].x,slots[i].y+14);g.fillStyle=t.me?'#8fd4ff':'#f4ecd8';g.fillText(sn(t.name),slots[i].x,slots[i].y+14)});
   if(mvp){const tag=CTF?'MVP':'1등';g.font='700 11px Galmuri11, sans-serif';g.strokeText(`👑 ${tag}`,w/2,16);g.fillStyle='#ffd23a';g.fillText(`👑 ${tag}`,w/2,16);g.strokeText(mvp.name,w/2,h*.8+16);g.fillStyle=mvp.me?'#8fd4ff':'#fff';g.fillText(mvp.name,w/2,h*.8+16)}
-  if(RES.conf.length<60&&Math.random()<.9)RES.conf.push({x:Math.random()*w,y:-4,vx:(Math.random()-.5)*20,vy:20+Math.random()*30,c:['#ffd23a','#ff5d6c','#3aa8e8','#5ee0a0','#ffffff'][Math.random()*5|0],r:Math.random()*6});
-  for(const q of RES.conf){q.x+=q.vx*dt;q.y+=q.vy*dt;q.r+=dt*8;g.fillStyle=q.c;g.fillRect(Math.round(q.x),Math.round(q.y),Math.sin(q.r)>0?3:1,2)}RES.conf=RES.conf.filter(q=>q.y<h+4)}
+  RES.fx=RES.fx||[];
+  if(WIN){if(t>.9&&(RES.fwT=(RES.fwT||0)-dt)<=0){RES.fwT=.55+Math.random()*.4;const fx0=24+Math.random()*(w-48),fy0=10+Math.random()*40,cl=['#ffd23a','#ff5d6c','#8fd4ff','#5ee0a0','#ffffff','#b98cff'][Math.random()*6|0];for(let j=0;j<26;j++){const a=j/26*6.283,v=40+Math.random()*22;RES.fx.push({x:fx0,y:fy0,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:28,l:1.1,L:1.1,c:j%3?cl:'#ffffff',s:2,tw:1})}RES.fx.push({flash:1,x:fx0,y:fy0,l:.08,L:.08})}
+    if(mvp&&t>.6&&Math.random()<.25)RES.fx.push({star:1,x:w/2+(Math.random()-.5)*60,y:h*.8-10-Math.random()*40,l:.5,L:.5})}
+  else{RES.rain=RES.rain||[];while(RES.rain.length<70)RES.rain.push({x:Math.random()*(w+40),y:Math.random()*h-h,v:150+Math.random()*60});g.fillStyle='rgba(170,190,230,.45)';for(const q of RES.rain){q.y+=q.v*dt;q.x-=q.v*.15*dt;if(q.y>h*.86){if(Math.random()<.3)RES.fx.push({x:q.x,y:q.y,vx:(Math.random()-.5)*20,vy:-18,g:120,l:.18,L:.18,c:'#aab8d8',s:1});q.y=-6-Math.random()*20;q.x=Math.random()*(w+40)}g.fillRect(Math.round(q.x),Math.round(q.y),1,3)}
+    const cx0=w*.2+Math.sin(t*.4)*10;for(const[ox,oy,r]of[[-22,14,10],[-8,8,13],[8,10,12],[22,15,9],[0,17,11]]){g.fillStyle='#3a4256';g.beginPath();g.arc(Math.round(cx0+ox),Math.round(oy),r,0,7);g.fill()}for(const[ox,oy,r]of[[-8,6,9],[8,8,8]]){g.fillStyle='#4a536a';g.beginPath();g.arc(Math.round(cx0+ox),Math.round(oy),r,0,7);g.fill()}
+    if((RES.ltT=(RES.ltT||1.2)-dt)<=0){RES.ltT=2+Math.random()*2.5;RES.lt=.14;RES.lx=cx0+(Math.random()-.5)*30}
+    if(RES.lt>0){RES.lt-=dt;let x=RES.lx,y=24;g.strokeStyle='#fff7c0';g.lineWidth=2;g.beginPath();g.moveTo(x,y);for(let k=0;k<5;k++){x+=(Math.random()-.5)*14;y+=14;g.lineTo(Math.round(x),y)}g.stroke();g.fillStyle=`rgba(220,230,255,${RES.lt>.08?.28:.12})`;g.fillRect(0,0,w,h)}}
+  for(const q of RES.fx){q.l-=dt;const f=Math.max(0,q.l/q.L);if(q.ring){q.r+=dt*120;g.globalAlpha=f;g.strokeStyle='#fff3b0';g.lineWidth=2;g.beginPath();g.ellipse(q.x,q.y,q.r,q.r*SQ,0,0,7);g.stroke();g.globalAlpha=1;continue}if(q.flash){g.globalAlpha=f;g.fillStyle='#fff';g.beginPath();g.arc(q.x,q.y,7,0,7);g.fill();g.globalAlpha=1;continue}if(q.star){const s=Math.max(1,Math.round(4*f));g.fillStyle='#fff7c0';g.fillRect(Math.round(q.x)-s,Math.round(q.y),s*2+1,1);g.fillRect(Math.round(q.x),Math.round(q.y)-s,1,s*2+1);continue}
+    q.vy+=(q.g||0)*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=1-dt*1.5;if(q.tw&&f<.35&&Math.random()<.5)continue;g.globalAlpha=Math.min(1,f*2);g.fillStyle=q.c;const s=f>.5?q.s:1;g.fillRect(Math.round(q.x),Math.round(q.y),s,s);g.globalAlpha=1}RES.fx=RES.fx.filter(q=>q.l>0);
+  if(WIN&&RES.conf.length<60&&Math.random()<.9)RES.conf.push({x:Math.random()*w,y:-4,vx:(Math.random()-.5)*20,vy:20+Math.random()*30,c:['#ffd23a','#ff5d6c','#3aa8e8','#5ee0a0','#ffffff'][Math.random()*5|0],r:Math.random()*6});
+  for(const q of RES.conf){q.x+=q.vx*dt;q.y+=q.vy*dt;q.r+=dt*8;g.fillStyle=q.c;g.fillRect(Math.round(q.x),Math.round(q.y),Math.sin(q.r)>0?3:1,2)}RES.conf=RES.conf.filter(q=>q.y<h+4);g.restore()}
 const HERO={};function hero(g,t,x,y,K,a){const w=g.canvas.width,h=g.canvas.height,L=HERO.l||(HERO.l=mk(w,h,()=>{})),S=HERO.s||(HERO.s=mk(w,h,()=>{})),lg=L.getContext('2d'),sg=S.getContext('2d'),u=UNITS[t.u]||UNITS.tank,SP=SPR[t.u]||SPR.tank;lg.clearRect(0,0,w,h);lg.imageSmoothingEnabled=sg.imageSmoothingEnabled=false;
   g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(x,y+1,12*K,12*K*SQ,0,0,7);g.fill();
   const one=(Ls,lift,ang)=>{sg.clearRect(0,0,w,h);sg.globalCompositeOperation='source-over';pstack(sg,Ls,x,y,ang,lift,K);sg.globalCompositeOperation='source-in';sg.fillStyle='#14100a';sg.fillRect(0,0,w,h);sg.globalCompositeOperation='source-over';for(const[ox,oy]of[[1,0],[-1,0],[0,1],[0,-1]])lg.drawImage(S,ox,oy);pstack(lg,Ls,x,y,ang,lift,K)};
