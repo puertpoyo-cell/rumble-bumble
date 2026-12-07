@@ -407,7 +407,7 @@ body:has(#land[hidden]) header #verTag{display:none}
         <button class="ghost" id="mkRoom" type="button">🏠 방 만들고 친구 부르기</button>
         <label for="joinCode">🔗 받은 코드로 들어가기</label>
         <div class="row"><input type="text" id="joinCode" maxlength="8" autocomplete="off" placeholder="코드 5자리"><button class="ghost" id="joinGo" type="button" style="margin:0;flex:0 0 90px">입장</button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.07-밴박치기</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.07-역전</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -1262,8 +1262,11 @@ function stepFlags(dt){if(!CTF)return;
     const cf=carrying(a),own=FLAGS[a.team];if(cf&&own.st==='home'&&Math.hypot(a.x-BASES[a.team].x,a.y-BASES[a.team].y)<16){const ts=TS.slice();ts[a.team]++;flagEv({k:'cap',f:cf.t,by:a.id,ts},true)}}}
 // ---------- 땅따먹기 (KOTH) ----------
 // p runs from -1 (team 0 owns) to +1 (team 1 owns); standing alone on a zone pushes it toward your team, both teams on it freezes it (경합)
-const ZONES=ZSPOT.map(([x,y],i)=>({i,x:x*T+8,y:y*T+8,p:0,o:-1,n:[0,0]})),ZR=22,ZCAP=3,ZWIN=220,ZLET=['A','B','C'];
+const ZONES=ZSPOT.map(([x,y],i)=>({i,x:x*T+8,y:y*T+8,p:0,o:-1,n:[0,0]})),ZR=22,ZCAP=2,ZWIN=160,ZLET=['A','B','C'];
 const WINS=()=>KOTH?ZWIN:CAPWIN,KDEATH=5;
+// 12/07 Han (땅따먹기 역전+속도): capture 2s, win 160, holding all 3 zones scores x2. Comeback for a team behind by BEHIND_AT+:
+// supply crates only drop on its side, respawn is quicker (death .8s, spawn warning 1.5s), retaking a zone from the leader gives +RETAKE.
+const BEHIND_AT=20,RETAKE=15,behindT=()=>KOTH&&roomState.phase==='play'?(TS[0]+BEHIND_AT<=TS[1]?0:TS[1]+BEHIND_AT<=TS[0]?1:-1):-1;
 // 땅따먹기: every death costs the team KDEATH points (applied by the authority: host/solo)
 function kothDeath(c,by){if(!KOTH||!c||c.dec||String(c.id).startsWith('ai-dec')||c.team==null||roomState.phase!=='play')return;if(!(mode==='host'||HOST||solo))return;TS[c.team]=Math.max(0,TS[c.team]-KDEATH);
   // 라스트 찬스 (Han 12/06): a kill during it gives the killer's team +KKILL
@@ -1273,13 +1276,14 @@ function stepZones(dt){if(!KOTH)return;
   for(const z of ZONES){const n=[0,0],who=[];for(const c of tanks()){if(!c||c.team==null||c.dead>0||c.ride>0||c.vest)continue;if(Math.hypot(c.x-z.x,c.y-z.y)<ZR){n[c.team]++;who.push(c)}}z.n=n;
     if(!act)continue;const was=z.o;
     if(n[0]&&!n[1])z.p=Math.max(-1,z.p-dt/ZCAP*(1+.25*(n[0]-1)));else if(n[1]&&!n[0])z.p=Math.min(1,z.p+dt/ZCAP*(1+.25*(n[1]-1)));
-    if(z.p<=-1)z.o=0;else if(z.p>=1)z.o=1;else if(z.o===0&&z.p>0||z.o===1&&z.p<0)z.o=-1;
+    if(z.o>=0)z.lo=z.o;if(z.p<=-1)z.o=0;else if(z.p>=1)z.o=1;else if(z.o===0&&z.p>0||z.o===1&&z.p<0)z.o=-1;
     if(z.o!==was)zoneEv(z,was,who)}
   // 라스트 찬스 (Han 12/06): when a team nears the win (ZWIN-LC_AT) or 15s are left, kills give the team +KKILL for LC_T s
   if(act&&lcT<0&&(Math.max(TS[0],TS[1])>=ZWIN-LC_AT||endAt-performance.now()<=LC_T*1000)){lcT=LC_T;bigMsg('라스트 찬스!',LC_T+'초 동안 처치하면 +'+KKILL+'점',2.4);SND('flag_take')}if(lcT>0)lcT=Math.max(0,lcT-dt);
-  if(act&&auth)for(const z of ZONES)if(z.o>=0)TS[z.o]+=dt}
+  if(act&&auth){const all=ZONES.length===3&&ZONES[0].o>=0&&ZONES.every(z=>z.o===ZONES[0].o);for(const z of ZONES)if(z.o>=0)TS[z.o]+=dt*(all?1.5:1);if(all&&!stepZones.al){stepZones.al=1;bigMsg('⚡ 거점 3개 독점!','점수가 1.5배로 쌓여요',1.8)}else if(!all)stepZones.al=0}}
 const LC_T=15,LC_AT=40,KKILL=5;let lcT=-1;const kothLate=()=>KOTH&&Math.max(TS[0],TS[1])>=ZWIN*.6;
 function zoneEv(z,was,who){const myT=me?me.team:null,L=ZLET[z.i];
+  if(z.o>=0&&z.lo===1-z.o&&behindT()===z.o){if(mode==='host'||HOST||solo)TS[z.o]+=RETAKE;if(myT===z.o&&mode==='play')setTimeout(()=>bigMsg('역전의 기회! +'+RETAKE,'앞선 팀 거점을 뺏었어요',1.6),900)}
   if(z.o>=0){for(const c of who)if(c.team===z.o&&(c===me||c.isBot))c.s+=2;for(let i=0;i<18;i++)fx.push({x:z.x,y:z.y,vx:(Math.random()-.5)*120,vy:(Math.random()-.5)*120,life:.6,col:i%2?TEAMS[z.o].col:'#ffffff'})}
   if(myT==null||mode!=='play')return;
   if(z.o===myT){banner={t:1.4,s:`${L} 거점 점령!`};bigMsg(ZICO[z.i]+' '+ZNAME[z.i]+' 확보!',ZDESC[z.i],2);SND('flag_take')}else if(z.o>=0){banner={t:1.4,s:`${L} 거점을 뺏겼어요!`};if(was===myT)bigMsg(ZICO[z.i]+' '+ZNAME[z.i]+' 뺏김',ZDESC[z.i]+' 끊김',1.6);SND('flag_lost')}else if(was===myT){banner={t:1.2,s:`${L} 거점이 흔들려요!`}}}
@@ -1290,12 +1294,12 @@ const ZNAME=['정비소','군수창고','레이더'],WS_HEAL=.2,DECOY_HP=4,DECOY
 const wsOwn=c=>KOTH&&ZONES[0]&&c.team!=null&&ZONES[0].o===c.team;
 // 12/06 시인성 (Han "안보이는 느낌", "수리될 때 스패너표시에 플러스 표시"): zone icons + names on the map, bonus chips in the top bar,
 // rising wrench+plus while the workshop repairs a tank, decoy drop-in fx + '미끼 출동!' text
-const ZICO=['🔧','📦','📡'],ZDESC=['우리 땅에서 수리 · 빨리 부활','우리 거점마다 미끼 탱크','자동 폭격 지원'];
+const ZICO=['🔧','📦','✈️'],ZDESC=['우리 땅에서 수리 · 빨리 부활','우리 거점마다 미끼 탱크','자동 폭격 지원'];
 // 12/07 Han "점령포인트 바닥에 마크": big 9x9 icons painted on each zone's floor (cell 3x2 dots so it lies flat)
 const ZFLOOR=[["......##.",".....#..#",".....#.##","....###..","...###...","..###....",".###.....","###......",".#......."],
  ["#########","##.....##","#.#...#.#","#..#.#..#","#...#...#","#..#.#..#","#.#...#.#","##.....##","#########"],
- ["#.......#","##.....##",".###.###.","..#####..","....#....","....#....","...###...","..#####..","........."]];
-const ZPIX=[[0b00101,0b00111,0b01100,0b11000,0b10000],[0b11111,0b11011,0b10101,0b11011,0b11111],[0b10001,0b01010,0b00100,0b00100,0b01110]];
+ ["....#....","...###...","...###...",".#######.","#########","...###...","...###...","..#####..",".##.#.##."]];
+const ZPIX=[[0b00101,0b00111,0b01100,0b11000,0b10000],[0b11111,0b11011,0b10101,0b11011,0b11111],[0b00100,0b01110,0b11111,0b00100,0b01110]];
 const WRPIX=['.....#.#','.....###','....##..','...##...','..##....','.##.....','##......','#.......'];
 function wrFx(c){if(c._wrq&&c._wrq.life>.35&&fx.includes(c._wrq))return;const q={wr:1,x:c.x,y:c.y,z:6,life:1,L:1};fx.push(q);c._wrq=q;for(let i=0;i<3;i++)fx.push({x:c.x+(Math.random()-.5)*10,y:c.y,vx:0,vy:-26,life:.55,col:'#7dff9a'})}
 let decBanT=0;function decFx(x,y,t){fx.push({ring:1,x,y,r:3,R:30,life:.55,col:TEAMS[t].col});fx.push({ring:1,x,y,r:2,R:18,life:.4,col:'#ffffff'});fx.push({flash:1,x,y,z:8,r:10,life:.16,L:.16,col:'#e8fff0'});for(let i=0;i<14;i++){const a=Math.random()*7,v=30+Math.random()*50;fx.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:.5,col:i%2?TEAMS[t].col:'#ffffff'})}fx.push({txt:'미끼 출동!',x,y,z:20,vx:0,vy:0,life:1.1,L:1.1,col:'#c8ffd8'});SND('ready',x,y,{v:.7});
@@ -1410,7 +1414,7 @@ const HELI_FIRST=12,HELI_INT=32,HELI_IN=7,HELI_ALL=14,HELI_ALT=44,CRATE_FALL=1.2
 const hh=n=>{let h=Math.imul(n+7,2654435761)^Math.imul((roomState.round|0)+3,40503);h^=h>>>15;h=Math.imul(h,2246822519);h^=h>>>13;return h>>>0};
 function heliElapsed(){if(!solo&&roomState.len&&endAt)return roomState.len-(endAt-performance.now())/1000;return heliEl}
 // route: a curved arc (quadratic bezier) that enters from a different side each drop and passes over the pad halfway
-function heliOf(n){const pi=PADS.length?(n+(hh(n)>>>4))%PADS.length:0,pad=PADS[pi],a=(hh(n)%628)/100,bend=(hh(n*7+2)%2?1:-1)*(.7+(hh(n*5+3)%50)/100),L=Math.max(WW,WH)*.62,
+const HPI={};function heliOf(n){const hk=(roomState.round||0)+':'+n;if(HPI[hk]==null){let q=PADS.length?(n+(hh(n)>>>4))%PADS.length:0;const bt=behindT();if(bt>=0&&BASES[bt]&&PADS.length===2){const b0=BASES[bt];q=Math.hypot(PADS[0].x-b0.x,PADS[0].y-b0.y)<Math.hypot(PADS[1].x-b0.x,PADS[1].y-b0.y)?0:1}HPI[hk]=q}const pi=HPI[hk],pad=PADS[pi],a=(hh(n)%628)/100,bend=(hh(n*7+2)%2?1:-1)*(.7+(hh(n*5+3)%50)/100),L=Math.max(WW,WH)*.62,
     x0=pad.x+Math.cos(a)*L,y0=pad.y+Math.sin(a)*L,x2=pad.x+Math.cos(a+Math.PI+bend)*L,y2=pad.y+Math.sin(a+Math.PI+bend)*L;
   return{n,pi,pad,k:hh(n*3+1)%PK.length,x0,y0,x2,y2,cx:2*pad.x-(x0+x2)/2,cy:2*pad.y-(y0+y2)/2}}
 function heliNow(){const e=heliElapsed()-HELI_FIRST;if(e<0||!PADS.length)return null;const n=Math.floor(e/HELI_INT),t=e-n*HELI_INT;if(t>HELI_ALL)return{n,t:-1};const h=heliOf(n),u=t/HELI_ALL,v=1-u;h.t=t;
@@ -1648,7 +1652,7 @@ const wetRL=c=>(c.u==='mortar'||c.u==='shotgun')&&c.slow>0&&c.wetN>0?Math.max(.4
 function damage(c,by,dmg,pc){if(c.inv>0||c.dead>0||c.jump>0||c.ride>0)return;if(typeof by==="string"&&by.startsWith("bot-tut")){const at=tankById(by);dmg*=at&&at.role==="duel"?.5:.35}
   // 쫑 줄행랑 (Han 12/06): the first hit (once per FLEE_CD) sends him off at x2 speed for FLEE_T s
   if(c.dv==='sand'&&(c===me||c.isBot)&&!(c.fleeCd>0)&&!(c.bur>0)){c.flee=FLEE_T;c.fleeCd=FLEE_CD;puff(c.x,c.y,'#e0c070');SND('dash',c.x,c.y,{v:c===me?1:.5});if(c===me)banner={t:1,s:'줄행랑!'}}if(c.bur>0){c.bur=0;for(let i=0;i<3;i++)puff(c.x,c.y,'#8a6a3a');if(c===me)banner={t:.8,s:'들켰어요! 튀어나옴'}}{const at=by!=null?tankById(by):null;dmg=dmg||1;if(heatOn())dmg*=HEAT_DMG;if(at&&at.sup>0)dmg*=SUP_DMG;dmg*=muM(at,c);if(c.sup>0)dmg*=SUP_TAKE;if(c.slow>0&&c.wetN>0&&c.u!=='van')dmg*=1+WET_DMG*c.wetN;if(c.u==='buggy'&&onWet(c))dmg*=BUG_WDEF;dmg=Math.max(.2,Math.round(dmg*5)/5)}if(c.god>0){puff(c.x,c.y,'#b98cff');return}c.calm=0;if(c.shield){c.shield=0;c.god=Math.max(c.god||0,.8);puff(c.x,c.y,'#7fd8ff');puff(c.x,c.y,'#ffffff');SND('shield_break',c.x,c.y);if(!pc)return}c.hp=Math.round((c.hp-(dmg||1))*10)/10;if(tut&&c.tut)tutHit(c,by,dmg,pc);c.wob=.5;hitFx(c.x,c.y,dmg||1,(dmg||1)>=2);dmgTxt(c.x,c.y,dmg||1,c);if(c.u==='van')c.sp=Math.min(1,(c.sp||0)+.15*(dmg||1));if(c===me){shake=Math.max(shake,Math.min(9,3+2*(dmg||1)));SND('hurt')}
-  if(c.hp<=0){const lead=clutch()&&by!=null&&by!==c.id&&isLeader(c);c.dead=wsOwn(c)?1:1.5;c.mk=1;if(CTF)dropFlagOf(c);boom(c.x,c.y,c.ci,D(c));if(c.dv==='sand'&&(c===me||c.isBot))startVest(c);kothDeath(c,by);if(c===me){banner={t:2,s:KOTH?"격파당했어요! 팀 -"+KDEATH:CTF?"격파당했어요!":"격파당했어요! -1"};ch&&ch.send({type:'broadcast',event:'die',payload:{id:myId,by,lead:lead?1:0}})}else if(c.ai&&ch)ch.send({type:'broadcast',event:'die',payload:{id:c.id,by,lead:lead?1:0}});
+  if(c.hp<=0){const lead=clutch()&&by!=null&&by!==c.id&&isLeader(c);c.dead=c.team!=null&&behindT()===c.team?.8:wsOwn(c)?1:1.5;c.mk=1;if(CTF)dropFlagOf(c);boom(c.x,c.y,c.ci,D(c));if(c.dv==='sand'&&(c===me||c.isBot))startVest(c);kothDeath(c,by);if(c===me){banner={t:2,s:KOTH?"격파당했어요! 팀 -"+KDEATH:CTF?"격파당했어요!":"격파당했어요! -1"};ch&&ch.send({type:'broadcast',event:'die',payload:{id:myId,by,lead:lead?1:0}})}else if(c.ai&&ch)ch.send({type:'broadcast',event:'die',payload:{id:c.id,by,lead:lead?1:0}});
     if(!CTF)c.s=(c.s||0)-1;c.dnn=(c.dnn||0)+1;if(by===myId&&c!==me)gotKill(lead);else{const o=bots.find(x=>x.id===by);if(o){o.s+=(CTF?1:3)+(lead?CLUTCH_PTS:0);if(o.dv==='power'){if(o.hp<MAXHP(o))o.hp=MAXHP(o)}}}}}
 // 막판뒤집기: in the last 15s of a free-for-all, taking out the current #1 is worth +10 more
 const CLUTCH=15,CLUTCH_PTS=10;const clutch=()=>!CTF&&roomState.phase==='play'&&endAt-performance.now()<=CLUTCH*1000&&endAt>performance.now();
@@ -1669,7 +1673,7 @@ function vestBoom(c,x,y,send){c.vest=null;fx.push({txt:LANG==='en'?'BOOM!':'펑!
 const SPAWN_WARN=3;
 // 12/07 Han (땅따먹기 속도감): respawn near your own heliport, and dash x RSP_M for RSP_T s after respawning (ends when you shoot)
 const RSP_T=4,RSP_M=1.45,rspM=c=>c.rsp>0?RSP_M:1;
-function revive(c,dt){if(c.dec)return;if(c.dead>0){c.dead-=dt;if(c.spT>0)c.spT=Math.max(.001,c.spT-dt);if(c.dead<=0){if(c.mk&&!(c.spT>0)&&!(c.vest)){c.mk=0;const q=spawnPt(c.team);c.x=q[0];c.y=q[1];c.spT=SPAWN_WARN;c.dead=SPAWN_WARN;if(c===me)banner={t:2.4,s:'곧 여기서 나와요 · 움직여서 옮기기'};return}c.mk=0;const p=c.spT>0?[c.x,c.y]:spawnPt(c.team);c.spT=0;if(KOTH&&c.team!=null){c.rsp=RSP_T;if(c===me)banner={t:2,s:'부활 질주! '+RSP_T+'초 동안 빨라요'}}Object.assign(c,{x:p[0],y:p[1],hp:MAXHP(c),ammo:U(c).ammo,inv:1.5,dead:0,abT:0,shield:0,pow:0,slow:0,bur:0,dash:0,god:0})}}}
+function revive(c,dt){if(c.dec)return;if(c.dead>0){c.dead-=dt;if(c.spT>0)c.spT=Math.max(.001,c.spT-dt);if(c.dead<=0){if(c.mk&&!(c.spT>0)&&!(c.vest)){c.mk=0;const q=spawnPt(c.team);c.x=q[0];c.y=q[1];{const w=c.team!=null&&behindT()===c.team?1.5:SPAWN_WARN;c.spT=w;c.dead=w}if(c===me)banner={t:2.4,s:'곧 여기서 나와요 · 움직여서 옮기기'};return}c.mk=0;const p=c.spT>0?[c.x,c.y]:spawnPt(c.team);c.spT=0;if(KOTH&&c.team!=null){c.rsp=RSP_T;if(c===me)banner={t:2,s:'부활 질주! '+RSP_T+'초 동안 빨라요'}}Object.assign(c,{x:p[0],y:p[1],hp:MAXHP(c),ammo:U(c).ammo,inv:1.5,dead:0,abT:0,shield:0,pow:0,slow:0,bur:0,dash:0,god:0})}}}
 // juicier effects: impact flash + star + falling sparks, floating damage numbers, smoke, debris, scorch marks
 const SCORCH=[],WRECKS=[],DIRT=[],TRACKS=[];
 // tread marks on grass: dot pairs left behind for ~3s (mech leaves alternating footprints)
@@ -2395,7 +2399,7 @@ function ui(){const rs=rows(),key=JSON.stringify(rs);if(key!==rankKey){rankKey=k
   else{const el=$('timer'),k=TS.map(Math.floor).join(':')+'|'+tt0+(KOTH&&lcT>0?'x':'');if(el.dataset.k!==k){const tt=tt0;el.dataset.k=k;el.textContent='';const a=document.createElement('span'),m=document.createElement('span'),z=document.createElement('span');a.style.color=TEAMS[0].col;z.style.color=TEAMS[1].col;a.textContent=Math.floor(TS[0]);z.textContent=Math.floor(TS[1]);m.textContent=(tt?` ${tt} `:' : ')+(KOTH&&lcT>0?'⚔+5 ':'');m.style.cssText='font-size:.72em;color:#f4ecd8;margin:0 6px';el.append(a,m,z)}}
   if(mode==="host")$('sPhase').textContent=roomState.phase==="play"?`경기 중 · ${left}초 남음`:roomState.phase==="end"?"경기 끝 · 결과 표시 중":"대기 중 · 자유 연습";
   const n=live().length,net=$('net');net.textContent='';
-  if(!ch){net.textContent=mode==="play"?(solo?`혼자 하기 · AI ${bots.length}명`:"혼자 연습 중"):"";return}
+  if(!ch){net.textContent=NET.rt?tr("다시 연결 중…"):mode==="play"?(solo?`혼자 하기 · AI ${bots.length}명`:"혼자 연습 중"):"";return}
   const bb=document.createElement('b');bb.textContent=`방 ${roomCode}`;const parts=[roomState.title,`${mode==="host"?n:n+1}명 접속`];if(mode==="play"&&!hostSeen)parts.push('방장 없음');net.append(bb,document.createTextNode(' · '+parts.filter(Boolean).join(' · ')))}
 
 /* ---------- network (Supabase Realtime broadcast) ---------- */
@@ -2403,11 +2407,13 @@ function clean(v,n){return String(v||'').replace(/[\u0000-\u001f\u007f-\u009f​
 const num=(v,lo,hi)=>{v=+v;return Number.isFinite(v)?Math.max(lo,Math.min(hi,v)):0};
 function connect(code){roomCode=code;if(!window.supabase){ui();return}
   sb=sb||window.supabase.createClient(SB_URL,SB_KEY,{realtime:{params:{eventsPerSecond:40}}});
-  ch=sb.channel('rumble-'+code,{config:{broadcast:{self:false},presence:{key:myId}}});
-  ch.on('broadcast',{event:'st'},({payload:p})=>{if(!p||typeof p.id!=="string"||p.id===myId||p.id.startsWith("bot-")||p.id.startsWith("ai-"))return;applySt(p)});
+  ch=sb.channel('rumble-'+code,{config:{broadcast:{self:false},presence:{key:myId}}});const myCh=ch;netWrap(ch);
+  ch.on('system',{},m=>{if(m&&m.status==='error')NET.hz=Math.max(NET_MIN,NET.hz/2)});
+  ch.on('broadcast',{event:'st'},({payload:p})=>{if(p&&Array.isArray(p.ai))aiIn(p.ai);if(!p||typeof p.id!=="string"||p.id===myId||p.id.startsWith("bot-")||p.id.startsWith("ai-"))return;applySt(p);if(Array.isArray(p.f))fbIn(p.f)});
   ch.on('broadcast',{event:'zstrike'},({payload:p})=>{if(!p||!KOTH)return;radarStrike(p.t===1?1:0,num(p.x,0,WW),num(p.y,0,WH),p.n|0)});
-  ch.on('broadcast',{event:'ai'},({payload:p})=>{if(!p||!Array.isArray(p.l))return;for(const q of p.l.slice(0,16))if(q&&typeof q.id==='string'&&q.id.startsWith('ai-')&&!bots.some(b=>b.id===q.id))applySt(q)});
-  function applySt(p){
+  const aiIn=l=>{for(const q of l.slice(0,16))if(q&&typeof q.id==='string'&&q.id.startsWith('ai-')&&!bots.some(b=>b.id===q.id))applySt(q)};ch.on('broadcast',{event:'ai'},({payload:p})=>{if(!p||!Array.isArray(p.l))return;aiIn(p.l)});
+  function applySt(p){const r0=remotes.get(p.id),pt=r0&&r0.seen,ox=r0&&r0.rx0,oy=r0&&r0.ry0;applySt0(p);const r=remotes.get(p.id);if(r){netVel(r,pt,ox,oy);r.rx0=r.tx;r.ry0=r.ty}}
+  function applySt0(p){
     let r=remotes.get(p.id);if(!r){r={id:p.id,x:num(p.x,0,WW),y:num(p.y,0,WH),a:0,t:0,s:0};remotes.set(p.id,r);syncBots();if(KOTH&&String(p.id).startsWith('ai-dec')){const dt_=+String(p.id)[6];if(TEAMS[dt_])decFx(r.x,r.y,dt_)}}
     r.vest=Array.isArray(p.vs)?{x:num(p.vs[0],0,WW),y:num(p.vs[1],0,WH),a:num(p.vs[2],-7,7),ph:((r.vest&&r.vest.ph)||0)+.4,t:num(p.vs[3],0,5)||1}:null;if(r.bur>0&&!p.bu&&!p.dd&&r.dead<=0)burPop(r);Object.assign(r,{tx:num(p.x,0,WW),ty:num(p.y,0,WH),a:num(p.a,-7,7),tt:num(p.t,-7,7),u:UNITS[p.u]?p.u:"tank",dv:DRIVERS[p.dv]?p.dv:"shield",shield:p.sh?1:0,pow:p.pw?1:0,slow:p.sl?1:0,wetN:p.sl>1?Math.min(3,(p.sl|0)-1):0,frz:p.fz?.25:0,hp:Math.max(0,Math.min(20,Math.round((+p.hp||0)*10)/10)),god:p.gd?1:0,sup:p.su?1:0,ride:p.rd?1:0,drn:p.dr?1:0,chg:p.u==="tank"?num(p.cg,0,1)||0:0,bur:p.bu?1:0,flee:p.fl?.3:0,rv:p.rv?1:0,team:CTF&&(p.tm===0||p.tm===1)?p.tm:null,ammo:p.am==null?null:Math.max(0,Math.min(9,p.am|0)),inv:p.i?1:0,name:clean(p.n,10)||"플레이어",ci:Math.abs(p.c|0)%COLORS.length,s:Math.max(-999,Math.min(9999,p.s|0)),ry:p.ry?1:0,sp:p.sp?1:0,spAt:p.sp?(r.spAt||performance.now()):0,seen:performance.now()});
     if(r.lastHp!=null&&r.hp>r.lastHp&&!p.dd&&r.dead<=0&&wsOwn(r)&&ZONES.some(z=>z.o===r.team&&Math.hypot(r.x-z.x,r.y-z.y)<=ZR+4))wrFx(r);if(r.lastHp!=null&&r.hp<r.lastHp){r.wob=.5;const dd=Math.round((r.lastHp-r.hp)*10)/10;hitFx(r.x,r.y,dd,dd>=2);dmgTxt(r.x,r.y,dd,r)}r.lastHp=r.hp;const wasDead=r.dead>0;r.dead=p.dd?1:0;if(r.dead&&!wasDead)boom(r.x,r.y,r.ci,D(r));if(!r.dead&&wasDead){r.x=r.tx;r.y=r.ty}}
@@ -2416,7 +2422,9 @@ function connect(code){roomCode=code;if(!window.supabase){ui();return}
   ch.on('broadcast',{event:'brk'},({payload:p})=>{if(p)ruin(p.x|0,p.y|0,false)});
   ch.on('broadcast',{event:'sk'},({payload:p})=>{if(!p||p.id===myId)return;const r=remotes.get(p.id);if(!r||r.dead)return;
     if(p.k==='wall')addVWall(r.id,num(p.x,0,WW),num(p.y,0,WH),num(p.a,-7,7));else if(p.k==='leap'){r.lw=.08;r.j1=[num(p.x,0,WW),num(p.y,0,WH)]}else if(p.k==='dash'){r.dash=.5;r.rm=new Set()}else if(p.k==='burrow')puff(r.x,r.y,'#8a6a3a');else if(p.k==='mine')mineKick(r.id,num(p.x,0,WW),num(p.y,0,WH),num(p.a,-7,7),p.n|0);else if(p.k==='zap')zapBurst(r.id,num(p.x,0,WW),num(p.y,0,WH));else if(p.k==='slam')blast(r.id,num(p.x,0,WW),num(p.y,0,WH),42,2,2,'#c9f27a')});
-  ch.on('broadcast',{event:'fire'},({payload:p})=>{if(!p||p.id===myId)return;const r=remotes.get(p.id);if(r&&r.dead)return;if(r)r.reveal=1;addBullet(String(p.id),UNITS[p.u]?p.u:p.u==='bomb'||p.u==='hmg'?p.u:"tank",num(p.x,0,WW),num(p.y,0,WH),num(p.a,-7,7),Math.max(0,Math.min(4,p.x2|0)),Math.max(0,Math.min(2,p.h|0)),num(p.d,0,400),num(p.g,0,50)/10)});
+  const onFire=p=>{if(!p||p.id===myId)return;const r=remotes.get(p.id);if(r&&r.dead)return;if(r)r.reveal=1;addBullet(String(p.id),UNITS[p.u]?p.u:p.u==='bomb'||p.u==='hmg'?p.u:"tank",num(p.x,0,WW),num(p.y,0,WH),num(p.a,-7,7),Math.max(0,Math.min(4,p.x2|0)),Math.max(0,Math.min(2,p.h|0)),num(p.d,0,400),num(p.g,0,50)/10)};ch.on('broadcast',{event:'fire'},({payload:p})=>onFire(p));
+  const fbIn=l=>{for(const e of l.slice(0,40)){if(!Array.isArray(e))continue;const d=Math.max(0,Math.min(1000,+e[0]||0));if(d)setTimeout(()=>onFire(e[1]),d);else onFire(e[1])}};
+  ch.on('broadcast',{event:'fb'},({payload:p})=>{if(p&&Array.isArray(p.l))fbIn(p.l)});
   ch.on('broadcast',{event:'sand'},({payload:p})=>{if(!p||!me)return;const th=remotes.get(p.id)||tankById(p.id),vi=p.to===myId?me:remotes.get(p.to)||tankById(p.to);if(!vi)return;sandFx(num(p.x,0,WW),num(p.y,0,WH),vi.x,vi.y,th,vi);if(p.to!==myId)return;me.slow=3;me.blind=BLIND_T;sandScreen();banner={t:1.2,s:'눈에 모래! 조준이 풀렸어요'}});
   ch.on('broadcast',{event:'vboom'},({payload:p})=>{if(!p)return;const r=remotes.get(p.id)||{id:p.id};vestBoom(r,num(p.x,0,WW),num(p.y,0,WH),false)});
   ch.on('broadcast',{event:'mboom'},({payload:p})=>{if(p&&typeof p.id==='string')mineBoom(p.id,false)});
@@ -2429,7 +2437,7 @@ function connect(code){roomCode=code;if(!window.supabase){ui();return}
     roomLocal();
     if(mode==="play"&&!fullChecked){fullChecked=true;if(live().length+1>roomState.max)banner={t:5,s:"방이 꽉 찼어요"}}
     $('jTitle').textContent=roomState.title||"방에 참가하기"});
-  ch.subscribe(st=>{if(st==='SUBSCRIBED'){ch.track({role:mode==="host"||HOST?"host":"player"});ui()}})}
+  ch.subscribe(st=>{if(ch!==myCh)return;if(st==='SUBSCRIBED'){NET.fails=0;ch.track({role:mode==="host"||HOST?"host":"player"});ui()}else if(st==='CLOSED'||st==='CHANNEL_ERROR'||st==='TIMED_OUT')netRetry()})}
 function roomLocal(){const ph=roomState.phase;
     if(mode==='play'&&ph==='count'&&cntSeen!==roomState.round){cntSeen=roomState.round;cntEnd=performance.now()+(HOST?Math.max(0,cntAt-performance.now()):roomState.left);cntN=-1;lobbyOff=true;if(!$('result').hidden){show(null);RES=null}}
     if(mode==="play"&&ph==="play")syncBots();
@@ -2439,8 +2447,31 @@ function roomLocal(){const ph=roomState.phase;
 }
 let fullChecked=false;
 function stP(me,id){const q=v=>Math.round(v*10)/10;return{id,n:me.name,c:me.ci,u:me.u,dv:me.dv,sh:me.shield?1:0,pw:me.pow?1:0,sl:me.slow>0?1+(me.wetN||0):0,fz:me.frz>0?1:0,x:q(me.x),y:q(me.y),a:q(Math.atan2(Math.sin(me.a),Math.cos(me.a))),t:q(Math.atan2(Math.sin(me.t),Math.cos(me.t))),hp:me.hp,am:me.ammo,gd:me.god>0?1:0,bu:me.bur>0?1:0,fl:me.flee>0?1:0,rv:(me.rev||0)>.85?1:0,tm:me.team,i:me.inv>0?1:0,dd:me.dead>0?1:0,su:me.sup>0?1:0,rd:me.ride>0?1:0,dr:me.drn>0?1:0,cg:me.chg>0?q(me.chg):0,s:me.s,ry:me.ry?1:0,sp:me.dead>0&&me.spT>0?1:0,vs:me.vest?[q(me.vest.x),q(me.vest.y),q(me.vest.a),q(me.vest.t)]:0}}
-function sendState(dt){if(!ch||!me)return;sendT-=dt;if(sendT>0)return;sendT=1/SEND_HZ;
-  ch.send({type:'broadcast',event:'st',payload:stP(me,myId)});const ai=bots.filter(b=>b.ai);if(ai.length)ch.send({type:'broadcast',event:'ai',payload:{l:ai.map(b=>stP(b,b.id))}})}
+/* ---------- net load control (12/07): free Supabase cuts sockets at ~300 msgs/s per project (sent + every delivery).
+   Each client measures room load = (received + sent per s) x players and scales its state rate (10Hz alone, ~3Hz at 8, ~1.2Hz at 12).
+   Shots are batched in short windows and ride inside the next 'st' (p.f), room AI rides inside the owner's 'st', remotes are dead-reckoned between updates,
+   and a channel the server closed is rejoined with backoff. ---------- */
+const NET_TARGET=200,NET_MIN=1;const NET={hz:SEND_HZ,rx:0,tx:0,t0:performance.now(),fails:0,rt:0,fq:null,fl:0,load:0};
+function netWrap(c){const tr0=c._trigger.bind(c);c._trigger=(e,p,r)=>{if(e==='broadcast')NET.rx++;return tr0(e,p,r)};
+  const raw=c.send.bind(c);c.send=m=>{if(m&&m.type==='broadcast'){if(m.event==='fire')return netFire(raw,m.payload);NET.tx++}return raw(m)}}
+function netFire(raw,p){const now=performance.now(),win=NET.hz<4?300:180;if(NET.fq){NET.fq.push([now,p]);return}
+  if(now-NET.fl>=win){NET.fl=now;return netShots(raw,[[0,p]])}
+  NET.fq=[[now,p]];setTimeout(()=>{const q=NET.fq;NET.fq=null;NET.fl=performance.now();if(!q||!q.length)return;const t0=q[0][0];netShots(raw,q.slice(0,40).map(([t,x])=>[Math.round(t-t0),x]))},Math.max(0,NET.fl+win-now))}
+// shots go out inside a fresh state message (it also resets the state timer), so firing costs no extra messages
+function netShots(raw,l){NET.tx++;if(mode==='play'&&me){const pl=stP(me,myId),ai=bots.filter(b=>b.ai);if(ai.length)pl.ai=ai.map(b=>stP(b,b.id));pl.f=l;sendT=1/NET.hz;return raw({type:'broadcast',event:'st',payload:pl})}
+  return raw({type:'broadcast',event:'fb',payload:{l}})}
+setInterval(()=>{const now=performance.now(),el=(now-NET.t0)/1000;if(el<.5)return;const n=1+live().filter(r=>!String(r.id).startsWith('ai-')).length;
+  NET.load=(NET.rx+NET.tx)/el*n;NET.rx=0;NET.tx=0;NET.t0=now;if(!ch)return;
+  const want=NET.load>1?NET.hz*NET_TARGET/NET.load:SEND_HZ;NET.hz=Math.max(NET_MIN,Math.min(SEND_HZ,NET.hz+(want-NET.hz)*(want<NET.hz?.7:.3)))},1000);
+function netRetry(){if(NET.rt)return;NET.fails++;const d=Math.min(10000,1000*2**Math.min(4,NET.fails-1))+Math.random()*1500;NET.hz=Math.max(NET_MIN,NET.hz/2);
+  if(mode==='play')banner={t:2.5,s:tr('연결이 잠깐 끊겼어요. 다시 붙는 중…')};
+  NET.rt=setTimeout(()=>{NET.rt=0;const old=ch;ch=null;try{if(old)sb.removeChannel(old)}catch(e){}connect(roomCode)},d)}
+function netVel(r,pt,ox,oy){r.vx=r.vy=0;if(pt==null||ox==null||r.dead)return;const dt=(r.seen-pt)/1000;if(dt<.03||dt>2.5)return;
+  const vx=(r.tx-ox)/dt,vy=(r.ty-oy)/dt;if(Math.hypot(vx,vy)>220)return;r.iv=r.iv?r.iv*.6+dt*.4:dt;r.vx=vx;r.vy=vy}
+function netDR(r,t,dt){if(!r.vx&&!r.vy||r.dead)return;const age=(t-r.seen)/1000;if(age>Math.min(.8,(r.iv||.1)*1.3))return;
+  const nx=r.tx+r.vx*dt,ny=r.ty+r.vy*dt;if(!hitWall(nx,ny,TR)){r.tx=nx;r.ty=ny}else r.vx=r.vy=0}
+function sendState(dt){if(!ch||!me)return;sendT-=dt;if(sendT>0)return;sendT=1/NET.hz;
+  const pl=stP(me,myId),ai=bots.filter(b=>b.ai);if(ai.length)pl.ai=ai.map(b=>stP(b,b.id));ch.send({type:'broadcast',event:'st',payload:pl})}
 let hostT=0;setInterval(()=>{if(mode==="host"||HOST&&ch)hostTick(.25)},250);
 function hostTick(dt){hostT-=dt;if(HOST)hostSeen=performance.now();if(roomState.phase==="count"&&performance.now()>=cntAt){startMatch();return}if(roomState.phase==="play"&&(performance.now()>=endAt||CTF&&Math.max(TS[0],TS[1])>=WINS())){roomState.phase="end";hostT=0;if(HOST)roomLocal()}
   if(hostT>0||!ch)return;hostT=1;roomState.left=roomState.phase==="play"?Math.max(0,endAt-performance.now()):roomState.phase==="count"?Math.max(0,cntAt-performance.now()):0;
@@ -2449,7 +2480,7 @@ function hostTick(dt){hostT-=dt;if(HOST)hostSeen=performance.now();if(roomState.
 /* ---------- loop ---------- */
 let last=performance.now();
 function frame(t){const dt=Math.max(0,Math.min(.05,(t-last)/1000));last=t;
-  for(const [k,r] of remotes){if(t-r.seen>4000){remotes.delete(k);syncBots();continue}r.x+=(r.tx-r.x)*.3;r.y+=(r.ty-r.y)*.3;r.t+=Math.atan2(Math.sin(r.tt-r.t),Math.cos(r.tt-r.t))*.4}
+  for(const [k,r] of remotes){if(t-r.seen>4000){remotes.delete(k);syncBots();continue}netDR(r,t,dt);r.x+=(r.tx-r.x)*.3;r.y+=(r.ty-r.y)*.3;r.t+=Math.atan2(Math.sin(r.tt-r.t),Math.cos(r.tt-r.t))*.4}
   if(mode==="play"&&solo&&roomState.phase==="play"&&(performance.now()>=endAt||CTF&&Math.max(TS[0],TS[1])>=WINS()))soloEnd();
   if(mode==="play"){stepKB(me,dt);for(const c of bots)stepKB(c,dt);reload(me,dt);revive(me,dt);if(me.dead<=0)myControl(dt);else if(me.vest||me.spT>0){let mx=0,my=0;if(keys.w||keys.arrowup)my-=1;if(keys.s||keys.arrowdown)my+=1;if(keys.a||keys.arrowleft)mx-=1;if(keys.d||keys.arrowright)mx+=1;if(touch.on){const m=Math.hypot(touch.dx,touch.dy);if(m>8){mx=touch.dx/m*Math.min(1,m/45);my=touch.dy/m*Math.min(1,m/45)}}if(me.vest)stepVest(me,dt,mx,my);else{const m=Math.hypot(mx,my);if(m>.1){const k=Math.min(1,m)*SPAWN_MV*dt/m,nx=me.x+mx*k,ny=me.y+my*k;if(!hitWall(nx,me.y,TR)&&canStep(me.x,me.y,nx,me.y))me.x=nx;if(!hitWall(me.x,ny,TR)&&canStep(me.x,me.y,me.x,ny))me.y=ny}}}for(const c of bots)botThink(c,dt);
     {const f=me.vest||me;cam.x+=(f.x-cam.x)*(me.vest?.25:.12);cam.y+=(f.y-cam.y)*(me.vest?.25:.12)}ZM+=((me.vest?2.25:1)-ZM)*Math.min(1,dt*6);sendState(dt)}
@@ -2547,7 +2578,7 @@ if(LANG==='en'){ADJ.splice(0,ADJ.length,...EN_ADJ);NOUN.splice(0,NOUN.length,...
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 function suggestName(){let n;do{n=rnd(ADJ)+rnd(NOUN)}while(n.length>10);return n}
 // 12/07 Han "봇 이름과 자동생성 이름의 이질감": bots get the same adjective+noun style names (AI badge kept via the 'AI ' prefix)
-BOTN.splice(0,BOTN.length,...(()=>{const q=new Set();let g=0;while(q.size<11&&g++<500){const n=suggestName();if(n.length<=6)q.add('AI '+n)}return[...q]})());
+BOTN.splice(0,BOTN.length,...(()=>{const q=new Set();let g=0;while(q.size<11&&g++<2000){const n=suggestName();if(n.length<=(/^[\x00-\x7f]*$/.test(n)?9:6))q.add('AI '+n)}let k=1;while(q.size<11)q.add('AI '+(k++));return[...q]})());
 $('reroll').onclick=()=>{$('nick').value=suggestName()};
 let upick=UNITS[store.get('dt.u')]?store.get('dt.u'):'tank';
 // arrows at the screen edge for nearby players who are off-screen (no teams yet, so all are rivals: red rim + their tank colour)
@@ -2630,7 +2661,7 @@ function drawPv(id,showDrv,uk,dk,ci){uk=uk||upick;dk=dk||dpick;ci=ci==null?pick:
   S.fx=S.fx.filter(f=>f.life>0);
   if(S.tt>0&&S.txt){g.font='700 11px Galmuri11, sans-serif';g.textAlign='center';const y=Math.round(h*.18-(1-Math.min(1,S.tt))*4);g.lineWidth=3;g.strokeStyle='#0b0a07';g.strokeText(S.txt,w/2,y);g.fillStyle=S.txt==='+♥'?'#ff5c8a':'#fff';g.fillText(S.txt,w/2,y)}}
 $('nick').value=suggestName();
-function soloStart(){roomState.phase="play";bots=[];MINES.length=0;heliEl=0;heliSeen=-1;heliLand=-1;CRATES.length=0;TAKEN.clear();VWALLS.length=0;if(CTF)resetFlags();makeBots(solo.n);me.s=0;respawn(me);for(const c of bots){c.s=0;respawn(c)}roomState={phase:"play",left:0,len:CTF?240:120,max:10,title:"혼자 하기",round:1};endAt=performance.now()+(CTF?240000:120000);banner={t:1.5,s:"경기 시작!"};show(null)}
+function soloStart(){roomState.phase="play";bots=[];MINES.length=0;heliEl=0;heliSeen=-1;for(const k in HPI)delete HPI[k];heliLand=-1;CRATES.length=0;TAKEN.clear();VWALLS.length=0;if(CTF)resetFlags();makeBots(solo.n);me.s=0;respawn(me);for(const c of bots){c.s=0;respawn(c)}roomState={phase:"play",left:0,len:CTF?240:120,max:10,title:"혼자 하기",round:1};endAt=performance.now()+(CTF?240000:120000);banner={t:1.5,s:"경기 시작!"};show(null)}
 function respawn(c){c.mk=0;c.spT=0;c.dead=.001;revive(c,1)}
 function soloLobby(){bots=[];MINES.length=0;CRATES.length=0;TAKEN.clear();VWALLS.length=0;roomState={phase:'lobby',left:0,len:CTF?240:120,max:10,title:'혼자 하기',round:0,ai:0};makeBots(solo.n);me.s=0;respawn(me);for(const c of bots){c.s=0;respawn(c)}lobbyOff=true;show(null)}
 function soloEnd(){roomState.phase="end";showResult()}
@@ -2780,7 +2811,7 @@ if(h.startsWith('HOST-')&&validCode(h.slice(5))){const code=h.slice(5);let cfg=n
 else if(validCode(h))openJoin(h);else{const tq=new URLSearchParams(location.search).get('tut');if(UNITS[tq])startTut(tq);else show('land')}
 {let r=null;try{r=JSON.parse(sessionStorage.getItem('rb.resume'))}catch(e){}sessionStorage.removeItem('rb.resume');if(r&&Date.now()-r.t<120000){if(r.k==='solo'){$('soloGo').click();if(r.n)$('botN').value=r.n;if(r.lv)$('botLv').value=r.lv;try{cycLbl()}catch(e){}}if(!$('joinForm').hidden){const n=store.get('dt.n');if(n)$('nick').value=n;page(CTF&&solo?'T':1)}}}
 {const r=sessionStorage.getItem('rb.tutRet');if(r!=null){sessionStorage.removeItem('rb.tutRet');if(r==='solo')$('soloGo').click();if(!$('joinForm').hidden){const n=store.get('dt.n');if(n)$('nick').value=n;page(1)}}}
-window.__rb={get tut(){return tut},tutNext:()=>tutNext(),tutCourse:u=>tutCourse(u),tw,BRIDGES,extra:{SBALLS,QSAND,VINES,vineHit,caraPts,get CARAL(){return CARAL},ROOFM},desert:{wwPos,twPos,TWROWS,WELLS,BIRDA},jungle:{FRUIT,SWAMPT,get SQUALL(){return SQUALL}},snow:{ICEB,ICEC,PACK,MOUNDS,breakIce,collapseMound,camp:()=>CAMP,bliz(v){__blizF=v},get BLIZ(){return BLIZ}},resetK(){resetFlags();bots=bots.filter(b=>!b.dec);for(const c of[me,...bots])if(c){respawn(c);c.inv=0}},get decN(){return decN},get strikeN(){return radarStrike.n||0},get radC(){return radC},callStrike:(t,x,y)=>callStrike(t,x,y),strike:(t,x,y,n)=>radarStrike(t,x,y,n),ISLE,onIsle,get PUD(){return PUDDLES},get TRACKS(){return TRACKS},night(v){__nightForce=v},get nightA(){return nightA},get room(){return roomState},get MINES(){return MINES},sndTest(){const bad=[];for(const k in SD){try{SD[k](SFXB,ac.currentTime+.01)}catch(e){bad.push(k+":"+e.message)}}return [Object.keys(SD).length,bad,ac.state,musOn]},baked,HELISPR,PADS,get CRATES(){return CRATES},takeCrate:(c,i)=>takeCrate(c,i),heliNow,setHeli(v){heliEl=v},get buf(){return buf},sandScreen:()=>sandScreen(),blast:(...a)=>blast(...a),useSkill:c=>useSkill(c),onWet:c=>onWet(c),get map(){return MAP},get me(){return me},get bots(){return bots},get bullets(){return bullets},addBullet:(...a)=>addBullet(...a),MAXHP,shoot:(c,g)=>shoot(c,g),groundAt,elevAt,GC,HMASK,canStep,hitWall,wall,PICKS,get puddles(){return PUDDLES.length},RAMPS,BASES,get flags(){return FLAGS},get zones(){return ZONES},lakeN(){let n=0;for(const v of LAKE)n+=v;return n},get ts(){return TS},endNow(){endAt=performance.now()-1},endIn(t){endAt=performance.now()+t*1000},more(){endAt=performance.now()+1e9},view(){return[W,H,SC,cv.width,cv.height]}};
+window.__rb={get net(){return NET},get tut(){return tut},tutNext:()=>tutNext(),tutCourse:u=>tutCourse(u),tw,BRIDGES,extra:{SBALLS,QSAND,VINES,vineHit,caraPts,get CARAL(){return CARAL},ROOFM},desert:{wwPos,twPos,TWROWS,WELLS,BIRDA},jungle:{FRUIT,SWAMPT,get SQUALL(){return SQUALL}},snow:{ICEB,ICEC,PACK,MOUNDS,breakIce,collapseMound,camp:()=>CAMP,bliz(v){__blizF=v},get BLIZ(){return BLIZ}},resetK(){resetFlags();bots=bots.filter(b=>!b.dec);for(const c of[me,...bots])if(c){respawn(c);c.inv=0}},get decN(){return decN},get strikeN(){return radarStrike.n||0},get radC(){return radC},callStrike:(t,x,y)=>callStrike(t,x,y),strike:(t,x,y,n)=>radarStrike(t,x,y,n),ISLE,onIsle,get PUD(){return PUDDLES},get TRACKS(){return TRACKS},night(v){__nightForce=v},get nightA(){return nightA},get room(){return roomState},get MINES(){return MINES},sndTest(){const bad=[];for(const k in SD){try{SD[k](SFXB,ac.currentTime+.01)}catch(e){bad.push(k+":"+e.message)}}return [Object.keys(SD).length,bad,ac.state,musOn]},baked,HELISPR,PADS,get CRATES(){return CRATES},takeCrate:(c,i)=>takeCrate(c,i),heliNow,setHeli(v){heliEl=v},get buf(){return buf},sandScreen:()=>sandScreen(),blast:(...a)=>blast(...a),useSkill:c=>useSkill(c),onWet:c=>onWet(c),get map(){return MAP},get me(){return me},get bots(){return bots},get bullets(){return bullets},addBullet:(...a)=>addBullet(...a),MAXHP,shoot:(c,g)=>shoot(c,g),groundAt,elevAt,GC,HMASK,canStep,hitWall,wall,PICKS,get puddles(){return PUDDLES.length},RAMPS,BASES,get flags(){return FLAGS},get zones(){return ZONES},lakeN(){let n=0;for(const v of LAKE)n+=v;return n},get ts(){return TS},endNow(){endAt=performance.now()-1},endIn(t){endAt=performance.now()+t*1000},more(){endAt=performance.now()+1e9},view(){return[W,H,SC,cv.width,cv.height]}};
 fit();requestAnimationFrame(frame);
 }
 </script>
