@@ -568,7 +568,8 @@ const RAMPS={},PLATEPICK=[],BASES=[],BARR={},PADSPOT=[];
 // 8-direction bridges: decks are drawn and walked from their real diagonal shape (S=x+y / D=x-y bands), not from stair-stepped 'b' tiles
 const BRIDGES=[];
 const MAP=CTF?genCTF():JUNGLE?genJungle():DESERT?genDesert():(()=>{const N=68,m=Array.from({length:N},()=>Array(N).fill(' '));
-  const inside=(x,y)=>Math.abs(x-y)<=26&&x+y>=28&&x+y<=108;
+  // ?msz=1 (12/07 sample, Han: 대난투 more casual): edges trimmed to ~75% area, centre river/bridges/hills kept
+  const MSZ=new URLSearchParams(location.search).get('msz')==='1',inside=MSZ?(x,y)=>Math.abs(x-y)<=23&&x+y>=35&&x+y<=105:(x,y)=>Math.abs(x-y)<=26&&x+y>=28&&x+y<=108;
   const H=(a,b)=>{let h=Math.imul(a|0,73856093)^Math.imul(b|0,19349663);h=Math.imul(h^(h>>>13),1274126177);h^=h>>>16;return(h>>>0)/4294967296};
   const vn=(x,y,sc,o)=>{x=x/sc+o*17.3;y=y/sc-o*9.1;const xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy);
     const a=H(xi,yi),b=H(xi+1,yi),c=H(xi,yi+1),d=H(xi+1,yi+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v};
