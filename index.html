@@ -2406,8 +2406,8 @@ function ui(){const rs=rows(),key=JSON.stringify(rs);if(key!==rankKey){rankKey=k
 function clean(v,n){return String(v||'').replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁠-⁯﻿]/g,'').slice(0,n)}
 const num=(v,lo,hi)=>{v=+v;return Number.isFinite(v)?Math.max(lo,Math.min(hi,v)):0};
 function connect(code){roomCode=code;if(!window.supabase){ui();return}
-  sb=sb||window.supabase.createClient(SB_URL,SB_KEY,{realtime:{params:{eventsPerSecond:40}}});
-  ch=sb.channel('rumble-'+code,{config:{broadcast:{self:false},presence:{key:myId}}});const myCh=ch;netWrap(ch);
+  const useRelay=!!RELAY_URL&&NET.relayFails<3;if(!useRelay)sb=sb||window.supabase.createClient(SB_URL,SB_KEY,{realtime:{params:{eventsPerSecond:40}}});
+  ch=useRelay?relayChannel(code):sb.channel('rumble-'+code,{config:{broadcast:{self:false},presence:{key:myId}}});const myCh=ch;netWrap(ch);
   ch.on('system',{},m=>{if(m&&m.status==='error')NET.hz=Math.max(NET_MIN,NET.hz/2)});
   ch.on('broadcast',{event:'st'},({payload:p})=>{if(p&&Array.isArray(p.ai))aiIn(p.ai);if(!p||typeof p.id!=="string"||p.id===myId||p.id.startsWith("bot-")||p.id.startsWith("ai-"))return;applySt(p);if(Array.isArray(p.f))fbIn(p.f)});
   ch.on('broadcast',{event:'zstrike'},({payload:p})=>{if(!p||!KOTH)return;radarStrike(p.t===1?1:0,num(p.x,0,WW),num(p.y,0,WH),p.n|0)});
@@ -2437,7 +2437,7 @@ function connect(code){roomCode=code;if(!window.supabase){ui();return}
     roomLocal();
     if(mode==="play"&&!fullChecked){fullChecked=true;if(live().length+1>roomState.max)banner={t:5,s:"방이 꽉 찼어요"}}
     $('jTitle').textContent=roomState.title||"방에 참가하기"});
-  ch.subscribe(st=>{if(ch!==myCh)return;if(st==='SUBSCRIBED'){NET.fails=0;ch.track({role:mode==="host"||HOST?"host":"player"});ui()}else if(st==='CLOSED'||st==='CHANNEL_ERROR'||st==='TIMED_OUT')netRetry()})}
+  ch.subscribe(st=>{if(ch!==myCh)return;if(st==='SUBSCRIBED'){NET.fails=0;if(myCh.relay)NET.relayFails=0;ch.track({role:mode==="host"||HOST?"host":"player"});ui()}else if(st==='CLOSED'||st==='CHANNEL_ERROR'||st==='TIMED_OUT'){if(myCh.relay&&!myCh.opened)NET.relayFails++;netRetry()}})}
 function roomLocal(){const ph=roomState.phase;
     if(mode==='play'&&ph==='count'&&cntSeen!==roomState.round){cntSeen=roomState.round;cntEnd=performance.now()+(HOST?Math.max(0,cntAt-performance.now()):roomState.left);cntN=-1;lobbyOff=true;if(!$('result').hidden){show(null);RES=null}}
     if(mode==="play"&&ph==="play")syncBots();
@@ -2451,7 +2451,26 @@ function stP(me,id){const q=v=>Math.round(v*10)/10;return{id,n:me.name,c:me.ci,u
    Each client measures room load = (received + sent per s) x players and scales its state rate (10Hz alone, ~3Hz at 8, ~1.2Hz at 12).
    Shots are batched in short windows and ride inside the next 'st' (p.f), room AI rides inside the owner's 'st', remotes are dead-reckoned between updates,
    and a channel the server closed is rejoined with backoff. ---------- */
-const NET_TARGET=200,NET_MIN=1;const NET={hz:SEND_HZ,rx:0,tx:0,t0:performance.now(),fails:0,rt:0,fq:null,fl:0,load:0};
+const RELAY_DEFAULT='wss://rumble-bumble.rumblebumble.workers.dev';// Cloudflare relay (server/), deployed 12/07 on Han's account
+const NET_TARGET=200,NET_MIN=1;const NET={relayFails:0,hz:SEND_HZ,rx:0,tx:0,t0:performance.now(),fails:0,rt:0,fq:null,fl:0,load:0};
+/* ---------- Cloudflare room relay (12/07, Han "클라우드플레어 이전"): server/ in this repo. One Durable Object per room forwards
+   every message to the others, so there is no per-second project cap. Same surface as a Supabase channel (on/send/subscribe/track/
+   presenceState), so the rest of the net code is unchanged. Empty RELAY_URL = Supabase only. ?net=sb forces Supabase;
+   ?relay=ws://localhost:8787 points at a local `wrangler dev`. After 3 failed opens in a row the client falls back to Supabase. ---------- */
+const RELAY_URL=(()=>{const q=new URLSearchParams(location.search);if(q.get('net')==='sb')return'';const o=q.get('relay');if(o&&/^ws:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o))return o;return RELAY_DEFAULT})();
+function relayChannel(code){const hb={},c={relay:1,opened:false,_ps:{},_cb:null,_closed:false};let ws=null;
+  c.on=(type,f,cb)=>{if(type==='broadcast'&&f&&f.event)(hb[f.event]=hb[f.event]||[]).push(cb);return c};
+  c._trigger=(type,p)=>{if(type!=='broadcast')return;const l=hb[p.event];if(l)for(const cb of l)cb({payload:p.payload})};
+  c.send=m=>{if(ws&&ws.readyState===1&&m&&m.type==='broadcast'){ws.send(JSON.stringify({e:m.event,p:m.payload}));return Promise.resolve('ok')}return Promise.resolve('error')};
+  c.track=m=>{c._meta=m;if(ws&&ws.readyState===1)ws.send(JSON.stringify({t:'track',m}));return Promise.resolve('ok')};
+  c.presenceState=()=>c._ps;
+  c.close=()=>{c._closed=true;try{ws&&ws.close()}catch(e){}};
+  c.subscribe=cb=>{c._cb=cb;try{ws=new WebSocket(RELAY_URL+'/room/'+encodeURIComponent(code)+'?k='+encodeURIComponent(myId))}catch(e){setTimeout(()=>cb('CHANNEL_ERROR'),0);return c}
+    const to=setTimeout(()=>{if(!c.opened){try{ws.close()}catch(e){}}},6000);
+    ws.onopen=()=>{clearTimeout(to);c.opened=true;if(!c._closed)cb('SUBSCRIBED')};
+    ws.onmessage=ev=>{let d;try{d=JSON.parse(ev.data)}catch(e){return}if(!d)return;if(d.t==='pres'){c._ps=d.s&&typeof d.s==='object'?d.s:{};return}if(typeof d.e==='string')c._trigger('broadcast',{event:d.e,payload:d.p})};
+    ws.onclose=()=>{clearTimeout(to);if(!c._closed){c._closed=true;cb('CLOSED')}};return c};
+  return c}
 function netWrap(c){const tr0=c._trigger.bind(c);c._trigger=(e,p,r)=>{if(e==='broadcast')NET.rx++;return tr0(e,p,r)};
   const raw=c.send.bind(c);c.send=m=>{if(m&&m.type==='broadcast'){if(m.event==='fire')return netFire(raw,m.payload);NET.tx++}return raw(m)}}
 function netFire(raw,p){const now=performance.now(),win=NET.hz<4?300:180;if(NET.fq){NET.fq.push([now,p]);return}
@@ -2461,11 +2480,11 @@ function netFire(raw,p){const now=performance.now(),win=NET.hz<4?300:180;if(NET.
 function netShots(raw,l){NET.tx++;if(mode==='play'&&me){const pl=stP(me,myId),ai=bots.filter(b=>b.ai);if(ai.length)pl.ai=ai.map(b=>stP(b,b.id));pl.f=l;sendT=1/NET.hz;return raw({type:'broadcast',event:'st',payload:pl})}
   return raw({type:'broadcast',event:'fb',payload:{l}})}
 setInterval(()=>{const now=performance.now(),el=(now-NET.t0)/1000;if(el<.5)return;const n=1+live().filter(r=>!String(r.id).startsWith('ai-')).length;
-  NET.load=(NET.rx+NET.tx)/el*n;NET.rx=0;NET.tx=0;NET.t0=now;if(!ch)return;
+  NET.load=(NET.rx+NET.tx)/el*n;NET.rx=0;NET.tx=0;NET.t0=now;if(!ch)return;if(ch.relay){NET.hz=SEND_HZ;return}
   const want=NET.load>1?NET.hz*NET_TARGET/NET.load:SEND_HZ;NET.hz=Math.max(NET_MIN,Math.min(SEND_HZ,NET.hz+(want-NET.hz)*(want<NET.hz?.7:.3)))},1000);
 function netRetry(){if(NET.rt)return;NET.fails++;const d=Math.min(10000,1000*2**Math.min(4,NET.fails-1))+Math.random()*1500;NET.hz=Math.max(NET_MIN,NET.hz/2);
   if(mode==='play')banner={t:2.5,s:tr('연결이 잠깐 끊겼어요. 다시 붙는 중…')};
-  NET.rt=setTimeout(()=>{NET.rt=0;const old=ch;ch=null;try{if(old)sb.removeChannel(old)}catch(e){}connect(roomCode)},d)}
+  NET.rt=setTimeout(()=>{NET.rt=0;const old=ch;ch=null;try{if(old)old.relay?old.close():sb.removeChannel(old)}catch(e){}connect(roomCode)},d)}
 function netVel(r,pt,ox,oy){r.vx=r.vy=0;if(pt==null||ox==null||r.dead)return;const dt=(r.seen-pt)/1000;if(dt<.03||dt>2.5)return;
   const vx=(r.tx-ox)/dt,vy=(r.ty-oy)/dt;if(Math.hypot(vx,vy)>220)return;r.iv=r.iv?r.iv*.6+dt*.4:dt;r.vx=vx;r.vy=vy}
 function netDR(r,t,dt){if(!r.vx&&!r.vy||r.dead)return;const age=(t-r.seen)/1000;if(age>Math.min(.8,(r.iv||.1)*1.3))return;
