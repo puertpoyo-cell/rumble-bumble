@@ -407,7 +407,7 @@ body:has(#land[hidden]) header #verTag{display:none}
         <button class="ghost" id="mkRoom" type="button">🏠 방 만들고 친구 부르기</button>
         <label for="joinCode">🔗 받은 코드로 들어가기</label>
         <div class="row"><input type="text" id="joinCode" maxlength="8" autocomplete="off" placeholder="코드 5자리"><button class="ghost" id="joinGo" type="button" style="margin:0;flex:0 0 90px">입장</button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.07-튜토리얼버튼</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.07-물줄기강화</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -1541,7 +1541,7 @@ const MECH_STK=8,MAG_T=2.55,EN_PULSE=.05,EN_REGEN=.32,EN_WAIT=.5;
 // 12/07 (Han "물풍선 대신 포물선 물줄기, 소방 호스처럼 토글"): buggy sprays a short arcing water stream from a water tank (c.en 0..1).
 // Each pulse = one drip: tiny dmg, wet builds by an accumulator (WD_WET per hit), every WD_PUD-th drip leaves a puddle.
 // Arcs over low cover (barricades, walls, trees) but a building stops it. Near empty (< WT_LOW) the stream dribbles: shorter + thinner.
-const WT_PULSE=.022,WT_REGEN=.55,WT_WET=2.5,WT_LOW=.3,WD_R=74,WD_DMG=.08,WD_WET=.2,WD_PUD=6,WD_HIT=10,WD_GAIN=.04;
+const WT_PULSE=.022,WT_REGEN=.55,WT_WET=2.5,WT_LOW=.3,WD_R=74,WD_DMG=.12,WD_WET=.3,WD_PUD=6,WD_HIT=10,WD_GAIN=.04;
 const isTankU=u=>u==='mech'||u==='buggy',pulseOf=c=>c.u==='buggy'?WT_PULSE:EN_PULSE;
 function dripLand(u){const q=groundAt(u.x,u.y),wet=q===' '||q==='f'||q==='r';for(let i=0;i<4;i++)fx.push({x:u.x,y:u.y,vx:(Math.random()-.5)*40,vy:(Math.random()-.5)*30,z:1,vz:20+Math.random()*25,g:1,life:.3,L:.3,col:i%2?'#d8f0ff':'#7fd8ff'});
   if(u.pud&&!wet){PUDDLES.push({x:u.x,y:u.y,r:8+Math.random()*3,t:5,T:5,o:u.owner});if(PUDDLES.length>36)PUDDLES.shift()}
