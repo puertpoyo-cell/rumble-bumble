@@ -339,13 +339,25 @@ body:has(#result:not([hidden])) #topbar,body:has(#result:not([hidden])) #sndBtn,
 #result{z-index:20}
 /* 12/07 (Han "한 페이지에, 뒤에 맵 안 보이게 UI 꽉 채워도 됨"): landing and result fill the box with a solid panel; the demo clip shrinks on short phones */
 #land,#result{background:#121a33}
-#land .logo{max-height:max(88px,calc(100dvh - 485px));object-fit:cover}
+#land .logo{object-fit:cover}#land{align-content:start}
 @media(max-height:700px){#land h2{margin:4px 0 2px}#land #lSub{margin:0 0 8px}#land #copyTag{margin-top:2px!important}#land label{margin-top:6px}}
 @media(max-height:600px){#land .card{padding-top:10px;padding-bottom:10px}#land .modes{margin-bottom:6px}#land #lSub{margin-bottom:2px}#land .big{margin-top:6px}#land #copyTag{display:none!important}}
 /* 12/07 (Han "거점내용 및 음량버튼 컴팩트하게, 상단패널 정리"): sound button and zone-bonus chips sit in one small row under the minimap */
 body.playing #topbar .tbrow{display:flex;gap:2px;align-items:center;justify-content:center;pointer-events:auto}
 body.playing #topbar #sndBtn{position:static!important;width:20px;height:18px;font-size:10px;line-height:1;border-width:1px;box-shadow:inset 0 0 0 1px #33406b;border-radius:3px;top:auto!important;left:auto!important}
 body.playing #topbar #zbon{margin:0;gap:2px}body.playing #topbar #zbon .zb{width:18px;height:18px;font-size:10px;line-height:15px;border-width:1px;border-radius:3px;box-shadow:none}body.playing #topbar #zbon .zb.m{box-shadow:0 0 4px rgba(94,255,138,.7)}
+/* 12/07 pre/post screens fit one phone screen, opaque (Han "메인게임 전후 정리") */
+#joinForm,#invite,#hostForm{background:#121a33}
+body.playing .box>.over:not([hidden]):not(#lobby){position:absolute;inset:0;min-height:0}
+@media(max-height:760px){body:has(#joinForm:not([hidden])) header,body:has(#invite:not([hidden])) header,body:has(#hostForm:not([hidden])) header{display:none}#joinForm .units button{min-height:46px}}
+@media(max-height:620px){#pg2 .pv,#pg2 .portrait{height:116px;width:auto;max-width:none}#pg2 .units button{min-height:40px}#joinForm .pinfo p{margin:2px 0}}
+@media(max-height:600px){#pg1 .pv{height:124px;width:auto;max-width:none;margin:0 auto}#pg1 .units button{min-height:40px}#joinForm .card{padding-top:10px;padding-bottom:10px}}
+@media(max-height:620px){.invc .qrbox canvas{width:168px;height:168px}}
+@media(max-height:570px){#pg2 .pv,#pg2 .portrait{height:104px}.invc .qrbox canvas{width:156px;height:156px}}
+/* 12/07 Han: in-game volume button removed; zone chips stacked vertically beside the minimap */
+#sndBtn{display:none!important}
+body.playing #topbar .tbm{flex-direction:row;align-items:flex-start;gap:3px}
+body.playing #topbar .tbrow,body.playing #topbar #zbon{flex-direction:column;gap:2px}
 </style>
 </head>
 <body>
@@ -372,7 +384,7 @@ body.playing #topbar #zbon{margin:0;gap:2px}body.playing #topbar #zbon .zb{width
         <button class="ghost" id="mkRoom" type="button">🏠 방 만들고 친구 부르기</button>
         <label for="joinCode">🔗 받은 코드로 들어가기</label>
         <div class="row"><input type="text" id="joinCode" maxlength="8" autocomplete="off" placeholder="코드 5자리"><button class="ghost" id="joinGo" type="button" style="margin:0;flex:0 0 90px">입장</button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.07-상단정리</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.07-화면정리</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -2619,6 +2631,12 @@ fit();requestAnimationFrame(frame);
   let lastT=0;document.addEventListener('touchend',e=>{const now=Date.now(),t=e.target;if(now-lastT<350&&!document.body.classList.contains('playing')&&!(t&&t.closest&&t.closest('input,textarea,select'))){e.preventDefault();if(t&&t.click&&t.closest&&t.closest('button,.chip,label'))t.click()}lastT=now},{passive:false});
   document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
   document.addEventListener('dblclick',no,{passive:false});window.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false})})();
+</script>
+<script>
+// 12/07 (Han "너무 작아짐"): grow the landing clip to use all the spare height so the card fills one screen exactly
+(function(){const fitLand=()=>{const L=document.getElementById('land');if(!L||L.hidden)return;const lg=[...L.querySelectorAll('.logo')],v=lg.find(e=>!e.hidden&&e.style.display!=='none'&&e.offsetParent);if(!v)return;const card=L.querySelector('.card');
+  for(let i=0;i<3;i++){const r=v.getBoundingClientRect(),cb=card.getBoundingClientRect().bottom+window.scrollY,avail=(window.visualViewport?visualViewport.height:innerHeight)-6,full=r.width/1.6,sh=document.documentElement.scrollHeight,h=Math.max(80,Math.min(full,r.height+Math.min(avail-cb,avail+6-sh)));for(const e of lg)e.style.maxHeight=Math.round(h)+'px'}L.style.alignContent=(card.getBoundingClientRect().bottom<(window.visualViewport?visualViewport.height:innerHeight)-40)?'center':''};
+  addEventListener('resize',fitLand);if(window.visualViewport)visualViewport.addEventListener('resize',fitLand);addEventListener('load',fitLand);for(const t of[0,150,600,1500])setTimeout(fitLand,t);window.__fitLand=fitLand})();
 </script>
 </body>
 </html>
