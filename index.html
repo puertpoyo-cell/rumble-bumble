@@ -1959,7 +1959,7 @@ let ac=null,MG=null,SFXB=null,MUSB=null,AMBB=null,NOISE=null,voices=0;const VOLS
 function audioInit(){if(ac){if(ac.state==='suspended')ac.resume();return}try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}
   const comp=ac.createDynamicsCompressor();comp.threshold.value=-16;comp.knee.value=8;comp.ratio.value=5;comp.attack.value=.003;comp.release.value=.2;
   MG=ac.createGain();MG.gain.value=VOLS[VOL];MG.connect(comp);comp.connect(ac.destination);
-  SFXB=ac.createGain();SFXB.gain.value=.85;SFXB.connect(MG);roomInit();MUSB=ac.createGain();MUSB.gain.value=.22;MUSB.connect(MG);AMBB=ac.createGain();AMBB.gain.value=.6;AMBB.connect(MG);
+  SFXB=ac.createGain();SFXB.gain.value=.85;SFXB.connect(MG);roomInit();MUSB=ac.createGain();MUSB.gain.value=.154;MUSB.connect(MG);AMBB=ac.createGain();AMBB.gain.value=.6;AMBB.connect(MG);
   const n=ac.sampleRate*2|0,bf=ac.createBuffer(1,n,ac.sampleRate),d=bf.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;NOISE=bf;ambInit();smpLoad()}
 ['pointerdown','touchend','keydown'].forEach(e=>addEventListener(e,audioInit,{passive:true}));
 function sndIcon(){document.querySelectorAll('.sndB').forEach(b=>b.textContent=['🔇','🔈','🔉','🔊'][VOL])}
@@ -2104,7 +2104,7 @@ function bgmJingle(k){if(!ac||!VOL||!BGMON||!bgmNeed(k))return false;bgmBus();bg
 // ---- weather / night colour on top of the songs (Han 12/07 "날씨나 밤에 따른 버전"): no extra files. The BGM bus runs through a filter, and a noise layer adds the weather.
 // 설원 눈보라: music muffled + gusting wind · 정글 스콜: music damp + rain hiss + far thunder · 사막 열기: tape-warble wobble on the song + dry cicada shimmer · 밤(main): a touch darker + crickets
 let WXF=null,WXN=null,wxThunder=0,wxChirp=0;
-function bgmBus(){if(BGMB)return;BGMB=ac.createGain();BGMB.gain.value=.5;WXF=ac.createBiquadFilter();WXF.type='lowpass';WXF.frequency.value=20000;WXF.Q.value=.5;BGMB.connect(WXF);WXF.connect(MG);
+function bgmBus(){if(BGMB)return;BGMB=ac.createGain();BGMB.gain.value=.35;WXF=ac.createBiquadFilter();WXF.type='lowpass';WXF.frequency.value=20000;WXF.Q.value=.5;BGMB.connect(WXF);WXF.connect(MG);
   const s=ac.createBufferSource();s.buffer=NOISE;s.loop=true;const f=ac.createBiquadFilter(),f2=ac.createBiquadFilter(),g=ac.createGain();f.type='bandpass';f.Q.value=.9;f2.type='lowpass';f2.frequency.value=9000;g.gain.value=0;s.connect(f);f.connect(f2);f2.connect(g);g.connect(MG);s.start();WXN={f,f2,g}}
 function stepWeather(){if(!BGMB||!WXF)return;const now=ac.currentTime,t=performance.now()/1000,inB=bgmScene()==='battle',w=inB&&(SNOW||JUNGLE||DESERT)?Math.max(0,Math.min(1,JUNGLE?SQUALL:BLIZ)):0,n=inB&&MAPK==='main'?Math.max(0,Math.min(1,nightA)):0;
   let lp=20000,ng=0,nf=800,nq=.9,nlp=9000;
