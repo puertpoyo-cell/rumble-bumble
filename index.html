@@ -980,6 +980,9 @@ const bakeFloor=ICEM=>mk(FW,FH,g=>{const nz=(x,y)=>((x*928371+y*192837)>>>0)%97,
   const img=g.createImageData(FW,FH),D=img.data;const put=(x,y,hex)=>{const o=(y*FW+x)*4,v=parseInt(hex.slice(1),16);D[o]=v>>16;D[o+1]=v>>8&255;D[o+2]=v&255;D[o+3]=255};
   const nearLand=(x,y,k)=>{for(const[dx,dy]of[[k,0],[-k,0],[0,k],[0,-k],[k*.7,k*.7],[-k*.7,-k*.7],[k*.7,-k*.7],[-k*.7,k*.7]]){const q=groundAt(x+dx,y+dy);if(q!==' '&&q!=='r'&&q!=='f')return true}return false};
   const SL=Math.round(8*FR),E=TF-1,MID=TF>>1,DS=Math.round(4*FR);
+  // 12/07 Han: main maps (대난투 메인 · 땅따먹기) art pass, same layout and rules: dithered tone borders, wet banks, bank shadow on water, softer dirt edges, pebbles, worn asphalt
+  const MAINV=!SNOW&&!DESERT&&!JUNGLE,isW=q=>q===' '||q==='r'||q==='f',nearWater=(x,y,k)=>{for(const[dx,dy]of[[k,0],[-k,0],[0,k],[0,-k],[k*.7,k*.7],[-k*.7,-k*.7],[k*.7,-k*.7],[-k*.7,k*.7]])if(isW(groundAt(x+dx,y+dy)))return true;return false},
+    nearDirt=(x,y,k)=>{for(const[dx,dy]of[[k,0],[-k,0],[0,k],[0,-k]]){const q=groundAt(x+dx,y+dy);if(q===':')return true}return false};
   for(let ty=0;ty<MH;ty++)for(let tx=0;tx<MW;tx++){const c0=MAP[ty][tx],X=tx*TF,Y=ty*TF,city=!CTF&&!DESERT&&(tx+ty)<64,coastT=[[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]].some(([a,b2])=>{const q=MC(tx+a,ty+b2);return q!==' '&&q!=='r'&&q!=='f'&&q!==undefined}),eL=MC(tx-1,ty)!=='f',eT=MC(tx,ty-1)!=='f',eR=MC(tx+1,ty)!=='f',eB=MC(tx,ty+1)!=='f';
     for(let y=0;y<TF;y++)for(let x=0;x<TF;x++){const FX=X+x,FY=Y+y,wx=(FX+.5)/FR,wy=(FY+.5)/FR,n=nz(FX,FY),h=hz(FX,FY);let col,c=c0;const gc=groundAt(wx,wy),plain=gc!==GC(c0);if(plain)c=REP[gc]||c0;if(c==='b'&&gc!=='b')c='r';
       if(ICEM&&c==='r'){ // frozen river: pale ice, wind streaks, a few hairline cracks, snowy rim along the banks
@@ -987,12 +990,17 @@ const bakeFloor=ICEM=>mk(FW,FH,g=>{const nz=(x,y)=>((x*928371+y*192837)>>>0)%97,
         if(coastT&&nearLand(wx,wy,1.2))col='#eaf3f9';else if(coastT&&nearLand(wx,wy,2.4)&&h<.5)col='#d9eef8'}
       else if(c===' '||c==='r'||c==='f'&&(!DESERT||!(!plain&&(eL&&x<3||eT&&y<3||eR&&x>E-2||eB&&y>E-2)))){ // 12/07 Han "호수에 흰색선 삭제": lakes no longer get the light stone rim
         let dep=c==='r'?2:3;if(coastT){if(nearLand(wx,wy,2))dep=0;else if(nearLand(wx,wy,4))dep=1;else if(nearLand(wx,wy,7))dep=Math.min(dep,2)}
+        if(MAINV&&coastT){const ck=(FX+FY)&1;if(dep===1&&ck&&nearLand(wx,wy,2.7))dep=0;else if(dep===2&&ck&&nearLand(wx,wy,4.8))dep=1;else if(dep===3&&ck&&nearLand(wx,wy,7.8))dep=2}
         const wv=((FX-FY+Math.round(vn(FX,FY,14)*9))%16+16)%16===0&&((FX+FY)%11<4);col=dep===0?SEA[5]:dep===1?SEA[4]:dep===2?SEA[3]:(vn(FX,FY,18)<.45?SEA[1]:SEA[2]);if(wv&&dep>0)col=dep>1?SEA[4]:SEA[5];if(c==='r'&&dep>0&&((FX+FY*3)%19===0))col=SEA[4];
-        if(dep>0&&wv&&((FX+FY)%11===0))col='#d8f0ff';if(c==='r'&&BRIDGES.length){const q=bridgeUV(wx,wy);if(q&&Math.abs(q.v)>1&&Math.abs(q.v)<1.1)col=SEA[0]}}
+        if(dep>0&&wv&&((FX+FY)%11===0))col='#d8f0ff';
+        if(MAINV){const sh1=!isW(groundAt(wx-1.6,wy-1.1))||!isW(groundAt(wx-.6,wy-1.8)),sh2=!sh1&&(!isW(groundAt(wx-3,wy-2.2)));if(sh1)col=dep===0?SEA[2]:SEA[1];else if(sh2&&((FX+FY)&1))col=dep===0?SEA[3]:SEA[2]}if(c==='r'&&BRIDGES.length){const q=bridgeUV(wx,wy);if(q&&Math.abs(q.v)>1&&Math.abs(q.v)<1.1)col=SEA[0]}}
       else if(c==='z'){const v=vn(FX,FY,6);col=v<.3?'#4d4a2a':v<.55?'#5a5630':v<.8?'#666236':'#737040';const pz=vn(FX+200,FY,4.5);if(pz<.22)col=pz<.12?'#3f5a34':'#4a6a3a';if(h<.02)col='#7fbf3a';else if(h>.995)col='#a8e05a'}
       else if(c==='f'&&DESERT){const e=Math.min(eL?x:9,eT?y:9,eR?E-x:9,eB?E-y:9);col=e<1?'#dcb878':e<2?'#c4a066':'#3a9aa6'}
       else if(c==='f')col=(eL&&x<1||eT&&y<1)?'#dfe3e8':(eL&&x<2||eT&&y<2)?'#c3c8cf':(eR&&x>E-1||eB&&y>E-1)?'#6f7784':(eR&&x>E-2||eB&&y>E-2)?'#7d8593':((x+y)%9===0?'#a6aeb8':'#9aa3ad');
-      else if(c==='.'){col=vn(FX,FY,9)<.35?'#454852':n<3?'#575a64':'#3d4049';if(h<.002)col='#2c2e35';if(!plain){
+      else if(c==='.'){col=vn(FX,FY,9)<.35?'#454852':n<3?'#575a64':'#3d4049';if(h<.002)col='#2c2e35';
+        if(MAINV){const gv=vn(FX,FY,3.2);if(gv>.78&&((FX+FY)&1))col='#4c4f59';else if(gv<.16&&((FX+FY)&1))col='#353741';const st=vn(FX+500,FY+90,13);if(st<.13)col=((FX+FY)&1)||st<.08?'#2f3138':col;
+          if(Math.abs(vn(FX+900,FY,22)-.5)<.012&&h<.7)col='#2a2c32';if(h>.996)col='#6a6e78'}
+        if(!plain){
         const nb=(dx,dy)=>{const r=MAP[ty+dy];return r&&r[tx+dx]==='.'};
         if(!nb(1,0)&&x===E||!nb(0,1)&&y===E)col='#8d939c';else if(!nb(1,0)&&x===E-1||!nb(0,1)&&y===E-1)col='#6a6f78';else if(!nb(-1,0)&&x===0||!nb(0,-1)&&y===0)col='#e8e8ea';
         else if(nb(1,0)&&nb(-1,0)&&!nb(0,1)&&!nb(0,-1)&&(y===MID||y===MID-1)&&FX%(2*DS)<DS+1)col=y===MID?'#f2c230':'#ffe07a';
@@ -1000,12 +1008,19 @@ const bakeFloor=ICEM=>mk(FW,FH,g=>{const nz=(x,y)=>((x*928371+y*192837)>>>0)%97,
       else if(c==='b'){const q=bridgeUV(wx,wy)||{u:0,v:0},av=Math.abs(q.v),ph=((q.u/.42)%1+1)%1,pp=((q.u/.84)%1+1)%1;
         col=ph<.17?'#6b4423':ph<.34?'#c08a50':(n<8?'#a8743e':'#b98447');if(n===5&&ph>.6)col='#7d4e22';
         if(av>.84)col=pp<.22?'#3e2814':'#5a3a1e';else if(av>.72)col=q.v<0?'#d9a468':'#8a5a2c'}
-      else if(c===':'){const v=vn(FX,FY,7.5);col=DIRT[Math.min(3,Math.floor(v*4))];if(h<.012)col='#7a5f3a';else if(h>.992)col='#e0c896'}
+      else if(c===':'){const v=vn(FX,FY,7.5);col=DIRT[Math.min(3,Math.floor(v*4))];if(h<.012)col='#7a5f3a';else if(h>.992)col='#e0c896';
+        if(MAINV){const v5=v*4%1;if(v5>.78&&((FX+FY)&1))col=DIRT[Math.min(3,Math.floor(v*4)+1)];const pc=hz(Math.floor(FX/5),Math.floor(FY/5)),px_=FX%5,py_=FY%5;if(pc<.07&&py_===2&&(px_===1||px_===2))col=px_===1?'#e2cfa4':'#8c6e44';else if(pc<.07&&py_===3&&px_===2)col='#6e5434';
+          let ed=0;for(const[dx,dy]of[[1.1,0],[-1.1,0],[0,1.1],[0,-1.1]]){const q=groundAt(wx+dx,wy+dy);if(q!==':'&&!isW(q)&&q!=='.'){ed=1;break}}if(ed&&hz(FX+7,FY+3)<.45){const gv=vn(FX,FY,10.5);col=GR[Math.max(0,Math.min(4,Math.floor(gv*5))-1)]}}}
       else if(c==='g'||c==='T'||c==='h'||c==='u'||c==='/'||c==='U'||c==='Y'||c==='%'||c==='V'||c==='&'){const v=vn(FX,FY,10.5)*.7+vn(FX,FY,4.5)*.3;let k=Math.min(4,Math.floor(v*5));if(!city&&vn(FX+450,FY,21)<.3)k=Math.max(0,k-1);col=GR[k];
         // grass tufts on the fine grid: 2-dot blade with a dark root
         const cx=Math.floor(FX/6),cy=Math.floor(FY/6),tf=hz(cx,cy),ox=(tf*40|0)%5,mx=FX-cx*6,my=FY-cy*6;
         if(DESERT){const rp=((FX+2*FY+Math.round(vn(FX,FY,16)*14))%11+11)%11;col=rp===0?'#c99f5c':rp===1?'#f4dca2':col;if(h<.004)col='#a88452';else if(h>.997)col='#fff0c8'}
-        else if(tf<.26){if(mx===ox&&my===1||mx===ox+1&&my===2)col=GR[Math.min(4,k+2)];else if(mx===ox&&my===3)col=GR[Math.max(0,k-1)]}
+        else if(tf<(MAINV?.42:.26)){if(mx===ox&&my===1||mx===ox+1&&my===2)col=GR[Math.min(4,k+2)];else if(mx===ox&&my===3)col=GR[Math.max(0,k-1)]}
+        if(MAINV&&!(tf<.42&&mx>=ox&&mx<=ox+1&&my>=1&&my<=3)){const fr=v*5-Math.floor(v*5),ck=(FX+FY)&1;if(fr>.8&&ck&&k<4)col=GR[k+1];else if(fr<.12&&ck&&k>0)col=GR[k-1];
+          const cc=hz(Math.floor(FX/9)+300,Math.floor(FY/9)),lx=FX%9,ly=FY%9;if(cc<.05&&!city){const L=[[3,3],[4,3],[3,4],[5,4],[4,5],[5,5]];if(L.some(q=>q[0]===lx&&q[1]===ly))col=GR[Math.max(0,k-2)];else if(lx===4&&ly===4)col=GR[Math.min(4,k+1)]}
+          if(h>.9975)col='#9aa08a';else if(h>.9965)col='#d7dcc6';
+          if(nearWater(wx,wy,2)){col=nearWater(wx,wy,.9)?(ck?'#6b6440':'#5e5a3a'):(ck?'#367033':'#3f7a38');if(h>.93)col='#7a7048'}
+          else{const hd=hz(FX+11,FY+5);if(hd<.4&&nearDirt(wx,wy,1))col=DIRT[1];else if(hd<.14&&nearDirt(wx,wy,2.2))col=DIRT[2]}}
         if(!SNOW&&!city&&c==='g'&&h<.0016)col=['#ffffff','#ffd23a','#ff9ac0','#b9a8ff'][(h*1000|0)%4]}
       else{ // city paving: 12-dot slabs with thin mortar, top-left bevel, slab tint, rare cracks
         const sx=Math.floor(FX/SL),sy=Math.floor(FY/SL),lx=FX-sx*SL,ly=FY-sy*SL,t=hz(sx,sy);col=DESERT?(lx===0||ly===0?'#b08a5a':t<.33?'#dcc097':t<.66?'#d3b68b':'#e2c8a2'):lx===0||ly===0?'#aab1ba':t<.33?(SNOW?'#dbe3ec':'#cfd4da'):t<.66?(SNOW?'#d3dce7':'#c6ccd3'):(SNOW?'#e3e9f0':'#d7dbe0');
@@ -1126,8 +1141,17 @@ const BSTY=[{body:'#c8693e',dark:'#8f4426',win:'#3f6fb8',roof:'#a89a8a',top:'#7a
 const BARRIER=DESERT?BARRIER_DESERT():SNOW?BARRIER_SNOW():JUNGLE?gloom(BARRIER_JUNGLE()):shade([...Array(5)].map((_,i)=>mk(14,14,g=>{px(g,1,1,12,12,i<4?'#b8bec7':'#e8e8ea');if(i===4){for(let k=1;k<13;k+=4){px(g,k,1,2,12,'#d9442e')}}px(g,1,1,12,1,'#8d939c')})),.35);
 const BUSH=DESERT?BUSH_DESERT():SNOW?BUSH_SNOW():JUNGLE?gloom(BUSH_JUNGLE()):shade([...Array(5)].map((_,i)=>mk(16,16,g=>{const r=7.2-i*.8,lobes=[[5,6],[10,5],[11,10],[6,11],[8,8]];g.fillStyle=['#5e9a2e','#6fae34','#82c23c','#94d046','#a6dc55'][i];for(const[a,b2]of lobes){g.beginPath();g.arc(a,b2,Math.max(1.6,r-3.2),0,7);g.fill()}
   if(i>=3){g.fillStyle='#c4ec72';for(const[a,b2]of lobes)g.fillRect(a-2,b2-2,2,1)}if(i===4){g.fillStyle='#ff8fb0';g.fillRect(5,5,1,1);g.fillRect(11,9,1,1);g.fillStyle='#fff6a8';g.fillRect(9,4,1,1);g.fillRect(6,10,1,1)}})),.35);
-const HILL=DESERT?HILL_DESERT():SNOW?HILL_SNOW():JUNGLE?gloom(HILL_JUNGLE()):shade([...Array(6)].map((_,i)=>mk(T,T,g=>{if(i>=4&&CTF){px(g,0,0,T,T,i===5?'#cfd4da':'#9aa1aa');if(i===5){px(g,0,0,T,1,'#aab1ba');px(g,0,8,T,1,'#aab1ba');px(g,0,0,1,T,'#aab1ba');px(g,8,0,1,T,'#aab1ba');px(g,1,1,7,7,'#d7dbe0');px(g,9,9,7,7,'#c6ccd3')}return}if(i>=4){px(g,0,0,T,T,i===5?'#68bf57':'#5aa94a');if(i===5){for(let k=0;k<22;k++){const x=(k*7+3)%16,y=(k*11+5)%16;px(g,x,y,1,1,k%3?'#5cb04d':'#7cc964')}px(g,3,5,2,1,'#4f9a42');px(g,10,9,2,1,'#4f9a42');px(g,12,3,1,1,'#9ade7a');px(g,5,12,1,1,'#9ade7a')}return}
-  px(g,0,0,T,T,['#5e4026','#7a5531','#8a6239','#6e4b2b'][i]);for(let k=0;k<5;k++){const x=(k*7+i*5)%15,y=(k*11+i*3)%15;px(g,x,y,1,1,i%2?'#a07848':'#4a321c')}px(g,0,0,T,1,'#4a321c')})),.45);
+const HILL=DESERT?HILL_DESERT():SNOW?HILL_SNOW():JUNGLE?gloom(HILL_JUNGLE()):HILL_MAIN();
+// 12/07 Han main-map art pass: plateau blocks with a seamless dithered top (grass on 대난투, worn stone slabs with moss on 땅따먹기), soil strata with stones and roots, grass lip hanging over the cliff
+function HILL_MAIN(){const hs=(x,y,k)=>{let h=Math.imul(x+k*31|0,374761393)^Math.imul(y+k*17|0,668265263);h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296};
+  return shade([...Array(6)].map((_,i)=>mk(T,T,g=>{
+    if(i>=4&&CTF){for(let y=0;y<T;y++)for(let x=0;x<T;x++){const sx=x>>3,sy=y>>3,lx=x&7,ly=y&7,t=hs(sx,sy,3),n=hs(x,y,5);let c=t<.33?'#cfd4da':t<.66?'#c6ccd3':'#d6dade';if(lx===0||ly===0)c=n<.35?'#8fa07a':'#a9b0b8';else if(lx===1||ly===1)c='#dfe3e7';else if(lx===7||ly===7)c='#b8bec6';if(n>.965)c='#9aa1aa';if((sx+sy)%2===0&&lx===4+((ly>>1)&1)&&ly>2&&ly<6&&t<.25)c='#a3aab2';if(i===4)c=lx===0||ly===0?'#8e959e':'#9aa1aa';px(g,x,y,1,1,c)}return}
+    if(i>=4){const G=['#4f9a42','#5cae4c','#68bf57','#74c962'];for(let y=0;y<T;y++)for(let x=0;x<T;x++){const n=hs(x,y,i),v=(Math.sin(x*.7+y*.4)+Math.sin(x*.3-y*.9))*.25+.5;let k=v<.33?1:v<.66?2:1;if(n<.18)k--;else if(n>.86)k++;let c=G[Math.max(0,Math.min(3,k))];if(i===4)c='#5aa94a';px(g,x,y,1,1,c)}
+      if(i===5){for(const[x,y]of[[3,4],[11,9],[7,13],[13,2]]){px(g,x,y,1,1,'#3f7a34');px(g,x,y-1,1,1,'#8ad66f');px(g,x+1,y-1,1,1,'#74c962')}px(g,6,6,1,1,'#ffe07a');px(g,12,12,1,1,'#ffffff')}return}
+    const SO=['#5e4026','#7a5531','#8a6239','#6e4b2b'];for(let y=0;y<T;y++)for(let x=0;x<T;x++){const n=hs(x,y,i+9);let c=SO[i];if(((y+(i*3))%6)===0&&n<.7)c=i%2?'#6a4628':'#94693d';if(n<.05)c='#4a321c';else if(n>.96)c='#b08558';px(g,x,y,1,1,c)}
+    for(let k=0;k<3;k++){const x=(k*6+i*5)%14,y=(k*7+i*4)%13;px(g,x,y,2,2,'#8e8a80');px(g,x,y,1,1,'#b9b4a6');px(g,x+1,y+1,1,1,'#5f5b52')}
+    if(i===3){for(let x=0;x<T;x++){const d=1+Math.floor(hs(x,0,77)*3);px(g,x,0,1,d,x%3?'#4f9a42':'#3f7a34');if(hs(x,1,78)<.2)px(g,x,d,1,1,'#3f7a34')}}
+    else px(g,0,0,T,1,'#4a321c');if(i===1&&true)px(g,(i*7)%12,T-3,1,3,'#3b2614')})),.45)}
 // per-tile plateau piece: full block with cut corners, or a corner triangle on a neighbouring tile
 const HMASK=(()=>{const a=new Int8Array(MW*MH);for(let ty=0;ty<MH;ty++)for(let tx=0;tx<MW;tx++){let m=0;[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx,sy],i)=>{if(cornerOf(tx,ty,sx,sy,HC,HOK)!==null)m|=1<<i});a[ty*MW+tx]=m}return a})();
 if(DESERT)for(let ty=1;ty<MH-1;ty++)for(let tx=1;tx<MW-1;tx++){let r=0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)if(ROOFM[(ty+j)*MW+tx+i])r=1;if(r)HMASK[ty*MW+tx]=0}
