@@ -2451,7 +2451,7 @@ function stP(me,id){const q=v=>Math.round(v*10)/10;return{id,n:me.name,c:me.ci,u
    Each client measures room load = (received + sent per s) x players and scales its state rate (10Hz alone, ~3Hz at 8, ~1.2Hz at 12).
    Shots are batched in short windows and ride inside the next 'st' (p.f), room AI rides inside the owner's 'st', remotes are dead-reckoned between updates,
    and a channel the server closed is rejoined with backoff. ---------- */
-const RELAY_DEFAULT='';// set to wss://rumble-bumble.<subdomain>.workers.dev after the Worker is deployed
+const RELAY_DEFAULT='wss://rumble-bumble.rumblebumble.workers.dev';// Cloudflare relay (server/), deployed 12/07 on Han's account
 const NET_TARGET=200,NET_MIN=1;const NET={relayFails:0,hz:SEND_HZ,rx:0,tx:0,t0:performance.now(),fails:0,rt:0,fq:null,fl:0,load:0};
 /* ---------- Cloudflare room relay (12/07, Han "클라우드플레어 이전"): server/ in this repo. One Durable Object per room forwards
    every message to the others, so there is no per-second project cap. Same surface as a Supabase channel (on/send/subscribe/track/
