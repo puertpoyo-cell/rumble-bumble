@@ -2390,7 +2390,7 @@ function connect(code){roomCode=code;if(!window.supabase){ui();return}
   sb=sb||window.supabase.createClient(SB_URL,SB_KEY,{realtime:{params:{eventsPerSecond:40}}});
   ch=sb.channel('rumble-'+code,{config:{broadcast:{self:false},presence:{key:myId}}});const myCh=ch;netWrap(ch);
   ch.on('system',{},m=>{if(m&&m.status==='error')NET.hz=Math.max(NET_MIN,NET.hz/2)});
-  ch.on('broadcast',{event:'st'},({payload:p})=>{if(p&&Array.isArray(p.ai))aiIn(p.ai);if(!p||typeof p.id!=="string"||p.id===myId||p.id.startsWith("bot-")||p.id.startsWith("ai-"))return;applySt(p)});
+  ch.on('broadcast',{event:'st'},({payload:p})=>{if(p&&Array.isArray(p.ai))aiIn(p.ai);if(!p||typeof p.id!=="string"||p.id===myId||p.id.startsWith("bot-")||p.id.startsWith("ai-"))return;applySt(p);if(Array.isArray(p.f))fbIn(p.f)});
   ch.on('broadcast',{event:'zstrike'},({payload:p})=>{if(!p||!KOTH)return;radarStrike(p.t===1?1:0,num(p.x,0,WW),num(p.y,0,WH),p.n|0)});
   const aiIn=l=>{for(const q of l.slice(0,16))if(q&&typeof q.id==='string'&&q.id.startsWith('ai-')&&!bots.some(b=>b.id===q.id))applySt(q)};ch.on('broadcast',{event:'ai'},({payload:p})=>{if(!p||!Array.isArray(p.l))return;aiIn(p.l)});
   function applySt(p){const r0=remotes.get(p.id),pt=r0&&r0.seen,ox=r0&&r0.rx0,oy=r0&&r0.ry0;applySt0(p);const r=remotes.get(p.id);if(r){netVel(r,pt,ox,oy);r.rx0=r.tx;r.ry0=r.ty}}
@@ -2404,7 +2404,8 @@ function connect(code){roomCode=code;if(!window.supabase){ui();return}
   ch.on('broadcast',{event:'sk'},({payload:p})=>{if(!p||p.id===myId)return;const r=remotes.get(p.id);if(!r||r.dead)return;
     if(p.k==='wall')addVWall(r.id,num(p.x,0,WW),num(p.y,0,WH),num(p.a,-7,7));else if(p.k==='leap'){r.lw=.08;r.j1=[num(p.x,0,WW),num(p.y,0,WH)]}else if(p.k==='dash'){r.dash=.5;r.rm=new Set()}else if(p.k==='burrow')puff(r.x,r.y,'#8a6a3a');else if(p.k==='mine')mineKick(r.id,num(p.x,0,WW),num(p.y,0,WH),num(p.a,-7,7),p.n|0);else if(p.k==='zap')zapBurst(r.id,num(p.x,0,WW),num(p.y,0,WH));else if(p.k==='slam')blast(r.id,num(p.x,0,WW),num(p.y,0,WH),42,2,2,'#c9f27a')});
   const onFire=p=>{if(!p||p.id===myId)return;const r=remotes.get(p.id);if(r&&r.dead)return;if(r)r.reveal=1;addBullet(String(p.id),UNITS[p.u]?p.u:p.u==='bomb'||p.u==='hmg'?p.u:"tank",num(p.x,0,WW),num(p.y,0,WH),num(p.a,-7,7),Math.max(0,Math.min(4,p.x2|0)),Math.max(0,Math.min(2,p.h|0)),num(p.d,0,400),num(p.g,0,50)/10)};ch.on('broadcast',{event:'fire'},({payload:p})=>onFire(p));
-  ch.on('broadcast',{event:'fb'},({payload:p})=>{if(!p||!Array.isArray(p.l))return;for(const e of p.l.slice(0,40)){if(!Array.isArray(e))continue;const d=Math.max(0,Math.min(1000,+e[0]||0));if(d)setTimeout(()=>onFire(e[1]),d);else onFire(e[1])}});
+  const fbIn=l=>{for(const e of l.slice(0,40)){if(!Array.isArray(e))continue;const d=Math.max(0,Math.min(1000,+e[0]||0));if(d)setTimeout(()=>onFire(e[1]),d);else onFire(e[1])}};
+  ch.on('broadcast',{event:'fb'},({payload:p})=>{if(p&&Array.isArray(p.l))fbIn(p.l)});
   ch.on('broadcast',{event:'sand'},({payload:p})=>{if(!p||!me)return;const th=remotes.get(p.id)||tankById(p.id),vi=p.to===myId?me:remotes.get(p.to)||tankById(p.to);if(!vi)return;sandFx(num(p.x,0,WW),num(p.y,0,WH),vi.x,vi.y,th,vi);if(p.to!==myId)return;me.slow=3;me.blind=BLIND_T;sandScreen();banner={t:1.2,s:'눈에 모래! 조준이 풀렸어요'}});
   ch.on('broadcast',{event:'vboom'},({payload:p})=>{if(!p)return;const r=remotes.get(p.id)||{id:p.id};vestBoom(r,num(p.x,0,WW),num(p.y,0,WH),false)});
   ch.on('broadcast',{event:'mboom'},({payload:p})=>{if(p&&typeof p.id==='string')mineBoom(p.id,false)});
@@ -2429,15 +2430,17 @@ let fullChecked=false;
 function stP(me,id){const q=v=>Math.round(v*10)/10;return{id,n:me.name,c:me.ci,u:me.u,dv:me.dv,sh:me.shield?1:0,pw:me.pow?1:0,sl:me.slow>0?1+(me.wetN||0):0,fz:me.frz>0?1:0,x:q(me.x),y:q(me.y),a:q(Math.atan2(Math.sin(me.a),Math.cos(me.a))),t:q(Math.atan2(Math.sin(me.t),Math.cos(me.t))),hp:me.hp,am:me.ammo,gd:me.god>0?1:0,bu:me.bur>0?1:0,fl:me.flee>0?1:0,rv:(me.rev||0)>.85?1:0,tm:me.team,i:me.inv>0?1:0,dd:me.dead>0?1:0,su:me.sup>0?1:0,rd:me.ride>0?1:0,dr:me.drn>0?1:0,cg:me.chg>0?q(me.chg):0,s:me.s,ry:me.ry?1:0,sp:me.dead>0&&me.spT>0?1:0,vs:me.vest?[q(me.vest.x),q(me.vest.y),q(me.vest.a),q(me.vest.t)]:0}}
 /* ---------- net load control (12/07): free Supabase cuts sockets at ~300 msgs/s per project (sent + every delivery).
    Each client measures room load = (received + sent per s) x players and scales its state rate (10Hz alone, ~3Hz at 8, ~1.2Hz at 12).
-   Shots are batched in short windows ('fb'), room AI rides inside the owner's 'st', remotes are dead-reckoned between updates,
+   Shots are batched in short windows and ride inside the next 'st' (p.f), room AI rides inside the owner's 'st', remotes are dead-reckoned between updates,
    and a channel the server closed is rejoined with backoff. ---------- */
-const NET_TARGET=180,NET_MIN=1;const NET={hz:SEND_HZ,rx:0,tx:0,t0:performance.now(),fails:0,rt:0,fq:null,fl:0,load:0};
+const NET_TARGET=200,NET_MIN=1;const NET={hz:SEND_HZ,rx:0,tx:0,t0:performance.now(),fails:0,rt:0,fq:null,fl:0,load:0};
 function netWrap(c){const tr0=c._trigger.bind(c);c._trigger=(e,p,r)=>{if(e==='broadcast')NET.rx++;return tr0(e,p,r)};
   const raw=c.send.bind(c);c.send=m=>{if(m&&m.type==='broadcast'){if(m.event==='fire')return netFire(raw,m.payload);NET.tx++}return raw(m)}}
 function netFire(raw,p){const now=performance.now(),win=NET.hz<4?300:180;if(NET.fq){NET.fq.push([now,p]);return}
-  if(now-NET.fl>=win){NET.fl=now;NET.tx++;return raw({type:'broadcast',event:'fire',payload:p})}
-  NET.fq=[[now,p]];setTimeout(()=>{const q=NET.fq;NET.fq=null;NET.fl=performance.now();if(!q||!q.length)return;NET.tx++;
-    if(q.length===1)raw({type:'broadcast',event:'fire',payload:q[0][1]});else{const t0=q[0][0];raw({type:'broadcast',event:'fb',payload:{l:q.slice(0,40).map(([t,x])=>[Math.round(t-t0),x])}})}},Math.max(0,NET.fl+win-now))}
+  if(now-NET.fl>=win){NET.fl=now;return netShots(raw,[[0,p]])}
+  NET.fq=[[now,p]];setTimeout(()=>{const q=NET.fq;NET.fq=null;NET.fl=performance.now();if(!q||!q.length)return;const t0=q[0][0];netShots(raw,q.slice(0,40).map(([t,x])=>[Math.round(t-t0),x]))},Math.max(0,NET.fl+win-now))}
+// shots go out inside a fresh state message (it also resets the state timer), so firing costs no extra messages
+function netShots(raw,l){NET.tx++;if(mode==='play'&&me){const pl=stP(me,myId),ai=bots.filter(b=>b.ai);if(ai.length)pl.ai=ai.map(b=>stP(b,b.id));pl.f=l;sendT=1/NET.hz;return raw({type:'broadcast',event:'st',payload:pl})}
+  return raw({type:'broadcast',event:'fb',payload:{l}})}
 setInterval(()=>{const now=performance.now(),el=(now-NET.t0)/1000;if(el<.5)return;const n=1+live().filter(r=>!String(r.id).startsWith('ai-')).length;
   NET.load=(NET.rx+NET.tx)/el*n;NET.rx=0;NET.tx=0;NET.t0=now;if(!ch)return;
   const want=NET.load>1?NET.hz*NET_TARGET/NET.load:SEND_HZ;NET.hz=Math.max(NET_MIN,Math.min(SEND_HZ,NET.hz+(want-NET.hz)*(want<NET.hz?.7:.3)))},1000);
