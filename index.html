@@ -407,7 +407,7 @@ body:has(#land[hidden]) header #verTag{display:none}
         <button class="ghost" id="mkRoom" type="button">🏠 방 만들고 친구 부르기</button>
         <label for="joinCode">🔗 받은 코드로 들어가기</label>
         <div class="row"><input type="text" id="joinCode" maxlength="8" autocomplete="off" placeholder="코드 5자리"><button class="ghost" id="joinGo" type="button" style="margin:0;flex:0 0 90px">입장</button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.07-물줄기강화</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.07-자동발사삭제</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -511,7 +511,7 @@ body:has(#land[hidden]) header #verTag{display:none}
           <div class="opts">
             <div id="soloOpts" hidden><button type="button" class="chip cyc" data-sel="botN"><small>상대</small><b></b></button><button type="button" class="chip cyc" data-sel="botLv"><small>난이도</small><b></b></button>
               <select id="botN" hidden aria-label="AI 상대 수"><option value="3">AI 3명</option><option value="5" selected>AI 5명</option><option value="7">AI 7명</option><option value="9">AI 9명</option></select><select id="botLv" hidden aria-label="난이도"><option value="0">쉬움</option><option value="1" selected>보통</option><option value="2">어려움</option></select></div>
-            <div class="togs"><label class="chip tog"><input type="checkbox" id="autoF"><i></i>자동 발사</label><label class="chip tog"><input type="checkbox" id="leftyF"><i></i>버튼 왼쪽</label></div>
+            <div class="togs"><input type="checkbox" id="autoF" hidden><label class="chip tog"><input type="checkbox" id="leftyF"><i></i>버튼 왼쪽</label></div>
           </div>
           <div class="navr"><button class="ghost" type="button" id="back2">◀ 이전</button><button class="big" type="submit">출동!</button></div>
         </div>
@@ -1911,7 +1911,7 @@ cv.addEventListener('pointerdown',e=>{if(mode!=="play"||touch.on)return;e.preven
 cv.addEventListener('pointermove',e=>{if(touch.on&&e.pointerId===touch.id){touch.dx=e.clientX-touch.ox;touch.dy=e.clientY-touch.oy}});
 {const ab=$('airBtn');ab.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(!KOTH||!me||me.team==null||me.dead>0||!ZONES[2]||ZONES[2].o!==me.team||radC[me.team]<1)return;let t=me.aimT&&me.aimT.dead<=0&&me.aimT.team!==me.team?me.aimT:null;if(!t){let bd=170;for(const o of tanks()){if(o.team==null||o.team===me.team||o.dead>0||o.ride>0)continue;const d=Math.hypot(o.x-me.x,o.y-me.y);if(d<bd){bd=d;t=o}}}const x=t?t.x:me.x+Math.cos(me.t)*100,y=t?t.y:me.y+Math.sin(me.t)*100;callStrike(me.team,Math.max(0,Math.min(WW,x)),Math.max(0,Math.min(WH,y)))});ab.addEventListener('contextmenu',e=>e.preventDefault())}
 let skHeld=false;{const sb=$('skBtn');sb.addEventListener('pointerdown',e=>{e.preventDefault();skHeld=true});sb.addEventListener('contextmenu',e=>e.preventDefault())}
-let fireHeld=false,autoFire=store.get('dt.auto')==='1';
+let fireHeld=false,autoFire=false;// 12/07 Han: auto-fire option removed (always manual)
 // 12/07 Han: mech laser is a toggle (tap = keep firing, tap again = stop) so a one-thumb player can hop without breaking the heat
 let lzOn=false;const lzOnHud=()=>{const b=document.getElementById('fireBtn');if(!b)return;b.classList.toggle('lzon',lzOn);b.classList.toggle('wton',lzOn&&me&&me.u==='buggy');const em=b.querySelector('em');if(em)em.textContent=lzOn?'연사':'발사'};
 const lzOff=()=>{if(lzOn){lzOn=false;lzOnHud()}};
@@ -2691,7 +2691,7 @@ function tutAI(c,dt){if(!me)return;const d=Math.hypot(me.x-c.x,me.y-c.y),want=Ma
   if(!seen)return;const da=aim(u.aim*.7);c.aimT=me;
   if(c.ft<=0&&d<u.range*.95&&Math.abs(da)<.2&&(c.u==='mortar'?d>MORTAR_MIN:lineClear(c.x,c.y,me.x,me.y))){c.ft=c.u==='mech'?.15:c.u==='shotgun'?.45:.7;botShoot(c,0)}
   if((c.sp||0)>=1&&d<(c.u==='van'?70:c.u==='shotgun'?45:c.u==='mortar'?34:c.u==='mech'?40:u.range)&&Math.random()<dt*.35)useSkill(c)}
-function startTut(u){solo={n:0,lv:0,tut:1};document.body.classList.add('tutOn');store.set('dt.tip','1');autoFire=store.get('dt.auto')==='1';document.body.classList.toggle('auto',autoFire);document.body.classList.toggle('lefty',store.get('dt.lefty')==='1');document.body.classList.add('playing');$('mini').hidden=false;$('sndBtn').hidden=false;sndIcon();
+function startTut(u){solo={n:0,lv:0,tut:1};document.body.classList.add('tutOn');store.set('dt.tip','1');autoFire=false;document.body.classList.toggle('auto',autoFire);document.body.classList.toggle('lefty',store.get('dt.lefty')==='1');document.body.classList.add('playing');$('mini').hidden=false;$('sndBtn').hidden=false;sndIcon();
   me=newTank(store.get('dt.n')||'플레이어',0,myId,u,store.get('dt.d')||'shield',null);mode='play';roomState={phase:'lobby',left:0,len:120,max:2,title:'튜토리얼',round:0,ai:0};lobbyOff=true;show(null);fit();tutReset();bigMsg(UNITS[u].label,'튜토리얼 · '+(TUT_PLACE[MAPK]||''),2)}
 function tutClear(){bots=[];for(let i=VWALLS.length-1;i>=0;i--)if(String(VWALLS[i].owner).startsWith('bot-tut'))VWALLS.splice(i,1);MINES.length=0}
 function tutReset(){if(me.dead>0)respawn(me);me.dead=0;const p=tw(2.5,2.5);me.x=p[0];me.y=p[1];me.a=me.t=Math.PI/4;me.hp=MAXHP(me);me.inv=0;me.sp=0;me.rev=0;me.slow=0;me.wetN=0;me.bur=0;cam={x:me.x,y:me.y};PUDDLES.length=0;
