@@ -415,7 +415,7 @@ body:has(#land[hidden]) header #verTag{display:none}
         <button class="ghost" id="mkRoom" type="button">🏠 방 만들고 친구 부르기</button>
         <label for="joinCode">🔗 받은 코드로 들어가기</label>
         <div class="row"><input type="text" id="joinCode" maxlength="8" autocomplete="off" placeholder="코드 5자리"><button class="ghost" id="joinGo" type="button" style="margin:0;flex:0 0 90px">입장</button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.09-보트버기</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.09-보트버기·박격포축</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -1175,7 +1175,8 @@ function hdArty(ci){const K=hdMats(ci);
     const d0=sdSeg(x,y,z,a0,a1,2.6);if(d0<=0){const t=((x-a0[0])*dir[0]+(z-a0[2])*dir[2])/L;if(t>.97)return(sdSeg(x,y,z,a0,a1,1.6)<=0)?K.BO:K.GN;if(Math.abs(t-.35)<.05||Math.abs(t-.62)<.05)return K.TM;return K.OL}
     if(sdSeg(x,y,z,a1,[a1[0]+dir[0]*.5,0,a1[2]+dir[2]*.5],2.85)<=0&&sdSeg(x,y,z,a0,[a1[0]+dir[0]*2,0,a1[2]+dir[2]*2],1.6)>0)return K.GN;
     if(Math.abs(x+4)<.9&&ay>2&&ay<3.4&&z<4)return K.GN;return 0}};
-  return{base,top}}
+  // pivot the whole tube assembly on its base (turntable centre = origin), so it swivels around the bottom of the tube
+  const top0=top;return{base,top:{ex:[-5,13,-5,5,10.4],f:(x,y,z)=>top0.f(x-4,y,z)}}}
 function hdMole(ci){const K=hdMats(ci);
   const base={ex:[-8.6,8.6,-5.4,5.4,5.6],f:(x,y,z)=>{const ay=Math.abs(y);
     // spinning drill cone with spiral grooves
@@ -1221,7 +1222,7 @@ function hdMech(ci,f){const K=hdMats(ci),LG=[[-5.5,-1,0],[4.5,-1,1],[-5.5,1,1],[
       if(Math.hypot(x-knee[0],y-knee[1],z-knee[2])<.9)return K.WT}
     return 0}}}
 function hdGun(ci){const K=hdMats(ci);return{ex:[-2.6,6,-2,2,3.2],f:(x,y,z)=>{if(sdBox(x,y,z,0,0,1.5,1.8,1.8,1.4,.8)<=0)return z>2.4?K.TD:K.GN;const r=Math.hypot(y,z-1.5);if(x>1&&x<5.6&&r<.7)return x>4.6?K.RD:K.GN;return 0}}}
-function hdAttachAll(){if(!HD)return;const dz={van:8,mortar:5,shotgun:4,buggy:4,mech:6};if(HDK!==1)for(const k of['van','mortar','shotgun','buggy','mech']){const u=UNITS[k];u.dl=Math.round(u.dl*HDK);if(u.dOff)u.dOff*=HDK;if(u.tOff)u.tOff*=HDK}if(HD){const SEAT={tank:{dT:-1.6},van:{dOff:6.2,tOff:-7.5},shotgun:{dOff:-3.2,tOff:1.6},buggy:{dOff:-.6,tOff:4.8},mech:{dT:-3.2}};for(const k in SEAT)Object.assign(UNITS[k],SEAT[k])}COLORS.forEach((_,i)=>{
+function hdAttachAll(){if(!HD)return;const dz={van:8,mortar:5,shotgun:4,buggy:4,mech:6};if(HDK!==1)for(const k of['van','mortar','shotgun','buggy','mech']){const u=UNITS[k];u.dl=Math.round(u.dl*HDK);if(u.dOff)u.dOff*=HDK;if(u.tOff)u.tOff*=HDK}if(HD){const SEAT={mortar:{tOff:-7.2},tank:{dT:-1.6},van:{dOff:6.2,tOff:-7.5},shotgun:{dOff:-3.2,tOff:1.6},buggy:{dOff:-.6,tOff:4.8},mech:{dT:-3.2}};for(const k in SEAT)Object.assign(UNITS[k],SEAT[k])}COLORS.forEach((_,i)=>{
   const v=hdVan(i),a=hdArty(i),s=hdMole(i),b=hdBuggy(i);
   const P=(k,mm)=>{SPR[k].base[i].vx=hdScale(mm.base,0);SPR[k].top[i].vx=hdScale(mm.top,UNITS[k].lift*(HDK-1))};P('van',v);P('mortar',a);P('shotgun',s);P('buggy',b);
   SPR.mech.fr[i].forEach((L,f)=>{L.vx=hdScale(hdMech(i,f),0);L.vx.still=1});SPR.mech.top[i].vx=hdScale(hdGun(i),UNITS.mech.lift*(HDK-1))})}
