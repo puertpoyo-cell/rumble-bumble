@@ -415,7 +415,7 @@ body:has(#land[hidden]) header #verTag{display:none}
         <button class="ghost" id="mkRoom" type="button">🏠 방 만들고 친구 부르기</button>
         <label for="joinCode">🔗 받은 코드로 들어가기</label>
         <div class="row"><input type="text" id="joinCode" maxlength="8" autocomplete="off" placeholder="코드 5자리"><button class="ghost" id="joinGo" type="button" style="margin:0;flex:0 0 90px">입장</button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.08-밴돌진2</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.08-밴포탄70</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -1630,7 +1630,7 @@ function craterPx(){const R=24,o=[],P0=['#3b2b1b','#4a3622'],P1=['#6b4f30','#5f4
 // 12/08 Han: van lobs fire on their own; FIRE = one charged ram dash toward the barrel (VD_T s, x VD_SP speed, ram x VD_DMG), recharge VD_CD; knockback x.6
 const VD_T=.75,VD_SP=1.6,VD_DMG=2,VD_CD=8;
 function vanDash(c){if(!c||c.u!=='van'||c.dead>0||c.stun>0||c.upT>0||c.vdCd>0||c.ride>0)return false;c.a=c.t;c.vch=VD_T;c.rev=1;c.vdCd=c.vdMax=VD_CD*(tut?.35:1);c.ramT=0;SND('dash',c.x,c.y,{v:c===me?1:.6});for(let i=0;i<8;i++)fx.push({x:c.x-Math.cos(c.a)*8,y:c.y-Math.sin(c.a)*8,vx:-Math.cos(c.a)*40+(Math.random()-.5)*30,vy:-Math.sin(c.a)*40+(Math.random()-.5)*30,life:.4,col:i%2?'#e8d9a8':'#ffffff'});if(c===me)shake=Math.max(shake,3);return true}
-const MSL_R=110,VAN_LOB=1.6,RAM_WSTUN=.9;
+const MSL_R=110,VAN_LOB=1.1,RAM_WSTUN=.9;
 // 설원 추위 (Han 12/06): reload and bullet speed 10% slower; range and landing spots stay the same (slower shots just fly longer)
 const COLD=SNOW?.1:0,COLD_BLIZ=.1;function coldK(){return COLD?COLD+(BLIZ>.5?COLD_BLIZ:0):0}const HEAT_RL=.2,HEAT_SP=.15,HEAT_DMG=1.2,HEAT_MV=1.1;function heatOn(){return DESERT&&BLIZ>.5}function addBullet(...A){const n0=bullets.length;addBullet0(...A);const ck=coldK(),COLD_SP=(1-ck)*(heatOn()?1+HEAT_SP:1);if(COLD_SP!==1)for(let i=n0;i<bullets.length;i++){const u=bullets[i];u.vx*=COLD_SP;u.vy*=COLD_SP;u.life/=COLD_SP;if(u.T)u.T/=COLD_SP}}
 function addBullet0(owner,u,x,y,a,x2,hi,dist,cg){if(u==='hmg'){SND('shot_van',x,y,{v:.35});muzzle(x,y,a,'mech',0,1);bullets.push({owner,x,y,sx:x,sy:y,vx:Math.cos(a)*230,vy:Math.sin(a)*230,life:.3,bounce:0,dmg:HMG_DMG,size:2,col:'#fff3b0',air:1});return}if(u==='bomb'){SND('shot_mortar',x,y,{v:.7});bullets.push({owner,x,y,sx:x,sy:y,tx:x,ty:y,vx:0,vy:0,life:.5,T:.5,arc:1,drop:1,bounce:0,dmg:2.2,size:6,col:'#2a2a30',boom:24});return}const lzS=u==='mech'?Math.max(1,Math.min(5,Math.round(cg||1))):1;cg=Math.max(0,Math.min(1,cg||0));SND(u==='mech'?'zap':u==='mortar'?(x2===4?'shot_big':'shot_mortar'):u==='buggy'?(x2===3?'frost':'shot_buggy'):x2===2?'shot_big':u==='shotgun'?'shot_shotgun':u==='van'?'shot_van':cg>=.95?'shot_full':'shot_tank',x,y,u==='buggy'&&x2!==3?{v:.3}:undefined);muzzle(x,y,a,u,x2);if(VX('r')&&u!=='mech'&&u!=='buggy'){const o=tankById(owner);if(o){o.rcl=.15;o.rclK=u==='tank'?(x2===2?3.5:2.5):u==='mortar'?3:u==='van'?1.2:1.8}}
