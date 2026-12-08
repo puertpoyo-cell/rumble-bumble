@@ -415,7 +415,7 @@ body:has(#land[hidden]) header #verTag{display:none}
         <button class="ghost" id="mkRoom" type="button">🏠 방 만들고 친구 부르기</button>
         <label for="joinCode">🔗 받은 코드로 들어가기</label>
         <div class="row"><input type="text" id="joinCode" maxlength="8" autocomplete="off" placeholder="코드 5자리"><button class="ghost" id="joinGo" type="button" style="margin:0;flex:0 0 90px">입장</button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.08-고급도트</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.09-잠깐관전</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -1175,7 +1175,8 @@ function hdArty(ci){const K=hdMats(ci);
     const d0=sdSeg(x,y,z,a0,a1,2.6);if(d0<=0){const t=((x-a0[0])*dir[0]+(z-a0[2])*dir[2])/L;if(t>.97)return(sdSeg(x,y,z,a0,a1,1.6)<=0)?K.BO:K.GN;if(Math.abs(t-.35)<.05||Math.abs(t-.62)<.05)return K.TM;return K.OL}
     if(sdSeg(x,y,z,a1,[a1[0]+dir[0]*.5,0,a1[2]+dir[2]*.5],2.85)<=0&&sdSeg(x,y,z,a0,[a1[0]+dir[0]*2,0,a1[2]+dir[2]*2],1.6)>0)return K.GN;
     if(Math.abs(x+4)<.9&&ay>2&&ay<3.4&&z<4)return K.GN;return 0}};
-  return{base,top}}
+  // pivot the whole tube assembly on its base (turntable centre = origin), so it swivels around the bottom of the tube
+  const top0=top;return{base,top:{ex:[-5,13,-5,5,10.4],f:(x,y,z)=>top0.f(x-4,y,z)}}}
 function hdMole(ci){const K=hdMats(ci);
   const base={ex:[-8.6,8.6,-5.4,5.4,5.6],f:(x,y,z)=>{const ay=Math.abs(y);
     // spinning drill cone with spiral grooves
@@ -1188,23 +1189,27 @@ function hdMole(ci){const K=hdMats(ci);
   const top={ex:[-4.6,6.8,-3,3,4],f:(x,y,z)=>{const ay=Math.abs(y);if(sdBox(x,y,z,-2,0,1.6,2,2.6,1.6,.9)<=0)return z>2.6?K.TL:K.GN;if(x>-1&&x<6.4&&Math.abs(ay-1.3)<.85&&Math.abs(z-1.5)<.85)return x>5.8&&Math.abs(ay-1.3)<.45&&Math.abs(z-1.5)<.45?K.BO:K.GN;return 0}};
   return{base,top}}
 function hdBuggy(ci){const K=hdMats(ci);
-  const base={ex:[-9.6,9.6,-6.8,6.8,9],f:(x,y,z)=>{const ay=Math.abs(y);
-    for(const wx of[-4.5,4.5]){const t=tyre(x,z,wx,1.8,1.8,ay,4.6,6.4,K);if(t)return t}
+  const base={ex:[-9.6,9.6,-6.8,6.8,10.4],f:(x,y,z)=>{const ay=Math.abs(y);
+    for(const wx of[-4.5,4.5]){const t=tyre(x,z,wx,1.8,1.8,ay,3.9,5.5,K);if(t)return t}
     // snorkel on the left side
-    if(Math.abs(x-4.6)<.7&&Math.abs(y+5.3)<.7&&z>3&&z<7.8)return z>7.2?K.BO:K.GN;
+    if(Math.abs(x-4.6)<.7&&Math.abs(y+4.4)<.7&&z>3&&z<7.8)return z>7.2?K.BO:K.GN;
     // rear screw
     if(x<-7.6&&x>-8.8&&Math.abs(y)<1.4&&Math.abs(z-1.8)<1.2)return((Math.atan2(z-1.8,y)+7)%1.6<.8)?K.ST:K.GN;
     // boat hull: narrower at the waterline, white stripe, glowing battery pack at the rear
     // crosswise pill-shaped water tank bolted on the rear deck, hose running forward to the cannon mount
-    {const t=sdSeg(x,y,z,[-6.4,-4.6,6.9],[-6.4,4.6,6.9],1.55);if(t<=0){if(Math.abs(ay-4.4)<.3||ay<.22)return K.ST;return z<6.75+.22*Math.sin(y*1.9)?K.CY:K.GL}
-     if(Math.abs(x+6.4)<.5&&Math.abs(ay-2.6)<.45&&z>5.2&&z<5.9)return K.ST;
-     if(sdSeg(x,y,z,[-5,0,7.6],[-3.4,0,7.9],.42)<=0||sdSeg(x,y,z,[-3.4,0,7.9],[-1.2,0,6.6],.42)<=0)return((x*2.4+40)%1<.3)?K.GN:K.TY}
-    const hw=4.6+Math.min(1,z/1.8)*.9;if(z>.4&&z<5.4&&ay<hw&&sdBox(x,0,z,0,0,2.9,8.4,0,2.5,1.6)<=0){if(z>4.5&&x>1.2&&x<5&&ay<4)return K.GL;if(z>2.4&&z<3&&ay>hw-.6)return K.WT;if(x>8&&z>2.8&&z<3.8&&ay>2.4&&ay<3.8)return K.LP;return z<1.6?K.TD:K.TM}
+    {const t=sdSeg(x,y,z,[-6.2,-2.9,7.7],[-6.2,2.9,7.7],2.6);if(t<=0){if(Math.abs(ay-3)<.3||ay<.22)return K.ST;return z<7.4+.25*Math.sin(y*1.9)?K.CY:K.GL}
+     if(Math.abs(x+6.3)<.6&&Math.abs(ay-2.4)<.5&&z>5.1&&z<5.6)return K.ST;
+     if(sdSeg(x,y,z,[-4.2,1.8,7.4],[-2.6,2.3,5.6],.45)<=0||sdSeg(x,y,z,[-2.6,2.3,5.6],[2.8,2.3,5.6],.45)<=0||sdSeg(x,y,z,[2.8,2.3,5.6],[3.8,.9,6.4],.45)<=0)return((x*2.4+40)%1<.3)?K.GN:K.TY}
+    // amphibious: a little boat on wheels. pointed raised bow, V-shaped keel, flat transom, white gunwale rim, boat windscreen
+    {const bx=Math.max(0,x-1.5)/7.6,taper=Math.max(0,1-Math.pow(bx,1.7)),bot=.5+Math.pow(Math.max(0,x-2.5),2)*.075,top=5.2+Math.max(0,x-3.5)*.22,hw0=4.5*taper,hw=hw0*(.45+.55*Math.min(1,(z-bot)/2.2));
+     if(x>-8.4&&x<9.2&&z>bot&&z<top&&ay<hw){if(z>top-.55&&ay>hw-.6)return K.WT;if(z>top-.4&&ay<hw-.6)return x>-7.6&&x<-4.6?K.TL:K.TL;if(Math.abs(z-2.3)<.28)return K.WT;if(x>8.2&&z>3&&z<4)return K.LP;return z<1.8?K.TD:K.TM}
+     if(x>1.2&&x<2.2&&ay<3.4*taper+.4&&z>=top-.1&&z<top+1.3-ay*.12)return K.GL}
     return 0}};
-  const top={ex:[-2.4,6.8,-1.8,1.8,4.2],f:(x,y,z)=>{const ay=Math.abs(y),r=Math.hypot(y,z-2.6);
-    if(z>1.2&&z<2&&Math.hypot(x,y)<1.4)return K.ST;if(x>-.7&&x<.7&&ay<.7&&z>=2&&z<2.6)return K.GN;
-    if(x>-1.6&&x<6.2&&r<.65)return x>5.6?(r<.34?K.CY:K.ST):(x<-1||((x+20)%1.8<.3)?K.ST:K.GN);
-    if(sdSeg(x,y,z,[-1.4,0,2.6],[-2.2,0,1.6],.42)<=0)return K.TY;return 0}};
+  const top={ex:[-1.8,5.4,-1.8,1.8,6.2],f:(x,y,z)=>{const ay=Math.abs(y);
+    // swivel mount on the front hood, water cannon tilted up (the stream flies in an arc)
+    if(z>1.2&&z<2&&Math.hypot(x,y)<1.4)return K.ST;if(x>-.7&&x<.7&&ay<.75&&z>=2&&z<2.9)return K.GN;
+    const A=[-.9,0,2.5],B=[4.3,0,5.4];if(sdSeg(x,y,z,A,B,.66)<=0){const t=((x-A[0])*5.2+(z-A[2])*2.9)/(5.2*5.2+2.9*2.9);if(t>.9)return sdSeg(x,y,z,A,[B[0]+.3,0,B[2]+.17],.34)<=0&&t>.97?K.CY:K.ST;return(t<.08||(t*10%3)<.35)?K.ST:K.GN}
+    if(sdSeg(x,y,z,[-1.2,0,2.3],[-1.6,0,1.4],.42)<=0)return K.TY;return 0}};
   return{base,top}}
 function hdMech(ci,f){const K=hdMats(ci),LG=[[-5.5,-1,0],[4.5,-1,1],[-5.5,1,1],[4.5,1,0]],o=[1,0,-1,0][f],dy=p=>p===0?o:-o,up=p=>p===0?f===1:f===3;
   return{ex:[-10,10,-10.4,10.4,7.4],f:(x,y,z)=>{
@@ -1217,7 +1222,7 @@ function hdMech(ci,f){const K=hdMats(ci),LG=[[-5.5,-1,0],[4.5,-1,1],[-5.5,1,1],[
       if(Math.hypot(x-knee[0],y-knee[1],z-knee[2])<.9)return K.WT}
     return 0}}}
 function hdGun(ci){const K=hdMats(ci);return{ex:[-2.6,6,-2,2,3.2],f:(x,y,z)=>{if(sdBox(x,y,z,0,0,1.5,1.8,1.8,1.4,.8)<=0)return z>2.4?K.TD:K.GN;const r=Math.hypot(y,z-1.5);if(x>1&&x<5.6&&r<.7)return x>4.6?K.RD:K.GN;return 0}}}
-function hdAttachAll(){if(!HD)return;const dz={van:8,mortar:5,shotgun:4,buggy:4,mech:6};if(HDK!==1)for(const k of['van','mortar','shotgun','buggy','mech']){const u=UNITS[k];u.dl=Math.round(u.dl*HDK);if(u.dOff)u.dOff*=HDK;if(u.tOff)u.tOff*=HDK}if(HD){const SEAT={tank:{dT:-1.6},van:{dOff:6.2,tOff:-7.5},shotgun:{dOff:-3.2,tOff:1.6},buggy:{dOff:2.4,tOff:-1.2},mech:{dT:-3.2}};for(const k in SEAT)Object.assign(UNITS[k],SEAT[k])}COLORS.forEach((_,i)=>{
+function hdAttachAll(){if(!HD)return;const dz={van:8,mortar:5,shotgun:4,buggy:4,mech:6};if(HDK!==1)for(const k of['van','mortar','shotgun','buggy','mech']){const u=UNITS[k];u.dl=Math.round(u.dl*HDK);if(u.dOff)u.dOff*=HDK;if(u.tOff)u.tOff*=HDK}if(HD){const SEAT={mortar:{tOff:-7.2},tank:{dT:-1.6},van:{dOff:6.2,tOff:-7.5},shotgun:{dOff:-3.2,tOff:1.6},buggy:{dOff:-.6,tOff:4.8},mech:{dT:-3.2}};for(const k in SEAT)Object.assign(UNITS[k],SEAT[k])}COLORS.forEach((_,i)=>{
   const v=hdVan(i),a=hdArty(i),s=hdMole(i),b=hdBuggy(i);
   const P=(k,mm)=>{SPR[k].base[i].vx=hdScale(mm.base,0);SPR[k].top[i].vx=hdScale(mm.top,UNITS[k].lift*(HDK-1))};P('van',v);P('mortar',a);P('shotgun',s);P('buggy',b);
   SPR.mech.fr[i].forEach((L,f)=>{L.vx=hdScale(hdMech(i,f),0);L.vx.still=1});SPR.mech.top[i].vx=hdScale(hdGun(i),UNITS.mech.lift*(HDK-1))})}
@@ -1599,13 +1604,22 @@ function ctfGoal(c){const my=FLAGS[c.team],en=FLAGS[1-c.team],base=BASES[c.team]
 
 
 /* ---------- movement ---------- */
-function hitWall(x,y,r){if(CAMP&&Math.hypot(x-CAMP.x,y-CAMP.y)<r+5)return true;const x0=Math.floor((x-r)/T),x1=Math.floor((x+r)/T),y0=Math.floor((y-r)/T),y1=Math.floor((y+r)/T);for(let ty=y0;ty<=y1;ty++)for(let tx=x0;tx<=x1;tx++){if(MAP[ty]&&MAP[ty][tx]==='T'){if(Math.hypot(x-(tx*T+8),y-(ty*T+8))<r+3)return true;continue}const k=MC(tx,ty);if(k===' '||k==='f')continue;if(wall(tx,ty))return true}for(let i=0;i<9;i++){const a=i*Math.PI/4,q=i<8?r:0,g=groundAt(x+Math.cos(a)*q,y+Math.sin(a)*q);if(g===' '||g==='f'){if(AMPH&&isLake(x+Math.cos(a)*q,y+Math.sin(a)*q))continue;return true}}return false}
+function hitWall(x,y,r){if(CAMP&&Math.hypot(x-CAMP.x,y-CAMP.y)<r+5)return true;const x0=Math.floor((x-r)/T),x1=Math.floor((x+r)/T),y0=Math.floor((y-r)/T),y1=Math.floor((y+r)/T);for(let ty=y0;ty<=y1;ty++)for(let tx=x0;tx<=x1;tx++){if(MAP[ty]&&MAP[ty][tx]==='T'){if(Math.hypot(x-(tx*T+8),y-(ty*T+8))<r+3)return true;continue}const k=MC(tx,ty);if(k===' '||k==='f')continue;if(wall(tx,ty))return true}for(let i=0;i<9;i++){const a=i*Math.PI/4,q=i<8?r:0,g=groundAt(x+Math.cos(a)*q,y+Math.sin(a)*q);if(g===' '||g==='f'){if(AMPH&&lakeEdge(x+Math.cos(a)*q,y+Math.sin(a)*q))continue;return true}}return false}
 // lakes: fountain pools and any water not connected to the open sea; only the amphibious buggy drives on them
 const LAKE=(()=>{const L=new Uint8Array(MW*MH),sea=new Uint8Array(MW*MH),q=[];const W=(x,y)=>MAP[y][x]===' ';
   for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if((x===0||y===0||x===MW-1||y===MH-1)&&W(x,y)){sea[y*MW+x]=1;q.push(y*MW+x)}
   for(let i=0;i<q.length;i++){const k=q[i],x=k%MW,y=k/MW|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=MW||ny>=MH)continue;const n=ny*MW+nx;if(!sea[n]&&W(nx,ny)){sea[n]=1;q.push(n)}}}
   for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const c=MAP[y][x];if(c==='f'||c===' '&&!sea[y*MW+x])L[y*MW+x]=1}return L})();
 const isLake=(x,y)=>{const tx=Math.floor(x/T),ty=Math.floor(y/T);return tx>=0&&ty>=0&&tx<MW&&ty<MH&&LAKE[ty*MW+tx]===1};
+// the 8-dir coast cuts water corners into the grass tiles around a lake: count those as lake too, so the buggy rolls straight in (Han 12/08 "물가에 한번에 잘 안들어가짐")
+const lakeEdge=(x,y)=>{const tx=Math.floor(x/T),ty=Math.floor(y/T);if(isLake(x,y))return true;let n=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X=tx+dx,Y=ty+dy;if(X<0||Y<0||X>=MW||Y>=MH)continue;if(LAKE[Y*MW+X])n++;else if(MAP[Y][X]===' ')return false}return n>0};
+// 12/08 Han "탱크끼리 히트박스": rides are solid to each other (no driving through). Skips the heli rider, burrowed, leaping and dead.
+const BODY_R=TR*2+2;const solid=o=>o&&!(o.dead>0)&&!o.out&&!(o.ride>0)&&!(o.bur>0)&&!(o.jump>0)&&!(o.lw>0);
+function bodies(c){if(!solid(c))return[];const L=[];for(const o of tanks())if(o!==c&&solid(o)&&Math.abs(o.x-c.x)<60&&Math.abs(o.y-c.y)<60)L.push(o);return L}
+// a step is refused only if it ends inside another ride AND gets closer (so overlapping rides can always back out)
+function bodyHit(c,L,x,y){for(const o of L){const d1=Math.hypot(x-o.x,y-o.y);if(d1<BODY_R&&d1<Math.hypot(c.x-o.x,c.y-o.y)-.01)return true}return false}
+// rides that already overlap (spawn, knockback) drift apart gently
+function unstack(c,L,dt){for(const o of L){const dx=c.x-o.x,dy=c.y-o.y,d=Math.hypot(dx,dy);if(d>=BODY_R)continue;const a=d>.01?Math.atan2(dy,dx):Math.random()*6.28,k=Math.min(BODY_R-d,60*dt),nx=c.x+Math.cos(a)*k,ny=c.y+Math.sin(a)*k;if(!hitWall(nx,ny,TR)&&canStep(c.x,c.y,nx,ny)){c.x=nx;c.y=ny}}}
 let AMPH=false; // the amphibious buggy drives across lakes (only while its own move runs)
 function move(c,mx,my,dt){AMPH=c.u==='buggy';try{move0(c,mx,my,dt)}finally{AMPH=false}}
 function move0(c,mx,my,dt){if(c.dead>0)return;if(c.ride>0){const m=Math.hypot(mx,my);c.mv=m>.1;c.vx=c.vy=0;if(c.mv){const k=Math.min(1,m);c.a=Math.atan2(my,mx);c.x=Math.max(10,Math.min(WW-10,c.x+mx/m*k*RIDE_SP*dt));c.y=Math.max(10,Math.min(WH-10,c.y+my/m*k*RIDE_SP*dt))}return}if(c.lw>0){c.lw-=dt;c.vx=c.vy=0;if(c.lw<=0){c.lw=0;c.jT=c.jump=.38;c.j0=[c.x,c.y];SND('dash',c.x,c.y,{v:.6})}return}if(c.jump>0){c.jump-=dt;const k=Math.min(1,1-c.jump/c.jT);c.x=c.j0[0]+(c.j1[0]-c.j0[0])*k;c.y=c.j0[1]+(c.j1[1]-c.j0[1])*k;c.vx=c.vy=0;if(c.jump<=0){c.jump=0;landLeap(c)}return}if(c.stun>0){c.stun-=dt;c.vch=0;c.vx=c.vy=0;return}if(c.dash>0){mx=Math.cos(c.a)*3;my=Math.sin(c.a)*3}if(c.vch>0){c.vch-=dt;mx=Math.cos(c.a);my=Math.sin(c.a);c.rev=1}const m=Math.hypot(mx,my);c.mv=m>.1;let tvx=0,tvy=0;
@@ -1618,8 +1632,10 @@ function move0(c,mx,my,dt){if(c.dead>0)return;if(c.ride>0){const m=Math.hypot(mx
   if(c.u==='van'&&(c.rev||0)>.6&&m>.1){let bt=null,bd=80;for(const v of tanks()){if(v===c||v.dead>0||v.bur>0||v.ride>0||ally(v,c))continue;const d=Math.hypot(v.x-c.x,v.y-c.y);if(d>bd)continue;const ea=Math.atan2(Math.sin(Math.atan2(v.y-c.y,v.x-c.x)-c.a),Math.cos(Math.atan2(v.y-c.y,v.x-c.x)-c.a));if(Math.abs(ea)<.55){bd=d;bt=ea}}if(bt!=null)c.a+=Math.max(-1.8*dt,Math.min(1.8*dt,bt));c.vlk=bt!=null?1:0}else c.vlk=0;
   const sIce=SNOW&&onIce(c.x,c.y)&&c.u!=='mech',ice=(sIce||JUNGLE&&SQUALL>.5)&&c.u!=='buggy'&&c.u!=='mech',slip=ice||c.u!=='buggy'&&inPuddle(c.x,c.y);if(sIce&&c.u!=='buggy'){const vm=Math.hypot(c.vx||0,c.vy||0);if(vm>20){const sd=Math.abs(Math.sin(Math.atan2(c.vy,c.vx)-c.a));if(sd>.35&&Math.random()<dt*25)fx.push({x:c.x-Math.cos(c.a)*6,y:c.y-Math.sin(c.a)*6,vx:(Math.random()-.5)*20,vy:(Math.random()-.5)*20,life:.35,col:Math.random()<.5?'#ffffff':'#bfe6ff'})}}if(slip){const k=Math.min(1,dt*(ice&&sIce?1.5:ice?3:1.3));c.vx=(c.vx||0)+(tvx-(c.vx||0))*k;c.vy=(c.vy||0)+(tvy-(c.vy||0))*k;if(Math.random()<.3)fx.push({x:c.x,y:c.y,vx:(Math.random()-.5)*30,vy:(Math.random()-.5)*30,life:.3,col:'#bfe6ff'})}else{c.vx=tvx;c.vy=tvy}
   const vx=c.vx*dt,vy=c.vy*dt,ox0=c.x,oy0=c.y;let blk=false;
-  if(vx){if(!hitWall(c.x+vx,c.y,TR)&&canStep(c.x,c.y,c.x+vx,c.y))c.x+=vx;else{blk=true;c.vx=0}}
-  if(vy){if(!hitWall(c.x,c.y+vy,TR)&&canStep(c.x,c.y,c.x,c.y+vy))c.y+=vy;else{blk=true;c.vy=0}}
+  const BO=bodies(c);
+  if(vx){if(!hitWall(c.x+vx,c.y,TR)&&canStep(c.x,c.y,c.x+vx,c.y)){if(!bodyHit(c,BO,c.x+vx,c.y))c.x+=vx;else c.vx*=.3}else{blk=true;c.vx=0}}
+  if(vy){if(!hitWall(c.x,c.y+vy,TR)&&canStep(c.x,c.y,c.x,c.y+vy)){if(!bodyHit(c,BO,c.x,c.y+vy))c.y+=vy;else c.vy*=.3}else{blk=true;c.vy=0}}
+  unstack(c,BO,dt);
   if(c.u==='mech')mechStep(c,c.x-ox0,c.y-oy0,dt);
   if(blk&&c.u==='van'&&(c.rev||0)>.6){const hard=(c.rev||0)>.85;c.rev=.1;c.vx=c.vy=0;puff(c.x+Math.cos(c.a)*10,c.y+Math.sin(c.a)*10,'#ffffff');if(hard&&(c===me||c.isBot)){c.stun=Math.max(c.stun||0,RAM_WSTUN*.8);sparks(c.x+Math.cos(c.a)*12,c.y+Math.sin(c.a)*12,8,80);SND('wallhit',c.x,c.y,{R:260})}if(c===me){shake=hard?7:5;SND('hit',c.x,c.y);if(hard)banner={t:.8,s:'벽에 쾅! 어질어질'}}}
   if(blk&&c.u==='kart'&&(c.rev||0)>.7&&!(c.dash>0)){c.rev=0;c.stun=.7;c.vx=c.vy=0;puff(c.x+Math.cos(c.a)*8,c.y+Math.sin(c.a)*8,'#ffffff');for(let i=0;i<3;i++)fx.push({x:c.x,y:c.y,vx:Math.cos(i*2.1)*30,vy:Math.sin(i*2.1)*30,life:.7,col:'#ffd23a'});if(c===me){shake=4;SND('hit',c.x,c.y);banner={t:.7,s:'쾅! 어질어질'}}}}
@@ -1915,7 +1931,7 @@ const wetRL=c=>(c.u==='mortar'||c.u==='shotgun')&&c.slow>0&&c.wetN>0?Math.max(.4
 function damage(c,by,dmg,pc){if(c.inv>0||c.dead>0||c.jump>0||c.ride>0)return;if(window.__DS){const o=tankById(by),k=(o?o.u:'?')+':'+(TSRC||'hit');__DS[k]=(__DS[k]||0)+dmg}if(dmg>=.3&&!c.god)lzBreak(c);if(typeof by==="string"&&by.startsWith("bot-tut")){const at=tankById(by);dmg*=at&&at.role==="duel"?.5:.35}
   // 쫑 줄행랑 (Han 12/06): the first hit (once per FLEE_CD) sends him off at x2 speed for FLEE_T s
   if(c.dv==='sand'&&(c===me||c.isBot)&&!(c.fleeCd>0)&&!(c.bur>0)){c.flee=FLEE_T;c.fleeCd=FLEE_CD;puff(c.x,c.y,'#e0c070');SND('dash',c.x,c.y,{v:c===me?1:.5});if(c===me)banner={t:1,s:'줄행랑!'}}if(c.bur>0){c.bur=0;for(let i=0;i<3;i++)puff(c.x,c.y,'#8a6a3a');if(c===me)banner={t:.8,s:'들켰어요! 튀어나옴'}}{const at=by!=null?tankById(by):null;dmg=dmg||1;if(heatOn())dmg*=HEAT_DMG;if(at&&at.sup>0)dmg*=SUP_DMG;dmg*=muM(at,c);if(c.sup>0)dmg*=SUP_TAKE;if(c.slow>0&&c.wetN>0&&c.u!=='van')dmg*=1+WET_DMG*c.wetN;if(c.u==='buggy'&&onWet(c))dmg*=BUG_WDEF;dmg=Math.max(.2,Math.round(dmg*5)/5)}if(c.god>0){puff(c.x,c.y,'#b98cff');return}c.calm=0;if(c.shield){c.shield=0;c.god=Math.max(c.god||0,.8);puff(c.x,c.y,'#7fd8ff');puff(c.x,c.y,'#ffffff');SND('shield_break',c.x,c.y);if(!pc)return}c.hp=Math.round((c.hp-(dmg||1))*10)/10;if(tut&&c.tut)tutHit(c,by,dmg,pc);c.wob=.5;hitFx(c.x,c.y,dmg||1,(dmg||1)>=2);dmgTxt(c.x,c.y,dmg||1,c);if(c.u==='van')c.sp=Math.min(1,(c.sp||0)+.15*(dmg||1));if(c===me){shake=Math.max(shake,Math.min(9,3+2*(dmg||1)));SND('hurt')}
-  if(c.hp<=0){const lead=clutch()&&by!=null&&by!==c.id&&isLeader(c);c.dead=c.team!=null&&behindT()===c.team?.8:wsOwn(c)?1:1.5;c.mk=1;if(CTF)dropFlagOf(c);boom(c.x,c.y,c.ci,c.nod?'none':D(c));if(c.dv==='sand'&&(c===me||c.isBot))startVest(c);kothDeath(c,by);if(c===me){banner={t:2,s:KOTH?"격파당했어요! 팀 -"+KDEATH:CTF?"격파당했어요!":"격파당했어요! -1"};ch&&ch.send({type:'broadcast',event:'die',payload:{id:myId,by,lead:lead?1:0}})}else if(c.ai&&ch)ch.send({type:'broadcast',event:'die',payload:{id:c.id,by,lead:lead?1:0}});
+  if(c.hp<=0){const lead=clutch()&&by!=null&&by!==c.id&&isLeader(c);c.dead=c.team!=null&&behindT()===c.team?.8:wsOwn(c)?1:1.5;c.mk=1;if(c===me){SPEC.id=by!=null&&by!==c.id?by:null;SPEC.free=0}if(CTF)dropFlagOf(c);boom(c.x,c.y,c.ci,c.nod?'none':D(c));if(c.dv==='sand'&&(c===me||c.isBot))startVest(c);kothDeath(c,by);if(c===me){banner={t:2,s:KOTH?"격파당했어요! 팀 -"+KDEATH:CTF?"격파당했어요!":"격파당했어요! -1"};ch&&ch.send({type:'broadcast',event:'die',payload:{id:myId,by,lead:lead?1:0}})}else if(c.ai&&ch)ch.send({type:'broadcast',event:'die',payload:{id:c.id,by,lead:lead?1:0}});
     if(!CTF)c.s=(c.s||0)-1;c.dnn=(c.dnn||0)+1;if(by===myId&&c!==me)gotKill(lead);else{const o=bots.find(x=>x.id===by);if(o){o.s+=(CTF?1:3)+(lead?CLUTCH_PTS:0);if(o.dv==='power'){if(o.hp<MAXHP(o))o.hp=MAXHP(o)}}}}}
 // 막판뒤집기: in the last 15s of a free-for-all, taking out the current #1 is worth +10 more
 const CLUTCH=15,CLUTCH_PTS=10;const clutch=()=>!CTF&&roomState.phase==='play'&&endAt-performance.now()<=CLUTCH*1000&&endAt>performance.now();
@@ -1924,6 +1940,8 @@ let bigT=0;const annK={};function bigMsg(t,sub,dur){$('bigT').textContent=tr(t);
 function gotKill(lead){me.s+=CTF?1:3;if(lead){me.s+=CLUTCH_PTS;bigMsg('1등 격파!','막판뒤집기 +10점',2);SND('score_us')}if(me.dv==='power'){if(me.hp<MAXHP(me))me.hp=MAXHP(me);me.hpl=1;for(let i=0;i<10;i++)fx.push({star:1,x:me.x+(Math.random()-.5)*16,y:me.y+(Math.random()-.5)*10,z:6,vz:25,s:3,life:.6,L:.6,col:'#ff7a1a'})}if(!lead)banner={t:1.2,s:CTF?"격파! +1":"격파! +3"};SND('kill')}
 // 쫑's last trick: when his vehicle is destroyed he jumps out in a bomb vest and runs at an enemy for up to 2.5s; touching a vehicle = 1 heart, otherwise he just pops
 // 12/07 Han "관전 시 시점 다음 플레이어로 부드럽게, 드래그하면 자유시점"
+// 12/09 Han "죽고나서 부활카운트 전까지 관전모드": the short wait between dying and the respawn marker follows the killer (or nearest player); drag = free look
+const waitSpec=()=>mode==='play'&&me&&me.dead>0&&!me.out&&me.mk&&!me.vest&&!(me.spT>0)&&!tut;
 const SPEC={x:0,y:0,id:null,free:0},SPEC_L=new Map();function specFocus(){if(SPEC.free)return SPEC;let t=SPEC.id!=null?tankById(SPEC.id):null;if(!t||t.dead>0||t===me||t.dec){t=tanks().filter(o=>o!==me&&o.dead<=0&&!o.dec&&!String(o.id).startsWith('ai-dec')).sort((a,b)=>Math.hypot(a.x-cam.x,a.y-cam.y)-Math.hypot(b.x-cam.x,b.y-cam.y))[0];SPEC.id=t?t.id:null;if(t)banner={t:1.2,s:'👀 '+t.name}}if(t){SPEC.x=t.x;SPEC.y=t.y;return t}return SPEC}const SPAWN_MV=24,SG_BACK=1.5,VEST_T=3,VEST_SP=56,VEST_R=32,VEST_DMG=3;let ZM=1;
 function startVest(c){c.vest={x:c.x,y:c.y,t:VEST_T,a:c.t,ph:0};c.dead=Math.max(c.dead,VEST_T+.9);c.mk=1;if(c===me)banner={t:1.4,s:'폭탄 조끼! 적에게 붙어요!'};}
 function stepVest(c,dt,mx,my){const v=c.vest;if(!v)return;const n0=Math.ceil(v.t);v.t-=dt;if(Math.ceil(v.t)<n0&&v.t>0)SND('tick',v.x,v.y);
@@ -2231,7 +2249,7 @@ addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 // one thumb: drag anywhere = floating joystick; aiming and firing are automatic
 cv.addEventListener('pointerdown',e=>{if(mode!=="play"||touch.on)return;e.preventDefault();
   Object.assign(touch,{on:true,id:e.pointerId,ox:e.clientX,oy:e.clientY,dx:0,dy:0});cv.setPointerCapture(e.pointerId)});
-cv.addEventListener('pointermove',e=>{if(me&&me.out&&me.dead>0&&mode==='play'&&e.buttons){const l=SPEC_L.get(e.pointerId);SPEC_L.set(e.pointerId,[e.clientX,e.clientY]);if(l){if(!SPEC.free){SPEC.free=1;SPEC.x=cam.x;SPEC.y=cam.y}const r=box.getBoundingClientRect(),kk=cv.width/r.width/SC,w=toWorld((e.clientX-l[0])*kk,(e.clientY-l[1])*kk);SPEC.x=Math.max(0,Math.min(WW,SPEC.x-w[0]));SPEC.y=Math.max(0,Math.min(WH,SPEC.y-w[1]));cam.x=SPEC.x;cam.y=SPEC.y}}if(touch.on&&e.pointerId===touch.id){touch.dx=e.clientX-touch.ox;touch.dy=e.clientY-touch.oy}});
+cv.addEventListener('pointermove',e=>{if(me&&(me.out&&me.dead>0||waitSpec())&&mode==='play'&&e.buttons){const l=SPEC_L.get(e.pointerId);SPEC_L.set(e.pointerId,[e.clientX,e.clientY]);if(l){if(!SPEC.free){SPEC.free=1;SPEC.x=cam.x;SPEC.y=cam.y}const r=box.getBoundingClientRect(),kk=cv.width/r.width/SC,w=toWorld((e.clientX-l[0])*kk,(e.clientY-l[1])*kk);SPEC.x=Math.max(0,Math.min(WW,SPEC.x-w[0]));SPEC.y=Math.max(0,Math.min(WH,SPEC.y-w[1]));cam.x=SPEC.x;cam.y=SPEC.y}}if(touch.on&&e.pointerId===touch.id){touch.dx=e.clientX-touch.ox;touch.dy=e.clientY-touch.oy}});
 {const ab=$('airBtn');ab.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(!KOTH||!me||me.team==null||me.dead>0||!ZONES[2]||ZONES[2].o!==me.team||radC[me.team]<1)return;let t=me.aimT&&me.aimT.dead<=0&&me.aimT.team!==me.team?me.aimT:null;if(!t){let bd=170;for(const o of tanks()){if(o.team==null||o.team===me.team||o.dead>0||o.ride>0)continue;const d=Math.hypot(o.x-me.x,o.y-me.y);if(d<bd){bd=d;t=o}}}const x=t?t.x:me.x+Math.cos(me.t)*100,y=t?t.y:me.y+Math.sin(me.t)*100;callStrike(me.team,Math.max(0,Math.min(WW,x)),Math.max(0,Math.min(WH,y)))});ab.addEventListener('contextmenu',e=>e.preventDefault())}
 let skHeld=false;{const sb=$('skBtn');sb.addEventListener('pointerdown',e=>{e.preventDefault();skHeld=true});sb.addEventListener('contextmenu',e=>e.preventDefault())}
 let fireHeld=false,autoFire=false;// 12/07 Han: auto-fire option removed (always manual)
@@ -2837,7 +2855,7 @@ function frame(t){const dt=Math.max(0,Math.min(.05,(t-last)/1000));last=t;
   for(const [k,r] of remotes){if(t-r.seen>4000){remotes.delete(k);syncBots();continue}netDR(r,t,dt);r.x+=(r.tx-r.x)*.3;r.y+=(r.ty-r.y)*.3;r.t+=Math.atan2(Math.sin(r.tt-r.t),Math.cos(r.tt-r.t))*.4}
   if(mode==="play"&&solo&&roomState.phase==="play"&&(performance.now()>=endAt||CTF&&Math.max(TS[0],TS[1])>=WINS()))soloEnd();
   if(mode==="play"){stepKB(me,dt);for(const c of bots)stepKB(c,dt);reload(me,dt);revive(me,dt);if(me.dead<=0)myControl(dt);else if(me.vest||me.spT>0){let mx=0,my=0;if(keys.w||keys.arrowup)my-=1;if(keys.s||keys.arrowdown)my+=1;if(keys.a||keys.arrowleft)mx-=1;if(keys.d||keys.arrowright)mx+=1;if(touch.on){const m=Math.hypot(touch.dx,touch.dy);if(m>8){mx=touch.dx/m*Math.min(1,m/45);my=touch.dy/m*Math.min(1,m/45)}}if(me.vest)stepVest(me,dt,mx,my);else{const m=Math.hypot(mx,my);if(m>.1){const k=Math.min(1,m)*SPAWN_MV*dt/m,nx=me.x+mx*k,ny=me.y+my*k;if(!hitWall(nx,me.y,TR)&&canStep(me.x,me.y,nx,me.y))me.x=nx;if(!hitWall(me.x,ny,TR)&&canStep(me.x,me.y,me.x,ny))me.y=ny}}}for(const c of bots)botThink(c,dt);
-    {const f=me.out&&me.dead>0?specFocus():me.vest||me;cam.x+=(f.x-cam.x)*(me.vest?.25:.12);cam.y+=(f.y-cam.y)*(me.vest?.25:.12)}ZM+=((me.vest?2.25:1)-ZM)*Math.min(1,dt*6);sendState(dt)}
+    {const f=me.out&&me.dead>0||waitSpec()?specFocus():me.vest||me;cam.x+=(f.x-cam.x)*(me.vest?.25:.12);cam.y+=(f.y-cam.y)*(me.vest?.25:.12)}ZM+=((me.vest?2.25:1)-ZM)*Math.min(1,dt*6);sendState(dt)}
   stepBullets(dt);stepPuddles(dt);stepWrecks(dt);stepTracks(dt);stepSnow(dt);stepJungle(dt);stepDesert(dt);stepExtras(dt);stepCaravan(dt);stepDrones(dt);stepMines(dt);stepTrails(dt);stepVWalls(dt);stepAudio(dt);if(me&&mode==='play'){const r=(me.sp||0)>=1;if(r&&!me._rdy)SND('ready');me._rdy=r}if(mode==='play'){stepPicks(dt);stepSkills(dt)}if(mode==='play'||mode==='host')stepFlags(dt);stepZones(dt);stepZoneBonus(dt);zbonHud();
   for(const k in bushW){bushW[k]-=dt;if(bushW[k]<=0)delete bushW[k]}
   for(const c of tanks()){if(c.dead>0)continue;const mv=Math.hypot(c.x-(c.px??c.x),c.y-(c.py??c.y))>.15;c.px=c.x;c.py=c.y;if(mv&&inBush(c))bushW[(c.y>>4)*MW+(c.x>>4)]=.35}
@@ -3180,7 +3198,7 @@ if(h.startsWith('HOST-')&&validCode(h.slice(5))){const code=h.slice(5);let cfg=n
 else if(validCode(h))openJoin(h);else{const tq=new URLSearchParams(location.search).get('tut');if(UNITS[tq])startTut(tq);else show('land')}
 {let r=null;try{r=JSON.parse(sessionStorage.getItem('rb.resume'))}catch(e){}sessionStorage.removeItem('rb.resume');if(r&&Date.now()-r.t<120000){if(r.k==='solo'){$('soloGo').click();if(r.n)$('botN').value=r.n;if(r.lv)$('botLv').value=r.lv;try{cycLbl()}catch(e){}}if(!$('joinForm').hidden){const n=store.get('dt.n');if(n)$('nick').value=n;page(CTF&&solo?'T':1)}}}
 {const r=sessionStorage.getItem('rb.tutRet');if(r!=null){sessionStorage.removeItem('rb.tutRet');if(r==='solo')$('soloGo').click();if(!$('joinForm').hidden){const n=store.get('dt.n');if(n)$('nick').value=n;page(1)}}}
-window.__rb={setCam(x,y){cam.x=x;cam.y=y},get net(){return NET},get tut(){return tut},tutNext:()=>tutNext(),tutCourse:u=>tutCourse(u),tw,BRIDGES,extra:{SBALLS,QSAND,VINES,vineHit,caraPts,get CARAL(){return CARAL},ROOFM},desert:{wwPos,twPos,TWROWS,WELLS,BIRDA},jungle:{FRUIT,SWAMPT,get SQUALL(){return SQUALL}},snow:{ICEB,ICEC,PACK,MOUNDS,breakIce,collapseMound,camp:()=>CAMP,bliz(v){__blizF=v},get BLIZ(){return BLIZ}},resetK(){resetFlags();bots=bots.filter(b=>!b.dec);for(const c of[me,...bots])if(c){respawn(c);c.inv=0}},get decN(){return decN},get strikeN(){return radarStrike.n||0},get radC(){return radC},callStrike:(t,x,y)=>callStrike(t,x,y),strike:(t,x,y,n)=>radarStrike(t,x,y,n),ISLE,onIsle,get PUD(){return PUDDLES},get TRACKS(){return TRACKS},night(v){__nightForce=v},get nightA(){return nightA},get room(){return roomState},get MINES(){return MINES},sndTest(){const bad=[];for(const k in SD){try{SD[k](SFXB,ac.currentTime+.01)}catch(e){bad.push(k+":"+e.message)}}return [Object.keys(SD).length,bad,ac.state,musOn]},baked,HELISPR,PADS,get CRATES(){return CRATES},takeCrate:(c,i)=>takeCrate(c,i),heliNow,setHeli(v){heliEl=v},get buf(){return buf},sandScreen:()=>sandScreen(),blast:(...a)=>blast(...a),useSkill:c=>useSkill(c),onWet:c=>onWet(c),get map(){return MAP},get me(){return me},get bots(){return bots},get bullets(){return bullets},addBullet:(...a)=>addBullet(...a),MAXHP,shoot:(c,g)=>shoot(c,g),groundAt,elevAt,GC,HMASK,canStep,hitWall,wall,PICKS,get puddles(){return PUDDLES.length},RAMPS,BASES,get flags(){return FLAGS},get zones(){return ZONES},lakeN(){let n=0;for(const v of LAKE)n+=v;return n},get ts(){return TS},endNow(){endAt=performance.now()-1},endIn(t){endAt=performance.now()+t*1000},more(){endAt=performance.now()+1e9},view(){return[W,H,SC,cv.width,cv.height]}};
+window.__rb={setCam(x,y){cam.x=x;cam.y=y},move:(c,mx,my,dt)=>move(c,mx,my,dt),camPos:()=>[cam.x,cam.y],amphHit:(x,y,r)=>{AMPH=true;try{return hitWall(x,y,r)}finally{AMPH=false}},get TR(){return TR},get T(){return T},isLake:(x,y)=>isLake(x,y),hgt:(x,y)=>hgtAt(x,y),get net(){return NET},get tut(){return tut},tutNext:()=>tutNext(),tutCourse:u=>tutCourse(u),tw,BRIDGES,extra:{SBALLS,QSAND,VINES,vineHit,caraPts,get CARAL(){return CARAL},ROOFM},desert:{wwPos,twPos,TWROWS,WELLS,BIRDA},jungle:{FRUIT,SWAMPT,get SQUALL(){return SQUALL}},snow:{ICEB,ICEC,PACK,MOUNDS,breakIce,collapseMound,camp:()=>CAMP,bliz(v){__blizF=v},get BLIZ(){return BLIZ}},resetK(){resetFlags();bots=bots.filter(b=>!b.dec);for(const c of[me,...bots])if(c){respawn(c);c.inv=0}},get decN(){return decN},get strikeN(){return radarStrike.n||0},get radC(){return radC},callStrike:(t,x,y)=>callStrike(t,x,y),strike:(t,x,y,n)=>radarStrike(t,x,y,n),ISLE,onIsle,get PUD(){return PUDDLES},get TRACKS(){return TRACKS},night(v){__nightForce=v},get nightA(){return nightA},get room(){return roomState},get MINES(){return MINES},sndTest(){const bad=[];for(const k in SD){try{SD[k](SFXB,ac.currentTime+.01)}catch(e){bad.push(k+":"+e.message)}}return [Object.keys(SD).length,bad,ac.state,musOn]},baked,HELISPR,PADS,get CRATES(){return CRATES},takeCrate:(c,i)=>takeCrate(c,i),heliNow,setHeli(v){heliEl=v},get buf(){return buf},sandScreen:()=>sandScreen(),blast:(...a)=>blast(...a),useSkill:c=>useSkill(c),onWet:c=>onWet(c),get map(){return MAP},get me(){return me},get bots(){return bots},get bullets(){return bullets},addBullet:(...a)=>addBullet(...a),MAXHP,shoot:(c,g)=>shoot(c,g),groundAt,elevAt,GC,HMASK,canStep,hitWall,wall,PICKS,get puddles(){return PUDDLES.length},RAMPS,BASES,get flags(){return FLAGS},get zones(){return ZONES},lakeN(){let n=0;for(const v of LAKE)n+=v;return n},get ts(){return TS},endNow(){endAt=performance.now()-1},endIn(t){endAt=performance.now()+t*1000},more(){endAt=performance.now()+1e9},view(){return[W,H,SC,cv.width,cv.height]}};
 fit();requestAnimationFrame(frame);
 }
 </script>
