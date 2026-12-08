@@ -1038,7 +1038,7 @@ const CRATE=shade(Array.from({length:10},(_,i)=>mk(T,T,g=>{const top=i===9;px(g,
 const EDGE=mk(WW,WH,g=>{g.fillStyle='#8d939c';for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const k=MAP[y][x];if(k!==' '&&MC(x+1,y)!==' '&&MC(x-1,y)!==' '&&MC(x,y+1)!==' '&&MC(x,y-1)!==' '){g.fillRect(x*T,y*T,T,T);continue}if(k===' '&&MC(x+1,y)===' '&&MC(x-1,y)===' '&&MC(x,y+1)===' '&&MC(x,y-1)===' ')continue;for(let v=0;v<T;v++)for(let u=0;u<T;u++)if(groundAt(x*T+u+.5,y*T+v+.5)!==' ')g.fillRect(x*T+u,y*T+v,1,1)}});
 // ground is painted on the finer in-game grid (FR dots per world unit, 24 dots per tile at 1.5) so slabs, road lines, tufts and waves get real detail
 const FR=Z,TF=Math.round(T*FR),FW=MW*TF,FH=MH*TF;
-const bakeFloor=ICEM=>mk(FW,FH,g=>{const nz=(x,y)=>((x*928371+y*192837)>>>0)%97,hz=(x,y)=>{let h=Math.imul(x|0,374761393)^Math.imul(y|0,668265263);h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296};
+const bakeFloor=(ICEM,HIDEZ)=>mk(FW,FH,g=>{const nz=(x,y)=>((x*928371+y*192837)>>>0)%97,hz=(x,y)=>{let h=Math.imul(x|0,374761393)^Math.imul(y|0,668265263);h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296};
   const vn=(x,y,sc)=>{x/=sc;y/=sc;const xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy),a=hz(xi,yi),b2=hz(xi+1,yi),c=hz(xi,yi+1),d=hz(xi+1,yi+1);return a+(b2-a)*u+(c-a)*v+(a-b2-c+d)*u*v};
   const REP={' ':' ','r':'r','b':'b','.':'.',':':':','f':'f','g':'g',',':',','z':'z'};
   const GR=DESERT?['#d6ad66','#ddb672','#e3bf7d','#e9c888','#efd295']:SNOW?['#cdd8e6','#d6e0ec','#dfe7f1','#e8eef6','#f2f6fb']:JUNGLE?['#2a7a32','#33883a','#3d9642','#48a44a','#56b052']:['#3e8e3c','#4a9c42','#56aa4a','#62b552','#70c15a'],DIRT=DESERT?['#b48650','#bc8f58','#c49860','#cba168']:SNOW?['#b4c1d1','#bdc9d8','#c6d1de','#cfd9e4']:['#9a7a4c','#ab8b5a','#bb9c68','#c9ab76'],ICEP=['#a6d6ec','#b4def1','#c3e6f5','#d4eef9'],SEA=DESERT?['#1d6f86','#237c92','#2a8a9c','#3399a6','#4fb2b4','#86d4c8']:JUNGLE?['#2c6560','#336f66','#3b7a6c','#468676','#5c9a84','#7fb39a']:['#2a6cc0','#3178c8','#3a84d2','#4a94dc','#62a8e6','#86c2ee'];
@@ -1049,7 +1049,7 @@ const bakeFloor=ICEM=>mk(FW,FH,g=>{const nz=(x,y)=>((x*928371+y*192837)>>>0)%97,
   const MAINV=KOTH&&!SNOW&&!DESERT&&!JUNGLE, /* 12/08: art pass live on 땅따먹기 only (대난투 메인 not decided) */isW=q=>q===' '||q==='r'||q==='f',nearWater=(x,y,k)=>{for(const[dx,dy]of[[k,0],[-k,0],[0,k],[0,-k],[k*.7,k*.7],[-k*.7,-k*.7],[k*.7,-k*.7],[-k*.7,k*.7]])if(isW(groundAt(x+dx,y+dy)))return true;return false},
     nearDirt=(x,y,k)=>{for(const[dx,dy]of[[k,0],[-k,0],[0,k],[0,-k]]){const q=groundAt(x+dx,y+dy);if(q===':')return true}return false};
   for(let ty=0;ty<MH;ty++)for(let tx=0;tx<MW;tx++){const c0=MAP[ty][tx],X=tx*TF,Y=ty*TF,city=!CTF&&!DESERT&&(tx+ty)<64,coastT=[[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]].some(([a,b2])=>{const q=MC(tx+a,ty+b2);return q!==' '&&q!=='r'&&q!=='f'&&q!==undefined}),eL=MC(tx-1,ty)!=='f',eT=MC(tx,ty-1)!=='f',eR=MC(tx+1,ty)!=='f',eB=MC(tx,ty+1)!=='f';
-    for(let y=0;y<TF;y++)for(let x=0;x<TF;x++){const FX=X+x,FY=Y+y,wx=(FX+.5)/FR,wy=(FY+.5)/FR,n=nz(FX,FY),h=hz(FX,FY);let col,c=c0;const gc=groundAt(wx,wy),plain=gc!==GC(c0);if(plain)c=REP[gc]||c0;if(c==='b'&&gc!=='b')c='r';
+    for(let y=0;y<TF;y++)for(let x=0;x<TF;x++){const FX=X+x,FY=Y+y,wx=(FX+.5)/FR,wy=(FY+.5)/FR,n=nz(FX,FY),h=hz(FX,FY);let col,c=c0;const gc=groundAt(wx,wy),plain=gc!==GC(c0);if(plain)c=REP[gc]||c0;if(c==='b'&&gc!=='b')c='r';if(HIDEZ&&c==='z')c='g';
       if(ICEM&&c==='r'){ // frozen river: pale ice, wind streaks, a few hairline cracks, snowy rim along the banks
         const v=vn(FX,FY,12);col=ICEP[Math.min(3,Math.floor(v*4))];if(((FX+2*FY+Math.round(vn(FX,FY,20)*12))%23+23)%23===0)col='#eefaff';else if(((2*FX-FY+Math.round(vn(FX+99,FY,9)*14))%37+37)%37===0&&vn(FX,FY+300,6)<.45)col='#86bcd8';
         if(coastT&&nearLand(wx,wy,1.2))col='#eaf3f9';else if(coastT&&nearLand(wx,wy,2.4)&&h<.5)col='#d9eef8'}
@@ -1107,7 +1107,7 @@ const bakeFloor=ICEM=>mk(FW,FH,g=>{const nz=(x,y)=>((x*928371+y*192837)>>>0)%97,
         else if(k==='U'||k==='Y')sweep(9,()=>q.fillRect(X,Y,T,T));else if(k==='V'||k==='&')sweep(14,()=>q.fillRect(X,Y,T,T));else if(k==='T')sweep(13,()=>{q.beginPath();q.arc(X+8,Y+8,4.5,0,7);q.fill()});else if(k==='h')sweep(4,()=>{q.beginPath();q.arc(X+8,Y+8,5,0,7);q.fill()})}});
     const tint=mk(FW,FH,q=>{q.drawImage(cast,0,0);q.globalCompositeOperation='source-in';q.fillStyle='#1c1850';q.fillRect(0,0,FW,FH)});
     g.globalAlpha=.34;g.drawImage(tint,0,0);g.globalAlpha=.25;g.drawImage(sh,0,0);g.globalAlpha=1}});
-const FLOOR=bakeFloor(SNOW),FLOOR_W=SNOW?bakeFloor(false):null;if(JUNGLE)gloom([FLOOR],.82,.6);
+const FLOOR=bakeFloor(SNOW,JUNGLE),FLOOR_W=SNOW?bakeFloor(false):JUNGLE?bakeFloor(false,false):null;if(JUNGLE)gloom([FLOOR,FLOOR_W],.82,.6); // 정글: FLOOR hides the poison swamp, FLOOR_W shows it (drawn over a swamp patch once someone drives in)
 const VINEB=[];if(JUNGLE&&JRIV.rS)for(const c of JRIV.VB){const v={ax:'D',c,hw:1.15,tc:JRIV.rS(c),tl:JRIV.RW+1.1,vine:1,hp:3,cut:0};BRIDGES.push(v);VINEB.push(v)} // vine bridges join after the floor bake, so the river under them stays water // 설원: FLOOR has the river frozen, FLOOR_W the same ground with open water (shown where ice is broken)
 const QR=Math.PI/4,QC=Math.cos(QR),QS=Math.sin(QR),SQ=.62,LZ=1,MECH_UP=Math.atan2(-QC,-QS);
 // minimap: same quarter-view angle, one dot per cell
@@ -1778,15 +1778,19 @@ let SQUALL=0,squallSaid=0,squallOn=false;
 // 스콜 extras (Han 12/06): every fruit grows back at once, swamps spread one tile (open ground only, never paths/ramps/bridges; dries back after),
 // and the river current shoves anyone wading in it one tile downstream about every 1.2s (the amphibious buggy rides it)
 const SWAMPX=new Uint8Array(MW*MH),SWX=[];if(JUNGLE){for(const[x,y]of SWAMPT)for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]){const k=MC(x+dx,y+dy);if((k==='g'||k==='h')&&!SWAMPX[(y+dy)*MW+x+dx]){SWAMPX[(y+dy)*MW+x+dx]=1;SWX.push([x+dx,y+dy])}}}
+const SWC=new Int16Array(MW*MH).fill(-1),SWSEEN=[];if(JUNGLE)for(const[x0,y0]of SWAMPT){if(SWC[y0*MW+x0]>=0)continue;const id=SWSEEN.length;SWSEEN.push(-99);const st=[[x0,y0]];SWC[y0*MW+x0]=id;while(st.length){const[x,y]=st.pop();for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]){const nx=x+dx,ny=y+dy;if(MC(nx,ny)==='z'&&SWC[ny*MW+nx]<0){SWC[ny*MW+nx]=id;st.push([nx,ny])}}}}
 const swampAt=(x,y)=>{const tx=Math.floor(x/T),ty=Math.floor(y/T);return MC(tx,ty)==='z'||SQUALL>.5&&tx>=0&&ty>=0&&tx<MW&&ty<MH&&SWAMPX[ty*MW+tx]===1};
 const CUR_T=1.2,CUR_KB=70;function riverFlow(x,y){const X=x/T,Y=y/T,S=X+Y-1,D=X-Y;if(JRIV.rS&&Math.abs(S-JRIV.rS(D))<=JRIV.RW+.6)return[Math.SQRT1_2,-Math.SQRT1_2];return[Math.SQRT1_2,Math.SQRT1_2]}
+function swampRevDraw(){for(const c of tanks()){if(c.dead>0||c.jump>0||c.ride>0)continue;const tx=Math.floor(c.x/T),ty=Math.floor(c.y/T),id=tx>=0&&ty>=0&&tx<MW&&ty<MH?SWC[ty*MW+tx]:-1;if(id>=0){if(tm-SWSEEN[id]>HID_HOLD+HID_FADE*.5)for(let k=0;k<10;k++)fx.push({x:c.x+(Math.random()-.5)*24,y:c.y+(Math.random()-.5)*24,z:0,vz:14+Math.random()*10,g:0,vx:0,vy:0,life:.6,L:.6,pc:k%2?'#8fdc4a':'#c8f070'});SWSEEN[id]=tm}}
+  for(let id=0;id<SWSEEN.length;id++){const a=hidA(SWSEEN[id]);if(a<=0)continue;let any=false;b.save();b.beginPath();for(const[tx,ty]of SWAMPT){if(SWC[ty*MW+tx]!==id)continue;const c=P(tx*T+8,ty*T+8);if(c[0]<-30||c[0]>W+30||c[1]<-30||c[1]>H+30)continue;any=true;const q=[P(tx*T-.3,ty*T-.3),P(tx*T+T+.3,ty*T-.3),P(tx*T+T+.3,ty*T+T+.3),P(tx*T-.3,ty*T+T+.3)];b.moveTo(q[0][0],q[0][1]);for(let k=1;k<4;k++)b.lineTo(q[k][0],q[k][1]);b.closePath()}
+    if(any){b.clip();const p=P(WW/2,WH/2),G=groundImgW();b.setTransform(1,0,0,1,0,0);b.globalAlpha=a;b.drawImage(G,Math.round(p[0]*Z)-G.ox,Math.round(p[1]*Z)-G.oy);b.globalAlpha=1}b.restore()}}
 function swampDraw(){if(SQUALL<.02)return;const d=1/Z;for(const[tx,ty]of SWX){const c=P(tx*T+8,ty*T+8);if(c[0]<-30||c[0]>W+30||c[1]<-30||c[1]>H+30)continue;const q=[P(tx*T,ty*T),P(tx*T+T,ty*T),P(tx*T+T,ty*T+T),P(tx*T,ty*T+T)];
   b.globalAlpha=.78*Math.min(1,SQUALL*1.3);b.fillStyle='#5a5630';b.beginPath();b.moveTo(q[0][0],q[0][1]);for(let k=1;k<4;k++)b.lineTo(q[k][0],q[k][1]);b.closePath();b.fill();b.fillStyle='#4a6a3a';for(let r=0;r<4;r++){const p=P(tx*T+3+(r*37+tx*5)%11,ty*T+3+(r*53+ty*7)%11);b.fillRect(RZ(p[0]),RZ(p[1]),3*d,d)}b.globalAlpha=1}}
 function fruitDraw(x,y,tx,ty){const p=P(x,y),X=RZ(p[0]),Y=RZ(p[1])-8,d=1/Z;for(let k=0;k<3;k++){const a=k*2.1+tx,fx_=RZ(X+Math.cos(a)*4),fy=RZ(Y+Math.sin(a)*2);b.fillStyle='#0b0a07';b.fillRect(fx_-d,fy-d,4*d,4*d);b.fillStyle=k===1?'#ffcf3a':'#ff4a5a';b.fillRect(fx_,fy,2*d,2*d);b.fillStyle='#ffffff';b.fillRect(fx_,fy,d,d)}}
 function stepJungle(dt){if(!JUNGLE||mode!=='play')return;for(let i=0;i<MW*MH;i++)if(FRUIT[i]>0)FRUIT[i]-=dt;
   {const on=SQUALL>.5;if(on&&!squallOn){FRUIT.fill(0)}squallOn=on}
   if(SQUALL>.5)for(const c of[me,...bots]){if(!c||c.dead>0||c.dec||c.u==='buggy'||c.jump>0||c.ride>0||!riverAt(c.x,c.y)){if(c)c.curA=0;continue}c.curA=(c.curA||0)+dt;if(Math.random()<dt*8)fx.push({x:c.x,y:c.y,vx:0,vy:0,life:.4,col:'#d8f0ff'});if(c.curA>=CUR_T){c.curA=0;const[fx_,fy]=riverFlow(c.x,c.y);c.kbx=(c.kbx||0)+fx_*CUR_KB;c.kby=(c.kby||0)+fy*CUR_KB;if(c===me&&!c._curSaid){c._curSaid=1;banner={t:1.2,s:'🌊 물살이 세요! 떠밀려요'}}}}
-  for(let k=0;k<2;k++){if(!SWAMPT.length||Math.random()>dt*30)break;const q=SWAMPT[(Math.random()*SWAMPT.length)|0],x=q[0]*T+2+Math.random()*12,y=q[1]*T+2+Math.random()*12;if(cam&&Math.abs(x-cam.x)+Math.abs(y-cam.y)<260)fx.push({x,y,z:0,vz:12+Math.random()*10,g:0,vx:0,vy:0,life:.6,L:.6,pc:Math.random()<.6?'#8fdc4a':'#c8f070'})}
+  for(let k=0;k<2;k++){if(!SWAMPT.length||Math.random()>dt*30)break;const q=SWAMPT[(Math.random()*SWAMPT.length)|0];if(hidA(SWSEEN[SWC[q[1]*MW+q[0]]])<.5)continue;const x=q[0]*T+2+Math.random()*12,y=q[1]*T+2+Math.random()*12;if(cam&&Math.abs(x-cam.x)+Math.abs(y-cam.y)<260)fx.push({x,y,z:0,vz:12+Math.random()*10,g:0,vx:0,vy:0,life:.6,L:.6,pc:Math.random()<.6?'#8fdc4a':'#c8f070'})}
   const act=roomState.phase==='play';
   for(const c of[me,...bots]){if(!c||c.dead>0||c.dec)continue;const tx=Math.floor(c.x/T),ty=Math.floor(c.y/T),i=ty*MW+tx,k=MC(tx,ty);
     if(k==='h'&&FRUIT[i]<=0&&c.hp<MAXHP(c)&&!(c.jump>0)){FRUIT[i]=FRUIT_RE;mapEv({k:'fr',i});c.hp=Math.min(MAXHP(c),Math.round((c.hp+FRUIT_HP)*10)/10);for(let j=0;j<8;j++)fx.push({x:c.x+(Math.random()-.5)*10,y:c.y+(Math.random()-.5)*10,vx:0,vy:-24,life:.6,col:j%2?'#ff4a5a':'#7dff9a'});if(c===me){SND('heal',c.x,c.y,{v:.6});banner={t:1,s:'🍒 냠! 하트 +0.4'}}}
@@ -1831,12 +1835,19 @@ function heatWave(dt){const tg=blizTarget();if(tg&&BLIZ<.05&&heatSaid!==Math.flo
   for(let i=0;i<SIZ.length;i++){const f=SIZ[i],ph=(tm*1.6+f[2])%1,x=f[0]*W,y=f[1]*H-ph*10;b.globalAlpha=BLIZ*(1-ph)*.8;b.fillStyle=i%3?'#fff2b0':'#ffffff';b.fillRect(RZ(x),RZ(y),d,d);if(ph<.3&&i%2)b.fillRect(RZ(x+d),RZ(y),d,d)}b.globalAlpha=1}
 // map gimmicks (Han 12/06): 설원 snowballs on hilltops (shoot or push them; they roll downhill, grow, and shove the car they hit),
 // 사막 quicksand pits (stand still and you sink: slower and slower, then small damage), 정글 vine bridges (shots fray them, 3 hits or a blast cuts them, they regrow)
-const SBALLS=[],QSAND=[],VINES=VINEB,SB_RE=15,QS_R=20,VB_HP=3,VB_RE=12;
+const SBALLS=[],QSAND=[],VINES=VINEB,SB_RE=15,QS_R=30,VB_HP=3,VB_RE=12;
 if(SNOW){const cand=[];for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){if(MAP[y][x]!=='/')continue;const d=RAMPS[y*MW+x];if(!d)continue;const tx=x+d[0],ty=y+d[1];if(MC(tx,ty)==='u'&&MC(tx+d[0],ty+d[1])==='u')cand.push([tx,ty,d])}
   const pick=[];while(pick.length<4&&cand.length){let bb=null,bd=-1;for(const a of cand){const dm=pick.length?Math.min(...pick.map(q=>Math.hypot(a[0]-q[0],a[1]-q[1]))):Math.hypot(a[0]-34,a[1]-34);if(dm>bd){bd=dm;bb=a}}if(!bb||pick.length&&bd<8)break;pick.push(bb)}
   for(const[tx,ty,d]of pick){const hx=(tx+d[0])*T+8-d[0]*4,hy=(ty+d[1])*T+8-d[1]*4;SBALLS.push({hx,hy,x:hx,y:hy,vx:0,vy:0,r:6,t:0,rest:0,ok:1})}}
 if(DESERT){const cand=[];for(let ty=2;ty<MH-2;ty++)for(let tx=2;tx<MW-2;tx++){let ok=MC(tx,ty)==='g';for(let j=-2;j<=2&&ok;j++)for(let i=-2;i<=2;i++){const k=MC(tx+i,ty+j);if(!'gh'.includes(k||' ')){ok=false;break}}if(ok)cand.push([tx,ty,((tx*92821)^(ty*68917))>>>0])}
-  cand.sort((a,b2)=>a[2]-b2[2]);const pick=[];for(const c of cand){if(pick.length>=5)break;if(pick.every(q=>Math.hypot(q[0]-c[0],q[1]-c[1])>=12))pick.push(c)}for(const[tx,ty]of pick){for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)MAP[ty+j][tx+i]='g';QSAND.push({x:tx*T+8,y:ty*T+8})}}
+  cand.sort((a,b2)=>a[2]-b2[2]);const pick=[];for(const c of cand){if(pick.length>=5)break;if(pick.every(q=>Math.hypot(q[0]-c[0],q[1]-c[1])>=12))pick.push(c)}for(const[tx,ty]of pick){for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++)if(MAP[ty+j]&&MAP[ty+j][tx+i]&&!' Q'.includes(MAP[ty+j][tx+i]))MAP[ty+j][tx+i]='g';QSAND.push({x:tx*T+8,y:ty*T+8,seen:-99})}}
+// 12/08 Han "사람들이 다 안 밟네": quicksand and jungle poison swamp are hidden until someone drives in; they stay visible a while after the last one leaves, then fade back
+const HID_HOLD=6,HID_FADE=1.5,hidA=t=>{const d=tm-t;return d<HID_HOLD?1:Math.max(0,1-(d-HID_HOLD)/HID_FADE)};
+// 12/08 Han: 사막 선인장 가시 — bumping a cactus pricks (.4 dmg, 1s cooldown) and bounces you off; palms at oases are safe
+const CACT_DMG=.4,CACT_CD=1;function cactusPrick(dt){for(const c of[me,...bots]){if(!c||c.dead>0||c.jump>0||c.ride>0)continue;c.cpT=Math.max(0,(c.cpT||0)-dt);if(c.cpT>0)continue;const tx0=Math.floor(c.x/T),ty0=Math.floor(c.y/T);
+  for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const tx=tx0+i,ty=ty0+j;if(MC(tx,ty)!=='T'||DPALM.has(ty*MW+tx))continue;const cx=tx*T+8,cy=ty*T+8,d=Math.hypot(c.x-cx,c.y-cy);if(d>10.5)continue;
+    c.cpT=CACT_CD;damage(c,null,CACT_DMG);const nx=(c.x-cx)/(d||1),ny=(c.y-cy)/(d||1);for(let k=0;k<4;k++){const X=c.x+nx*k*2,Y=c.y+ny*k*2;if(hitWall(X,Y,TR))break;c.x=X;c.y=Y}
+    for(let k=0;k<6;k++)fx.push({x:cx+nx*6,y:cy+ny*6,vx:nx*40+(Math.random()-.5)*50,vy:ny*40+(Math.random()-.5)*50,life:.35,col:k%2?'#2f7040':'#e8e2b0'});if(c===me){banner={t:1,s:'🌵 따끔! 선인장 가시'};shake=3}SND('ping',cx,cy,{v:.5});return}}}
 function quickAt(x,y){for(const q of QSAND)if(Math.hypot(q.x-x,(q.y-y))<QS_R)return q;return null}
 // map state sync in rooms (ice cracks, mound collapse, fruit, snowball bursts, vine cuts): the client that caused it tells the others; snowball positions come from the authority (decoyOwner) 4x/s
 let sbT=0;function mapEv(p){if(ch&&mode==='play')ch.send({type:'broadcast',event:'mev',payload:p})}
@@ -1859,6 +1870,8 @@ function stepExtras(dt){if(mode!=='play')return;const act=roomState.phase==='pla
     const fr=Math.exp(-dt*(k==='/'?.2:.55));s.vx*=fr;s.vy*=fr;const v2=Math.hypot(s.vx,s.vy);
     if(v2>6){const nx=s.x+s.vx*dt,ny=s.y+s.vy*dt;if(hitWall(nx,ny,4)||!canStep(s.x,s.y,nx,ny)){sbBurst(s);continue}s.x=nx;s.y=ny;s.r=Math.min(13,s.r+v2*dt/16*2.2);s.rest=0;if(Math.random()<dt*20)fx.push({x:s.x,y:s.y,vx:-s.vx*.2,vy:-s.vy*.2,life:.4,col:'#ffffff'})}
     else{s.vx=s.vy=0;if(Math.hypot(s.x-s.hx,s.y-s.hy)>8){s.rest+=dt;if(s.rest>10){sbBurst(s);s.t=3}}}}
+  if(DESERT)for(const c of tanks()){if(c.dead>0||c.jump>0||c.ride>0)continue;const q=quickAt(c.x,c.y);if(q){if(tm-q.seen>HID_HOLD+HID_FADE*.5)for(let i=0;i<14;i++){const a=i*.45;fx.push({x:q.x+Math.cos(a)*QS_R*.8,y:q.y+Math.sin(a)*QS_R*.8,vx:-Math.cos(a)*30,vy:-Math.sin(a)*30,life:.6,col:i%2?'#b8884f':'#e3bd7c'})}q.seen=tm}}
+  if(DESERT)cactusPrick(dt);
   for(const c of[me,...bots]){if(!c||c.dead>0)continue;const q=DESERT&&!(c.jump>0)&&!(c.ride>0)?quickAt(c.x,c.y):null;
     if(q){c.sink=Math.min(1,(c.sink||0)+dt*(c.mv?.18:.4));if(Math.random()<dt*10)fx.push({x:c.x+(Math.random()-.5)*12,y:c.y+(Math.random()-.5)*6,vx:(q.x-c.x)*.8,vy:(q.y-c.y)*.8,life:.5,col:'#b8884f'});
       if(c.sink>=1&&act){c.qsA=(c.qsA||0)+dt;if(c.qsA>=1.5){c.qsA=0;damage(c,null,.2)}}if(c===me&&!c._qsSaid&&c.sink>.25){c._qsSaid=1;banner={t:1.4,s:'⏳ 유사! 가만히 있으면 빠져요'}}}
@@ -1885,10 +1898,10 @@ function extrasDraw(list){const D=1/Z;
   for(const s of SBALLS){if(!s.ok)continue;const p=P(s.x,s.y);if(p[0]<-30||p[0]>W+30||p[1]<-30||p[1]>H+30)continue;const hl=Math.round(hgtAt(s.x,s.y)*6),r=s.r,ang=(s.x+s.y)*.08;
     list.push({y:p[1]+2,f:()=>{const X=RZ(p[0]),Y=RZ(p[1])-hl;oval(X+1,Y+1,r*.9,'rgba(0,0,0,.25)');b.fillStyle='#0b0a07';b.beginPath();b.arc(X,Y-r*.8,r+D,0,7);b.fill();b.fillStyle='#c6d6e8';b.beginPath();b.arc(X,Y-r*.8,r,0,7);b.fill();b.fillStyle='#f4f8fc';b.beginPath();b.arc(X-r*.18,Y-r*.95,r*.82,0,7);b.fill();b.fillStyle='#ffffff';b.fillRect(RZ(X-r*.45),RZ(Y-r*1.35),2*D,D);
       b.fillStyle='#b4c6da';for(let i=0;i<4;i++){const a=ang+i*1.57;b.fillRect(RZ(X+Math.cos(a)*r*.55),RZ(Y-r*.8+Math.sin(a)*r*.45),D,D)}}})}
-  for(const q of QSAND){const p=P(q.x,q.y);if(p[0]<-40||p[0]>W+40||p[1]<-30||p[1]>H+30)continue;list.push({y:-1e5,f:()=>{const X=RZ(p[0]),Y=RZ(p[1]),sp=qsSpr(q),b=BASE;b.drawImage(sp,RZ(X-sp.width*D/2),RZ(Y-sp.height*D/2),sp.width*D,sp.height*D);
+  for(const q of QSAND){const p=P(q.x,q.y);if(p[0]<-40||p[0]>W+40||p[1]<-30||p[1]>H+30)continue;const qa=hidA(q.seen);if(qa<=0)continue;list.push({y:-1e5,f:()=>{const X=RZ(p[0]),Y=RZ(p[1]),sp=qsSpr(q),b=BASE;b.globalAlpha=qa;b.drawImage(sp,RZ(X-sp.width*D/2),RZ(Y-sp.height*D/2),sp.width*D,sp.height*D);
     // slow inward swirl: grains spiral toward the middle and vanish, so the pit reads as sucking in
     for(let i=0;i<10;i++){const ph=(tm*.22+i/10)%1,rr=(1-ph)*.78*QS_R,a=i*2.4+ph*5.5;b.fillStyle=ph>.7?'#8e6238':i%3?'#a37545':'#e3bd7c';b.fillRect(RZ(X+Math.cos(a)*rr),RZ(Y+Math.sin(a)*rr*SQ),D,D)}
-    if(((tm*.7+q.x)%3)<.35){const k=((tm*.7+q.x)%3)/.35;b.fillStyle='#7d552f';b.fillRect(RZ(X-D),RZ(Y-D*k),2*D,D)}}})}
+    if(((tm*.7+q.x)%3)<.35){const k=((tm*.7+q.x)%3)/.35;b.fillStyle='#7d552f';b.fillRect(RZ(X-D),RZ(Y-D*k),2*D,D)}b.globalAlpha=1}})}
   for(const v of VINES){const c=P(...vinePt(v,0,0));if(c[0]<-80||c[0]>W+80||c[1]<-80||c[1]>H+80)continue;
     list.push({y:-1e5+1,f:()=>{const cut=v.cut>0,grow=cut&&v.cut<1.5?1-v.cut/1.5:0,sw=Math.sin(tm*2)*.04;
       for(let u=-v.tl;u<=v.tl;u+=.07){const reach=Math.abs(u)/v.tl;if(cut&&reach<1-.3-grow*.7)continue;const sag=cut?(1-reach)*4:0,pl=Math.floor((u+v.tl)/.36)%2;
@@ -2333,7 +2346,7 @@ function render(dt){b.setTransform(Z,0,0,Z,0,0);tm+=dt;shx=shake>0?(Math.random(
   SNX=SNY=0;{const c0=P(WW/2,WH/2);SNX=(Math.round(c0[0]*Z)-c0[0]*Z)/Z;SNY=(Math.round(c0[1]*Z)-c0[1]*Z)/Z}
   b.imageSmoothingEnabled=false;b.fillStyle="#3a86d6";b.fillRect(0,0,W,H);
   {const p=P(WW/2,WH/2),G=groundImg();b.save();b.setTransform(1,0,0,1,0,0);b.drawImage(G,Math.round(p[0]*Z)-G.ox,Math.round(p[1]*Z)-G.oy);b.restore()}
-  if(SNOW)iceDraw();if(JUNGLE)swampDraw();
+  if(SNOW)iceDraw();if(JUNGLE){swampRevDraw();swampDraw()}
   if(LIT)shimmer();
   const list=[];
   if(CTF){for(let t=0;t<2;t++){const q=P(BASES[t].x,BASES[t].y),x=RZ(q[0]),y=RZ(q[1]);b.globalAlpha=.35;b.fillStyle=TEAMS[t].col;b.beginPath();b.ellipse(x,y,18,18*SQ,0,0,7);b.fill();b.globalAlpha=1;oval(x,y,18,TEAMS[t].col,true);oval(x,y,15,TEAMS[t].dk,true);oval(x,y,5,'#5a5f69')}
