@@ -2046,12 +2046,15 @@ function myControl(dt){let mx=0,my=0;
 /* ---------- sound ---------- */
 // ---- sound: everything is synthesized in code (no audio files): sfx bus + chiptune music + zone ambience ----
 let ac=null,MG=null,SFXB=null,MUSB=null,AMBB=null,NOISE=null,voices=0;const VOLS=[0,.35,.7,1];let VOL=+(store.get('rb.vol')??2);if(!(VOL>=0&&VOL<=3))VOL=2;
-function audioInit(){if(ac){if(ac.state==='suspended')ac.resume();return}try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}
+function audioUnlock(){if(!ac)return;if(ac.state!=='running')try{ac.resume()}catch(e){}try{const b=ac.createBuffer(1,1,22050),s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(0)}catch(e){}}
+function audioInit(){if(ac){if(ac.state!=='running')audioUnlock();return}try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}audioUnlock();
   const comp=ac.createDynamicsCompressor();comp.threshold.value=-16;comp.knee.value=8;comp.ratio.value=5;comp.attack.value=.003;comp.release.value=.2;
   MG=ac.createGain();MG.gain.value=VOLS[VOL];MG.connect(comp);comp.connect(ac.destination);
   SFXB=ac.createGain();SFXB.gain.value=.85;SFXB.connect(MG);roomInit();MUSB=ac.createGain();MUSB.gain.value=.154;MUSB.connect(MG);AMBB=ac.createGain();AMBB.gain.value=.6;AMBB.connect(MG);
   const n=ac.sampleRate*2|0,bf=ac.createBuffer(1,n,ac.sampleRate),d=bf.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;NOISE=bf;ambInit();smpLoad()}
-['pointerdown','touchend','keydown'].forEach(e=>addEventListener(e,audioInit,{passive:true}));
+// first tap anywhere starts the sound (Han 12/08: title music was silent until the 🔊 button): listen in capture phase so no handler can swallow it, and on every gesture kind
+// (iOS Safari only unlocks Web Audio on touchend/click, not pointerdown); the title song's bytes are fetched right away so it starts as soon as audio is allowed
+['pointerdown','pointerup','touchstart','touchend','mousedown','click','keydown'].forEach(e=>addEventListener(e,audioInit,{passive:true,capture:true}));
 function sndIcon(){document.querySelectorAll('.sndB').forEach(b=>b.textContent=['🔇','🔈','🔉','🔊'][VOL])}
 addEventListener('DOMContentLoaded',sndIcon);{const r=document.getElementById('tbRow');if(r){r.append(document.getElementById('sndBtn'),document.getElementById('zbon'))}}document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.sndB');if(b){e.stopPropagation();audioInit();setVol((VOL+1)%4);SND('tap');return}if(e.target.closest&&e.target.closest('button,.chip'))SND('tap')},true);
 function setVol(v){VOL=v;store.set('rb.vol',v);sndIcon();if(MG)MG.gain.setTargetAtTime(VOLS[v],ac.currentTime,.05)}
@@ -2208,6 +2211,7 @@ function stepWeather(){if(!BGMB||!WXF)return;const now=ac.currentTime,t=performa
   if(bgmCur&&bgmCur.src&&bgmCur.src.playbackRate){const wb=DESERT&&w>0?1+w*.014*Math.sin(t*2*Math.PI*.55):1;bgmCur.src.playbackRate.setTargetAtTime(wb,now,.05)}}
 function stepMusic(){if(!BGMON){music(mode==='play'&&VOL>0);return}if(bgmScene()!=='result')bgmJ=null;else{bgmNeed('win');bgmNeed('lose')}if(bgmScene()==='battle'){bgmNeed('win');bgmNeed('lose')}
   const k=bgmWant();music(k==='chip'&&mode==='play');bgmSet(k==='chip'?null:k);bgmGC();stepWeather()}
+addEventListener('load',()=>{if(BGMON&&bgmScene()==='title')bgmFetch('title')});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ac&&ac.state!=='running')try{ac.resume()}catch(e){}});
 window.__bgm={st:()=>({...BST}),cur:()=>bgmK,scene:()=>bgmScene(),dec:()=>Object.keys(BBUF).filter(k=>BBUF[k]),BGM,n:BGMN,wx:()=>({lp:WXF&&Math.round(WXF.frequency.value),ng:WXN&&+WXN.g.gain.value.toFixed(3),rate:bgmCur&&+bgmCur.src.playbackRate.value.toFixed(4),bliz:BLIZ,night:nightA})};
 // zone ambience around me: river rush near water, low city hum near buildings, wind + birds in forests and fields
 let AMB=null,ambK=0,birdT=2;
