@@ -821,7 +821,7 @@ const inBush=c=>cellAt(c.x,c.y)==='h'||DESERT&&twNear(c.x,c.y);
 const ally=(a,b)=>CTF&&!!a&&!!b&&a.team!=null&&a.team===b.team;
 const hiddenFrom=(o,v)=>o!==v&&!ally(o,v)&&(o.bur>0||o.ride>0||inBush(o)&&!((o.reveal||0)>0)&&Math.hypot(o.x-v.x,o.y-v.y)>32||SNOW&&BLIZ>.5&&Math.hypot(o.x-v.x,o.y-v.y)>BLIZ_R);
 const PICKS=[];
-const ZBT=new Set(KOTH&&new URLSearchParams(location.search).get('zb')!=='0'?ZSPOT.map(([x,y])=>y*MW+x):[]); // zone buildings (solid, block shots)
+const ZBK=Math.max(1,Math.min(2,+(new URLSearchParams(location.search).get('zbs')||1.5))),ZBHW=7*ZBK+.5;const ZBT=new Set(KOTH&&new URLSearchParams(location.search).get('zb')!=='0'?ZSPOT.map(([x,y])=>y*MW+x):[]); // zone buildings (solid, block shots)
 const wall=(tx,ty)=>tx<0||ty<0||tx>=MW||ty>=MH||WALLS.includes(MAP[ty][tx])||ZBT.has(ty*MW+tx);
 const shotWall=(tx,ty)=>tx<0||ty<0||tx>=MW||ty>=MH||SHOTWALLS.includes(MAP[ty][tx])||ZBT.has(ty*MW+tx);
 // no traps: any ground pocket you can drop into from a plateau but can't drive out of becomes plateau too; REACH marks where spawns may go
@@ -1525,7 +1525,7 @@ function vxBarrier(){const hw=6.3,CON=vxR('#8d939c'),WH=vxR('#eceef0',.55,1.12),
     return(((Math.floor((al+z*1.1+40)/2.3))&1)?RD:WH)}}}
 if(HD&&VXB&&!DESERT&&!SNOW&&!JUNGLE)BARRIER.vx=vxBarrier();
 // 12/09 Han "레이더 정비소 군수공장도 작게 건물": each KOTH zone has a small solid building in the middle; you capture by standing around it (ZR 30)
-const ZBH=[11,8,13],ZBX=[0,0,-5];
+const ZBH=[11,8,13].map(v=>Math.round(v*ZBK)),ZBX=[0,0,-5*ZBK];const vxK=M=>{const k=ZBK;if(k===1)return M;const e=M.ex;return{ex:e.map(v=>v*k),still:M.still,f:(x,y,z)=>M.f(x/k,y/k,z/k)}};
 function vxZoneB(i){const fr=(a,p)=>((a%p)+p)%p;
   if(i===0){const W=vxR('#e0d2b0'),WD=vxR('#9a8a6a'),DR=vxR('#8d96a0'),DRD=vxR('#5e656e'),HZ=vxR('#f2b630'),HK=vxR('#2a2a2a'),RF=vxR('#8d939c',.55,1.1),SG=vxR('#f2efe6'),WR=vxR('#f2b630',.7,1.1),RFT=vxR('#5e656e'),SGN=vxF('#7dff9a',5);
     return{ex:[-7.5,7.5,-7.5,7.5,12],still:1,f:(x,y,z)=>{const ax=Math.abs(x),ay=Math.abs(y),A=Math.max(ax,ay),hw=6.8;
@@ -1556,7 +1556,7 @@ function vxDish(){const W=vxR('#e8ecef',.55,1.12),WD=vxR('#9aa3ad'),ST=vxR('#5e6
     if(Math.abs(x)<.5&&Math.abs(y)<.5&&z<4.2)return ST;
     if(r2<4.2*4.2){const cup=r2*.07;if(d>cup-.45&&d<cup+.45)return r2>3.6*3.6?WD:(Math.abs(u)<.35||Math.abs(y)<.35)?WD:W}
     if(Math.abs(u)<.3&&Math.abs(y)<.3&&d>0&&d<2.4)return ST;return 0}}}
-const ZBLD=ZBT.size?[0,1,2].map(i=>{const L=bldg0(1,1,ZBH[i]);if(HD)L.vx=vxZoneB(i);return L}):[],ZDISH=ZBT.size?(()=>{const L=[mk(2,2,()=>{})];if(HD)L.vx=vxDish();return L})():null;
+const ZBLD=ZBT.size?[0,1,2].map(i=>{const L=bldg0(1,1,ZBH[i]);if(HD)L.vx=vxK(vxZoneB(i));return L}):[],ZDISH=ZBT.size?(()=>{const L=[mk(2,2,()=>{})];if(HD)L.vx=vxK(vxDish());return L})():null;
 // a building drawn in front of the player turns see-through so tall towers never hide your tank
 function hideFade(cx,cy,h,big){if(!me||mode!=='play'||me.dead>0)return 1;const p=P(cx,cy),q=P(me.x,me.y),wd=big?22:14;return q[1]<p[1]+2&&q[1]>p[1]-h-10&&Math.abs(q[0]-p[0])<wd?.45:1}
 const isTower=(x,y)=>(x*31+y*17)%11===0;
@@ -1605,7 +1605,7 @@ function stepFlags(dt){if(!CTF)return;
     const cf=carrying(a),own=FLAGS[a.team];if(cf&&own.st==='home'&&Math.hypot(a.x-BASES[a.team].x,a.y-BASES[a.team].y)<16){const ts=TS.slice();ts[a.team]++;flagEv({k:'cap',f:cf.t,by:a.id,ts},true)}}}
 // ---------- 땅따먹기 (KOTH) ----------
 // p runs from -1 (team 0 owns) to +1 (team 1 owns); standing alone on a zone pushes it toward your team, both teams on it freezes it (경합)
-const ZONES=ZSPOT.map(([x,y],i)=>({i,x:x*T+8,y:y*T+8,p:0,o:-1,n:[0,0]})),ZR=ZBT.size?30:22,ZCAP=2,ZWIN=160,ZLET=['A','B','C'];
+const ZONES=ZSPOT.map(([x,y],i)=>({i,x:x*T+8,y:y*T+8,p:0,o:-1,n:[0,0]})),ZR=ZBT.size?Math.round(30+ZBHW-7.5):22,ZCAP=2,ZWIN=160,ZLET=['A','B','C'];
 const WINS=()=>KOTH?ZWIN:CAPWIN,KDEATH=5;
 // 12/07 Han (땅따먹기 역전+속도): capture 2s, win 160, holding all 3 zones scores x2. Comeback for a team behind by BEHIND_AT+:
 // supply crates only drop on its side, respawn is quicker (death .8s, spawn warning 1.5s), retaking a zone from the leader gives +RETAKE.
@@ -1656,7 +1656,7 @@ function stepZoneBonus(dt){if(!KOTH||mode!=='play'||!ZONES.length)return;const a
   // 2 depot decoys
   const z1=ZONES[1];if(decoyOwner()&&act){for(const b of bots)if(b.dec&&b.dead>0){b.decGone=(b.decGone||0)+dt}bots=bots.filter(b=>!(b.dec&&(b.decGone>1.4||(z1.o!==b.team||ZONES[b.zi|0].o!==b.team)&&b.dead<=0&&(damage(b,null,99),false))))
     for(const t of[0,1])for(let zi=0;zi<ZONES.length;zi++){const k=t*3+zi;if(z1.o!==t||ZONES[zi].o!==t){decT[k]=0;continue}if(bots.some(b=>b.dec&&b.team===t&&(b.zi|0)===zi&&b.dead<=0)){decT[k]=DECOY_RE;continue}decT[k]-=dt;if(decT[k]>0)continue;
-      const z=ZONES[zi],b=newTank('미끼 탱크',TEAMS[t].ci,'ai-dec'+t+'-'+(++decN),'tank','shield',t);b.isBot=1;b.ai=1;b.dec=1;b.zi=zi;b.s=0;b.role='def';b.mk=0;b.spT=0;b.dead=0;for(let j=0;j<8;j++){const a=decN*2.4+j*.8,rr=ZBT.size?20:12;b.x=z.x+Math.cos(a)*rr;b.y=z.y+Math.sin(a)*rr;if(!hitWall(b.x,b.y,TR))break}b.hp=DECOY_HP;b.god=1;bots.push(b);decT[k]=DECOY_RE;decFx(b.x,b.y,t)}}
+      const z=ZONES[zi],b=newTank('미끼 탱크',TEAMS[t].ci,'ai-dec'+t+'-'+(++decN),'tank','shield',t);b.isBot=1;b.ai=1;b.dec=1;b.zi=zi;b.s=0;b.role='def';b.mk=0;b.spT=0;b.dead=0;for(let j=0;j<8;j++){const a=decN*2.4+j*.8,rr=ZBT.size?ZBHW+12:12;b.x=z.x+Math.cos(a)*rr;b.y=z.y+Math.sin(a)*rr;if(!hitWall(b.x,b.y,TR))break}b.hp=DECOY_HP;b.god=1;bots.push(b);decT[k]=DECOY_RE;decFx(b.x,b.y,t)}}
   // 3 radar strike (authority picks a target and broadcasts)
   const z2=ZONES[2],auth=mode==='host'||HOST||solo;for(const t of[0,1]){if(!act||z2.o!==t){radW[t]=0;continue}if(radC[t]<1){radC[t]=Math.min(1,radC[t]+dt/RADAR_T);continue}radW[t]+=dt;
     const hum=(me&&me.team===t&&!(me.dec))||live().some(r=>r.team===t&&!String(r.id).startsWith('ai-'));if(auth){ // auto strike as soon as the charge is full (Han 12/06: no 📡 button)
@@ -1677,7 +1677,7 @@ function radarStrike(t,x,y,n){radarStrike.n=(radarStrike.n||0)+1;radC[t]=0;radW[
 function zoneGoal(c){c.zT=(c.zT||0)-1/60;if(c.zg==null||c.zT<=0){c.zT=2.5+Math.random()*2;let best=0,bs=1e9;
     for(const z of ZONES){const d=Math.hypot(z.x-c.x,z.y-c.y),ours=z.o===c.team&&!z.n[1-c.team],mates=bots.filter(b=>b!==c&&b.team===c.team&&b.zg===z.i).length+(me&&me.team===c.team&&Math.hypot(me.x-z.x,me.y-z.y)<ZR*2?1:0);
       const sc=d/120+(ours?1.6:0)+mates*.7-(z.n[1-c.team]&&z.o===c.team?.8:0)+Math.random()*.4;if(sc<bs){bs=sc;best=z.i}}
-    c.zg=best;const a=Math.random()*7,r=ZBT.size?16+Math.random()*(ZR-21):Math.random()*ZR*.55;c.zo=[Math.cos(a)*r,Math.sin(a)*r]}
+    c.zg=best;const a=Math.random()*7,r=ZBT.size?ZBHW+9+Math.random()*(ZR-ZBHW-13):Math.random()*ZR*.55;c.zo=[Math.cos(a)*r,Math.sin(a)*r]}
   const z=ZONES[c.zg];return[z.x+c.zo[0],z.y+c.zo[1]]}
 // bots find their way with a breadth-first flow field on the tile grid (cached per goal tile)
 const FF=new Map();const passT=(x,y)=>x>=0&&y>=0&&x<MW&&y<MH&&!wall(x,y)&&MAP[y][x]!=='T',upT=(x,y)=>MAP[y][x]==='u';
@@ -1700,7 +1700,7 @@ function ctfGoal(c){const my=FLAGS[c.team],en=FLAGS[1-c.team],base=BASES[c.team]
 
 
 /* ---------- movement ---------- */
-function hitWall(x,y,r){if(CAMP&&Math.hypot(x-CAMP.x,y-CAMP.y)<r+5)return true;const x0=Math.floor((x-r)/T),x1=Math.floor((x+r)/T),y0=Math.floor((y-r)/T),y1=Math.floor((y+r)/T);for(let ty=y0;ty<=y1;ty++)for(let tx=x0;tx<=x1;tx++){if(MAP[ty]&&MAP[ty][tx]==='T'){if(Math.hypot(x-(tx*T+8),y-(ty*T+8))<r+3)return true;continue}const k=MC(tx,ty);if(k===' '||k==='f')continue;if(wall(tx,ty))return true}for(let i=0;i<9;i++){const a=i*Math.PI/4,q=i<8?r:0,g=groundAt(x+Math.cos(a)*q,y+Math.sin(a)*q);if(g===' '||g==='f'){if(AMPH&&lakeEdge(x+Math.cos(a)*q,y+Math.sin(a)*q))continue;return true}}return false}
+function hitWall(x,y,r){if(ZBT.size)for(const[zx,zy]of ZSPOT){if(Math.abs(x-(zx*T+8))<ZBHW+r*.8&&Math.abs(y-(zy*T+8))<ZBHW+r*.8)return true}if(CAMP&&Math.hypot(x-CAMP.x,y-CAMP.y)<r+5)return true;const x0=Math.floor((x-r)/T),x1=Math.floor((x+r)/T),y0=Math.floor((y-r)/T),y1=Math.floor((y+r)/T);for(let ty=y0;ty<=y1;ty++)for(let tx=x0;tx<=x1;tx++){if(MAP[ty]&&MAP[ty][tx]==='T'){if(Math.hypot(x-(tx*T+8),y-(ty*T+8))<r+3)return true;continue}const k=MC(tx,ty);if(k===' '||k==='f')continue;if(wall(tx,ty))return true}for(let i=0;i<9;i++){const a=i*Math.PI/4,q=i<8?r:0,g=groundAt(x+Math.cos(a)*q,y+Math.sin(a)*q);if(g===' '||g==='f'){if(AMPH&&lakeEdge(x+Math.cos(a)*q,y+Math.sin(a)*q))continue;return true}}return false}
 // lakes: fountain pools and any water not connected to the open sea; only the amphibious buggy drives on them
 const LAKE=(()=>{const L=new Uint8Array(MW*MH),sea=new Uint8Array(MW*MH),q=[];const W=(x,y)=>MAP[y][x]===' ';
   for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if((x===0||y===0||x===MW-1||y===MH-1)&&W(x,y)){sea[y*MW+x]=1;q.push(y*MW+x)}
@@ -2666,7 +2666,7 @@ function render(dt){b.setTransform(Z,0,0,Z,0,0);tm+=dt;shx=shake>0?(Math.random(
     for(const z of ZONES){const q=P(z.x,z.y),hl=Math.round(hgtAt(z.x,z.y)*6),x=RZ(q[0]),xb=x,y=RZ(q[1])-hl,oc=z.o>=0?TEAMS[z.o].col:'#c8c2b0',cont=z.n[0]&&z.n[1],yb=y;
       list.push({y:q[1]+2,f:()=>{{const rc=cont&&Math.floor(tm*6)%2?'#ffffff':oc;oval(x,y,ZR,rc,true);oval(x,y,ZR-1,rc,true)}oval(x,y,ZR-4,z.o>=0?TEAMS[z.o].dk:'#7a7466',true);{const F=!ZBT.size&&ZFLOOR[z.i];if(F){b.fillStyle=z.o>=0?TEAMS[z.o].col:'#e8e2d0';b.globalAlpha=.7;F.forEach((r,j)=>{for(let k=0;k<9;k++)if(r[k]==='#')b.fillRect(x-18+k*4,y-9+j*2,4,2)});b.globalAlpha=1}}
       if(Math.abs(z.p)>.01&&Math.abs(z.p)<1){const t=z.p<0?0:1,f=Math.abs(z.p);b.strokeStyle=TEAMS[t].col;b.lineWidth=3;b.beginPath();b.ellipse(x,y,ZR+3,(ZR+3)*SQ,0,-Math.PI/2,-Math.PI/2+f*Math.PI*2);b.stroke();b.lineWidth=1}}});
-      if(ZBT.size){list.push({y:q[1]+4,f:()=>stack(ZBLD[z.i],z.x,z.y,0,hideFade(z.x,z.y,ZBH[z.i]+6,false),hl)});if(z.i===2)list.push({y:q[1]+4.2,f:()=>stack(ZDISH,z.x,z.y,tm*1.4,1,hl+8)})}
+      if(ZBT.size){list.push({y:q[1]+4,f:()=>stack(ZBLD[z.i],z.x,z.y,0,hideFade(z.x,z.y,ZBH[z.i]+6,false),hl)});if(z.i===2)list.push({y:q[1]+4.2,f:()=>stack(ZDISH,z.x,z.y,tm*1.4,1,hl+Math.round(8*ZBK))})}
       list.push({y:q[1]+(ZBT.size?4.6:.4),f:()=>{const y=yb-(ZBT.size?ZBH[z.i]:0),x=xb+(ZBT.size?ZBX[z.i]:0),w=Math.floor(tm*5+z.i)%2;b.fillStyle='#2a2018';b.fillRect(x,y-22,1,22);b.fillStyle='#e8e2d0';b.fillRect(x,y-23,1,1);b.fillStyle='#0b0a07';b.fillRect(x+1,y-23,10,9);b.fillStyle=oc;b.fillRect(x+1,y-22,9,7);b.fillRect(x+1+(w?8:9),y-21,1,5);b.fillStyle=z.o>=0?TEAMS[z.o].dk:'#7a7466';b.fillRect(x+1,y-16,9,1);
         b.fillStyle='#ffffff';const L=ZPIX[z.i]||[];L.forEach((r,j)=>{for(let k=0;k<5;k++)if(r>>(4-k)&1)b.fillRect(x+3+k,y-21+j,1,1)});}});list.push({y:q[1]+ZR*SQ+14,f:()=>{const nm=ZLET[z.i]+' '+ZNAME[z.i],mine=me&&z.o>=0&&z.o===me.team;b.font='8px Galmuri11, monospace';b.textAlign='center';b.textBaseline='middle';const ly=y+Math.round(ZR*SQ)+7;b.fillStyle='#0b0a07';for(const[ox,oy]of[[-1,0],[1,0],[0,-1],[0,1]])b.fillText(nm,x+ox,ly+oy);b.fillStyle=mine?'#9dffc0':z.o>=0?TEAMS[z.o].col:'#e8e2d0';b.fillText(nm,x,ly)}})}
     for(const f of FLAGS){const c=f.st==='carried'?tankById(f.by):null;if(c&&me&&mode==='play'&&hiddenFrom(c,me))continue;const q=P(f.x,f.y),lift=c?U(c).dl+10+HL(c):Math.round(hgtAt(f.x,f.y)*6);
