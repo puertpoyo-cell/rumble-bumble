@@ -413,7 +413,7 @@ body:has(#land[hidden]) header #verTag{display:none}
         <button class="ghost" id="mkRoom" type="button">🏠 방 만들고 친구 부르기</button>
         <label for="joinCode">🔗 받은 코드로 들어가기</label>
         <div class="row"><input type="text" id="joinCode" maxlength="8" autocomplete="off" placeholder="코드 5자리"><button class="ghost" id="joinGo" type="button" style="margin:0;flex:0 0 90px">입장</button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.08-땅따먹기새맵</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.08-땅따먹기영상</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -2949,7 +2949,7 @@ fit();requestAnimationFrame(frame);
   const md=/[?&]m=ctf/.test(location.search)?'ctf':'ffa',FFA={main:['ffa1','ffa2','ffa3'],snow:['ffa_snow'],desert:['ffa_desert'],jungle:['ffa_jungle']},OD={main:55,snow:15,desert:15,jungle:15};let last='';
   try{last=sessionStorage.getItem('rb.clip.'+md)||''}catch(e){}
   const pick=()=>{let c;for(let t=0;t<8;t++){if(md==='ctf')c='ctf'+(1+Math.floor(Math.random()*3));else{let r=Math.random()*100,k='main';for(const m in OD){if(r<OD[m]){k=m;break}r-=OD[m]}const l=FFA[k];c=l[Math.floor(Math.random()*l.length)]}if(c!==last)break}last=c;try{sessionStorage.setItem('rb.clip.'+md,c)}catch(e){}return c};
-  const play=first=>{const c=pick();if(first)v.poster='media/'+c+'_poster.png';v.src='media/'+c+'.mp4';v.play&&v.play().catch(()=>{})};
+  const play=first=>{const c=pick();if(first)v.poster='media/'+c+'_poster.png?v=2';v.src='media/'+c+'.mp4?v=2';v.play&&v.play().catch(()=>{})};
   v.loop=false;v.removeAttribute('loop');v.addEventListener('ended',()=>play(false));v.addEventListener('error',()=>{if(!v._err){v._err=1;play(false)}});
   play(true);v.hidden=false;document.getElementById('pv0').style.display='none'}}</script><script>if(new URLSearchParams(location.search).get('lit')!=='0'){const v=document.createElement('div');v.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 55%,rgba(14,10,48,.38) 100%)';document.getElementById('cv').after(v)}</script><script>
 // KakaoTalk in-app browser: hand the same URL (room code + mode kept) to the default browser once, and keep a small banner as fallback; play is never blocked
