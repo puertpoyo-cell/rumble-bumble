@@ -1088,13 +1088,133 @@ function hdTank(ci){const T0=hdTeam(ci),TM=hdM(T0),ST=hdM(HDRAMP.steel),TK=hdM(H
   const tip={ex:[4.6,10.6,-1.4,1.4,3],f:(x,y,z)=>x<7.2?0:tur.f(x,y,z)};
   return{hull,tur,plate,tip}}
 // ?hds=1.25: draw the HD tank bigger (art only, hitbox unchanged); turret/plate keep their lift and get raised inside the model
-const HDK=Math.max(1,Math.min(1.6,+new URLSearchParams(location.search).get('hds')||1.2)),HDD=(q=>q==null?1:+q)(new URLSearchParams(location.search).get('hdd')),HDF=[.58,.72,.86,1,1.1,1.2];
+const HDK=Math.max(1,Math.min(1.6,+new URLSearchParams(location.search).get('hds')||1.2)),HDD=(q=>q==null?1:+q)(new URLSearchParams(location.search).get('hdd')),HDF=[.7,.8,.9,1,1.07,1.14];
 // any slice stack -> voxel model (so the driver can be lit and scaled like the HD tank)
 function hdVox(L){const w=L[0].width,h=L[0].height,n=L.length,M=L.map(c=>{const d=c.getContext('2d').getImageData(0,0,w,h).data,o=new Array(w*h);for(let i=0;i<w*h;i++)if(d[i*4+3]>100)o[i]={c:[d[i*4],d[i*4+1],d[i*4+2]]};return o});return{ex:[-w/2,w/2,-h/2,h/2,n],f:(x,y,z)=>{const k=Math.floor(z),i=Math.floor(x+w/2),j=Math.floor(y+h/2);if(k<0||k>=n||i<0||j<0||i>=w||j>=h)return 0;return M[k][j*w+i]||0}}}
-const DRVT={};function drvOf(c){const L=DRV[D(c)][c.ci];if(!HD||!HDD||c.u!=='tank')return L;const k=D(c)+':'+c.ci;if(!DRVT[k]){const A=L.slice(),v=hdVox(L),s=HDD;A.vx={ex:v.ex.map(e=>e*s),f:(x,y,z)=>v.f(x/s,y/s,z/s)};DRVT[k]=A}return DRVT[k]}
+const DRVT={};function drvOf(c){const L=DRV[D(c)][c.ci];if(!HD||!HDD)return L;const k=D(c)+':'+c.ci;if(!DRVT[k]){const A=L.slice(),v=hdDriver(c.ci,D(c)),s=HDD;A.vx=s===1?v:{ex:v.ex.map(e=>e*s),f:(x,y,z)=>v.f(x/s,y/s,z/s)};DRVT[k]=A}return DRVT[k]}
+// HD 운전수: 둥근 3D 꼬마 캐릭터 (머리, 어깨, 팔, 얼굴, 머리카락을 입체로)
+const HDC=new Map(),hc=s=>{let m=HDC.get(s);if(!m){m={c:hx(s)};HDC.set(s,m)}return m};
+const sdBox=(x,y,z,cx,cy,cz,hx2,hy,hz,r)=>{const qx=Math.abs(x-cx)-hx2+r,qy=Math.abs(y-cy)-hy+r,qz=Math.abs(z-cz)-hz+r;return Math.hypot(Math.max(qx,0),Math.max(qy,0),Math.max(qz,0))+Math.min(Math.max(qx,qy,qz),0)-r};
+const inE=(x,y,z,cx,cy,cz,rx,ry,rz)=>((x-cx)/rx)**2+((y-cy)/ry)**2+((z-cz)/rz)**2<=1;
+const hh3=(a,b,c)=>{let h=Math.imul(a|0,374761393)^Math.imul(b|0,668265263)^Math.imul(c|0,2147483647);h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296};
+function hdDriver(ci,k){const[m,d,l]=COLORS[ci],DR=DRIVERS[k],S=DR.skin,A=DR.acc,E='#1a1a22',WH='#ffffff';
+  const P={shield:{H:10,hr:3.1,body:[2.6,3.0],shirt:'#5b6a30'},heart:{H:11,hr:3.2,body:[2.5,3.2],shirt:m},power:{H:8.4,hr:3.1,body:[2.2,2.6],shirt:d},sand:{H:11.4,hr:3.2,body:[2.4,2.8],shirt:'#eef2f5'}}[k]||{H:9.6,hr:2.75,body:[2.2,2.4],shirt:m};
+  const hz=P.H-P.hr,hcx=.5,R=P.hr,tz=hz-R-.3;
+  const f=(x,y,z)=>{const ay=Math.abs(y);
+    // head
+    const dx=x-hcx,dy=y,dz=z-hz,rr=Math.hypot(dx,dy,dz*1.05);
+    if(rr<=R+1.1&&z>tz){const hair=HAIR(x,y,z,dx,dy,dz,rr);if(hair)return hair;
+      if(rr<=R){const fr=dx>R*.62;if(fr){const face=FACE(dx,dy,dz,ay);if(face)return face}if(Math.abs(dx)<.6&&ay>R-.5&&Math.abs(dz+.2)<.6)return hc(shadeHex(S,.88));return hc(S)}}
+    // neck
+    if(z>tz-.3&&z<=hz-R+.6&&Math.hypot(x-.2,y)<1.1)return hc(shadeHex(S,.85));
+    // hands on the controls
+    if(z<1.8&&x>1.4&&x<4.2&&ay>2.4&&ay<4.2)return hc(S);
+    if(z<2.8&&z>.6&&x>-.4&&x<2.4&&ay>2.5&&ay<4)return BODY(x,y,z,ay,true);
+    // torso (rounded) and shoulders
+    const bx=P.body[0],by=P.body[1];if(z<=tz&&sdBox(x,y,z,-.2,0,(tz)/2,bx,by,tz/2,1.1)<=0)return BODY(x,y,z,ay,false);
+    return EXTRA?EXTRA(x,y,z,ay):0};
+  const shadeHex=(s,k2)=>{const c=hx(s).map(v=>Math.round(v*k2));return'#'+c.map(v=>v.toString(16).padStart(2,'0')).join('')};
+  let HAIR=()=>0,FACE=()=>0,BODY=()=>hc(P.shirt),EXTRA=null;
+  const eyes=(dy,dz,ay,col,big)=>ay>.55&&ay<(big?1.75:1.5)&&dz>-.15&&dz<(big?1.15:.85)?hc(col):0;
+  if(k==='shield'){const O='#5b6a30',OD='#3f4a22',OL='#7d8a48',HR='#3a3630';
+    HAIR=(x,y,z,dx,dy,dz,rr)=>rr<=R+.25&&rr>R-.3&&(dz>.9||dx<-.6)&&!(dx>R*.55&&dz<1.4)?hc(hh3(x*3,y*3,z*3)<.3?'#45403a':HR):0; // buzz cut
+    FACE=(dx,dy,dz,ay)=>eyes(dy,dz,ay,E)||(dz>.95&&dz<1.35&&ay>.45&&ay<1.7?hc(HR):0)||(dz<-1.05&&dz>-1.45&&ay<.8?hc('#9a5a40'):0);
+    const camo=(x,y,z)=>{const n=hh3(Math.floor(x/1.4),Math.floor(y/1.4),Math.floor(z/1.4));return n<.25?OD:n<.45?OL:n<.55?'#4a3a22':O};
+    BODY=(x,y,z,ay,arm)=>{if(!arm&&x>1.8&&ay<.5&&z>2.4&&z<3.4)return hc('#d8dce2');return hc(camo(x,y,z))};
+    // big but ROUNDED team-colour shoulder pads (Han: 각지지 않게)
+    EXTRA=(x,y,z,ay)=>{if(inE(x,ay,z,-.2,3.9,tz-.5,2.3,2.4,1.6))return hc(z>tz+.3?l:m);if(z<tz-.9&&z>tz-3&&inE(x,ay,z,.2,4.3,tz-1.9,1.3,1.2,1.6))return hc(camo(x,y,z));return 0}}
+  else if(k==='heart'){
+    HAIR=(x,y,z,dx,dy,dz,rr)=>{if(rr<=R+.3&&rr>R-.35&&(dz>.75||dx<-.4)&&!(dx>R*.55&&dz<1.25))return hc(dz>2?'#2a2630':'#1c1a20');for(const[sx,sy]of[[-.8,0],[.2,-.9],[.4,.9],[-1.6,.6]])if(Math.hypot(dx-sx,dy-sy)<.55&&dz>R-.4&&dz<R+.7)return hc('#1c1a20');return 0}; // short spiky black
+    FACE=(dx,dy,dz,ay)=>(ay>.4&&ay<1.8&&dz>-.2&&dz<1?(ay>.8&&ay<1.4&&dz>.1&&dz<.75?hc(E):hc(WH)):0)||(dz>1&&dz<1.5&&ay>.3&&ay<1.9?hc(E):0)||(dz<-.6&&dz>-1&&ay<.4?hc('#d89a78'):0);
+    BODY=(x,y,z,ay,arm)=>{if(!arm&&x>1.6){const hy=ay,hzz=z-(tz*.62);if(hzz<.6&&hzz>-1.2&&hy<1.4-Math.max(0,-hzz)*.9&&!(hy<.3&&hzz>.3))return hc(A);if(ay<.25)return hc('#c8ccd2')}return hc(z<1?d:m)}}
+  else if(k==='power'){const BL='#f2d24a',BLL='#ffe98a',BD='#7a4a24';
+    HAIR=(x,y,z,dx,dy,dz,rr)=>{const cur=R+.35+.45*Math.sin(dx*3.1+dz*2.3)*Math.sin(dy*3.3);if(rr<=cur&&rr>R-.3&&(dz>.55||dx<-.3)&&!(dx>R*.5&&dz<1.2))return hc(hh3(x*2,y*2,z*2)<.35?'#e0b830':(dz>1.6?BLL:BL));return 0}; // curly blond
+    FACE=(dx,dy,dz,ay)=>(ay>.6&&ay<1.4&&dz>0&&dz<.8?hc('#2fd06a'):0)||(dz<-.15&&ay<2.2?hc(dz<-1.1||ay>1.4?BD:'#9a6030'):0); // green eyes, brown beard
+    BODY=(x,y,z,ay,arm)=>hc(z<1.2?'#2a2a33':d)}
+  else{ // 쫑
+    HAIR=(x,y,z,dx,dy,dz,rr)=>{const sp=R+.55+.55*Math.max(0,Math.sin(Math.atan2(dy,dx)*5+dz))*(dz>0?1:0);if(rr<=sp&&rr>R-.35&&(dz>.75||dx<-.2)&&!(dx>R*.55&&dz<1.3))return hc(hh3(x*2,y*2,z*2)<.3?'#2e2a36':'#1c1a20');return 0}; // messy black
+    FACE=(dx,dy,dz,ay)=>{if(dz>-.25&&dz<1.05){if(ay<.35&&dz>.2)return hc(E);if(ay<1.9){const ry=Math.abs(ay-1.05),onRim=ry>.55||dz<0||dz>.85;return hc(onRim?E:'#bfe8ff')}}
+      if(dz<-.55&&dz>-1.65&&ay<2.1-(dz+1.65)*.2){return hc(dz<-1.35||dz>-.75||ay>1.8?E:WH)}if(dz<-.6&&dz>-1.2&&ay>2&&ay<2.3)return hc('#c98a6a');return 0}; // horn-rims + ear-to-ear grin
+    BODY=(x,y,z,ay,arm)=>{if(!arm&&x>1.6){if(ay<.4&&z>1)return hc(A);if(ay<1.1&&z>tz-1.4)return hc('#3a4a66')}return hc(z<1?'#dde3e8':'#eef2f5')}}
+  return{ex:[-5.6,5.6,-6.6,6.6,P.H+1.4],f}}
 function hdScale(M,dz){if(HDK===1)return M;const k=HDK,e=M.ex;return{ex:[e[0]*k,e[1]*k,e[2]*k,e[3]*k,e[4]*k+dz],f:(x,y,z)=>z<dz?0:M.f(x/k,y/k,(z-dz)/k)}}
 function hdAttach(){if(!HD)return;const dz=5*(HDK-1);if(HDK!==1)UNITS.tank.dl=Math.round(UNITS.tank.dl*HDK);COLORS.forEach((_,i)=>{const m=hdTank(i);SPR.tank.base[i].vx=hdScale(m.hull,0);SPR.tank.top[i].vx=hdScale(m.tur,dz);SPR.tank.pl[i].vx=hdScale(m.plate,dz);SPR.tank.bt[i].vx=hdScale(m.tip,dz)})}
-hdAttach();window.__hd={drvOf:c=>drvOf(c),SPR,DRV,UNITS,baked:(...a)=>baked(...a),fwdV};
+// HD 탈것 5종 (뚱보 밴, 자주포, 두더지 산탄차, 물풍선 버기, 메카 크랩): 원래 크기/모양 그대로, 3D로 다시 빚음
+const sdSeg=(x,y,z,a,b2,r)=>{const vx=b2[0]-a[0],vy=b2[1]-a[1],vz=b2[2]-a[2],wx=x-a[0],wy=y-a[1],wz=z-a[2],t=Math.max(0,Math.min(1,(wx*vx+wy*vy+wz*vz)/(vx*vx+vy*vy+vz*vz)));return Math.hypot(wx-vx*t,wy-vy*t,wz-vz*t)-r};
+function hdMats(ci){const T0=hdTeam(ci),M=r=>hdM(r);return{TM:M(T0),TD:M(T0.map((_,i)=>T0[Math.max(0,i-1)])),TL:M(T0.map((_,i)=>T0[Math.min(5,i+1)])),ST:M(HDRAMP.steel),GN:M(HDRAMP.gun),TK:M(HDRAMP.track),TKL:M(HDRAMP.track.map((_,i,a)=>a[Math.min(5,i+1)])),WH:M(HDRAMP.wheel),
+  TY:M(['#0e0e12','#17171c','#222229','#2e2e37','#3c3c46','#4c4c58']),BO:hdM(HDRAMP.bore,1),LP:hdM(HDRAMP.lamp,3),HZ:M(HDRAMP.haz),KIT:M(HDRAMP.kit),
+  GL:M(['#1a2a40','#2a3550','#3d5a86','#5f7fb3','#9cc2ee','#e8f4ff']),OL:M(['#2a3220','#3e4a2e','#4e5a3a','#5d6b44','#7d8a58','#9aa874']),SB:M(['#5a4c30','#7a6a48','#a8956c','#c9b48a','#e0cfa4','#f2e6c4']),
+  CY:M(['#0f4a66','#1a7aa8','#3ad0ff','#7fe4ff','#c4f4ff','#ffffff']),RD:M(HDRAMP.red),WT:M(['#8a909a','#b4bac4','#d4d9e0','#eceff3','#f8fafc','#ffffff'])}}
+const tyre=(x,z,cx,cz,r,ay,y0,y1,K)=>ay>=y0&&ay<=y1&&Math.hypot(x-cx,z-cz)<r?(Math.hypot(x-cx,z-cz)<r*.45&&ay>y1-.5?K.WH:K.TY):0;
+function hdVan(ci){const K=hdMats(ci);
+  const base={ex:[-13.6,13.8,-8,8,8.2],f:(x,y,z)=>{const ay=Math.abs(y);
+    for(const wx of[-9,1.5]){const t=tyre(x,z,wx,1.9,1.9,ay,5,7.2,K);if(t)return t}
+    // saw teeth and steel ram with hazard stripes
+    if(x>10.3&&x<13.6&&z>1.2&&z<4.8&&ay<7.4){const fy=((y+30)/2.6)%1,tw=3.2*(1-Math.abs(fy-.5)*2);if(x-10.3<tw)return x>12.4?K.WT:K.ST}
+    if(x>6.4&&x<=10.6&&ay<7.6&&z>.8&&z<5.6-(x-6.4)*.18){if(x>10&&((y+z*.9+40)%2.6)<1.3)return K.HZ;if(x>10&&z>2.2&&z<3.4&&ay>5)return K.LP;return K.ST}
+    // fat rounded body, windscreen, side windows, roof stripe
+    if(sdBox(x,y,z,-3.5,0,4.3,10.2,6.6,3.6,2.8)<=0){if(z>4.6&&x>2.6&&x<6.6&&ay<5.6)return K.GL;if(z>4.8&&z<6.6&&ay>5.6&&x>-9&&x<2&&((x+20)%4)>.7)return K.GL;if(z>7.4&&ay<3.2&&x>-10&&x<1)return K.TL;if(z<1.6)return K.TD;return K.TM}
+    if(x<-13&&ay<2.8&&z>1.5&&z<3.5)return K.ST;
+    return 0}};
+  const top={ex:[-1,8.6,-4.4,4.4,4],f:(x,y,z)=>{const ay=Math.abs(y);if(sdBox(x,y,z,1.8,0,1.4,2.4,2.2,1.4,.8)<=0)return K.TD;for(const s of[-2,2]){const r=Math.hypot(y-s,z-2);if(x>2&&x<8.4&&r<1.15)return x>7.8&&r<.6?K.BO:(x>7.2?K.GN:(r<.5&&z>2.3?K.WH:K.GN))}return 0}};
+  return{base,top}}
+function hdArty(ci){const K=hdMats(ci);
+  const base={ex:[-11.6,11.8,-8,8,6.6],f:(x,y,z)=>{const ay=Math.abs(y);
+    for(const wx of[-7.6,-2.6,7.2]){const t=tyre(x,z,wx,1.8,1.8,ay,4.6,6.6,K);if(t)return t}
+    // outrigger legs
+    if(Math.abs(x+0.8)<1&&ay>6&&ay<7.8&&z<2.6)return K.ST;
+    // cab
+    if(x>3.6&&sdBox(x,y,z,7.6,0,3.4,4,5,2.8,1.6)<=0){if(z>3.6&&x>9.6&&ay<4)return K.GL;if(z>3.8&&ay>4.6&&x>5&&x<9.6)return K.GL;if(x>11&&z>1.8&&z<2.8&&ay>2.8&&ay<4.2)return K.LP;return z<1.2?K.TD:K.TM}
+    // flat bed + sandbag ring
+    if(x>-11.4&&x<=3.8&&ay<5&&z>.6&&z<2.6)return((Math.floor((x+20)/4))%2&&z>2.2)?K.OL:K.OL;
+    if(x>-11&&x<3.4&&z>=2.6&&z<4.1){const e=Math.min(ay>3.4?0:9,x>2.2?0:9,x<-9.8?0:9);if(e===0&&ay<5){const n=hh3(Math.floor(x/1.7),Math.floor(y/1.7),Math.floor(z));return(sdBox(x,y,z,Math.floor(x/1.7)*1.7+.85,y,z,.8,1,1,.5)<=0||1)?(n<.5?K.SB:K.KIT):0}}
+    return 0}};
+  // big tilted mortar tube on a turntable (tube leans forward-up)
+  const a0=[-4,0,1.4],dir=[.62,0,.78],L=9.6,a1=[a0[0]+dir[0]*L,0,a0[2]+dir[2]*L];
+  const top={ex:[-9,9,-5,5,10.4],f:(x,y,z)=>{const ay=Math.abs(y);if(z<1.3&&Math.hypot(x+4,y)<4.6)return Math.hypot(x+4,y)>3.8?K.GN:K.OL;
+    const d0=sdSeg(x,y,z,a0,a1,2.6);if(d0<=0){const t=((x-a0[0])*dir[0]+(z-a0[2])*dir[2])/L;if(t>.97)return(sdSeg(x,y,z,a0,a1,1.6)<=0)?K.BO:K.GN;if(Math.abs(t-.35)<.05||Math.abs(t-.62)<.05)return K.TM;return K.OL}
+    if(sdSeg(x,y,z,a1,[a1[0]+dir[0]*.5,0,a1[2]+dir[2]*.5],2.85)<=0&&sdSeg(x,y,z,a0,[a1[0]+dir[0]*2,0,a1[2]+dir[2]*2],1.6)>0)return K.GN;
+    if(Math.abs(x+4)<.9&&ay>2&&ay<3.4&&z<4)return K.GN;return 0}};
+  return{base,top}}
+function hdMole(ci){const K=hdMats(ci);
+  const base={ex:[-8.6,8.6,-5.4,5.4,5.6],f:(x,y,z)=>{const ay=Math.abs(y);
+    // spinning drill cone with spiral grooves
+    if(x>2.6&&x<8.4){const r=Math.hypot(y,z-2.5),rm=3*(1-(x-2.6)/5.8)+.3;if(r<rm){const g=((x*1.6+Math.atan2(z-2.5,y)/Math.PI*2)%2+2)%2;return g<1?K.WT:K.ST}}
+    // tracks
+    if(ay>=3&&ay<=5.2&&z<=2.4&&x>-8.2+z*.0&&x<2.8){return((Math.floor((x+20)*1.4))&1)&&(z>1.9||ay>4.8)?K.TKL:K.TK}
+    // rounded body + glass dome cockpit
+    if(sdBox(x,y,z,-2.8,0,2.7,5.2,3.4,2.4,1.5)<=0){if(z>3.6&&x>-1.4&&x<1.8&&ay<2.4)return K.GL;if(z<1.4)return K.TD;return((x+20)%2.4<.4&&z<3.3)?K.TD:K.TM}
+    return 0}};
+  const top={ex:[-4.6,6.8,-3,3,4],f:(x,y,z)=>{const ay=Math.abs(y);if(sdBox(x,y,z,-2,0,1.6,2,2.6,1.6,.9)<=0)return z>2.6?K.TL:K.GN;if(x>-1&&x<6.4&&Math.abs(ay-1.3)<.85&&Math.abs(z-1.5)<.85)return x>5.8&&Math.abs(ay-1.3)<.45&&Math.abs(z-1.5)<.45?K.BO:K.GN;return 0}};
+  return{base,top}}
+function hdBuggy(ci){const K=hdMats(ci);
+  const base={ex:[-9.6,9.6,-6.8,6.8,8],f:(x,y,z)=>{const ay=Math.abs(y);
+    for(const wx of[-4.5,4.5]){const t=tyre(x,z,wx,1.8,1.8,ay,4.6,6.4,K);if(t)return t}
+    // snorkel on the left side
+    if(Math.abs(x-4.6)<.7&&Math.abs(y+5.3)<.7&&z>3&&z<7.8)return z>7.2?K.BO:K.GN;
+    // rear screw
+    if(x<-8.4&&x>-9.6&&Math.abs(y)<1.6&&Math.abs(z-1.6)<1.4)return((Math.atan2(z-1.6,y)+7)%1.6<.8)?K.WT:K.ST;
+    // boat hull: narrower at the waterline, white stripe, glowing battery pack at the rear
+    const hw=4.6+Math.min(1,z/1.8)*.9;if(z>.4&&z<5.4&&ay<hw&&sdBox(x,0,z,0,0,2.9,8.4,0,2.5,1.6)<=0){if(z>4.4&&x>-7.4&&x<-1.8&&ay<3.2)return(sdBox(x,y,z,-4.6,0,5,1.8,2.2,1,.6)<=0&&z>4.7)?K.CY:K.GL;if(z>4.5&&x>1.2&&x<5&&ay<4)return K.GL;if(z>2.4&&z<3&&ay>hw-.6)return K.WT;if(x>8&&z>2.8&&z<3.8&&ay>2.4&&ay<3.8)return K.LP;return z<1.6?K.TD:K.TM}
+    return 0}};
+  const top={ex:[-1,7.2,-3,3,4],f:(x,y,z)=>{const ay=Math.abs(y);if(x>-.2&&x<6.4&&ay<2.8&&z<3.2){if(x<.8||x>5.4||ay>2.2||z<.6)return K.GN;return(z>2.6&&(Math.abs(x-3.1)<.5||ay<.4))?K.GN:K.CY}if(x>=6.4&&x<7.2&&ay<1&&Math.abs(z-1.6)<.8)return K.BO;return 0}};
+  return{base,top}}
+function hdMech(ci,f){const K=hdMats(ci),LG=[[-5.5,-1,0],[4.5,-1,1],[-5.5,1,1],[4.5,1,0]],o=[1,0,-1,0][f],dy=p=>p===0?o:-o,up=p=>p===0?f===1:f===3;
+  return{ex:[-10,10,-10.4,10.4,7.4],f:(x,y,z)=>{
+    // round pod with a red eye on the front
+    if(inE(x,y,z,0,0,5.2,3.8,3.6,2))return x>3.1&&Math.abs(y)<1.1&&Math.abs(z-5.3)<.7?K.RD:(z<4.3?K.TD:K.TM);
+    for(const[lx,sd,p]of LG){const u=up(p)?1.6:0,fy=sd*(7.6+dy(p)*.9),foot=[lx,fy,.9+u],knee=[lx,sd*(6.2+dy(p)*.5),3.7+u*.6],hip=[lx*.55,sd*2.6,4.8];
+      if(inE(x,y,z,foot[0],foot[1],foot[2],2.1,1.9,.95))return z<foot[2]-.4?K.TK:K.ST;
+      if(sdSeg(x,y,z,foot,knee,1.35)<=0)return K.TM;
+      if(sdSeg(x,y,z,knee,hip,.55)<=0)return K.GN;
+      if(Math.hypot(x-knee[0],y-knee[1],z-knee[2])<.9)return K.WT}
+    return 0}}}
+function hdGun(ci){const K=hdMats(ci);return{ex:[-2.6,6,-2,2,3.2],f:(x,y,z)=>{if(sdBox(x,y,z,0,0,1.5,1.8,1.8,1.4,.8)<=0)return z>2.4?K.TD:K.GN;const r=Math.hypot(y,z-1.5);if(x>1&&x<5.6&&r<.7)return x>4.6?K.RD:K.GN;return 0}}}
+function hdAttachAll(){if(!HD)return;const dz={van:8,mortar:5,shotgun:4,buggy:4,mech:6};if(HDK!==1)for(const k of['van','mortar','shotgun','buggy','mech']){const u=UNITS[k];u.dl=Math.round(u.dl*HDK);if(u.dOff)u.dOff*=HDK;if(u.tOff)u.tOff*=HDK}COLORS.forEach((_,i)=>{
+  const v=hdVan(i),a=hdArty(i),s=hdMole(i),b=hdBuggy(i);
+  const P=(k,mm)=>{SPR[k].base[i].vx=hdScale(mm.base,0);SPR[k].top[i].vx=hdScale(mm.top,UNITS[k].lift*(HDK-1))};P('van',v);P('mortar',a);P('shotgun',s);P('buggy',b);
+  SPR.mech.fr[i].forEach((L,f)=>{L.vx=hdScale(hdMech(i,f),0)});SPR.mech.top[i].vx=hdScale(hdGun(i),UNITS.mech.lift*(HDK-1))})}
+hdAttach();hdAttachAll();window.__hd={drvOf:c=>drvOf(c),SPR,DRV,UNITS,baked:(...a)=>baked(...a),fwdV};
 const mechF=c=>((Math.round((c.ph||0)/(Math.PI/2))%4)+4)%4;
 const U=c=>UNITS[c.u]||UNITS.tank;
 const CRATE=shade(Array.from({length:10},(_,i)=>mk(T,T,g=>{const top=i===9;px(g,0,0,T,T,top?"#c98d4a":"#a86c33");if(top){px(g,0,0,T,1,"#e3ac6a");px(g,0,T-1,T,1,"#7d4e22");px(g,0,0,1,T,"#e3ac6a");px(g,T-1,0,1,T,"#7d4e22");px(g,3,3,10,10,"#b97b3d");px(g,3,7,10,2,"#7d4e22")}else{px(g,0,0,T,1,"#7d4e22")}})),.45);
