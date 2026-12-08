@@ -1032,6 +1032,63 @@ function gloom(L,k,sv){for(const c of L){if(!c)continue;const g=c.getContext('2d
   a[i]=(r+(l-r)*sat)*.74*(k||1);a[i+1]=(G+(l-G)*sat)*.76*(k||1);a[i+2]=Math.min(255,(B+(l-B)*sat)*.8*(k||1)+6)}g.putImageData(d,0,0)}return L}
 function shade(L,k){const n=L.length;L.forEach((c,i)=>{const g=c.getContext('2d');g.globalCompositeOperation='source-atop';g.fillStyle=`rgba(20,12,0,${(k||.35)*(1-i/(n-1||1))})`;g.fillRect(0,0,c.width,c.height);g.globalCompositeOperation='source-over'});return L}
 const SPR={};for(const k of UKEYS)SPR[k]={base:COLORS.map((_,i)=>shade(UNITS[k].base(i))),top:COLORS.map((_,i)=>UNITS[k].top(i))};SPR.tank.pl=COLORS.map((_,i)=>shade(plate(i)));SPR.tank.bt=COLORS.map((_,i)=>btip(i));SPR.mech.fr=COLORS.map((_,i)=>[0,1,2,3].map(f=>f?shade(mech(i,f)):SPR.mech.base[i]));
+// HD 32방향 복셀 (?hd=1 시험용): 철갑 탱크를 1캔버스 점 = 1복셀로 3D 모델링하고, 방향마다 광선으로 찍어 면 밝기(왼쪽 위 해), 틈새 그늘, 윗모서리 하이라이트를 구워 넣음
+const HD=new URLSearchParams(location.search).get('hd')==='1';
+const hx=s=>{const n=parseInt(s.slice(1),16);return[n>>16,n>>8&255,n&255]},hmix=(a,b2,t)=>a.map((v,i)=>Math.round(v+(b2[i]-v)*t));
+const HDRAMP={steel:['#3d434b','#5e656e','#7f8791','#a3abb5','#c9d0d8','#f2f5f8'],gun:['#141310','#25231e','#3a372f','#555147','#7a766a','#a29d8f'],track:['#1a1814','#28251f','#38342c','#4c473d','#625c50','#7a7466'],
+  wheel:['#25231e','#3f3b33','#5c574c','#7c7668','#a29b8a','#c7c0ae'],kit:['#2c2a1c','#4a472e','#6b6742','#8c875a','#aea978','#d2cd9e'],haz:['#3a2a06','#7a5a08','#c89410','#f2c230','#ffe27a','#fff3c0'],
+  bore:['#050403','#0b0a07','#14120e','#1c1a14','#24211a','#2c2920'],lamp:['#ffe9a0','#ffe9a0','#fff3c0','#fffbe0','#ffffff','#ffffff'],red:['#5a0c08','#8f1a10','#d9442e','#ff6a4a','#ffb09a','#ffd8cc']};
+function hdTeam(ci){const[m,d,l]=COLORS[ci].map(hx),k=[0,0,0];return[hmix(d,k,.45),d,hmix(d,m,.55),m,hmix(m,l,.5),l]}
+function hdBake(M,d,lift,ol){const ex=M.ex,R=Math.hypot(Math.max(-ex[0],ex[1]),Math.max(-ex[2],ex[3])),dg=Math.ceil(2*R*Z)+4,w=dg,zt=ex[4],h=Math.ceil(dg*SQ)+Math.ceil((zt+(lift||0))*Z)+4,ax=w>>1,ay=h-Math.ceil(dg*SQ/2)-2,a=d*2*Math.PI/DIRS+QR,ca=Math.cos(a),sa=Math.sin(a),L0=[-.55,.38,.75],LN=Math.hypot(...L0),LL=L0.map(v=>v/LN);
+  const id=new ImageData(w,h),D=id.data,ZB=new Float32Array(w*h).fill(-1e9),occ=(x,y,z)=>x<ex[0]||x>ex[1]||y<ex[2]||y>ex[3]||z<0||z>zt?0:M.f(x,y,z),TI=new Int8Array(w*h).fill(-1),MAT=new Array(w*h);
+  for(let py=0;py<h;py++)for(let px2=0;px2<w;px2++){const rx=(px2+.5-ax)/Z;if(Math.abs(rx)>R+.5)continue;for(let z=zt;z>=0;z-=.08){const ry=(py+.5-ay+(z+(lift||0))*Z)/(Z*SQ);if(Math.abs(ry)>R+.5)continue;const mx=rx*ca+ry*sa,my=-rx*sa+ry*ca,m=occ(mx,my,z);if(!m)continue;
+    // normal from a small occupancy kernel, rotated into screen space; AO from how full the space above the hit is
+    let nx=0,ny=0,nz=0,ao=0;const e=.45;for(const[ox,oy,oz]of[[e,0,0],[-e,0,0],[0,e,0],[0,-e,0],[0,0,e],[0,0,-e],[e,e,0],[e,-e,0],[-e,e,0],[-e,-e,0],[e,0,e],[-e,0,e],[0,e,e],[0,-e,e]]){if(occ(mx+ox,my+oy,z+oz)){nx-=ox;ny-=oy;nz-=oz}}
+    if(!nx&&!ny&&!nz)nz=1;const nl=Math.hypot(nx,ny,nz);nx/=nl;ny/=nl;nz/=nl;for(const[ox,oy]of[[1.3,0],[-1.3,0],[0,1.3],[0,-1.3],[.9,.9],[-.9,-.9],[.9,-.9],[-.9,.9]])if(occ(mx+ox+nx*.5,my+oy+ny*.5,z+.7))ao++;
+    const sx=nx*ca-ny*sa,sy=nx*sa+ny*ca,lam=Math.max(0,sx*LL[0]+sy*LL[1]+nz*LL[2]);let t=1.35+lam*3.3-ao*.3;if(m.flat)t=m.flat;TI[py*w+px2]=Math.max(0,Math.min(5,Math.round(t)));MAT[py*w+px2]=m;ZB[py*w+px2]=z+sy*.01;break}}
+  for(let py=0;py<h;py++)for(let px2=0;px2<w;px2++){const i=py*w+px2;if(TI[i]<0)continue;let t=TI[i];const m=MAT[i];
+    // crisp top-left rim (light catches the edge) and a darker lower-right edge, like hand-placed pixel art
+    if(!m.flat){if(py===0||TI[i-w]<0||ZB[i-w]<ZB[i]-1.2)t=Math.min(5,t+1);else if(px2>0&&TI[i-1]<0)t=Math.min(5,t+1);if(py<h-1&&TI[i+w]>=0&&ZB[i+w]>ZB[i]+1.2)t=Math.max(0,t-1)}
+    const col=m.r[t],o=i*4,cc=typeof col==='string'?hx(col):col;D[o]=cc[0];D[o+1]=cc[1];D[o+2]=cc[2];D[o+3]=255}
+  const c=mk(w,h,g=>g.putImageData(id,0,0));if(LIT)gradeCanvas(c,false);
+  if(!ol)return{c,ax,ay};const sil=mk(w,h,g=>{g.drawImage(c,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#14100a';g.fillRect(0,0,w,h)});
+  return{c:mk(w,h,g=>{for(const[ox,oy]of[[1,0],[-1,0],[0,1],[0,-1]])g.drawImage(sil,ox,oy);g.drawImage(c,0,0)}),ax,ay}}
+const hdM=(r,flat)=>({r,flat});
+function hdTank(ci){const T0=hdTeam(ci),TM=hdM(T0),ST=hdM(HDRAMP.steel),TK=hdM(HDRAMP.track),TKL=hdM(HDRAMP.track.map((_,i,a)=>a[Math.min(5,i+1)])),WH=hdM(HDRAMP.wheel),HUB=hdM(HDRAMP.gun),KIT=hdM(HDRAMP.kit),BO=hdM(HDRAMP.bore,1),LP=hdM(HDRAMP.lamp,3),RV=hdM(HDRAMP.steel.map((_,i,a)=>a[Math.min(5,i+2)])),GR=hdM(T0.map((_,i)=>T0[Math.max(0,i-2)])),GN=hdM(HDRAMP.gun);
+  const hull={ex:[-9,8.6,-6.2,6.2,4.8],f:(x,y,z)=>{const ay=Math.abs(y);
+    // tracks: rounded run with tread blocks, road wheels on the outer face
+    if(ay>=3.8&&ay<=5.9&&z<=3.1){const xf=6.2+z*.45,xb=-7.0-z*.42;if(x>xb&&x<xf){if(ay>5.45){for(const wx of[-5.4,-2.7,0,2.7])if(Math.hypot(x-wx,z-1.45)<1.15)return Math.hypot(x-wx,z-1.45)<.45?HUB:WH;if(Math.hypot(x-5.2,z-2.1)<.8||Math.hypot(x+6.3,z-2.1)<.8)return WH}
+      return((Math.floor((x+20)*1.4))&1)&&(z>2.6||ay>5.45||z<.4)?TKL:TK}}
+    // fenders and stowage boxes over the tracks
+    if(ay>=3.7&&ay<=6.1&&z>3.1&&z<=3.55&&x>-7.9&&x<7.1)return TM;
+    if(ay>=4.1&&ay<=5.7&&z>3.55&&z<=4.5&&x>-6.6&&x<-3.4)return((x+6.6)%1.6<.25)?GN:KIT;
+    // exhaust pipes at the back
+    if(x<-7.2&&x>-8.8&&Math.hypot(ay-2.4,z-2.6)<.55)return x<-8.5&&Math.hypot(ay-2.4,z-2.6)<.3?BO:GN;
+    // hull body with sloped glacis and engine grille
+    if(ay<=4.1&&z>=.7){const top=x>2.6?4.4-(x-2.6)*.85:x<-6.6?4.4-(-6.6-x)*.9:4.4;if(x>-7.7&&x<6.3&&z<=top){if(z>top-.4&&x<-3.6&&x>-7&&ay<2.9&&((Math.floor((x+20)*1.6))&1))return GR;return TM}}
+    // riveted steel front plate (the 철갑 trademark) with headlights
+    if(ay<=5.2&&z>=.5&&z<=4.1&&x>=6.0&&x<=7.7-(z-.5)*.22){const fx=7.7-(z-.5)*.22;if(x>fx-.4){for(const[yy,zz]of[[4.5,1.1],[4.5,3.5],[1.6,3.5],[1.6,1.1]])if(Math.hypot(ay-yy,z-zz)<.42)return RV}return ST}
+    if(x>=7.0&&x<=8.1&&ay>=2.6&&ay<=3.6&&z>=2.9&&z<=3.8)return LP;
+    return 0}};
+  const tur={ex:[-4.6,10.6,-3.6,3.6,7.4],f:(x,y,z)=>{const ay=Math.abs(y);
+    // radio antenna with a red tip
+    if(Math.abs(x+2.7)<.4&&Math.abs(y+2.1)<.4&&z>2&&z<7.2)return z>6.4?hdM(HDRAMP.red):GN;
+    // rounded cast turret, beveled top, hatch ring, rear bustle
+    const r2=((x+.2)/3.7)**2+(y/3.2)**2;if(r2<=1&&z<=2.9-r2*1.1){if(z>2.9-r2*1.1-.35){const hr=Math.hypot(x+.9,y-.9);if(hr>1.05&&hr<1.45)return ST;if(hr<=1.05)return GN}return TM}
+    if(x>-4.4&&x<-2.6&&ay<2.1&&z>.3&&z<2.1)return(z>1.75)?ST:TM;
+    // mantlet and long barrel with muzzle brake
+    if(x>2.4&&x<4.1&&ay<1.6&&z>.5&&z<2.5)return ST;
+    const br=Math.hypot(y,z-1.5);if(x>=3.6&&x<=10.4){if(x>8.9&&br<1.0)return x>10.1&&br<.42?BO:((x>9.5&&x<9.8)?BO:GN);if(br<.68)return x%1.8<.18?HUB:GN}
+    return 0}};
+  const plate={ex:[4.6,9.2,-5.6,5.6,6.4],f:(x,y,z)=>{const ay=Math.abs(y),fx=8.6-z*.12;
+    if(x<5.6||x>fx||ay>5.2||z>6.2)return 0;if(ay>4.1&&z>6.2-(ay-4.1)*1.1)return 0;
+    // gun port, hazard band on top, rivets on the face
+    if(ay<1.15&&z>.75&&z<2.35)return BO;if(z>5.35)return RV;
+    if(x>fx-.45)for(const[yy,zz]of[[4.3,.8],[4.3,4.4],[2,4.4],[2.4,.8]])if(Math.hypot(ay-yy,z-zz)<.4)return RV;return ST}};
+  const tip={ex:[4.6,10.6,-1.4,1.4,3],f:(x,y,z)=>x<7.2?0:tur.f(x,y,z)};
+  return{hull,tur,plate,tip}}
+function hdAttach(){if(!HD)return;COLORS.forEach((_,i)=>{const m=hdTank(i);SPR.tank.base[i].vx=m.hull;SPR.tank.top[i].vx=m.tur;SPR.tank.pl[i].vx=m.plate;SPR.tank.bt[i].vx=m.tip})}
+hdAttach();window.__hd={SPR,DRV,UNITS,baked:(...a)=>baked(...a),fwdV};
 const mechF=c=>((Math.round((c.ph||0)/(Math.PI/2))%4)+4)%4;
 const U=c=>UNITS[c.u]||UNITS.tank;
 const CRATE=shade(Array.from({length:10},(_,i)=>mk(T,T,g=>{const top=i===9;px(g,0,0,T,T,top?"#c98d4a":"#a86c33");if(top){px(g,0,0,T,1,"#e3ac6a");px(g,0,T-1,T,1,"#7d4e22");px(g,0,0,1,T,"#e3ac6a");px(g,T-1,0,1,T,"#7d4e22");px(g,3,3,10,10,"#b97b3d");px(g,3,7,10,2,"#7d4e22")}else{px(g,0,0,T,1,"#7d4e22")}})),.45);
@@ -2277,7 +2334,7 @@ let FLOORSRC=null;function groundImg(){if(GIMG)return GIMG;const d=WW*Math.SQRT2
     g.save();g.translate(ox,oy);g.scale(Z,Z*SQ);g.rotate(QR);g.drawImage(FLOORSRC||FLOOR,-WW/2,-WH/2,WW,WH);g.restore()});GIMG.ox=ox;GIMG.oy=oy;if(LIT)gradeCanvas(GIMG,false);return GIMG}
 // 32-direction pixel sprites: every stacked model is baked once per direction (and lift) into a flat sprite, then just blitted
 const DIRS=32,BAKED=new WeakMap();
-function bake(L,d,lift,ol){let mw=0,mh=0;for(const c of L){mw=Math.max(mw,c.width);mh=Math.max(mh,c.height)}const dg=Math.ceil(Math.hypot(mw,mh)*Z)+4,w=dg,h=Math.ceil(dg*SQ)+Math.ceil((L.length+(lift||0))*Z)+4,ax=w>>1,ay=h-Math.ceil(dg*SQ/2)-2,a=d*2*Math.PI/DIRS;
+function bake(L,d,lift,ol){if(L.vx)return hdBake(L.vx,d,lift,ol);let mw=0,mh=0;for(const c of L){mw=Math.max(mw,c.width);mh=Math.max(mh,c.height)}const dg=Math.ceil(Math.hypot(mw,mh)*Z)+4,w=dg,h=Math.ceil(dg*SQ)+Math.ceil((L.length+(lift||0))*Z)+4,ax=w>>1,ay=h-Math.ceil(dg*SQ/2)-2,a=d*2*Math.PI/DIRS;
   const c=mk(w,h,g=>{g.imageSmoothingEnabled=false;for(let i=0;i<L.length;i++)for(let z0=Math.round((i+(lift||0))*Z),z1=Math.round((i+1+(lift||0))*Z),zz=z0;zz<Math.max(z1,z0+1);zz++){g.save();g.translate(ax,ay-zz);g.scale(Z,Z*SQ);g.rotate(a+QR);g.drawImage(L[i],-L[i].width/2,-L[i].height/2);g.restore()}});
   if(LIT)gradeCanvas(c,true);
   if(!ol)return{c,ax,ay};const sil=mk(w,h,g=>{g.drawImage(c,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#14100a';g.fillRect(0,0,w,h)});
