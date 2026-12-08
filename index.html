@@ -332,6 +332,8 @@ body.playing #topbar #mini{height:62px!important;width:auto;max-width:28vw;objec
 body.playing #topbar #timer{font-size:18px;padding:1px 9px}
 body.playing #topbar #hearts{max-width:100%;padding:3px 5px;gap:2px}
 body.playing #topbar #hearts i{width:17px;height:15px}
+/* 12/09 Han: hearts always one row (shrink when many), team score + timer on one line */
+body.playing #topbar #hearts{flex-wrap:nowrap!important;max-width:100%!important;overflow:hidden}body.playing #topbar #hearts i{flex:0 1 auto;min-width:7px;height:auto!important;aspect-ratio:7/6}body.playing #topbar #timer{white-space:nowrap;max-width:100%}body.playing #topbar #timer.tsm{font-size:14px}body.wide.playing #topbar #timer.tsm{font-size:20px}
 body.playing #topbar #board{width:37vw;max-width:170px!important;font-size:11px;padding:3px 6px}
 body.playing #topbar #board ol.rank .nm{max-width:none}
 body.playing #topbar #rank li{padding:0}body.playing #topbar #board:not(.open) #rank li:nth-child(n+4){display:none}body.playing #topbar #board{pointer-events:auto;cursor:pointer;position:relative}body.playing #topbar #board::after{content:'▾';position:absolute;right:3px;bottom:0;font-size:9px;color:#9fb4e0}body.playing #topbar #board.open::after{content:'▴'}body.playing #topbar #board.open{position:absolute!important;right:calc(6px + env(safe-area-inset-right))!important;top:calc(6px + env(safe-area-inset-top))!important;z-index:6;max-width:60vw!important;width:auto;min-width:37vw}body.playing #topbar #board.open+.bph{display:block}
@@ -416,7 +418,7 @@ body:has(#land[hidden]) header #verTag{display:none}
         <button class="ghost" id="mkRoom" type="button">🏠 방 만들고 친구 부르기</button>
         <label for="joinCode">🔗 받은 코드로 들어가기</label>
         <div class="row"><input type="text" id="joinCode" maxlength="8" autocomplete="off" placeholder="코드 5자리"><button class="ghost" id="joinGo" type="button" style="margin:0;flex:0 0 90px">입장</button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.09-이름뒤로</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.09-하트한줄</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -2881,7 +2883,7 @@ function ui(){const rs=rows(),key=JSON.stringify(rs);if(key!==rankKey){rankKey=k
   const left=roomState.phase==="play"?Math.max(0,Math.ceil((endAt-performance.now())/1000)):0;
   const tt0=roomState.phase==="play"?`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`:(ch||solo?(roomState.phase==="count"?"곧 시작":ISLE&&roomState.phase!=="end"?(solo&&solo.tut?"튜토리얼":"대기실"):"연습 중"):"");
   if(!(CTF&&(mode==='play'||mode==='host')))$('timer').textContent=tt0;
-  else{const el=$('timer'),k=TS.map(Math.floor).join(':')+'|'+tt0+(KOTH&&lcT>0?'x':'');if(el.dataset.k!==k){const tt=tt0;el.dataset.k=k;el.textContent='';const a=document.createElement('span'),m=document.createElement('span'),z=document.createElement('span');a.style.color=TEAMS[0].col;z.style.color=TEAMS[1].col;a.textContent=Math.floor(TS[0]);z.textContent=Math.floor(TS[1]);if(me&&me.team!=null){const my=me.team===1?z:a,T0=TEAMS[me.team===1?1:0];my.style.cssText=`color:#fff;background:${T0.dk};box-shadow:0 0 0 2px ${T0.col};border-radius:5px;padding:0 5px`;my.title=tr('우리 팀');const lb=document.createElement('small');lb.textContent=tr('우리');lb.style.cssText='font-size:.5em;margin:0 3px;vertical-align:middle;opacity:.9';if(me.team===1)my.prepend(lb);else my.append(lb)}m.textContent=(tt?` ${tt} `:' : ')+(KOTH&&lcT>0?'⚔+5 ':'');m.style.cssText='font-size:.72em;color:#f4ecd8;margin:0 6px';el.append(a,m,z)}}
+  else{const el=$('timer'),k=TS.map(Math.floor).join(':')+'|'+tt0+(KOTH&&lcT>0?'x':'');if(el.dataset.k!==k){const tt=tt0;el.dataset.k=k;el.textContent='';const a=document.createElement('span'),m=document.createElement('span'),z=document.createElement('span');a.style.color=TEAMS[0].col;z.style.color=TEAMS[1].col;a.textContent=Math.floor(TS[0]);z.textContent=Math.floor(TS[1]);if(me&&me.team!=null){const my=me.team===1?z:a,T0=TEAMS[me.team===1?1:0];my.style.cssText=`color:#fff;background:${T0.dk};box-shadow:0 0 0 2px ${T0.col};border-radius:5px;padding:0 5px`;my.title=tr('우리 팀');const lb=document.createElement('small');lb.textContent=tr('우리');lb.style.cssText='font-size:.5em;margin:0 3px;vertical-align:middle;opacity:.9';if(me.team===1)my.prepend(lb);else my.append(lb)}m.textContent=(tt?` ${tt} `:' : ')+(KOTH&&lcT>0?'⚔+5 ':'');m.style.cssText='font-size:.72em;color:#f4ecd8;margin:0 6px';el.append(a,m,z);el.classList.toggle('tsm',(a.textContent.length+z.textContent.length)>6)}}
   if(mode==="host")$('sPhase').textContent=roomState.phase==="play"?`경기 중 · ${left}초 남음`:roomState.phase==="end"?"경기 끝 · 결과 표시 중":"대기 중 · 자유 연습";
   const n=live().length,net=$('net');net.textContent='';
   if(!ch){net.textContent=NET.rt?tr("다시 연결 중…"):mode==="play"?(solo?`혼자 하기 · AI ${bots.length}명`:"혼자 연습 중"):"";return}
