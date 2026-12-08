@@ -1466,9 +1466,11 @@ const HELI_FIRST=12,HELI_INT=32,HELI_IN=7,HELI_ALL=14,HELI_ALT=44,CRATE_FALL=1.2
 const hh=n=>{let h=Math.imul(n+7,2654435761)^Math.imul((roomState.round|0)+3,40503);h^=h>>>15;h=Math.imul(h,2246822519);h^=h>>>13;return h>>>0};
 function heliElapsed(){if(!solo&&roomState.len&&endAt)return roomState.len-(endAt-performance.now())/1000;return heliEl}
 // route: a curved arc (quadratic bezier) that enters from a different side each drop and passes over the pad halfway
+// crate kinds: every 3 drops hold each kind once (shuffled), so short matches still see all three
+const KPERM=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];let KSEED=0;
 const HPI={};function heliOf(n){const hk=(roomState.round||0)+':'+n;if(HPI[hk]==null){let q=PADS.length?(n+(hh(n)>>>4))%PADS.length:0;const bt=behindT();if(bt>=0&&BASES[bt]&&PADS.length===2){const b0=BASES[bt];q=Math.hypot(PADS[0].x-b0.x,PADS[0].y-b0.y)<Math.hypot(PADS[1].x-b0.x,PADS[1].y-b0.y)?0:1}HPI[hk]=q}const pi=HPI[hk],pad=PADS[pi],a=(hh(n)%628)/100,bend=(hh(n*7+2)%2?1:-1)*(.7+(hh(n*5+3)%50)/100),L=Math.max(WW,WH)*.62,
     x0=pad.x+Math.cos(a)*L,y0=pad.y+Math.sin(a)*L,x2=pad.x+Math.cos(a+Math.PI+bend)*L,y2=pad.y+Math.sin(a+Math.PI+bend)*L;
-  return{n,pi,pad,k:hh(n*3+1)%PK.length,x0,y0,x2,y2,cx:2*pad.x-(x0+x2)/2,cy:2*pad.y-(y0+y2)/2}}
+  return{n,pi,pad,k:KPERM[(hh(Math.floor(n/3)*11+5)+KSEED)%6][n%3],x0,y0,x2,y2,cx:2*pad.x-(x0+x2)/2,cy:2*pad.y-(y0+y2)/2}}
 function heliNow(){const e=heliElapsed()-HELI_FIRST;if(e<0||!PADS.length)return null;const n=Math.floor(e/HELI_INT),t=e-n*HELI_INT;if(t>HELI_ALL)return{n,t:-1};const h=heliOf(n),u=t/HELI_ALL,v=1-u;h.t=t;
   h.x=v*v*h.x0+2*u*v*h.cx+u*u*h.x2;h.y=v*v*h.y0+2*u*v*h.cy+u*u*h.y2;const dx=2*v*(h.cx-h.x0)+2*u*(h.x2-h.cx),dy=2*v*(h.cy-h.y0)+2*u*(h.y2-h.cy);h.a=Math.atan2(dy,dx);return h}
 function takeCrate(c,i){const q=CRATES[i];if(!q)return;CRATES[i]=null;TAKEN.add(q.n);const d=U(c);
@@ -2808,7 +2810,7 @@ function drawPv(id,showDrv,uk,dk,ci){uk=uk||upick;dk=dk||dpick;ci=ci==null?pick:
   S.fx=S.fx.filter(f=>f.life>0);
   if(S.tt>0&&S.txt){g.font='700 11px Galmuri11, sans-serif';g.textAlign='center';const y=Math.round(h*.18-(1-Math.min(1,S.tt))*4);g.lineWidth=3;g.strokeStyle='#0b0a07';g.strokeText(S.txt,w/2,y);g.fillStyle=S.txt==='+♥'?'#ff5c8a':'#fff';g.fillText(S.txt,w/2,y)}}
 $('nick').value=suggestName();
-function soloStart(){roomState.phase="play";bots=[];MINES.length=0;heliEl=0;heliSeen=-1;for(const k in HPI)delete HPI[k];heliLand=-1;CRATES.length=0;TAKEN.clear();VWALLS.length=0;if(CTF)resetFlags();makeBots(solo.n);me.s=0;respawn(me);for(const c of bots){c.s=0;respawn(c)}roomState={phase:"play",left:0,len:FIXLEN||240,max:10,title:"혼자 하기",round:1};endAt=performance.now()+(FIXLEN||240)*1000;banner={t:1.5,s:"경기 시작!"};show(null)}
+function soloStart(){roomState.phase="play";KSEED=Math.random()*6|0;bots=[];MINES.length=0;heliEl=0;heliSeen=-1;for(const k in HPI)delete HPI[k];heliLand=-1;CRATES.length=0;TAKEN.clear();VWALLS.length=0;if(CTF)resetFlags();makeBots(solo.n);me.s=0;respawn(me);for(const c of bots){c.s=0;respawn(c)}roomState={phase:"play",left:0,len:FIXLEN||240,max:10,title:"혼자 하기",round:1};endAt=performance.now()+(FIXLEN||240)*1000;banner={t:1.5,s:"경기 시작!"};show(null)}
 function respawn(c){c.out=0;c.mk=0;c.spT=0;c.dead=.001;revive(c,1)}
 function soloLobby(){bots=[];MINES.length=0;CRATES.length=0;TAKEN.clear();VWALLS.length=0;roomState={phase:'lobby',left:0,len:FIXLEN||240,max:10,title:'혼자 하기',round:0,ai:0};makeBots(solo.n);me.s=0;respawn(me);for(const c of bots){c.s=0;respawn(c)}lobbyOff=true;show(null)}
 function soloEnd(){roomState.phase="end";showResult()}
