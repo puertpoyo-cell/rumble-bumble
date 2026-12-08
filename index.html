@@ -415,7 +415,7 @@ body:has(#land[hidden]) header #verTag{display:none}
         <button class="ghost" id="mkRoom" type="button">🏠 방 만들고 친구 부르기</button>
         <label for="joinCode">🔗 받은 코드로 들어가기</label>
         <div class="row"><input type="text" id="joinCode" maxlength="8" autocomplete="off" placeholder="코드 5자리"><button class="ghost" id="joinGo" type="button" style="margin:0;flex:0 0 90px">입장</button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.09-아이삭머리</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.09-이름뒤로</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -495,7 +495,7 @@ body:has(#land[hidden]) header #verTag{display:none}
           <label for="nick">내 이름</label>
           <div class="row nk"><input type="text" id="nick" maxlength="10" autocomplete="off" enterkeyhint="next"><button class="ghost" type="button" id="reroll" aria-label="다른 이름 추천" style="margin:0;flex:0 0 56px">🎲</button></div>
           <p class="hint">🎲를 누르면 다른 이름이 나와요.</p>
-          <button class="big" type="button" id="next0">입장하기</button>
+          <div class="navr"><button class="ghost" type="button" id="back0">◀ 이전</button><button class="big" type="button" id="next0">입장하기</button></div>
         </div>
         <div id="pgT" hidden class="sel">
           <div class="step">1 / 3 · 팀</div>
@@ -3011,7 +3011,7 @@ const roomLink=()=>base()+'#'+roomCode;
 // right after opening a room the host sees the invite card first (big QR + share), then picks a ride (Han 12/06)
 function showInvite(){show('invite');$('invCode').textContent=roomCode;drawQR(roomLink(),'invQrCv')}
 $('invShare').onclick=()=>shareLink($('invShare'));$('invCopy').onclick=async()=>{const b=$('invCopy'),o=b.textContent;try{await navigator.clipboard.writeText(roomLink());b.textContent=tr('복사됨! 카톡에 붙여넣기')}catch(e){prompt(tr('직접 복사해 주세요'),roomLink())}setTimeout(()=>b.textContent=o,1800)};
-$('invNext').onclick=()=>{show('joinForm');page(0)};
+$('invNext').onclick=()=>{P0B='invite';show('joinForm');page(0)};
 async function shareLink(btn){const link=roomLink(),t=tr('럼블범블 같이 해요!'),o=btn.textContent;if(navigator.share){try{await navigator.share({title:tr('럼블범블'),text:t,url:link});return}catch(e){if(e&&e.name==='AbortError')return}}try{await navigator.clipboard.writeText(link);btn.textContent=tr('복사됨! 카톡에 붙여넣기')}catch(e){prompt(tr('직접 복사해 주세요'),link)}setTimeout(()=>btn.textContent=o,1800)}
 function pvIcon(uk,ci){const k=uk+'|'+ci;if(PVIMG[k])return PVIMG[k];try{drawPv('pvTmp',false,uk,dpick,ci);PVIMG[k]=$('pvTmp').toDataURL()}catch(e){PVIMG[k]=''}return PVIMG[k]}
 function hostIds(){try{const ps=ch&&ch.presenceState?ch.presenceState():{};return Object.keys(ps).filter(k=>(ps[k]||[]).some(x=>x.role==='host'))}catch(e){return[]}}
@@ -3106,7 +3106,7 @@ for(const k of UKEYS){const bt=document.createElement('button');bt.type='button'
 for(const k of DKEYS){const bt=document.createElement('button');bt.type='button';const t=document.createElement('b');t.textContent=DRIVERS[k].label;t.style.color=DRIVERS[k].acc;bt.append(t);bt.onclick=()=>selDrv(k);$('drvs').append(bt)}
 selUnit(upick);selDrv(dpick);document.fonts&&document.fonts.ready.then(()=>{selUnit(upick);selDrv(dpick)});$('autoF').checked=autoFire;$('leftyF').checked=store.get('dt.lefty')==='1';
 function page(n){const t3=CTF&&solo;document.querySelector('#pg1 .step').textContent=tr(t3?'2 / 3 · 탈것':'1 / 2 · 탈것');document.querySelector('#pg2 .step').textContent=tr(t3?'3 / 3 · 캐릭터':'2 / 2 · 캐릭터');for(const i of[0,'T',1,2])$('pg'+i).hidden=n!==i;$('tutBtn').hidden=HOST;if(n==='T')teamUI();$('joinForm').scrollTop=0;if(n===0)setTimeout(()=>$('nick').focus(),50);$('jSub').hidden=n!==0}
-$('next0').onclick=()=>page(CTF&&solo?'T':1);$('next1').onclick=()=>page(2);$('back2').onclick=()=>page(1);$('back1').onclick=()=>page(CTF&&solo?'T':0);$('nextT').onclick=()=>page(1);$('backT').onclick=()=>page(0);
+$('next0').onclick=()=>page(CTF&&solo?'T':1);$('back0').onclick=()=>{if(P0B==='invite'){show('invite');return}if(P0B==='leave'){location.href=location.pathname+location.search;return}solo=null;$('soloOpts').hidden=true;show('land')};$('next1').onclick=()=>page(2);$('back2').onclick=()=>page(1);$('back1').onclick=()=>page(CTF&&solo?'T':0);$('nextT').onclick=()=>page(1);$('backT').onclick=()=>page(0);
 // team page (CTF): pick A or B; a team already two players bigger is closed so sides stay even
 let tpick=null,teamT=0,resRound=-1;function teamCounts(){const n=[0,0];for(const r of remotes.values())if(r.team===0||r.team===1)n[r.team]++;return n}
 function teamUI(){const n=teamCounts();if(tpick==null)tpick=solo?0:(n[0]<=n[1]?0:1);for(const b of document.querySelectorAll('.teamb')){const t=+b.dataset.t,full=!solo&&n[t]-n[1-t]>=2;b.disabled=full;if(full&&tpick===t)tpick=1-t;b.setAttribute('aria-pressed',tpick===t);$('tc'+t).textContent=solo?(t===tpick?'나 + AI':'AI'):`지금 ${n[t]}명`}
@@ -3213,13 +3213,13 @@ document.querySelectorAll('.cyc').forEach(b=>b.onclick=()=>{const sl=$(b.dataset
 document.querySelectorAll('.chip.mode').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.m===MODE);b.onclick=()=>{if(b.dataset.m!==MODE)location.href=location.pathname+(b.dataset.m==='ctf'?'?m=ctf':'')}});
 if(CTF){$('lTitle').textContent=KOTH?'땅따먹기 한 판!':'깃발뺏기 한 판!';$('lSub').textContent=KOTH?'거점 3곳을 차지하고 점수를 먼저 쌓아요!':'두 팀으로 나눠 상대 깃발을 우리 기지로!';$('hTitle').value=KOTH?'땅따먹기 한 판!':'깃발뺏기 한 판!';document.querySelector('#board h2').textContent='팀전 점수';
   [...$('botN').options].forEach((o,i)=>o.text=['2 vs 2','3 vs 3','4 vs 4','5 vs 5'][i]);document.querySelector('.cyc[data-sel=botN] small').textContent='팀';cycLbl()}
-$('soloGo').onclick=()=>{solo={n:5,lv:1};$('soloOpts').hidden=false;show('joinForm');page(0);$('jTitle').textContent="혼자 하기";$('jSub').textContent="이름만 정하면 바로 시작해요.";};
+$('soloGo').onclick=()=>{P0B='land';solo={n:5,lv:1};$('soloOpts').hidden=false;show('joinForm');page(0);$('jTitle').textContent="혼자 하기";$('jSub').textContent="이름만 정하면 바로 시작해요.";};
 $('again').onclick=()=>{
   // 한 판 더 on a rolled map (Han 12/06 "새로뽑히게"): roll again and reload into the vehicle pick; room guests follow the host's new map
   if(!CTF&&MAPR&&(solo&&!solo.tut||HOST)){const q=new URLSearchParams(location.search);q.set('map',rollMap(MAPK));q.set('rr','1');sessionStorage.setItem('rb.resume',JSON.stringify({k:solo?'solo':'room',n:$('botN').value,lv:$('botLv').value,t:Date.now()}));location.href=location.pathname+'?'+q.toString()+location.hash;return}
   RES=null;againSel=true;reSel=true;show('joinForm');page(1)};let againSel=false;
 $('toLand').onclick=()=>{location.href=location.pathname+(CTF?'?m=ctf':!MAPR?'?map='+MAPK:'')};
-function openJoin(code){show('joinForm');page(0);$('jSub').textContent=`방 ${code} · 이름만 정하면 바로 들어가요.`;$('nick').focus();if(!ch)connect(code)}
+let P0B='land';function openJoin(code){P0B='leave';show('joinForm');page(0);$('jSub').textContent=`방 ${code} · 이름만 정하면 바로 들어가요.`;$('nick').focus();if(!ch)connect(code)}
 $('joinForm').addEventListener('submit',e=>{e.preventDefault();if(!$('pg0').hidden){page(CTF&&solo?'T':1);return}if(!$('pgT').hidden){page(1);return}if($('pg2').hidden){page(2);return}if(reSel&&me){reSel=false;me.u=upick;me.dv=dpick;me.hp=MAXHP(me);me.ammo=U(me).ammo;store.set('dt.u',upick);store.set('dt.d',dpick);show(null);lobbyK='';if(wasRy&&!HOST&&!solo)me.ry=1;wasRy=0;if(againSel){againSel=false;if(solo)soloLobby();else{lobbyOff=!CTF;banner={t:2,s:HOST?'준비되면 ▶ 시작!':'방장이 시작하면 바로 출발해요'}}}return}autoFire=$('autoF').checked;store.set('dt.auto',autoFire?'1':'0');document.body.classList.toggle('auto',autoFire);const lefty=$('leftyF').checked;store.set('dt.lefty',lefty?'1':'0');document.body.classList.toggle('lefty',lefty);$('tipLt').textContent=lefty?'발사 · 기술':'화면을 끌어서 이동';$('tipRt').textContent=lefty?'화면을 끌어서 이동':'발사 · 기술';const name=clean($('nick').value.trim(),10)||"플레이어";store.set('dt.n',name);let team=null;if(CTF){team=tpick!=null?tpick:solo?0:autoTeam();if(!solo){const n=teamCounts();if(n[team]-n[1-team]>=2)team=1-team}pick=TEAMS[team].ci}else if(!solo)pick=autoColor();
   document.body.classList.add("playing");if(store.get('dt.tip')!=='1'){$('tip').hidden=false;const off=()=>{$('tip').hidden=true;store.set('dt.tip','1')};setTimeout(off,4500);$('tip').onpointerdown=off}$('mini').hidden=false;$('sndBtn').hidden=false;sndIcon();me=newTank(name,pick,myId,upick,dpick,team);store.set('dt.u',upick);store.set('dt.d',dpick);mode="play";show(null);fit();cam={x:me.x,y:me.y};if(solo){solo.n=+$('botN').value;solo.lv=+$('botLv').value;soloLobby()}else{syncBots();banner={t:1.5,s:"출동!"}}SND('start');if(roomState.phase==="play")roundSeen=roomState.round});
 
