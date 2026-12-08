@@ -1087,7 +1087,10 @@ function hdTank(ci){const T0=hdTeam(ci),TM=hdM(T0),ST=hdM(HDRAMP.steel),TK=hdM(H
     if(x>fx-.45)for(const[yy,zz]of[[4.3,.8],[4.3,4.4],[2,4.4],[2.4,.8]])if(Math.hypot(ay-yy,z-zz)<.4)return RV;return ST}};
   const tip={ex:[4.6,10.6,-1.4,1.4,3],f:(x,y,z)=>x<7.2?0:tur.f(x,y,z)};
   return{hull,tur,plate,tip}}
-function hdAttach(){if(!HD)return;COLORS.forEach((_,i)=>{const m=hdTank(i);SPR.tank.base[i].vx=m.hull;SPR.tank.top[i].vx=m.tur;SPR.tank.pl[i].vx=m.plate;SPR.tank.bt[i].vx=m.tip})}
+// ?hds=1.25: draw the HD tank bigger (art only, hitbox unchanged); turret/plate keep their lift and get raised inside the model
+const HDK=Math.max(1,Math.min(1.6,+new URLSearchParams(location.search).get('hds')||1));
+function hdScale(M,dz){if(HDK===1)return M;const k=HDK,e=M.ex;return{ex:[e[0]*k,e[1]*k,e[2]*k,e[3]*k,e[4]*k+dz],f:(x,y,z)=>z<dz?0:M.f(x/k,y/k,(z-dz)/k)}}
+function hdAttach(){if(!HD)return;const dz=5*(HDK-1);if(HDK!==1)UNITS.tank.dl=Math.round(UNITS.tank.dl*HDK);COLORS.forEach((_,i)=>{const m=hdTank(i);SPR.tank.base[i].vx=hdScale(m.hull,0);SPR.tank.top[i].vx=hdScale(m.tur,dz);SPR.tank.pl[i].vx=hdScale(m.plate,dz);SPR.tank.bt[i].vx=hdScale(m.tip,dz)})}
 hdAttach();window.__hd={SPR,DRV,UNITS,baked:(...a)=>baked(...a),fwdV};
 const mechF=c=>((Math.round((c.ph||0)/(Math.PI/2))%4)+4)%4;
 const U=c=>UNITS[c.u]||UNITS.tank;
