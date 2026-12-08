@@ -318,7 +318,8 @@ body.lefty.auto.playing #ammoHud{right:auto;left:calc(14px + env(safe-area-inset
 body.playing #board{top:calc(8px + env(safe-area-inset-top))!important;right:calc(8px + env(safe-area-inset-right))!important;left:auto!important;max-width:40vw}
 body.playing #hearts{right:auto;left:50%;transform:translateX(-50%);top:calc(52px + env(safe-area-inset-top))}
 #tip .tl::before{content:'👆'}#tip .tr::before{content:'💥'}
-body.playing #mini{height:min(118px,16vh)}#sndBtn{position:absolute;z-index:6;left:calc(8px + env(safe-area-inset-left));top:calc(8px + min(118px,16vh) + 16px + env(safe-area-inset-top));width:34px;height:30px;padding:0;font-size:15px;border-radius:4px;border:2px solid #0a0e1c;background:rgba(16,22,42,.8);color:#fff;box-shadow:inset 0 0 0 2px #33406b}body.wide #sndBtn{top:calc(8px + min(230px,26vh) + 16px + env(safe-area-inset-top))}
+body.playing #mini{height:min(118px,16vh)}#sndPop{position:fixed;z-index:60;right:calc(10px + env(safe-area-inset-right));top:calc(12px + env(safe-area-inset-top));padding:6px 11px 6px 9px;font:inherit;font-size:13px;line-height:1;color:#fff;background:#3aa8e8;border:2px solid #0a0e1c;border-radius:999px;box-shadow:0 3px 0 #0a0e1c,inset 0 0 0 2px rgba(255,255,255,.25);cursor:pointer;animation:sndPop 1.6s ease-in-out infinite}#sndPop[hidden]{display:none}body:has(#sndPop:not([hidden])) #verTag{visibility:hidden}@keyframes sndPop{50%{transform:scale(1.06)}}@media(prefers-reduced-motion:reduce){#sndPop{animation:none}}
+#sndBtn{position:absolute;z-index:6;left:calc(8px + env(safe-area-inset-left));top:calc(8px + min(118px,16vh) + 16px + env(safe-area-inset-top));width:34px;height:30px;padding:0;font-size:15px;border-radius:4px;border:2px solid #0a0e1c;background:rgba(16,22,42,.8);color:#fff;box-shadow:inset 0 0 0 2px #33406b}body.wide #sndBtn{top:calc(8px + min(230px,26vh) + 16px + env(safe-area-inset-top))}
 #airBtn{display:none!important;width:58px;height:58px;padding:4px;right:calc(44px + env(safe-area-inset-right));bottom:calc(236px + env(safe-area-inset-bottom));background:conic-gradient(#ff7a1a calc(var(--sp,0)*360deg),#1a2440 0);border-color:var(--ol)}body.playing.airOn #airBtn{display:grid!important}body.lefty #airBtn{right:auto;left:calc(44px + env(safe-area-inset-left))}body.wide #airBtn{bottom:calc(300px + env(safe-area-inset-bottom));right:calc(77px + env(safe-area-inset-right))}#airBtn span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:#1a2440;font-size:22px;filter:grayscale(1);opacity:.6}#airBtn.ready span{background:radial-gradient(circle at 35% 30%,#ffd9a0 0 16%,#ff7a1a 17% 62%,#c04a10 63%);filter:none;opacity:1;animation:glow .6s ease-in-out infinite alternate}
 #skBtn{word-break:keep-all}html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}body.playing,body.playing *{touch-action:none}body.playing .over,body.playing .over *{touch-action:pan-y}input,textarea{touch-action:manipulation}button,.chip{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 /* top HUD: one panel strip (minimap | timer + hearts | ranking) */
@@ -401,7 +402,7 @@ body:has(#land[hidden]) header #verTag{display:none}
     <button id="fireBtn" class="rb" type="button" aria-label="발사"><span><em>발사</em><small id="fireAm"></small></span></button>
     <button id="skBtn" class="rb" type="button" aria-label="특수기술"><span id="skName">기술</span></button>
     <button id="airBtn" class="rb" type="button" aria-label="폭격 요청"><span>📡</span></button>
-    <button type="button" class="sndB" id="sndBtn" aria-label="sound" hidden>🔉</button>
+    <button type="button" id="sndPop" hidden>🔊 사운드 켜기</button><button type="button" class="sndB" id="sndBtn" aria-label="sound" hidden>🔉</button>
     <div id="mapIntro" hidden></div><div id="msg"></div><div id="big" hidden><b id="bigT"></b><small id="bigS"></small></div>
     <div id="tip" hidden><div class="tl"><b id="tipL">왼손</b><span id="tipLt">화면을 끌어서 이동</span></div><div class="tr"><b id="tipR">오른손</b><span id="tipRt">발사 · 기술</span></div></div>
         <div class="over" id="land">
@@ -2574,6 +2575,11 @@ function stepWeather(){if(!BGMB||!WXF)return;const now=ac.currentTime,t=performa
 function stepMusic(){if(!BGMON){music(mode==='play'&&VOL>0);return}if(bgmScene()!=='result')bgmJ=null;else{bgmNeed('win');bgmNeed('lose')}if(bgmScene()==='battle'){bgmNeed('win');bgmNeed('lose')}
   const k=bgmWant();music(k==='chip'&&mode==='play');bgmSet(k==='chip'?null:k);bgmGC();stepWeather()}
 addEventListener('load',()=>{if(BGMON&&bgmScene()==='title')bgmFetch('title')});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ac&&ac.state!=='running')try{ac.resume()}catch(e){}});
+// "사운드 켜기" pill top-right (Han 12/09): outside a match, when no music is playing (browser still blocking audio, or 🔊 muted), offer one tap to turn sound on
+let sndPopT=0;function sndPopUpd(){const el=$('sndPop');if(!el)return;let sc='title';try{sc=bgmScene()}catch(e){}
+  const off=!ac||ac.state!=='running'||!VOL||BGMON&&!bgmK&&!(bgmJ&&ac.currentTime<bgmJ.end),out=sc!=='battle'&&!(solo&&solo.tut)&&document.visibilityState==='visible';
+  if(off&&out){sndPopT+=.4}else sndPopT=0;const show=out&&off&&(sndPopT>=1.6||!ac||!VOL);if(el.hidden===show){el.hidden=!show}const t=LANG==='en'?(innerWidth<430?'🔊 On':'🔊 Sound on'):'🔊 사운드 켜기';if(el.textContent!==t)el.textContent=t}
+addEventListener('DOMContentLoaded',()=>{const el=$('sndPop');if(!el)return;el.addEventListener('click',e=>{e.stopPropagation();audioInit();if(!VOL)setVol(2);el.hidden=true;sndPopT=-3});setInterval(sndPopUpd,400)});
 window.__bgm={st:()=>({...BST}),cur:()=>bgmK,scene:()=>bgmScene(),dec:()=>Object.keys(BBUF).filter(k=>BBUF[k]),BGM,n:BGMN,wx:()=>({lp:WXF&&Math.round(WXF.frequency.value),ng:WXN&&+WXN.g.gain.value.toFixed(3),rate:bgmCur&&+bgmCur.src.playbackRate.value.toFixed(4),bliz:BLIZ,night:nightA})};
 // zone ambience around me: river rush near water, low city hum near buildings, wind + birds in forests and fields
 let AMB=null,ambK=0,birdT=2;
