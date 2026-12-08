@@ -418,7 +418,7 @@ body:has(#land[hidden]) header #verTag{display:none}
         <button class="ghost" id="mkRoom" type="button">🏠 방 만들고 친구 부르기</button>
         <label for="joinCode">🔗 받은 코드로 들어가기</label>
         <div class="row"><input type="text" id="joinCode" maxlength="8" autocomplete="off" placeholder="코드 5자리"><button class="ghost" id="joinGo" type="button" style="margin:0;flex:0 0 90px">입장</button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.09-하트한줄</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.09-거점시야</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -822,7 +822,9 @@ const cellAt=(x,y)=>{const r=MAP[y>>4|0];return r?r[x>>4|0]:" "};
 const inBush=c=>cellAt(c.x,c.y)==='h'||DESERT&&twNear(c.x,c.y);
 // hidden in a bush unless close or just fired
 const ally=(a,b)=>CTF&&!!a&&!!b&&a.team!=null&&a.team===b.team;
-const hiddenFrom=(o,v)=>o!==v&&!ally(o,v)&&(o.bur>0||o.ride>0||inBush(o)&&!((o.reveal||0)>0)&&Math.hypot(o.x-v.x,o.y-v.y)>32||SNOW&&BLIZ>.5&&Math.hypot(o.x-v.x,o.y-v.y)>BLIZ_R);
+// 12/09 Han "거점 점령하면 거점 시야 생김": a zone your team holds lights up at night and shows enemies in bushes around it (KOTH)
+const zoneSees=(o,v)=>KOTH&&v&&v.team!=null&&ZONES.some(z=>z.o===v.team&&Math.hypot(o.x-z.x,o.y-z.y)<ZR*1.8);
+const hiddenFrom=(o,v)=>o!==v&&!ally(o,v)&&(o.bur>0||o.ride>0||(inBush(o)&&!((o.reveal||0)>0)&&Math.hypot(o.x-v.x,o.y-v.y)>32||SNOW&&BLIZ>.5&&Math.hypot(o.x-v.x,o.y-v.y)>BLIZ_R)&&!zoneSees(o,v));
 const PICKS=[];
 const ZBK=Math.max(1,Math.min(2,+(new URLSearchParams(location.search).get('zbs')||1.5))),ZBHW=7*ZBK+.5;const ZBT=new Set(KOTH&&new URLSearchParams(location.search).get('zb')!=='0'?ZSPOT.map(([x,y])=>y*MW+x):[]); // zone buildings (solid, block shots)
 const wall=(tx,ty)=>tx<0||ty<0||tx>=MW||ty>=MH||WALLS.includes(MAP[ty][tx])||ZBT.has(ty*MW+tx);
@@ -2846,6 +2848,7 @@ function drawNight(dt){const tg=__nightForce!=null?__nightForce:nightTarget();ni
   for(const q of fx){if(q.ring&&q.life>.2){const p=P(q.x,q.y);L.push([p[0],p[1],Math.min(60,(q.R||30)*1.1),.8])}}
   // 12/07 Han "보급 헬기·드론이 안 보임": at night they were drawn under the dark overlay; give them their own light
   if(mode==='play'){const hN=heliNow();if(hN&&hN.t>=0&&hN.x!=null){const p=P(hN.x,hN.y);L.push([p[0],p[1]-HELI_ALT,40,1]);L.push([p[0],p[1],26,.5])}CRATES.forEach((q,i)=>{const pd=PADS[i];if(q&&pd){const p=P(pd.x,pd.y);L.push([p[0],p[1]-8,24,.8])}})}
+  if(KOTH&&me&&me.team!=null&&mode==='play')for(const z of ZONES)if(z.o===me.team){const p=P(z.x,z.y);L.push([p[0],p[1],ZR*1.8,.95])}
   for(const c of tanks()){if(c.dvis)for(const d of c.dvis){const p=P(d.x,d.y);L.push([p[0],p[1]-(d.z||20),14,.8])}}
   ng.globalCompositeOperation='destination-out';
   for(const[x,y,r,a]of L){const X=x/NQ,Y=y/NQ,R=r/NQ;if(X<-R||Y<-R||X>nw+R||Y>nh+R)continue;const g=ng.createRadialGradient(X,Y,0,X,Y,R);g.addColorStop(0,`rgba(0,0,0,${a})`);g.addColorStop(.55,`rgba(0,0,0,${a*.75})`);g.addColorStop(1,'rgba(0,0,0,0)');ng.fillStyle=g;ng.beginPath();ng.ellipse(X,Y,R,R*.72,0,0,7);ng.fill()}
