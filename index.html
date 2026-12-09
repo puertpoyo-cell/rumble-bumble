@@ -50,7 +50,7 @@ const EN={
 "방장이 다시 시작하면 이어서 해요":"Continues when the host restarts","방해":"Disrupt","벽 너머 포물선 포탄, 내 포탄 폭발에 나도 다쳐요":"Arcing shells over walls, but your own blasts hurt you","물에서 더 빠른 수륙양용, 물줄기 맞으면 점점 느려져요":"Amphibious and faster on water; its hose slows foes more and more","벽에 1번 튕김":"Bounces once","벽에 쾅! 물대포":"Slammed into a wall!",
 "복사됨!":"Copied!","부리부리 장사":"Big-eyed strongman","붙을수록 센 산탄, 쏠 때마다 뒤로 밀림":"Stronger up close, kicks back on each shot","사거리":"Range","산탄 픽업":"Scatter Pickup","상대 깃발이 돌아갔어요":"Enemy flag returned","생존":"Survive","속도":"Speed","승리":"Victory",
 "앞에 넓은 방벽을 4초 동안 세워요. 세우는 자리의 적은 밀려나며 1칸 피해. 적 탄은 막고, 서 있는 동안 포탄이 2배로 세지고 장전도 빨라져요.":"Raises a wide wall in front for 4s. Enemies where it lands are shoved back and take 1 damage. Blocks enemy shots; while it stands your shells hit twice as hard and reload faster.",
-"얍삽이 쫑":"Sneaky JJONG","어깨 넓은 건장한 군인":"Broad-shouldered soldier","어깨 도선생":"Coach Shoulders","어깨가 떡 벌어진 건장한 군인이에요. 8초마다 파란 보호막이 생겨 공격을 한 번 막고, 보호막이 깨지면 0.8초 동안 무적이 돼요. 앞에서 버티는 역할이에요.":"A burly soldier with huge shoulders. Every 8s a blue shield blocks one hit, and when it breaks he's invincible for 0.8s. He holds the front line.",
+"얍삽이 쫑":"Sneaky JJONG","운동 매니아 도씨, 어깨만 조진다!":"Gym nut Mr. Do. Shoulder day, every day!","어깨 도선생":"Coach Shoulders","어깨 운동만 하는 운동 매니아 도씨예요. 8초마다 파란 보호막이 생겨 공격을 한 번 막고, 보호막이 깨지면 0.8초 동안 무적이 돼요. 앞에서 버티는 역할이에요.":"A gym nut who only ever trains shoulders. Every 8s a blue shield blocks one hit, and when it breaks he's invincible for 0.8s. He holds the front line.",
 "연습 중":"Practicing","열정 ISAAC":"Fiery ISAAC","옆으로 사사삭 게걸음, 조준선 뒤 꿰뚫는 레이저":"Scuttles sideways, piercing laser after an aim line","우리 깃발 복귀!":"Our flag is back!","우리 깃발이 떨어졌어요! 주우면 복귀":"Our flag dropped! Touch it to return it","우승":"Win","자동 포격 · 돌진 박치기":"Auto lobs · ram dash",
 "이름만 정하면 바로 시작해요.":"Pick a name and start.","일직선":"Straight","자폭 주의":"Self-damage","젖음 중첩 + 웅덩이":"Stacking wet + puddles","직접 복사해 주세요":"Please copy it manually","질주":"Dash","체력왕 SNG":"Iron SNG",
 "초록 눈, 노란 머리에 갈색 수염을 기른 작은 사나이예요. 5초마다 몸에 불꽃이 붙으며 다음 한 발이 2배 피해에 탄 크기와 맞는 범위가 1.5배인 불꽃탄이 돼요. 불꽃이 붙어 있는 동안은 10% 느려요. 적을 격파하면 체력이 바로 가득 차요. 연속 격파를 노리세요.":"A small guy with green eyes, blond hair and a brown beard. Every 5s he catches fire and his next shot deals 2x damage with 1.5x size and hit area. He's 10% slower while burning. A KO refills his hearts instantly. Go for streaks.",
@@ -418,7 +418,7 @@ body:has(#land[hidden]) header #verTag{display:none}
         <button class="ghost" id="mkRoom" type="button">🏠 방 만들고 친구 부르기</button>
         <label for="joinCode">🔗 받은 코드로 들어가기</label>
         <div class="row"><input type="text" id="joinCode" maxlength="8" autocomplete="off" placeholder="코드 5자리"><button class="ghost" id="joinGo" type="button" style="margin:0;flex:0 0 90px">입장</button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.09-탈것영상</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.09-어깨만</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -1013,7 +1013,7 @@ function driver(ci,k){const [m,d,l]=COLORS[ci],A=DRIVERS[k].acc,S=DRIVERS[k].ski
     sl(g=>{px(g,2,2,2,2,'#1c1a20');px(g,5,7,2,2,'#1c1a20');px(g,2,7,1,1,'#24202a');px(g,4,4,1,1,'#24202a')})]}
 // characters: one passive ability each, triggers by itself (one-handed)
 const DRIVERS={
-  shield:{label:"어깨 도선생",role:"어깨 넓은 건장한 군인",desc:"8초마다 보호막, 깨지면 잠깐 무적",info:"어깨가 떡 벌어진 건장한 군인이에요. 8초마다 파란 보호막이 생겨 공격을 한 번 막고, 보호막이 깨지면 0.8초 동안 무적이 돼요. 앞에서 버티는 역할이에요.",st:[5,2,2,1,2],acc:"#7fd8ff",skin:"#f0c39a"},
+  shield:{label:"어깨 도선생",role:"운동 매니아 도씨, 어깨만 조진다!",desc:"8초마다 보호막, 깨지면 잠깐 무적",info:"어깨 운동만 하는 운동 매니아 도씨예요. 8초마다 파란 보호막이 생겨 공격을 한 번 막고, 보호막이 깨지면 0.8초 동안 무적이 돼요. 앞에서 버티는 역할이에요.",st:[5,2,2,1,2],acc:"#7fd8ff",skin:"#f0c39a"},
   heart:{label:"체력왕 SNG",role:"부리부리 장사",desc:"3초마다 하트 1 회복",info:"키 크고 건장한, 눈이 부리부리한 장사예요. 하트가 줄어 있으면 맞든 안 맞든 3초마다 1개씩 차올라요. 오래 버티는 싸움에 강해요.",st:[3,5,1,1,2],acc:"#ff5c8a",skin:"#f6d2b0"},
   power:{label:"열정 ISAAC",role:"초록눈 열정가이",desc:"5초마다 2배 불꽃탄(그동안 10% 느림), 격파하면 체력 가득",info:"초록 눈, 노란 머리에 갈색 수염을 기른 작은 사나이예요. 5초마다 몸에 불꽃이 붙으며 다음 한 발이 2배 피해에 탄 크기와 맞는 범위가 1.5배인 불꽃탄이 돼요. 불꽃이 붙어 있는 동안은 10% 느려요. 적을 격파하면 체력이 바로 가득 차요. 연속 격파를 노리세요.",st:[1,1,5,2,3],acc:"#ff7a1a",skin:"#d9a57a"},
   sand:{label:"얍삽이 쫑",role:"도파민 중독자",desc:"7초마다 눈에 모래(느리게 + 자동 조준 풀림), 맞으면 줄행랑",info:"검은 머리에 뿔테 안경, 늘 과하게 씩 웃는 매드 사이언티스트예요. 직접 만든 모래 폭탄을 던져요. 7초마다 가까운 적 눈에 모래를 뿌려 느리게 하고 2초간 자동 조준을 풀어 버리고, 본인은 10% 더 빨라요. 처음 맞는 순간 1.2초 동안 2배 속도로 줄행랑을 쳐요(8초마다). 격파되면 폭탄 조끼를 입고 달려가 3, 2, 1 카운트 뒤 펑! 크게 터져요. 쫓고 도망치는 데 강해요.",st:[2,1,2,5,5],acc:"#e0c070",skin:"#eebd92"}};
