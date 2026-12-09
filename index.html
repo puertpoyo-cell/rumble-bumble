@@ -418,7 +418,7 @@ body:has(#land[hidden]) header #verTag{display:none}
         <button class="ghost" id="mkRoom" type="button">🏠 방 만들고 친구 부르기</button>
         <label for="joinCode">🔗 받은 코드로 들어가기</label>
         <div class="row"><input type="text" id="joinCode" maxlength="8" autocomplete="off" placeholder="방 코드 (A, B, C, D)"><button class="ghost" id="joinGo" type="button" style="margin:0;flex:0 0 90px">입장</button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.09-톡발사</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.09-미세보정</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -2445,11 +2445,12 @@ cv.addEventListener('pointermove',e=>{if(me&&(me.out&&me.dead>0||waitSpec())&&mo
 /* 12/09 Han "포물선 미사일 누르고 있으면 조준, 떼면 발사" + "박격포도 누르고 있으면 1초 정도 추가 보정 후 발사":
    hold-aim HA. Press shows the landing ring at the auto-aim point; dragging from the button nudges it; release fires
    (mortar also fires by itself after HA_MRT s). haGo hands the final angle/distance to myControl, which fires through the usual path. */
-let HA=null,haGo=null;const HA_MRT=1,HA_K=1.6,HA_CAP={mrt:HA_MRT,sg:.6}; // 12/09 Han: short aim windows except tank and van
+let HA=null,haGo=null;const HA_MRT=1,HA_K=.45,HA_NR={msl:30,mrt:24,tk:40,sg:40,vd:40},HA_NA={tk:.3,sg:.3,vd:.4},HA_CAP={mrt:HA_MRT,sg:.6}; // 12/09 Han: short aim windows except tank and van
 function haR(){if(HA&&HA.k==='vd'||haGo&&haGo.k==='vd')return[20,90];if(me.u==='tank'&&HA&&HA.k==='tk'||me.u==='shotgun')return[14,U(me).range*HB(tierOf(me))];return me.u==='mortar'?[MORTAR_MIN+2,UNITS.mortar.range*HB(tierOf(me))]:[30,MSL_R*HB(tierOf(me))]}
 function haPt(){const[r0,r1]=haR(),t=me.aimT&&me.aimT.dead<=0?me.aimT:null;let bx,by;if(t){bx=t.x;by=t.y}else{const d=r1*.7;bx=me.x+Math.cos(me.t)*d;by=me.y+Math.sin(me.t)*d}
-  if(Math.hypot(HA.dx,HA.dy)>4){const r=box.getBoundingClientRect(),kk=cv.width/Math.max(1,r.width)/SC,w=toWorld(HA.dx*kk,HA.dy*kk);bx+=w[0]*HA_K;by+=w[1]*HA_K}
-  let a=Math.atan2(by-me.y,bx-me.x),d=Math.hypot(bx-me.x,by-me.y);d=Math.max(r0,Math.min(r1,d));return{a,d,x:me.x+Math.cos(a)*d,y:me.y+Math.sin(a)*d}}
+  // 12/09 Han "확확 움직이면 안 됨, 원래 조준에서 마이너하게 추가 보정만": low sensitivity, small cap (landing radius / angle)
+  const a0=Math.atan2(by-me.y,bx-me.x);if(Math.hypot(HA.dx,HA.dy)>4){const r=box.getBoundingClientRect(),kk=cv.width/Math.max(1,r.width)/SC,w=toWorld(HA.dx*kk,HA.dy*kk);let ox=w[0]*HA_K,oy=w[1]*HA_K;const cap=HA_NR[HA.k]||24,m=Math.hypot(ox,oy);if(m>cap){ox*=cap/m;oy*=cap/m}bx+=ox;by+=oy}
+  let a=Math.atan2(by-me.y,bx-me.x),d=Math.hypot(bx-me.x,by-me.y);const lim=HA_NA[HA.k];if(lim){const da=Math.atan2(Math.sin(a-a0),Math.cos(a-a0));a=a0+Math.max(-lim,Math.min(lim,da))}d=Math.max(r0,Math.min(r1,d));return{a,d,x:me.x+Math.cos(a)*d,y:me.y+Math.sin(a)*d}}
 function haEnd(fire){if(!HA)return;const tap=performance.now()-HA.t0<250&&Math.hypot(HA.dx,HA.dy)<8;if((fire||tap&&HA.k==='tk')&&me&&me.dead<=0){const q=haPt();haGo={k:HA.k,a:q.a,d:q.d}}HA=null}
 function haStart(e,k,el){HA={k,id:e.pointerId,x0:e.clientX,y0:e.clientY,dx:0,dy:0,t0:performance.now()};try{el.setPointerCapture(e.pointerId)}catch(_){}}
 let skHeld=false;{const sb=$('skBtn');sb.addEventListener('pointerdown',e=>{e.preventDefault();if(me&&mode==='play'&&me.dead<=0&&U(me).sk.k==='bigshell'&&(me.sp||0)>=1&&!(me.ride>0)){haStart(e,'msl',sb);return}skHeld=true});
