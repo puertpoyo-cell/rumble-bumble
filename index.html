@@ -777,6 +777,12 @@ const T2_RAMPS=7;function addTier2(m,cores){const N=MW,isU=(x,y)=>m[y]&&m[y][x]=
     let k=0;for(const[x,y]of reg){const out=[[1,0],[-1,0],[0,1],[0,-1]].filter(([dx,dy])=>m[y+dy][x+dx]!=='U'&&m[y+dy][x+dx]!=='Y');if(out.length!==1)continue;let nr=false;for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++)if(m[y+j]&&m[y+j][x+i]==='%')nr=true;if(nr||(x+y)%2)continue;if(k++>=8)break;m[y][x]='Y';BARR[y*N+x]=out[0]}}}
 if(!CTF){let best=null,bn=0;const N=MW,seen=new Uint8Array(N*N);if(DESERT)for(let i=0;i<N*N;i++)if(ROOFM[i])seen[i]=1;for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(MAP[y][x]!=='u'||seen[y*N+x])continue;const q=[[x,y]];seen[y*N+x]=1;let sx=0,sy=0;for(let i=0;i<q.length;i++){const[a,b2]=q[i];sx+=a;sy+=b2;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=a+dx,ny=b2+dy;if(MAP[ny]&&MAP[ny][nx]==='u'&&!seen[ny*N+nx]){seen[ny*N+nx]=1;q.push([nx,ny])}}}if(q.length>bn){bn=q.length;best=[sx/q.length|0,sy/q.length|0]}}
   if(best)addTier2(MAP,[[best[0],best[1],32]])}
+// 12/09 Han "중앙부 언덕 접근램프 좀더 많게, 연속 2-3칸 위주": the single ramps on the centre hill become runs of 2-3, plus a run up from the river bank (S,D on the blue half; mirrored below, directions set by the ramp pass after the mirror)
+if(CTF&&KOTH&&new URLSearchParams(location.search).get('cr')!=='0'){const put=(S,D,c,need)=>{const x=(S+D)/2,y=(S-D)/2;if(!MAP[y]||!need.includes(MAP[y][x]))return;MAP[y][x]=c;delete RAMPS[y*MW+x]};
+  for(const[S,D]of[[64,-6],[66,-6]])put(S,D,'/','gh:');            // river bank -> hill
+  for(const[S,D]of[[66,2],[66,-4],[67,5],[71,5]])put(S,D,'%','u'); // u -> U: 3-wide (D 0..4), 2-wide with (68,-4), 2-wide on the right side (66+67, 71+73)
+  for(const[S,D]of[[69,-1],[71,3]])put(S,D,'&','U');               // U -> V: 2-wide with (69,1), and 71+73 on the right side
+  window.__CR=1}
 // team maps must be fair: after every generation pass, copy the blue half (S<72) onto the red half as an exact mirror (x,y)->(72-y,72-x), ramps and barricades included
 if(CTF){const N=MW;for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(x+y<=72)continue;const sx=72-y,sy=72-x;if(sx<0||sy<0||sx>=N||sy>=N)continue;const k=y*N+x,ks=sy*N+sx;MAP[y][x]=MAP[sy][sx];delete RAMPS[k];delete BARR[k];if(RAMPS[ks])RAMPS[k]=[-RAMPS[ks][1],-RAMPS[ks][0]];if(BARR[ks])BARR[k]=[-BARR[ks][1],-BARR[ks][0]]}}
 // bridge landings (Han 12/06 "램프막힘"): where a bridge runs into a raised edge, the first raised tile becomes a ramp so you can drive off the deck
