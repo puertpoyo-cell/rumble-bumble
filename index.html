@@ -2661,8 +2661,8 @@ addEventListener('load',()=>{if(BGMON&&bgmScene()==='title')bgmFetch('title')});
 let sndPopT=0;function sndPopUpd(){const el=$('sndPop');if(!el)return;let sc='title';try{sc=bgmScene()}catch(e){}
   const off=!ac||ac.state!=='running'||!VOL||BGMON&&!bgmK&&!(bgmJ&&ac.currentTime<bgmJ.end),vis=document.visibilityState==='visible',inG=sc==='battle'||sc==='tut',out=!inG&&vis;
   if(off&&vis){sndPopT+=.4}else sndPopT=0;
-  // in a match (Han 12/09): only a 2 s blink every 10 s, under the top HUD so it never covers the ranking
-  const show=off&&(out&&(sndPopT>=1.6||!ac||!VOL)||inG&&vis&&sndPopT>=1.6&&(sndPopT%10)<2.01);el.classList.toggle('ig',inG);if(show&&inG){const tb=$('topbar'),r=tb&&tb.getBoundingClientRect();el.style.top=r&&r.height?Math.round(r.bottom+8)+'px':''}else if(el.style.top)el.style.top='';if(el.hidden===show){el.hidden=!show}const t=LANG==='en'?(innerWidth<430?'🔊 On':'🔊 Sound on'):'🔊 사운드 켜기';if(el.textContent!==t)el.textContent=t}
+  // in a match (Han 12/09): 4 s out of every 10 s (Han: a bit longer), under the top HUD so it never covers the ranking
+  const show=off&&(out&&(sndPopT>=1.6||!ac||!VOL)||inG&&vis&&sndPopT>=1.6&&(sndPopT%10)<4.01);el.classList.toggle('ig',inG);if(show&&inG){const tb=$('topbar'),r=tb&&tb.getBoundingClientRect();el.style.top=r&&r.height?Math.round(r.bottom+8)+'px':''}else if(el.style.top)el.style.top='';if(el.hidden===show){el.hidden=!show}const t=LANG==='en'?(innerWidth<430?'🔊 On':'🔊 Sound on'):'🔊 사운드 켜기';if(el.textContent!==t)el.textContent=t}
 addEventListener('DOMContentLoaded',()=>{const el=$('sndPop');if(!el)return;el.addEventListener('click',e=>{e.stopPropagation();audioInit();if(!VOL)setVol(2);el.hidden=true;sndPopT=-3});setInterval(sndPopUpd,400)});
 window.__bgm={st:()=>({...BST}),cur:()=>bgmK,scene:()=>bgmScene(),dec:()=>Object.keys(BBUF).filter(k=>BBUF[k]),BGM,n:BGMN,wx:()=>({lp:WXF&&Math.round(WXF.frequency.value),ng:WXN&&+WXN.g.gain.value.toFixed(3),rate:bgmCur&&+bgmCur.src.playbackRate.value.toFixed(4),bliz:BLIZ,night:nightA})};
 // zone ambience around me: river rush near water, low city hum near buildings, wind + birds in forests and fields
