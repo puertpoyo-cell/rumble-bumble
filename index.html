@@ -245,7 +245,7 @@ ol.rank .md{width:20px;flex:none;text-align:center}ol.rank li:not(:has(.md:empty
 @keyframes drag{from{transform:translate(-20px,10px)}to{transform:translate(20px,-10px)}}
 .sel .step{margin:0 0 6px}
 .top2{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:center}.portrait{display:block;width:100%;max-width:260px;margin:0 auto;aspect-ratio:4/3;image-rendering:pixelated;filter:drop-shadow(0 4px 0 #0b0a07)}
-.top2 .pv{aspect-ratio:3/2;object-fit:cover}#uVid[hidden]{display:none!important}#pg1 .top2{grid-template-columns:1.45fr 1fr}.top2{position:relative}.steprow{display:flex;align-items:center;justify-content:space-between;gap:8px}.steprow .step{margin-right:0}.tutb{width:auto!important;margin:0 0 0 auto!important;flex:none;font:700 12px var(--pxf);padding:6px 10px!important;border-radius:6px;background:#24405e!important;color:#f4ecd8!important;border:2px solid #0b0a07;box-shadow:inset 0 0 0 1px #3aa8e8;cursor:pointer}
+.top2 .pv{aspect-ratio:3/2;object-fit:cover}#uVid[hidden]{display:none!important}#uVid.ld{opacity:0}.ldr{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:2}.ldr.on{opacity:1;transition:opacity .08s}#pg1 .top2{grid-template-columns:1.45fr 1fr}.top2{position:relative}.steprow{display:flex;align-items:center;justify-content:space-between;gap:8px}.steprow .step{margin-right:0}.tutb{width:auto!important;margin:0 0 0 auto!important;flex:none;font:700 12px var(--pxf);padding:6px 10px!important;border-radius:6px;background:#24405e!important;color:#f4ecd8!important;border:2px solid #0b0a07;box-shadow:inset 0 0 0 1px #3aa8e8;cursor:pointer}
 #tutBox{position:absolute;z-index:5;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 90px);width:min(300px,86vw);background:rgba(16,22,42,.92);border:3px solid #0b0a07;border-radius:10px;box-shadow:inset 0 0 0 2px #3a4a6e;padding:8px 10px;color:#f4ecd8;text-align:center;font-family:var(--pxf);pointer-events:auto}#tutBox b{color:#5ee0a0;font-size:13px}#tutBox p{margin:4px 0;font-size:14px;line-height:1.35}#tutBox small{display:block;font-size:11px;color:#9fb3d1;line-height:1.35}.tutbtns{display:flex;gap:6px;justify-content:center;margin-top:6px}.tutbtns{flex-wrap:wrap}.tutbtns button{white-space:nowrap;font:700 12px var(--pxf);padding:5px 8px;margin:0;width:auto;color:#f4ecd8;background:#2a3456;border:2px solid #0b0a07;border-radius:6px;cursor:pointer}#tutAgain{background:#3aa8e8!important;color:#0a0e1c!important}body.tutOn #msg{top:calc(env(safe-area-inset-top) + 268px)}#tutNextU{background:#5ee0a0!important;color:#0a0e1c!important}#tutSkip{opacity:.8}#tutDots{display:flex;gap:4px;justify-content:center;margin-bottom:4px}#tutDots i{width:18px;height:5px;border-radius:2px;background:#2a3456;border:1px solid #0b0a07}#tutDots i.ok{background:#5ee0a0}#tutDots i.now{background:#ffd23a}
 .top2 .radar{max-width:none;margin:0;aspect-ratio:4/3}
 .sel .pinfo{margin:6px 0 8px}.sel .pinfo b{font-size:18px}.sel .pinfo p{font-size:13px;margin:2px 0 0}
@@ -418,7 +418,7 @@ body:has(#land[hidden]) header #verTag{display:none}
         <button class="ghost" id="mkRoom" type="button">🏠 방 만들고 친구 부르기</button>
         <label for="joinCode">🔗 받은 코드로 들어가기</label>
         <div class="row"><input type="text" id="joinCode" maxlength="8" autocomplete="off" placeholder="코드 5자리"><button class="ghost" id="joinGo" type="button" style="margin:0;flex:0 0 90px">입장</button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.09-어깨만</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.09-강철로딩</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -3139,7 +3139,45 @@ function radar(id,labels,vals,col){const c=$(id),g=c.getContext('2d'),w=c.width,
   for(let i=0;i<n;i++){const p=pt(i,R*Math.max(.15,vals[i]/5));g.fillStyle='#0b0a07';g.fillRect(p[0]-6,p[1]-6,12,12);g.fillStyle='#fff';g.fillRect(p[0]-4,p[1]-4,8,8)}
   g.font='700 34px Galmuri11, sans-serif';g.textAlign='center';g.textBaseline='middle';for(let i=0;i<n;i++){const p=pt(i,R+44);g.lineWidth=5;g.strokeStyle='#0b0a07';g.strokeText(labels[i],p[0],p[1]);g.fillStyle='#f6f1e4';g.fillText(labels[i],p[0],p[1])}}
 // 12/09 Han "인게임 영상으로": each ride shows a short real gameplay loop (media/units/<ride>.mp4); the drawn preview stays underneath until the clip can play
-const UVID_V=1;function uVidSet(k){const v=$('uVid');if(!v||!HD)return;const src='media/units/'+k+'.mp4?v='+UVID_V;if(v.dataset.k===k)return;v.dataset.k=k;v.hidden=true;v.src=src;v.onloadeddata=()=>{if(v.dataset.k===k){v.hidden=false;v.play().catch(()=>{})}};v.onerror=()=>{v.hidden=true};try{v.load();v.play().catch(()=>{})}catch(e){}}
+/* steel loader: generic transition (grey riveted steel bands flowing diagonally + spinning sunflower). LOADER(host) -> {show(),hide(),el} */
+function LOADER(host,o){o=o||{};const W=o.w||120;const cv=document.createElement('canvas');cv.className='ldr';host.appendChild(cv);let H=80,on=false,t0=0,shownAt=0,raf=0,hideT=0,img=null,g=cv.getContext('2d');
+const fit=()=>{const r=host.getBoundingClientRect();H=Math.max(24,Math.round(W*(r.height||80)/(r.width||120)));if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;img=g.createImageData(W,H)}};
+const BW=[19,24,19],SP=[7,-6,10],PL=[28,22,30];
+const px=(i,r,gg,b)=>{const d=img.data;d[i]=r;d[i+1]=gg;d[i+2]=b;d[i+3]=255};
+function draw(t){if(!img)fit();const cx=W/2,cy=H/2-1,rot=t*2.2,R=Math.min(W,H)*.27,GAP=9;
+ const tot=BW[0]+BW[1]+BW[2]+GAP*2,U0=cx+cy-tot/2;
+ const pet=(rr,a)=>{const k=(Math.cos(12*(a-rot))+1)/2;return rr<R*(.62+.38*Math.pow(k,.45))},pxy=(X,Y)=>pet(Math.hypot(X,Y),Math.atan2(Y,X));
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4,u=x+y-U0,v=x-y;
+  let c=80+((((x+y*2)>>1)&1)?4:0);let r=c,gg=c+4,b=c+12;
+  let bi=-1,uu=u;for(let k=0;k<3;k++){if(uu>=0&&uu<BW[k]){bi=k;break}uu-=BW[k]+GAP}
+  if(bi>=0){const w=BW[bi],L=PL[bi],s=v/2+t*SP[bi],p=((s%L)+L)%L;
+   let l=158-(uu/w)*38;if(uu<1.5)l=196;else if(uu>w-1.5)l=70;
+   l+=Math.sin((s/L)*6.283+bi*2)*5;
+   if(p<1)l=72;else if(p<2)l=184;
+   for(const rp of [5,L-4])for(const ru of [4,w-4.5]){const dp=p-rp,du=uu-ru,dd=dp*dp+du*du;if(dd<3.2){l=dd<1.1?(dp+du<0?226:150):(dp+du<0?120:74)}}
+   r=l*.92;gg=l*.97;b=l*1.07}
+  else{const o=[-1,BW[0],BW[0]+GAP+BW[1]];for(let k=0;k<3;k++){const e=u-(k?o[k]+GAP*k-(k>1?0:0):0);}
+   let uu2=u,sh=0;for(let k=0;k<3;k++){if(uu2>=BW[k]&&uu2<BW[k]+3)sh=1;uu2-=BW[k]+GAP}if(sh){r*=.6;gg*=.6;b*=.62}}
+  const vx=(x-cx)/W,vy=(y-cy)/H,vg=1-(vx*vx+vy*vy)*.9;r*=vg;gg*=vg;b*=vg;
+  const dx=x-cx+.5,dy=y-cy+.5,rr=Math.hypot(dx,dy),a=Math.atan2(dy,dx),sdx=dx-1.5,sdy=dy-2.5;
+  if(!pet(rr,a)&&rr>=R*.42&&pet(Math.hypot(sdx,sdy),Math.atan2(sdy,sdx))){r*=.5;gg*=.5;b*=.55}
+  const inner=pet(rr*1.18,a+Math.PI/12+.0);
+  if(rr<R*.44){const sd=((Math.floor((dx+dy)*.7+rot*2))+(Math.floor((dx-dy)*.7)))&1;if(rr>R*.37){r=78;gg=42;b=16}else{r=sd?118:90;gg=sd?70:50;b=sd?32:22;if(dx+dy<-R*.25&&sd){r=150;gg=96;b=46}}}
+  else if(pet(rr,a)){const o2=!pxy(dx+1,dy)||!pxy(dx-1,dy)||!pxy(dx,dy+1)||!pxy(dx,dy-1);const lit=Math.cos(a+2.36)>.2;
+   const kk=(Math.cos(12*(a-rot))+1)/2;if(o2){r=120;gg=64;b=6}else if(kk<.18&&rr<R*.85){r=214;gg=128;b=12}else if(lit&&rr>R*.62&&kk>.6){r=255;gg=240;b=140}else if(lit){r=255;gg=210;b=46}else{r=242;gg=168;b=24}}
+  
+  else if(pet(rr-1.4,a)){r=56;gg=32;b=8}
+  px(i,r,gg,b)}
+ g.putImageData(img,0,0)}
+function loop(ts){if(!on&&!hideT)return;draw((ts-t0)/1000);raf=requestAnimationFrame(loop)}
+return{el:cv,show(){clearTimeout(hideT);hideT=0;fit();if(!on){on=true;t0=performance.now()-Math.random()*900;cv.classList.add('on');cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}shownAt=performance.now()},
+ hide(min){if(!on)return;const left=Math.max(0,(min||0)-(performance.now()-shownAt));clearTimeout(hideT);hideT=setTimeout(()=>{on=false;cv.classList.remove('on');hideT=setTimeout(()=>{hideT=0},260)},left)}}}
+let uLdr=null;const UVID_V=1;
+function uVidSet(k){const v=$('uVid');if(!v||!HD)return;if(v.dataset.k===k)return;v.dataset.k=k;if(!uLdr)uLdr=LOADER(v.parentNode);uLdr.show();v.hidden=false;v.classList.add('ld');try{v.pause();v.removeAttribute('src');v.load()}catch(e){}
+ const done=()=>{if(v.dataset.k!==k)return;v.classList.remove('ld');uLdr.hide(260)};
+ v.onplaying=()=>{if(v.dataset.k!==k)return;if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(()=>done());else setTimeout(done,90)};
+ v.onerror=()=>{if(v.dataset.k!==k||!v.getAttribute('src'))return;v.hidden=true;uLdr.hide()};
+ v.src='media/units/'+k+'.mp4?v='+UVID_V;try{v.load();const p=v.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 function selUnit(k){upick=k;uVidSet(k);[...$('units').children].forEach((x,j)=>x.setAttribute('aria-pressed',UKEYS[j]===k));const u=UNITS[k];$('uName').textContent=u.label;$('uDesc').innerHTML='';$('uDesc').append(u.desc);const row=document.createElement('div');row.className='skrow';const sk=document.createElement('span');sk.className='skl';sk.textContent=`★ ${u.sk.n}`;row.append(sk);if(u.tr){const tr=document.createElement('span');tr.className='skl trl';tr.textContent=`◆ ${u.tr}`;row.append(tr)}$('uDesc').append(row);const mu=MU[k];if(mu){const L=LANG==='en'?1:0,nm=a=>a.map(x=>MU_N[x][L]).join('·'),r2=document.createElement('div');r2.className='skrow murow';const a=document.createElement('span');a.className='skl mus';a.textContent=L?'💪 Beats '+nm(mu.s):'💪 '+nm(mu.s)+'에 강함';r2.append(a);if(mu.w.length){const b2=document.createElement('span');b2.className='skl muw';b2.textContent=L?'😓 Weak to '+nm(mu.w):'😓 '+nm(mu.w)+'에 약함';r2.append(b2)}$('uDesc').append(r2)}
   const sh=u.shot,wp=sh.count>1?`${sh.count}발 부채꼴`:sh.bounce?'벽에 1번 튕김':'일직선';
   radar('uRadar',['체력','속도','회전','사거리','화력','포탑'],u.bars,'#3aa8e8');
