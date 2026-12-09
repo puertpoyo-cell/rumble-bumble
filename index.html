@@ -1644,6 +1644,8 @@ const tankById=id=>tanks().find(t=>t.id===id);
 /* ---------- capture the flag ---------- */
 // rules: touch the enemy flag to carry it (you're a bit slower); bring it to your own base while your flag is home = 1 point;
 // carrier destroyed = flag drops there; a teammate touching your dropped flag sends it home; dropped flags go home after 15s; first to 3 wins
+// 12/09 Han "땅따먹기 아이디 이름도 팀색이랑": name tags, rank names and edge arrows use the team colour in team modes
+const TNAME=['#ff8a7a','#7ab8ff'];
 const TEAMS=[{n:'A',ci:0,col:'#ff5d4a',dk:'#a8281a'},{n:'B',ci:1,col:'#4a9cff',dk:'#1f4fa8'}],CAPWIN=3,ALLYC='#5ee0a0';
 let FLAGS=KOTH?[]:BASES.map((b,t)=>({t,st:'home',x:b.x,y:b.y,by:null,dt:0})),TS=[0,0];
 function resetFlags(){for(const f of FLAGS){f.st='home';f.x=BASES[f.t].x;f.y=BASES[f.t].y;f.by=null;f.dt=0}TS=[0,0];for(const z of ZONES){z.p=0;z.o=-1}radC[0]=radC[1]=radW[0]=radW[1]=0;decT.fill(0);lcT=-1}
@@ -2895,7 +2897,7 @@ function render(dt){b.setTransform(Z,0,0,Z,0,0);tm+=dt;shx=shake>0?(Math.random(
   const s=SC;ctx.imageSmoothingEnabled=false;ctx.fillStyle='#0b1020';if(W*s<cv.width||H*s<cv.height)ctx.fillRect(0,0,cv.width,cv.height);const ox=Math.max(0,Math.floor((cv.width-W*s)/2)),oy=Math.max(0,Math.floor((cv.height-H*s)/2));ctx.save();ctx.translate(ox,oy);if(ZM>1.01){const f=me&&me.vest?P(me.vest.x,me.vest.y):[W/2,H/2],cw=W/ZM,chh=H/ZM,sx=Math.max(0,Math.min(W-cw,f[0]-cw/2)),sy=Math.max(0,Math.min(H-chh,f[1]-chh/2-CAMY/ZM));ctx.drawImage(buf,sx*Z,sy*Z,cw*Z,chh*Z,0,0,W*s,H*s)}else ctx.drawImage(buf,0,0,W*s,H*s);
   ctx.font=`${Math.max(Math.round(12*DPR),Math.round(4.2*s))}px "Noto Sans KR",sans-serif`;ctx.textAlign='center';ctx.lineWidth=3;
   spawnMarks(s);
-  for(const c of tanks()){if(ZM>1.05||c.dead>0||(me&&mode==='play'&&hiddenFrom(c,me)))continue;const p=P(c.x,c.y),x=p[0]*s,y=(p[1]-24)*s;ctx.strokeStyle='rgba(0,0,0,.75)';ctx.strokeText(c.name,x,y);ctx.fillStyle=c===me?'#8fd4ff':CTF&&me?(ally(c,me)?ALLYC:'#ff9a8a'):'#fff';ctx.fillText(c.name,x,y);
+  for(const c of tanks()){if(ZM>1.05||c.dead>0||(me&&mode==='play'&&hiddenFrom(c,me)))continue;const p=P(c.x,c.y),x=p[0]*s,y=(p[1]-24)*s;ctx.strokeStyle='rgba(0,0,0,.75)';ctx.strokeText(c.name,x,y);ctx.fillStyle=CTF&&c.team!=null&&TNAME[c.team]?TNAME[c.team]:c===me?'#8fd4ff':'#fff';ctx.fillText(c.name,x,y);
     const hw=7*s,hy=y+3*s;const HPm=Math.max(MAXHP(c),Math.ceil(c.hp));for(let i=0;i<HPm;i++){const sw=hw*2/HPm-2,sx=x-hw+i*(hw*2/HPm)+1,f=Math.max(0,Math.min(1,c.hp-i)),sh=Math.max(3,1.4*s);ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(sx,hy,sw,sh);if(f>0){ctx.fillStyle='#5ee05a';ctx.fillRect(sx,hy,sw*f,sh)}}
     const am=isTankU(c.u)?5:U(c).ammo,ay=hy+Math.max(4,2*s),aw=hw*2/am,amn=isTankU(c.u)?Math.round((c.en==null?1:c.en)*5):c.ammo==null?am:c.ammo;for(let i=0;i<am;i++){ctx.fillStyle=i<amn?'#f4ecd8':'rgba(0,0,0,.5)';ctx.fillRect(x-hw+i*aw+1,ay,aw-2,Math.max(2,s))}
     if(c.u==='tank'){const ab=absOf(c);if(ab>0){const q=Math.max(3,1.4*s);for(let i=0;i<ABS_MAX;i++){const f=Math.max(0,Math.min(1,ab-i)),bx=x+hw+2+i*(q+1);ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(bx,hy,q,q*2);if(f>0){ctx.fillStyle='#ff8a3a';ctx.fillRect(bx,hy+q*2*(1-f),q,q*2*f)}}}}}
@@ -2952,7 +2954,7 @@ const ro=new ResizeObserver(fit);ro.observe(box);
 
 /* ---------- ui ---------- */
 let rankKey="";
-function fillRank(ol,rows){ol.textContent='';for(const r of rows){const li=document.createElement('li');if(r.me)li.className='me';const sw=document.createElement('span');sw.className='sw';sw.style.background=COLORS[r.c][0];const nm=document.createElement('span');nm.className='nm';if(/^AI /.test(r.n)){const bd=document.createElement('i');bd.className='aib';bd.textContent='AI';nm.append(bd,r.n.slice(3))}else nm.textContent=r.n;const sc=document.createElement('b');sc.textContent=r.s;const md=document.createElement('span');md.className='md';md.textContent=['🥇','🥈','🥉'][rows.indexOf(r)]||'';li.append(md,sw,nm,sc);ol.append(li)}}
+function fillRank(ol,rows){ol.textContent='';for(const r of rows){const li=document.createElement('li');if(r.me)li.className='me';const sw=document.createElement('span');sw.className='sw';sw.style.background=COLORS[r.c][0];const nm=document.createElement('span');nm.className='nm';if(CTF&&TNAME[r.c]&&(r.c===0||r.c===1))nm.style.color=TNAME[r.c];if(/^AI /.test(r.n)){const bd=document.createElement('i');bd.className='aib';bd.textContent='AI';nm.append(bd,r.n.slice(3))}else nm.textContent=r.n;const sc=document.createElement('b');sc.textContent=r.s;const md=document.createElement('span');md.className='md';md.textContent=['🥇','🥈','🥉'][rows.indexOf(r)]||'';li.append(md,sw,nm,sc);ol.append(li)}}
 function rows(){const a=live().filter(r=>!String(r.id).startsWith('ai-dec')).map(r=>({n:r.name,c:r.ci,s:r.s}));if(me)a.push({n:me.name,c:me.ci,s:me.s,me:1});for(const c of bots)if(!c.dec)a.push({n:c.name,c:c.ci,s:c.s});return a.sort((p,q)=>q.s-p.s)}
 const hudK={};
 function ui(){const rs=rows(),key=JSON.stringify(rs);if(key!==rankKey){rankKey=key;fillRank($('rank'),rs.slice(0,mode==='play'?5:8));if(mode==="host"){fillRank($('plist'),rs);$('pCount').textContent=`(${rs.length}/${roomState.max})`}}
@@ -3223,7 +3225,7 @@ function edgeArrows(s){const m=14,cw=cv.width,chh=cv.height;const top=m*s,bot=H-
   for(const c of tanks()){if(c===me||c.dead>0||hiddenFrom(c,me))continue;const d=Math.hypot(c.x-me.x,c.y-me.y);if(d>320)continue;const p=P(c.x,c.y);if(p[0]>-4&&p[0]<W+4&&p[1]>-8&&p[1]<H+4)continue;
     const o=P(me.x,me.y),dx=p[0]-o[0],dy=p[1]-o[1],k=Math.min(dx>0?(rgt-o[0])/dx:dx<0?(lft-o[0])/dx:1e9,dy>0?(bot-o[1])/dy:dy<0?(top/s+6-o[1])/dy:1e9);const ax=(o[0]+dx*k)*s,ay=(o[1]+dy*k)*s,an=Math.atan2(dy,dx),al=Math.max(.75,1-d/500),z=Math.max(9,4.5*s);
     ctx.save();ctx.globalAlpha=al;ctx.translate(ax,ay);ctx.rotate(an);ctx.fillStyle='#0b0a07';ctx.beginPath();ctx.moveTo(z*1.25,0);ctx.lineTo(-z*.75,-z);ctx.lineTo(-z*.75,z);ctx.closePath();ctx.fill();
-    ctx.fillStyle=ally(c,me)?ALLYC:'#ff5d6c';ctx.beginPath();ctx.moveTo(z*.95,0);ctx.lineTo(-z*.5,-z*.68);ctx.lineTo(-z*.5,z*.68);ctx.closePath();ctx.fill();ctx.rotate(-an);ctx.fillStyle=COLORS[c.ci][0];ctx.strokeStyle='#0b0a07';ctx.lineWidth=2;ctx.beginPath();ctx.arc(-Math.cos(an)*z*1.3,-Math.sin(an)*z*1.3,z*.42,0,7);ctx.fill();ctx.stroke();ctx.restore()}}
+    ctx.fillStyle=CTF&&c.team!=null&&TEAMS[c.team]?TEAMS[c.team].col:ally(c,me)?ALLYC:'#ff5d6c';ctx.beginPath();ctx.moveTo(z*.95,0);ctx.lineTo(-z*.5,-z*.68);ctx.lineTo(-z*.5,z*.68);ctx.closePath();ctx.fill();ctx.rotate(-an);ctx.fillStyle=COLORS[c.ci][0];ctx.strokeStyle='#0b0a07';ctx.lineWidth=2;ctx.beginPath();ctx.arc(-Math.cos(an)*z*1.3,-Math.sin(an)*z*1.3,z*.42,0,7);ctx.fill();ctx.stroke();ctx.restore()}}
 let dpick=DRIVERS[store.get('dt.d')]?store.get('dt.d'):'shield';
 const BARN=["⚡ 속도","↻ 회전","◎ 사거리","💥 화력","🎯 포탑"];
 function radar(id,labels,vals,col){const c=$(id),g=c.getContext('2d'),w=c.width,h=c.height,cx=w/2,cy=h/2+10,R=h*.3,n=labels.length;g.clearRect(0,0,w,h);
