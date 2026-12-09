@@ -418,7 +418,7 @@ body:has(#land[hidden]) header #verTag{display:none}
         <button class="ghost" id="mkRoom" type="button">🏠 방 만들고 친구 부르기</button>
         <label for="joinCode">🔗 받은 코드로 들어가기</label>
         <div class="row"><input type="text" id="joinCode" maxlength="8" autocomplete="off" placeholder="방 코드 (A, B, C, D)"><button class="ghost" id="joinGo" type="button" style="margin:0;flex:0 0 90px">입장</button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.09-산탄2발</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.09-첫화면영상</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -3509,7 +3509,7 @@ fit();requestAnimationFrame(frame);
 <script>
 // 12/07 (Han "너무 작아짐"): grow the landing clip to use all the spare height so the card fills one screen exactly
 (function(){const fitLand=()=>{const L=document.getElementById('land');if(!L||L.hidden)return;const lg=[...L.querySelectorAll('.logo')],v=lg.find(e=>!e.hidden&&e.style.display!=='none'&&e.offsetParent);if(!v)return;const card=L.querySelector('.card');
-  for(let i=0;i<3;i++){const r=v.getBoundingClientRect(),cb=card.getBoundingClientRect().bottom+window.scrollY,avail=(window.visualViewport?visualViewport.height:innerHeight)-6,full=r.width/1.6,sh=document.documentElement.scrollHeight,h=Math.max(Math.max(80,full*.62),Math.min(full,r.height+Math.min(avail-cb,Math.max(-40,avail+6-sh))));for(const e of lg)e.style.maxHeight=Math.round(h)+'px'}L.style.alignContent=(card.getBoundingClientRect().bottom<(window.visualViewport?visualViewport.height:innerHeight)-40)?'center':''};
+  for(let i=0;i<4;i++){const r=v.getBoundingClientRect(),cb=card.getBoundingClientRect().bottom+window.scrollY,avail=(window.visualViewport?visualViewport.height:innerHeight)-6,full=r.width/1.6,sh=document.documentElement.scrollHeight,slack=sh>avail+6?Math.min(avail-cb,Math.max(-40,avail+6-sh)):avail-cb,h=Math.max(Math.max(80,full*.62),Math.min(full,r.height+slack));for(const e of lg)e.style.maxHeight=Math.round(h)+'px'}L.style.alignContent=(card.getBoundingClientRect().bottom<(window.visualViewport?visualViewport.height:innerHeight)-40)?'center':''};
   addEventListener('resize',fitLand);if(window.visualViewport)visualViewport.addEventListener('resize',fitLand);addEventListener('load',fitLand);for(const t of[0,150,600,1500])setTimeout(fitLand,t);window.__fitLand=fitLand;{const v=document.getElementById('verTag'),h=document.querySelector('header');if(v&&h)h.appendChild(v)}})();
 </script>
 </body>
