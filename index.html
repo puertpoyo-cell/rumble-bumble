@@ -418,7 +418,7 @@ body:has(#land[hidden]) header #verTag{display:none}
         <button class="ghost" id="mkRoom" type="button">🏠 방 만들고 친구 부르기</button>
         <label for="joinCode">🔗 받은 코드로 들어가기</label>
         <div class="row"><input type="text" id="joinCode" maxlength="8" autocomplete="off" placeholder="방 코드 (A, B, C, D)"><button class="ghost" id="joinGo" type="button" style="margin:0;flex:0 0 90px">입장</button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.10-방벽느리게</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.10-방벽5퍼</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -2066,7 +2066,7 @@ function ruin(tx,ty,send){if(!MAP[ty]||MAP[ty][tx]!=='B')return;MAP[ty][tx]='x';
   SND('brk',cx,cy);fleeFolk(cx,cy);if(me&&Math.hypot(me.x-cx,me.y-cy)<120){shake=4}if(send&&ch)ch.send({type:'broadcast',event:'brk',payload:{x:tx,y:ty}})}
 function gain(id,v){const o=id===myId?me:bots.find(x=>x.id===id);if(o)o.sp=Math.min(1,(o.sp||0)+v*(SKG[o.u]||1))}
 // 12/09 Han "철갑탱크 미사일 훨씬 강력한데 느리게 충전": tank skill charges slower (hits x.55, passive 25s -> 42s)
-const SKG={tank:.55,van:.7};
+const SKG={tank:.55,van:.5};
 // area hit: each client applies damage only to itself and its own bots
 const ringDmg=(dmg,d,R)=>Math.max(.2,Math.round(dmg*(d<=R*.4?1:d<=R*.75?.6:.2)*5)/5);
 function blast(owner,x,y,R,dmg,slow,col,self){iceBlast(x,y,R);birdScare(x,y,R+30);if(VINES.length)vineBlast(x,y,R);SND(col==='#7fd8ff'?'splash':R>=30?'boom':'boom_s',x,y,{R:480});for(let ty=Math.floor((y-R)/T);ty<=Math.floor((y+R)/T);ty++)for(let tx=Math.floor((x-R)/T);tx<=Math.floor((x+R)/T);tx++)if(MAP[ty]&&MAP[ty][tx]==='B'&&Math.hypot(tx*T+8-x,ty*T+8-y)<R+8)hitB(tx,ty,dmg+1);fx.push({ring:1,x,y,r:4,R,life:.45,col});fx.push({ring:1,x,y,r:2,R:R*.75,life:.35,col:'#ffffff'});fx.push({ring:1,x,y,r:1,R:R*.4,life:.3,col:'#fff3b0'});fx.push({flash:1,x,y,z:3,r:R*.45,life:.1,L:.1,col:col==='#7fd8ff'?'#d8f0ff':'#fff3b0'});if(col!=='#7fd8ff'){if(VX('e'))fireball(x,y,R*.55);for(let i=0;i<4;i++)smoke(x+(Math.random()-.5)*R*.6,y+(Math.random()-.5)*R*.4,2,R*.3+3,.9,'#5a5560',4);sparks(x,y,8,R*3)}else for(let i=0;i<8;i++){const a=Math.random()*7;fx.push({x,y,vx:Math.cos(a)*R*2,vy:Math.sin(a)*R*1.4,z:2,vz:50+Math.random()*40,g:1,life:.5,L:.5,pc:2})}for(let i=0;i<14;i++)fx.push({x,y,vx:(Math.random()-.5)*R*4,vy:(Math.random()-.5)*R*4,life:.4,col});if(me&&Math.hypot(me.x-x,me.y-y)<R*1.6)shake=4;
