@@ -30,7 +30,7 @@ const EN={
 "대기 중 · 자유 연습":"Waiting · free practice","뒤로":"Back","럼블범블":"Rumble Bumble","발사 · 기술":"Fire · Skill","방 만들기":"Create room","🤖 AI 채우기":"🤖 AI fill","끄기":"Off","4명까지":"Up to 4","6명까지":"Up to 6","8명까지":"Up to 8","10명까지":"Up to 10","방 열기":"Open room","방 이름":"Room name","방 코드":"Room code","방에 참가하기":"Join a room","방장 패널":"Host panel",
 "방장이 다시 시작하면 바로 이어서 해요.":"You'll jump back in when the host restarts.","버튼 왼쪽":"Buttons left","보통":"Normal","빨강 · 아래 기지":"Red · bottom base","상대":"Rivals","설정":"Settings","쉬움":"Easy","어느 팀으로 뛸까요?":"Which team?","어려움":"Hard",
 "오른손":"Right hand","왼손":"Left hand","이름만 정하면 바로 들어가요.":"Pick a name and you're in.","입장":"Enter","입장하기":"Let's go","자동 발사":"Auto fire","참가자":"Players","출동!":"Roll out!","탈것 고르고, 링크로 친구 불러서 쾅!":"Pick a ride, send a link, and bump!",
-"파랑 · 위 기지":"Blue · top base","화면을 끌어서 이동":"Drag to move","🎮 나도 하기":"🎮 Join in","🎮 다른 게임":"🎮 Other mode","🎮 혼자 하기":"🎮 Play solo","🎲를 누르면 다른 이름이 나와요.":"Tap 🎲 for another name.","🏠 방 만들고 친구 부르기":"🏠 Make a room, invite friends",
+"파랑 · 위 기지":"Blue · top base","화면을 끌어서 이동":"Drag to move","🎮 나도 하기":"🎮 Join in","🎮 다른 게임":"🎮 Other mode","🎮 혼자 하기":"🎮 Play solo","📍를 누르면 우리 동네 이름으로 지어 줘요.":"Tap 📍 for a name from your neighbourhood.","📍 이름 짓기":"📍 Name me","이름 자동으로 짓기":"Make a name for me","🏠 방 만들고 친구 부르기":"🏠 Make a room, invite friends",
 "👥 인원":"👥 Players","📋 링크 복사":"📋 Copy link","🔁 한 판 더":"🔁 Again","🔗 받은 코드로 들어가기":"🔗 Join with a code","🚩 깃발뺏기":"🚩 Flag Grab","🚩 땅따먹기":"🚩 Turf War","막판뒤집기!":"Last-Second Comeback!","지금 1등 잡으면 +10점":"Take out #1 now for +10","1등 잡으면 +10점":"Take out #1 for +10","10초 남음!":"10 seconds left!","1등 격파!":"#1 down!","막판뒤집기 +10점":"Comeback +10","땅따먹기 한 판!":"Turf War time!","거점 3곳을 점령해 점수를 쌓는 팀전!":"Team battle: hold the 3 zones to score!","🚩 땅따먹기":"🚩 Turf War",
 "가는 방향으로 가볍게 껑충 뛰어요. 공중에선 안 맞고, 수풀·물·바리케이드도 넘어가요. 5초마다 다시 써요.":"A quick, light hop the way you're moving. Can't be hit mid-air, clears bushes, water and barricades. Ready every 5s.","껑충 회피":"Hop Dodge",
 "8초마다 보호막, 깨지면 잠깐 무적":"Shield every 8s, brief invincibility when it breaks","3초마다 하트 1 회복":"Heals 1 heart every 3s","1등":"1st","2 / 3 · 탈것":"2 / 3 · Ride","3 / 3 · 캐릭터":"3 / 3 · Driver",
@@ -418,7 +418,7 @@ body:has(#land[hidden]) header #verTag{display:none}
         <button class="ghost" id="mkRoom" type="button">🏠 방 만들고 친구 부르기</button>
         <label for="joinCode">🔗 받은 코드로 들어가기</label>
         <div class="row"><input type="text" id="joinCode" maxlength="8" autocomplete="off" placeholder="방 코드 (A, B, C, D)"><button class="ghost" id="joinGo" type="button" style="margin:0;flex:0 0 90px">입장</button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.09-방코드ABCD</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.09-동네이름</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -496,8 +496,8 @@ body:has(#land[hidden]) header #verTag{display:none}
         <p id="jSub">이름만 정하면 바로 들어가요.</p>
         <div id="pg0">
           <label for="nick">내 이름</label>
-          <div class="row nk"><input type="text" id="nick" maxlength="10" autocomplete="off" enterkeyhint="next"><button class="ghost" type="button" id="reroll" aria-label="다른 이름 추천" style="margin:0;flex:0 0 56px">🎲</button></div>
-          <p class="hint">🎲를 누르면 다른 이름이 나와요.</p>
+          <div class="row nk"><input type="text" id="nick" style="min-width:0" maxlength="10" autocomplete="off" enterkeyhint="next"><button class="ghost" type="button" id="reroll" aria-label="이름 자동으로 짓기" style="margin:0;flex:0 0 auto;width:auto;padding-left:12px;padding-right:12px;white-space:nowrap">📍 이름 짓기</button></div>
+          <p class="hint">📍를 누르면 우리 동네 이름으로 지어 줘요.</p>
           <div class="navr"><button class="ghost" type="button" id="back0">◀ 이전</button><button class="big" type="button" id="next0">입장하기</button></div>
         </div>
         <div id="pgT" hidden class="sel">
@@ -3172,7 +3172,27 @@ const rnd=a=>a[Math.floor(Math.random()*a.length)];
 function suggestName(){let n;do{n=rnd(ADJ)+rnd(NOUN)}while(n.length>10);return n}
 // 12/07 Han "봇 이름과 자동생성 이름의 이질감": bots get the same adjective+noun style names (AI badge kept via the 'AI ' prefix)
 BOTN.splice(0,BOTN.length,...(()=>{const q=new Set();let g=0;while(q.size<11&&g++<2000){const n=suggestName();if(n.length<=(/^[\x00-\x7f]*$/.test(n)?9:6))q.add('AI '+n)}let k=1;while(q.size<11)q.add('AI '+(k++));return[...q]})());
-$('reroll').onclick=()=>{$('nick').value=suggestName()};
+// 12/09 Han "지역 기반 이름 (화곡동 너구리)": 📍 asks for location once and names become "<동> <noun>"; gu ("강서구 ○○") when the dong is unknown,
+// an IP guess at gu level when location is refused, else the old random name. Coordinates are rounded (~100m), sent only to the reverse geocoder
+// (BigDataCloud client API, keyless; OSM Nominatim as backup) and dropped; only the place name is kept (localStorage rb.place, 6h).
+// 12/09 Han "재미진 걸로: 화곡동 생양아치, 몽키 스패너, 건달, 과천 어르신, 상암동 운동매니아, 염창동 머슬맨, 마곡동 퀸카, 섹시가이, 삼성동 오빠 달려, 영등포구 인조인간, 미아리 먹방 유튜버"
+const PL_NOUN=LANG==='en'?["Boss","Thug","Punk","Gramps","Granny","Queen","King","Muscle","Champ","Chief","Legend","Rascal","Sheriff","Outlaw","Rookie","Hunk","Diva","Gymrat","Bruiser","Wrench","Hottie","Stud","Icon","Ace","Bro","Kid","Don","Pal"]
+ :["생양아치","양아치","건달","어르신","몽키스패너","운동매니아","머슬맨","퀸카","킹카","골목대장","동네형","동네누나","터줏대감","꼰대","한량","백수","몸짱","얼짱","근육맨","헬스보이","주먹왕","박치기왕","불주먹","마당발","수다쟁이","사고뭉치","잠만보","미식가","멋쟁이","폭주족","무법자","보안관","이장님","통장님","반장","짠돌이","허세왕","노래방왕","방구대장","패셔니스타","아이돌","철인","돌주먹","왕언니","섹시가이","꽃미남","상남자","츤데레","카리스마","인싸","핵인싸","댄싱머신","국가대표","오빠 달려","언니 달려","인조인간","터미네이터","형 간다","가즈아","직진본능","불꽃남자","철벽녀","먹방 유튜버","동네 유튜버","먹방왕"];
+let myPlace=null,plBusy=false;try{const p=JSON.parse(localStorage.getItem('rb.place'));if(p&&p.l===LANG&&Date.now()-p.t<216e5)myPlace=p.n}catch(e){}
+function plClean(s){s=String(s||'').trim();if(!s)return'';if(LANG==='en')return s.replace(/\s*\d.*$/,'').replace(/-(dong|gu|gun|si|eup|myeon|ri|ga)$/i,'').replace(/\s+(City|District)$/i,'').trim();return s.replace(/제?\d+동$/,'동').replace(/^(서울|부산|대구|인천|광주|대전|울산)(특별시|광역시)$/,'$1')}
+function plOf(d,dong){const a=((d&&d.localityInfo&&d.localityInfo.administrative)||[]).filter(x=>x&&x.name);if(dong){const loc=d.locality||'';const kr=/[동읍면리가]$/.test(loc)||/-(dong|eup|myeon|ri|ga)$|dong$/i.test(loc);const l8=a.filter(x=>x.adminLevel>=8).pop();const v=kr?loc:l8?l8.name:d.countryCode&&d.countryCode!=='KR'?loc:'';if(v)return plClean(v)}
+ const g=a.filter(x=>x.adminLevel===6||x.adminLevel===7).pop();return plClean(g?g.name:d.city||'')}
+function plGet(q){const c=new AbortController();setTimeout(()=>c.abort(),7000);return fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?localityLanguage='+(LANG==='en'?'en':'ko')+q,{signal:c.signal}).then(r=>{if(!r.ok)throw 0;return r.json()})}
+function plPos(){return new Promise((ok,no)=>{if(!navigator.geolocation)return no(0);navigator.geolocation.getCurrentPosition(p=>ok(p.coords),no,{enableHighAccuracy:false,timeout:12000,maximumAge:6e5})})}
+async function findPlace(){let c=null;try{c=await plPos()}catch(e){}
+ if(c){const la=c.latitude.toFixed(3),lo=c.longitude.toFixed(3);try{const n=plOf(await plGet('&latitude='+la+'&longitude='+lo),1);if(n)return n}catch(e){}
+  try{const ac=new AbortController();setTimeout(()=>ac.abort(),7000);const a=(await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=16&lat='+la+'&lon='+lo+'&accept-language='+(LANG==='en'?'en':'ko'),{signal:ac.signal}).then(r=>r.json())).address||{};
+   const n=plClean(a.suburb||a.quarter||a.neighbourhood||a.village||a.town||a.borough||a.city_district||a.city);if(n)return n}catch(e){}}
+ try{return plOf(await plGet(''),0)||null}catch(e){return null}}
+function placeName(pl){const ok=PL_NOUN.filter(w=>(pl+' '+w).length<=10);if(ok.length)return pl+' '+rnd(ok);const o2=PL_NOUN.filter(w=>(pl+w).length<=10);if(o2.length)return pl+rnd(o2);return pl.length<=10?pl:suggestName()}
+$('reroll').onclick=async()=>{const b=$('reroll');if(myPlace){$('nick').value=placeName(myPlace);return}if(myPlace===''){$('nick').value=suggestName();return}if(plBusy)return;plBusy=true;const t=b.textContent;b.textContent='📍 …';b.disabled=true;
+ let pl=null;try{pl=await findPlace()}catch(e){}plBusy=false;b.disabled=false;b.textContent=t;
+ if(pl){myPlace=pl;try{localStorage.setItem('rb.place',JSON.stringify({n:pl,l:LANG,t:Date.now()}))}catch(e){}$('nick').value=placeName(pl)}else{myPlace='';$('nick').value=suggestName()}};
 let upick=UNITS[store.get('dt.u')]?store.get('dt.u'):'tank';
 // arrows at the screen edge for nearby players who are off-screen (no teams yet, so all are rivals: red rim + their tank colour)
 function supplyArrows(s){const h=heliNow(),tg=[];if(tut&&tut.goal&&!tut.done)tg.push([tut.goal[0],tut.goal[1],'#5ee0a0']);CRATES.forEach(q=>{if(q)tg.push([q.x,q.y,PK[q.k].col])});if(h&&h.t>=0&&h.t<HELI_IN+CRATE_FALL)tg.push([h.pad.x,h.pad.y,'#ffd23a']);
