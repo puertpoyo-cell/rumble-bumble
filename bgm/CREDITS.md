@@ -19,5 +19,6 @@ Instrumental, original prompts (no artist or game names). Trimmed into seamless 
 | lobby.m4a | join, vehicle pick, waiting room, after result | 2376833f-1a66-4d2b-b50a-33d77a19593f |
 | win.m4a | result jingle (win) | a1527c44-ca36-47dd-a148-432d4a76fa1e |
 | lose.m4a | result jingle (lose) | 59dbfe23-21cf-4805-abb4-8ca30b05d162 |
+| tut.m4a | tutorial (boot camp) | 27285fa4-4c07-4eb1-8c9f-893d687b6817 |
 
 Tools: /mnt/project-files/bgm/tools (loopcut.py finds loop points, build.py cuts + normalises).
