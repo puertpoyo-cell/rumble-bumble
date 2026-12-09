@@ -2764,13 +2764,15 @@ function stackO(L,x,y,a,alpha,lift){const p=P(x+JX,y+JY),s=baked(L,a,lift,!WHITE
 // dot-exact water art (drawn in buffer pixels, no anti-aliasing): puddles, the buggy's waterline ring, and its idle electric arcs
 const PUDC={},WRC=[];
 function pixEll(R,Ry,fn){return mk(2*R+3,2*Ry+3,g=>{for(let j=-Ry-1;j<=Ry+1;j++)for(let i=-R-1;i<=R+1;i++){const d=(i/R)**2+(j/Ry)**2,col=fn(d,i,j);if(col){g.fillStyle=col;g.fillRect(i+R+1,j+Ry+1,1,1)}}})}
-function puddleSpr(r,f,z){const R=Math.max(3,Math.round(r*Z)),k=R+'|'+f+'|'+z;if(PUDC[k])return PUDC[k];const Ry=Math.max(2,Math.round(R*SQ));
-  // 12/09 Han "물웅덩이 이펙트 안어울림": dot water like the map lakes (dithered edge, dark rim, lit upper-left, two glints that shimmer); zapped = same water lit cyan with sparks
-  const hy1=Math.round(-Ry*.35),hy2=Math.round(Ry*.2),sh=f-1;
-  return PUDC[k]=pixEll(R,Ry,(d,i,j)=>{if(d>1)return null;const h=((i*73856093)^(j*19349663)^(f*83492791))>>>0;if(d>.86&&(i+j)&1)return null;
-    if(d>.72)return z?(h%3?'#3aa8e8':'#fff36a'):'#2f6aa0';const lit=-i/R*.6-j/Ry*.8>.25;
-    if(j===hy1&&i>=-R*.45+sh&&i<=-R*.12+sh)return'#ffffff';if(j===hy2&&i>=R*.08-sh&&i<=R*.3-sh)return z?'#ffffff':'#c8ecff';
-    if(z)return h%11===0?'#ffffff':h%7===0?'#fff36a':lit?'#9fe8ff':'#5fc4f0';return lit?'#6fb0e3':'#4d8fca'})}
+function puddleSpr(r,f,z,v){v=v|0;const R=Math.max(3,Math.round(r*Z)),k=R+'|'+f+'|'+z+'|'+v;if(PUDC[k])return PUDC[k];const Ry=Math.max(2,Math.round(R*SQ));
+  // 12/09 Han "물웅덩이 더 자연스럽게": lumpy organic outline (no dither), dark wet rim, calm flat water with a soft lighter far side and one small sky glint that drifts a pixel; zapped = same shape lit cyan
+  const s1=R*1.7+v*2.1,s2=R*2.3+v*1.3,wob=(i,j)=>{const a=Math.atan2(j/Ry,i/R);return 1+.13*Math.sin(3*a+s1)+.08*Math.sin(5*a+s2)+.05*Math.sin(2*a+s1*.5)},gx=Math.round(-R*.3)+(f===1?1:0),gy=Math.round(-Ry*.3);
+  return PUDC[k]=pixEll(R+Math.ceil(R*.35),Ry+Math.ceil(Ry*.35),(d0,i,j)=>{const d=(i/R)**2+(j/Ry)**2,e=d*wob(i,j);if(e>1.1)return null;if(e>.92)return z?null:(e<1.02||(i+j)&1?'rgba(18,40,16,.22)':null);const h=((i*73856093)^(j*19349663)^(f*83492791))>>>0;
+    if(e>.76)return z?(h%4?'#3aa8e8':'#fff36a'):'#2c5a86';
+    if(j===gy&&i>=gx&&i<=gx+Math.max(1,Math.round(R*.18)))return z?'#ffffff':'#d6f0ff';
+    if(j===gy+1&&i===gx-1)return z?'#ffffff':'#a9d6f5';
+    const far=j>0&&e<.45,shd=j<0&&e>.5;
+    if(z)return h%29===0?'#ffffff':h%23===0?'#fff36a':far?'#9fe8ff':'#5fc4f0';return shd?'#3b78b2':far?'#5394cb':'#4787c1'})}
 function waterRing(f){if(WRC[f])return WRC[f];const R=Math.round(13*Z),Ry=Math.round(R*SQ);
   return WRC[f]=pixEll(R,Ry,(d,i,j)=>{if(d>1||d<.62)return null;const ang=Math.atan2(j/Ry,i/R),seg=(Math.floor((ang+Math.PI)/(Math.PI*2)*20)+f)%4;if(d>.84)return seg===0?null:seg===1?'#ffffff':'#d8f0ff';return seg===2?'#ffffff':'#8fd8ff'})}
 function pixLine(g,x0,y0,x1,y1,c1,c2){const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0))|0;for(let k=0;k<=n;k++){const t=n?k/n:0;g.fillStyle=k%2?c1:c2;g.fillRect(Math.round(x0+(x1-x0)*t),Math.round(y0+(y1-y0)*t),1,1)}}
@@ -2805,7 +2807,7 @@ function render(dt){b.setTransform(Z,0,0,Z,0,0);tm+=dt;shx=shake>0?(Math.random(
   minesDraw(list);folkList(list,dt);tracksDraw(list);
   for(const q of DIRT){const p=P(q.x,q.y),hl=Math.round(hgtAt(q.x,q.y)*6);list.push({y:p[1]-9,f:()=>{const x=RZ(p[0]),y=RZ(p[1])-hl;b.globalAlpha=Math.min(1,q.t)*.8;const sd=(q.x*7+q.y*13)|0;for(let i=0;i<3;i++){const ox=((sd>>(i*3))&7)-3,oy=((sd>>(i*3+1))&3)-1;b.fillStyle=i?'#8a6a3a':'#5a4228';b.fillRect(x+ox*2,y+oy*2,2,1)}b.globalAlpha=1}})}
   for(const q of SCORCH){const p=P(q.x,q.y),hl=Math.round(hgtAt(q.x,q.y)*6);list.push({y:p[1]-9,f:()=>{const x=RZ(p[0]),y=RZ(p[1])-hl;if(q.cr){const k=Math.min(1,q.t/3),d=1/Z;b.globalAlpha=1;for(const[px_,py_,c,h]of q.cr){if(h>k)continue;b.fillStyle=c;b.fillRect(x+px_*d,y+py_*d,d,d)}return}b.globalAlpha=Math.min(1,q.t/3)*.34;oval(x,y,q.r,'#1e1a16');oval(x+2,y,Math.round(q.r*.55),'#120f0c');b.globalAlpha=Math.min(1,q.t/3)*.6;b.fillStyle='#2a221a';for(let i=0;i<6;i++){const a=i*1.05+q.x;b.fillRect(Math.round(x+Math.cos(a)*q.r*1.1),Math.round(y+Math.sin(a)*q.r*.6),1,1)}b.globalAlpha=1}})}
-  for(const q of PUDDLES){const p=P(q.x,q.y),hl=Math.round(hgtAt(q.x,q.y)*6);list.push({y:p[1]-8.5,f:()=>{const a=Math.min(1,q.t/1.2,(q.T-q.t)*6),x=RZ(p[0]),y=RZ(p[1])-hl;const G=b;const sp=puddleSpr(Math.max(2,q.r*(a>.66?1:a>.33?.8:.6)),Math.floor(tm*3+q.x)%3,q.zap>0?1:0);G.save();G.setTransform(1,0,0,1,0,0);const X0=Math.round(x*Z),Y0=Math.round(y*Z);G.drawImage(sp,X0-(sp.width>>1),Y0-(sp.height>>1));
+  for(const q of PUDDLES){const p=P(q.x,q.y),hl=Math.round(hgtAt(q.x,q.y)*6);list.push({y:p[1]-8.5,f:()=>{const a=Math.min(1,q.t/1.2,(q.T-q.t)*6),x=RZ(p[0]),y=RZ(p[1])-hl;const G=b;const sp=puddleSpr(Math.max(2,q.r*(a>.66?1:a>.33?.8:.6)),Math.floor(tm*3+q.x)%3,q.zap>0?1:0,(q.x*7+q.y*3|0)%4);G.save();G.setTransform(1,0,0,1,0,0);const X0=Math.round(x*Z),Y0=Math.round(y*Z);G.drawImage(sp,X0-(sp.width>>1),Y0-(sp.height>>1));
     if(q.zap>0&&Math.floor(tm*30)%2===0){const R=q.r*Z,Ry=R*SQ;for(let n=0;n<2;n++){let px=X0+(Math.random()-.5)*R,py=Y0+(Math.random()-.5)*Ry;for(let k=0;k<3;k++){const nx=px+(Math.random()-.5)*R*.7,ny=py+(Math.random()-.5)*Ry*.7;pixLine(G,Math.round(px),Math.round(py),Math.round(nx),Math.round(ny),'#ffffff','#fff36a');px=nx;py=ny}}}G.restore()}})}
   for(let ty=0;ty<MH;ty++)for(let tx=0;tx<MW;tx++){const k=MAP[ty][tx],hm=HMASK[ty*MW+tx];if(hm&&k!=='u'){const cx=tx*T+T/2,cy=ty*T+T/2,p=P(cx,cy);if(p[0]>-40&&p[0]<W+40&&p[1]>-10&&p[1]<H+60)list.push({y:p[1]-9,f:()=>stack(hillSpr(false,hm),cx,cy,0,1,0)})}if(k==='Q'){const cx=tx*T+T/2,cy=ty*T+T/2,p=P(cx,cy);if(p[0]>-40&&p[0]<W+40&&p[1]>-10&&p[1]<H+60)list.push({y:p[1]+2,f:()=>stack(WELL,cx,cy,0,1,0)});continue}if(k==='M'){const cx=tx*T+T/2,cy=ty*T+T/2,p=P(cx,cy);if(p[0]>-40&&p[0]<W+40&&p[1]>-10&&p[1]<H+60)list.push({y:p[1]+3,f:()=>stack(MANGROVE,cx,cy,(tx*7+ty*3)%6*.5,1,0)});continue}
     if(k!=='B'&&k!=='D'&&k!=='T'&&k!=='w'&&k!=='h'&&k!=='u'&&k!=='x'&&k!=='/'&&k!=='K'&&k!=='U'&&k!=='Y'&&k!=='%'&&k!=='V'&&k!=='&')continue;const big=k==='D',cx=tx*T+(big?T:T/2),cy=ty*T+(big?T:T/2),p=P(cx,cy);if(p[0]<-40||p[0]>W+40||p[1]<-10||p[1]>H+60)continue;
