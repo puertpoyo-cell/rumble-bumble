@@ -418,7 +418,7 @@ body:has(#land[hidden]) header #verTag{display:none}
         <button class="ghost" id="mkRoom" type="button">🏠 방 만들고 친구 부르기</button>
         <label for="joinCode">🔗 받은 코드로 들어가기</label>
         <div class="row"><input type="text" id="joinCode" maxlength="8" autocomplete="off" placeholder="방 코드 (A, B, C, D)"><button class="ghost" id="joinGo" type="button" style="margin:0;flex:0 0 90px">입장</button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.09-전차조준</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.09-톡발사</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -2452,12 +2452,12 @@ cv.addEventListener('pointermove',e=>{if(me&&(me.out&&me.dead>0||waitSpec())&&mo
 /* 12/09 Han "포물선 미사일 누르고 있으면 조준, 떼면 발사" + "박격포도 누르고 있으면 1초 정도 추가 보정 후 발사":
    hold-aim HA. Press shows the landing ring at the auto-aim point; dragging from the button nudges it; release fires
    (mortar also fires by itself after HA_MRT s). haGo hands the final angle/distance to myControl, which fires through the usual path. */
-let HA=null,haGo=null;const HA_MRT=1,HA_K=1.6;
+let HA=null,haGo=null;const HA_MRT=1,HA_K=1.6,HA_CAP={mrt:HA_MRT,sg:.6}; // 12/09 Han: short aim windows except tank and van
 function haR(){if(HA&&HA.k==='vd'||haGo&&haGo.k==='vd')return[20,90];if(me.u==='tank'&&HA&&HA.k==='tk'||me.u==='shotgun')return[14,U(me).range*HB(tierOf(me))];return me.u==='mortar'?[MORTAR_MIN+2,UNITS.mortar.range*HB(tierOf(me))]:[30,MSL_R*HB(tierOf(me))]}
 function haPt(){const[r0,r1]=haR(),t=me.aimT&&me.aimT.dead<=0?me.aimT:null;let bx,by;if(t){bx=t.x;by=t.y}else{const d=r1*.7;bx=me.x+Math.cos(me.t)*d;by=me.y+Math.sin(me.t)*d}
   if(Math.hypot(HA.dx,HA.dy)>4){const r=box.getBoundingClientRect(),kk=cv.width/Math.max(1,r.width)/SC,w=toWorld(HA.dx*kk,HA.dy*kk);bx+=w[0]*HA_K;by+=w[1]*HA_K}
   let a=Math.atan2(by-me.y,bx-me.x),d=Math.hypot(bx-me.x,by-me.y);d=Math.max(r0,Math.min(r1,d));return{a,d,x:me.x+Math.cos(a)*d,y:me.y+Math.sin(a)*d}}
-function haEnd(fire){if(!HA)return;if(fire&&me&&me.dead<=0){const q=haPt();haGo={k:HA.k,a:q.a,d:q.d}}HA=null}
+function haEnd(fire){if(!HA)return;const tap=performance.now()-HA.t0<250&&Math.hypot(HA.dx,HA.dy)<8;if((fire||tap&&HA.k==='tk')&&me&&me.dead<=0){const q=haPt();haGo={k:HA.k,a:q.a,d:q.d}}HA=null}
 function haStart(e,k,el){HA={k,id:e.pointerId,x0:e.clientX,y0:e.clientY,dx:0,dy:0,t0:performance.now()};try{el.setPointerCapture(e.pointerId)}catch(_){}}
 let skHeld=false;{const sb=$('skBtn');sb.addEventListener('pointerdown',e=>{e.preventDefault();if(me&&mode==='play'&&me.dead<=0&&U(me).sk.k==='bigshell'&&(me.sp||0)>=1&&!(me.ride>0)){haStart(e,'msl',sb);return}skHeld=true});
   sb.addEventListener('pointermove',e=>{if(HA&&HA.k==='msl'&&e.pointerId===HA.id){HA.dx=e.clientX-HA.x0;HA.dy=e.clientY-HA.y0}});
@@ -2480,7 +2480,7 @@ function myControl(dt){let mx=0,my=0;
   if(HA&&(HA.k==='tk'||HA.k==='sg'||HA.k==='vd')&&me.dead<=0)want=haPt().a;
   const da=Math.atan2(Math.sin(want-me.t),Math.cos(want-me.t)),ts=U(me).aim*dt*(me.u==='tank'&&me.chg>0?CHG_AIM:1);me.t+=Math.max(-ts,Math.min(ts,da));
   me.aimT=clear?t:null;
-  if(HA){if(me.dead>0||me.ride>0||HA.k==='msl'&&(me.sp||0)<1)HA=null;else if(HA.k==='msl'||HA.k==='mrt'){const q=haPt();me.t=q.a;if(HA.k==='mrt'&&performance.now()-HA.t0>HA_MRT*1000){haEnd(true);$('fireBtn').classList.remove('dn')}}}
+  if(HA){if(me.dead>0||me.ride>0||HA.k==='msl'&&(me.sp||0)<1)HA=null;else if(HA.k==='msl'||HA.k==='mrt'){const q=haPt();me.t=q.a;}if(HA&&HA_CAP[HA.k]&&performance.now()-HA.t0>HA_CAP[HA.k]*1000){haEnd(true);$('fireBtn').classList.remove('dn')}}
   if(haGo&&haGo.k==='msl'){me.t=haGo.a;me.haD=haGo.d;haGo=null;useSkill(me);me.haD=null}
   if(keys.k||keys.e||keys.shift||skHeld){skHeld=false;useSkill(me)}
   if(lzOn&&(!isTankU(me.u)||me.dead>0||me.ride>0||autoFire||(me.en!=null&&me.en<pulseOf(me)&&!(me.inf>0))))lzOff();
@@ -2494,6 +2494,7 @@ function myControl(dt){let mx=0,my=0;
   else if(me.u==='shotgun'&&(HA||haGo)){go=false;if(haGo&&haGo.k==='sg'){me.t=haGo.a;haGo=null;go=true}}
   else if(me.u==='mortar'&&(HA||haGo)){go=false;if(haGo){me.t=haGo.a;me.haD=haGo.d;haGo=null;go=true}}
   else go=autoFire?(clear&&Math.abs(da)<(me.u==='mech'?.25:.12)):held;
+  if(haGo&&haGo.k==='tk'&&!held){me.t=haGo.a;haGo=null;if(!go&&me.ammo>0&&me.cool<=0)go=true}
   if(go&&me.inv<=0){const s=shoot(me,cg);me.haD=null;if(s&&ch)ch.send({type:'broadcast',event:'fire',payload:{id:myId,u:me.u,x2:s.x2,h:s.hi,d:Math.round(s.dist||0),g:Math.round((s.cg||0)*10),ab:Math.round((s.ab||0)*10),a2:Math.round((s.a2||0)*100)/100,d2:Math.round(s.d2||0),x:Math.round(s.x),y:Math.round(s.y),a:Math.round(s.a*100)/100}})}else if(go)me.chg=0
   if(me.inv>0&&(mx||my))me.inv=0}
 
@@ -2930,7 +2931,7 @@ function render(dt){b.setTransform(Z,0,0,Z,0,0);tm+=dt;shx=shake>0?(Math.random(
   if(HA&&me&&mode==='play'&&me.dead<=0&&(HA.k==='msl'||HA.k==='mrt')){const q=haPt(),p=P(q.x,q.y),px=p[0]*s,py=p[1]*s,br=(HA.k==='msl'?32:20)*s,m0=P(me.x,me.y),tm=performance.now()/1000;ctx.save();
     ctx.setLineDash([2*s,3*s]);ctx.lineWidth=Math.max(1,s*.7);ctx.strokeStyle='rgba(255,255,255,.75)';ctx.beginPath();ctx.moveTo(m0[0]*s,(m0[1]-6)*s);ctx.quadraticCurveTo((m0[0]*s+px)/2,Math.min(m0[1]*s,py)-40*s,px,py);ctx.stroke();ctx.setLineDash([]);
     ctx.fillStyle=HA.k==='msl'?'rgba(255,90,26,.22)':'rgba(255,60,60,.2)';ctx.beginPath();ctx.ellipse(px,py,br,br*SQ,0,0,7);ctx.fill();ctx.strokeStyle=Math.floor(tm*8)%2?'#ff5d3a':'#ffffff';ctx.lineWidth=Math.max(1.5,s*.9);ctx.stroke();
-    if(HA.k==='mrt'){const f=Math.max(0,1-(performance.now()-HA.t0)/(HA_MRT*1000));ctx.strokeStyle='#ffd23a';ctx.lineWidth=Math.max(2,s*1.2);ctx.beginPath();ctx.ellipse(px,py,br+3*s,(br+3*s)*SQ,0,-Math.PI/2,-Math.PI/2+f*6.283);ctx.stroke()}
+    if(HA.k==='mrt'){const f=Math.max(0,1-(performance.now()-HA.t0)/(HA_CAP.mrt*1000));ctx.strokeStyle='#ffd23a';ctx.lineWidth=Math.max(2,s*1.2);ctx.beginPath();ctx.ellipse(px,py,br+3*s,(br+3*s)*SQ,0,-Math.PI/2,-Math.PI/2+f*6.283);ctx.stroke()}
     ctx.strokeStyle='#ff5d3a';ctx.lineWidth=Math.max(1.5,s*.9);ctx.beginPath();ctx.moveTo(px-4*s,py);ctx.lineTo(px+4*s,py);ctx.moveTo(px,py-3*s);ctx.lineTo(px,py+3*s);ctx.stroke();ctx.restore()}
   if(me&&mode==="play"&&me.dead<=0){const rg=U(me).range*HB(tierOf(me)),tg=me.aimT&&me.aimT.dead<=0?me.aimT:null;
     // 12/07 Han: target = dashed line + dashed ring; where the barrel points NOW = red cross (it matters more), at the target's distance
