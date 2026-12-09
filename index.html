@@ -418,7 +418,7 @@ body:has(#land[hidden]) header #verTag{display:none}
         <button class="ghost" id="mkRoom" type="button">🏠 방 만들고 친구 부르기</button>
         <label for="joinCode">🔗 받은 코드로 들어가기</label>
         <div class="row"><input type="text" id="joinCode" maxlength="8" autocomplete="off" placeholder="방 코드 (A, B, C, D)"><button class="ghost" id="joinGo" type="button" style="margin:0;flex:0 0 90px">입장</button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.09-미세보정</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.09-산탄회전</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -1031,7 +1031,7 @@ const UNITS={
     shot:{speed:0,life:1,bounce:0,dmg:2,count:1,spread:0,size:2,col:"#ff5d6c"},snd:700,base:c=>mech(c,0),top:laserGun},
   buggy:{label:"물벼락 버기",desc:"물에서 더 빠른 수륙양용, 물줄기 맞으면 점점 느려져요",tr:"젖음 중첩 + 웅덩이",info:"소방 호스처럼 짧은 포물선 물줄기를 뿜어요. 발사 버튼을 한 번 누르면 계속 뿜고, 다시 누르면 멈춰요. 낮은 벽은 넘지만 건물은 못 넘어요. 물탱크가 가득할 땐 굵고 세게, 바닥나 가면 졸졸 가늘고 짧아져요. 맞을수록 젖어서 점점 느려지고, 떨어진 자리에 웅덩이가 남아요. 굵은 물줄기일수록 웅덩이가 크고 더 아파요. 물 위에선 탱크가 빨리 차요. 물웅덩이나 강 위에선 빨라지고 덜 아파요. 내 웅덩이를 밟은 적은 찌릿찌릿 아프고, 기술 찌릿찌릿은 웅덩이를 타고 퍼져 적을 마비시켜요.",bars:[3,5,4,2,2,4],aim:3.2,sk:{k:"rain",n:"찌릿찌릿",d:"주변에 전기를 터뜨려 감전·마비시켜요. 웅덩이를 타고 퍼지고, 젖은 적일수록 세게."},hp:5,speed:74,ammo:1,reload:.8,cool:.12,range:74,lift:4,dl:3,turn:4.5,
     shot:{speed:108,life:.8,bounce:0,dmg:1,count:3,spread:.22,size:3,col:"#7fd8ff"},snd:200,base:buggy,top:launcher}};
-UNITS.shotgun={label:"산탄 픽업",desc:"붙을수록 센 산탄, 쏠 때마다 뒤로 밀림",tr:"근접 강타 · 반동",info:"한 번에 산탄 6알이 부채꼴로 퍼져요. 2발을 연달아 쏘고 탄창을 갈아 끼우는 근접 전문이에요. 뒤에서 맞히면 피해가 1.5배예요. 사거리가 가장 짧아서 수풀에 숨었다가 덮치는 플레이가 좋아요.",bars:[2,5,5,1,3,5],aim:4.5,sk:{k:"burrow",n:"땅굴 숨기",d:"3초 동안 땅속으로 숨어 안 보이고 맞지도 않아요. 탄창이 가득 차고, 쏘는 순간 튀어나오며 옆의 적을 1초 동안 붕 띄워요."},hp:4,speed:74,ammo:2,reload:.7,cool:.3,range:55,lift:4,dl:4,turn:6,
+UNITS.shotgun={label:"산탄 픽업",desc:"붙을수록 센 산탄, 쏠 때마다 뒤로 밀림",tr:"근접 강타 · 반동",info:"한 번에 산탄 6알이 부채꼴로 퍼져요. 2발을 연달아 쏘고 탄창을 갈아 끼우는 근접 전문이에요. 뒤에서 맞히면 피해가 1.5배예요. 사거리가 가장 짧아서 수풀에 숨었다가 덮치는 플레이가 좋아요.",bars:[2,5,5,1,3,5],aim:4.5,sk:{k:"burrow",n:"땅굴 숨기",d:"3초 동안 땅속으로 숨어 안 보이고 맞지도 않아요. 탄창이 가득 차고, 쏘는 순간 튀어나오며 옆의 적을 1초 동안 붕 띄워요."},hp:4,speed:74,ammo:2,reload:.7,cool:.7,range:55,lift:4,dl:4,turn:3.6,
     shot:{speed:140,life:.36,bounce:0,dmg:.4,count:6,spread:.14,size:2,col:"#ffd27a"},snd:240,base:c=>mole(c,11,10),top:stub};
 UNITS.van={label:"뚱보 밴",desc:"포탄은 자동, 발사 버튼은 돌진 박치기",tr:"자동 포격 · 돌진 박치기",info:"하트 8개로 제일 튼튼해요. 가까운 적 둘에게 작은 포탄이 알아서 포물선으로 날아가요. 한 방은 약해도 오래 버티며 깎아서 이겨요. 발사 버튼을 누르면 포신 쪽으로 돌아 돌진해요(박치기 2배, 충전 8초). 쭉 달려도 속도가 붙고, 꽉 붙은 채 들이받으면 적이 튕겨 나가요. 벽에 부딪힌 적은 어질어질해요. 빗나가서 내가 벽을 들이받아도 어질어질해요. 기술 방벽은 적 탄을 막고, 서 있는 동안 포탄이 2배로 세져요.",bars:[5,1,1,3,3,3],aim:2.3,sk:{k:"wall",n:"방벽 세우기",d:"앞에 넓은 방벽을 4초 동안 세워요. 세우는 자리의 적은 밀려나며 1칸 피해. 적 탄은 막고, 서 있는 동안 포탄이 2배로 세지고 장전도 빨라져요."},hp:8,speed:50,ammo:3,reload:1.5,cool:.55,range:90,lift:8,dl:8,turn:2.2,
     shot:{speed:105,life:.85,bounce:0,dmg:2,count:1,spread:0,size:5,col:"#c9f27a"},snd:160,base:van,top:twin,dOff:3,tOff:-6};
@@ -1786,7 +1786,7 @@ let AMPH=false; // the amphibious buggy drives across lakes (only while its own 
 function move(c,mx,my,dt){AMPH=c.u==='buggy';try{move0(c,mx,my,dt)}finally{AMPH=false}}
 function move0(c,mx,my,dt){if(c.dead>0)return;if(c.ride>0){const m=Math.hypot(mx,my);c.mv=m>.1;c.vx=c.vy=0;if(c.mv){const k=Math.min(1,m);c.a=Math.atan2(my,mx);c.x=Math.max(10,Math.min(WW-10,c.x+mx/m*k*RIDE_SP*dt));c.y=Math.max(10,Math.min(WH-10,c.y+my/m*k*RIDE_SP*dt))}return}if(c.lw>0){c.lw-=dt;c.vx=c.vy=0;if(c.lw<=0){c.lw=0;c.jT=c.jump=.38;c.j0=[c.x,c.y];SND('dash',c.x,c.y,{v:.6})}return}if(c.jump>0){c.jump-=dt;const k=Math.min(1,1-c.jump/c.jT);c.x=c.j0[0]+(c.j1[0]-c.j0[0])*k;c.y=c.j0[1]+(c.j1[1]-c.j0[1])*k;c.vx=c.vy=0;if(c.jump<=0){c.jump=0;landLeap(c)}return}if(c.stun>0){c.stun-=dt;c.vch=0;c.vx=c.vy=0;return}if(c.dash>0){mx=Math.cos(c.a)*3;my=Math.sin(c.a)*3}if(c.vch>0){c.vch-=dt;mx=Math.cos(c.a);my=Math.sin(c.a);c.rev=1}const m=Math.hypot(mx,my);c.mv=m>.1;let tvx=0,tvy=0;
   if(c.u==='mech'){if(m>.1){const ma=Math.atan2(my,mx),w1=Math.atan2(Math.sin(ma-Math.PI/2-c.a),Math.cos(ma-Math.PI/2-c.a)),w2=Math.atan2(Math.sin(ma+Math.PI/2-c.a),Math.cos(ma+Math.PI/2-c.a)),db=Math.abs(w1)<Math.abs(w2)?w1:w2,tb=14*dt;c.a+=Math.max(-tb,Math.min(tb,db));c.mvA=ma;const pul=.65+.7*Math.pow(Math.sin(c.ph||0),2),sp=U(c).speed*Math.min(1,m)*pul*slowM(c)*(c.flee>0?2:(c.boost||0)>0?1.6:c.sup>0?1.3:1)*terrM(c)*wetBoost(c)*(c.dv==='sand'?1.1:1)*(c.pow?.9:1)*((c.lz||0)>0?.5:1)*mechHeatM(c)*rspM(c)*(CTF&&carrying(c)?FLAG_SP:1);tvx=Math.cos(ma)*sp;tvy=Math.sin(ma)*sp}}
-  else if(m>.1){let da=Math.atan2(my,mx)-c.a;da=Math.atan2(Math.sin(da),Math.cos(da));const AC=ACCEL[c.u],tr=U(c).turn*dt*(AC?1-AC.tw*(c.rev||0):1);c.a+=Math.max(-tr,Math.min(tr,da));
+  else if(m>.1){let da=Math.atan2(my,mx)-c.a;da=Math.atan2(Math.sin(da),Math.cos(da));const AC=ACCEL[c.u],tr=U(c).turn*dt*(AC?1-AC.tw*(c.rev||0):1)*(c.u==='shotgun'?SG_TURN0+(1-SG_TURN0)*Math.max(0,Math.cos(da)):1);c.a+=Math.max(-tr,Math.min(tr,da));
     if(AC){c.rev=Math.abs(da)<(c.u==='van'?.9:.6)?Math.min(1,(c.rev||0)+dt/AC.t):Math.max(0,(c.rev||0)-dt*AC.dn)}
     const sp=U(c).speed*Math.min(c.dash>0?3:1,m)*(.3+.7*Math.max(0,Math.cos(da)))*slowM(c)*(c.flee>0?2:(c.boost||0)>0?1.6:c.sup>0?1.3:1)*terrM(c)*wetBoost(c)*(c.dv==='sand'?1.1:1)*(c.pow?.9:1)*(ACCEL[c.u]?ACCEL[c.u].lo+ACCEL[c.u].hi*(c.rev||0):1)*(c.chg>0?.55:1)*(c.vch>0?VD_SP:1)*rspM(c)*(CTF&&carrying(c)?FLAG_SP:1);tvx=Math.cos(c.a)*sp;tvy=Math.sin(c.a)*sp}
   else if(ACCEL[c.u])c.rev=Math.max(0,(c.rev||0)-dt*2);
@@ -2027,6 +2027,8 @@ function pctDmg(u,c){return Math.max(.2,Math.round(((u.dmg-1)+Math.max(1,PIERCE_
 // 12/07 Han "튕기기 말고 흡수해서 그만큼 돌려주기" (picked weak: cap 2): while charging, plain bullets/pellets hitting the barrel-side plate are swallowed;
 // the swallowed damage (max ABS_MAX) rides on the next tank shell, and fades if not fired within ABS_KEEP s of the last swallow
 // 12/08 Han "기 모을 때 포신 더 느리게, 탄 2발, 재장전 조금 길게": turret turn x CHG_AIM while charging, ammo 3 -> 2, reload 1.2 -> 1.35 (x1.12 pace)
+// 12/09 Han "산탄 이동이 너무 자유롭다, 회전반경": shotgun turns slower, and slower still when the turn is sharp (no spinning on the spot)
+const SG_TURN0=.5;
 const DEC_SCL=.78;// 12/08 Han: decoy tanks drawn a bit smaller so they read as decoys (hitbox unchanged)
 const CHG_AIM=.45,ABS_MAX=2,ABS_KEEP=8;let ABS_SHOT=0;
 function absOf(c){return c&&c.abs>0&&performance.now()-(c.absAt||0)<ABS_KEEP*1000?c.abs:0}
