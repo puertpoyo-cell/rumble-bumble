@@ -31,7 +31,7 @@ const EN={
 "방장이 다시 시작하면 바로 이어서 해요.":"You'll jump back in when the host restarts.","버튼 왼쪽":"Buttons left","보통":"Normal","빨강 · 아래 기지":"Red · bottom base","상대":"Rivals","설정":"Settings","쉬움":"Easy","어느 팀으로 뛸까요?":"Which team?","어려움":"Hard",
 "오른손":"Right hand","왼손":"Left hand","이름만 정하면 바로 들어가요.":"Pick a name and you're in.","입장":"Enter","입장하기":"Let's go","자동 발사":"Auto fire","참가자":"Players","출동!":"Roll out!","탈것 고르고, 링크로 친구 불러서 쾅!":"Pick a ride, send a link, and bump!",
 "파랑 · 위 기지":"Blue · top base","화면을 끌어서 이동":"Drag to move","🎮 나도 하기":"🎮 Join in","🎮 다른 게임":"🎮 Other mode","🎮 혼자 하기":"🎮 Play solo","🎲를 누르면 다른 이름이 나와요.":"Tap 🎲 for another name.","🏠 방 만들고 친구 부르기":"🏠 Make a room, invite friends",
-"👥 인원":"👥 Players","📋 링크 복사":"📋 Copy link","🔁 한 판 더":"🔁 Again","🔗 받은 코드로 들어가기":"🔗 Join with a code","🚩 깃발뺏기":"🚩 Flag Grab","🚩 땅따먹기":"🚩 Turf War","막판뒤집기!":"Last-Second Comeback!","지금 1등 잡으면 +10점":"Take out #1 now for +10","1등 잡으면 +10점":"Take out #1 for +10","10초 남음!":"10 seconds left!","1등 격파!":"#1 down!","막판뒤집기 +10점":"Comeback +10","땅따먹기 한 판!":"Turf War time!","거점 3곳을 차지하고 점수를 먼저 쌓아요!":"Hold the 3 zones and rack up points first!",
+"👥 인원":"👥 Players","📋 링크 복사":"📋 Copy link","🔁 한 판 더":"🔁 Again","🔗 받은 코드로 들어가기":"🔗 Join with a code","🚩 깃발뺏기":"🚩 Flag Grab","🚩 땅따먹기":"🚩 Turf War","막판뒤집기!":"Last-Second Comeback!","지금 1등 잡으면 +10점":"Take out #1 now for +10","1등 잡으면 +10점":"Take out #1 for +10","10초 남음!":"10 seconds left!","1등 격파!":"#1 down!","막판뒤집기 +10점":"Comeback +10","땅따먹기 한 판!":"Turf War time!","거점 3곳을 점령해 점수를 쌓는 팀전!":"Team battle: hold the 3 zones to score!","🚩 땅따먹기":"🚩 Turf War",
 "가는 방향으로 가볍게 껑충 뛰어요. 공중에선 안 맞고, 수풀·물·바리케이드도 넘어가요. 5초마다 다시 써요.":"A quick, light hop the way you're moving. Can't be hit mid-air, clears bushes, water and barricades. Ready every 5s.","껑충 회피":"Hop Dodge",
 "8초마다 보호막, 깨지면 잠깐 무적":"Shield every 8s, brief invincibility when it breaks","3초마다 하트 1 회복":"Heals 1 heart every 3s","1등":"1st","2 / 3 · 탈것":"2 / 3 · Ride","3 / 3 · 캐릭터":"3 / 3 · Driver",
 "3초 동안 땅속으로 숨어 안 보이고 맞지도 않아요. 탄창이 가득 차고, 쏘는 순간 튀어나오며 옆의 적을 1초 동안 붕 띄워요.":"Hide underground for 3s: unseen and untouchable. Refills ammo; when you fire you pop out and launch nearby foes into the air for 1s.",
@@ -418,7 +418,7 @@ body:has(#land[hidden]) header #verTag{display:none}
         <button class="ghost" id="mkRoom" type="button">🏠 방 만들고 친구 부르기</button>
         <label for="joinCode">🔗 받은 코드로 들어가기</label>
         <div class="row"><input type="text" id="joinCode" maxlength="8" autocomplete="off" placeholder="코드 5자리"><button class="ghost" id="joinGo" type="button" style="margin:0;flex:0 0 90px">입장</button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.09-캐릭터멘트</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.09-모드설명</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -2099,6 +2099,8 @@ function damage(c,by,dmg,pc){if(c.inv>0||c.dead>0||c.jump>0||c.ride>0)return;if(
 // 막판뒤집기: in the last 15s of a free-for-all, taking out the current #1 is worth +10 more
 const CLUTCH=15,CLUTCH_PTS=10;const clutch=()=>!CTF&&roomState.phase==='play'&&endAt-performance.now()<=CLUTCH*1000&&endAt>performance.now();
 const isLeader=c=>{if(!c||!(c.s>0))return false;for(const o of tanks())if(o!==c&&o.u&&(o.s||0)>c.s)return false;return true};
+// 12/09 Han "모드설명만 추가": one-line rule card when a 땅따먹기 match starts
+function modeIntro(){if(KOTH&&!tut)bigMsg('🚩 땅따먹기',LANG==='en'?'Capture and hold zones to score. First to '+ZWIN+' wins!':'거점을 점령하고 지키면 점수가 쌓여요. '+ZWIN+'점을 먼저 내면 승리!',3)}
 let bigT=0;const annK={};function bigMsg(t,sub,dur){$('bigT').textContent=tr(t);$('bigS').textContent=sub?tr(sub):'';const el=$('big');el.hidden=false;el.style.animation='none';void el.offsetWidth;el.style.animation='';bigT=performance.now()+(dur||2.2)*1000}
 function gotKill(lead){me.s+=CTF?1:3;if(lead){me.s+=CLUTCH_PTS;bigMsg('1등 격파!','막판뒤집기 +10점',2);SND('score_us')}if(me.dv==='power'){if(me.hp<MAXHP(me))me.hp=MAXHP(me);me.hpl=1;for(let i=0;i<10;i++)fx.push({star:1,x:me.x+(Math.random()-.5)*16,y:me.y+(Math.random()-.5)*10,z:6,vz:25,s:3,life:.6,L:.6,col:'#ff7a1a'})}if(!lead)banner={t:1.2,s:CTF?"격파! +1":"격파! +3"};SND('kill')}
 // 쫑's last trick: when his vehicle is destroyed he jumps out in a bomb vest and runs at an enemy for up to 2.5s; touching a vehicle = 1 heart, otherwise he just pops
@@ -2990,7 +2992,7 @@ function connect(code){roomCode=code;if(!window.supabase){ui();return}
 function roomLocal(){const ph=roomState.phase;
     if(mode==='play'&&ph==='count'&&cntSeen!==roomState.round){cntSeen=roomState.round;cntEnd=performance.now()+(HOST?Math.max(0,cntAt-performance.now()):roomState.left);cntN=-1;lobbyOff=true;if(!$('result').hidden){show(null);RES=null}}
     if(mode==="play"&&ph==="play")syncBots();
-    if(mode==="play"&&ph==="play"&&roomState.round!==roundSeen){roundSeen=roomState.round;CRATES.length=0;MINES.length=0;TAKEN.clear();heliSeen=-1;heliLand=-1;if(!$('result').hidden){show(null);RES=null}if(CTF)resetFlags();me.s=0;me.ry=0;me.mk=0;me.spT=0;me.dead=.01;for(const b of bots)if(b.ai){b.s=0;respawn(b)}banner={t:1.6,s:"경기 시작!"};SND('start')}
+    if(mode==="play"&&ph==="play"&&roomState.round!==roundSeen){roundSeen=roomState.round;CRATES.length=0;MINES.length=0;TAKEN.clear();heliSeen=-1;heliLand=-1;if(!$('result').hidden){show(null);RES=null}if(CTF)resetFlags();me.s=0;me.ry=0;me.mk=0;me.spT=0;me.dead=.01;for(const b of bots)if(b.ai){b.s=0;respawn(b)}banner={t:1.6,s:"경기 시작!"};modeIntro();SND('start')}
     if(mode==="play"&&ph==="end"&&resRound!==roomState.round){resRound=roomState.round;showResult()}
     if(mode==="play"&&ph==="end"&&banner.s.indexOf("우승")<0&&banner.s.indexOf("승리")<0){if(CTF){if(KOTH)TS=TS.map(Math.floor);banner={t:4,s:TS[0]===TS[1]?`무승부 ${TS[0]} : ${TS[1]}`:`${TEAMS[TS[0]>TS[1]?0:1].n} 팀 승리! ${TS[0]} : ${TS[1]}`}}else{const w=rows()[0];if(w)banner={t:4,s:`우승: ${w.n}`}}}
 }
@@ -3288,7 +3290,7 @@ function drawPv(id,showDrv,uk,dk,ci){uk=uk||upick;dk=dk||dpick;ci=ci==null?pick:
   S.fx=S.fx.filter(f=>f.life>0);
   if(S.tt>0&&S.txt){g.font='700 11px Galmuri11, sans-serif';g.textAlign='center';const y=Math.round(h*.18-(1-Math.min(1,S.tt))*4);g.lineWidth=3;g.strokeStyle='#0b0a07';g.strokeText(S.txt,w/2,y);g.fillStyle=S.txt==='+♥'?'#ff5c8a':'#fff';g.fillText(S.txt,w/2,y)}}
 $('nick').value=suggestName();
-function soloStart(){roomState.phase="play";KSEED=Math.random()*6|0;bots=[];MINES.length=0;heliEl=0;heliSeen=-1;for(const k in HPI)delete HPI[k];heliLand=-1;CRATES.length=0;TAKEN.clear();VWALLS.length=0;if(CTF)resetFlags();makeBots(solo.n);me.s=0;respawn(me);for(const c of bots){c.s=0;respawn(c)}roomState={phase:"play",left:0,len:FIXLEN||240,max:10,title:"혼자 하기",round:1};endAt=performance.now()+(FIXLEN||240)*1000;banner={t:1.5,s:"경기 시작!"};show(null)}
+function soloStart(){roomState.phase="play";KSEED=Math.random()*6|0;bots=[];MINES.length=0;heliEl=0;heliSeen=-1;for(const k in HPI)delete HPI[k];heliLand=-1;CRATES.length=0;TAKEN.clear();VWALLS.length=0;if(CTF)resetFlags();makeBots(solo.n);me.s=0;respawn(me);for(const c of bots){c.s=0;respawn(c)}roomState={phase:"play",left:0,len:FIXLEN||240,max:10,title:"혼자 하기",round:1};endAt=performance.now()+(FIXLEN||240)*1000;banner={t:1.5,s:"경기 시작!"};modeIntro();show(null)}
 function respawn(c){c.out=0;c.mk=0;c.spT=0;c.dead=.001;revive(c,1)}
 function soloLobby(){bots=[];MINES.length=0;CRATES.length=0;TAKEN.clear();VWALLS.length=0;roomState={phase:'lobby',left:0,len:FIXLEN||240,max:10,title:'혼자 하기',round:0,ai:0};makeBots(solo.n);me.s=0;respawn(me);for(const c of bots){c.s=0;respawn(c)}lobbyOff=true;show(null)}
 function soloEnd(){roomState.phase="end";showResult()}
@@ -3338,7 +3340,7 @@ document.querySelectorAll('.cyc').forEach(b=>b.onclick=()=>{const sl=$(b.dataset
 {const lb=$('langBtn');if(lb){lb.textContent=LANG==='en'?'🌐 KO':'🌐 EN';lb.onclick=()=>{try{localStorage.setItem('rb.lang',LANG==='en'?'ko':'en')}catch(e){}const u=new URL(location.href);u.searchParams.delete('lang');location.href=u.toString()}}}
 {const mr=$('mapRow');if(mr&&!CTF){mr.hidden=true;/* 12/07 Han: maps are rolled by chance now, map chips removed (?map= still works for tests) */mr.querySelectorAll('.mapc').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.map===MAPK);b.onclick=()=>{if(b.dataset.map===MAPK)return;const q=new URLSearchParams(location.search);q.set('map',b.dataset.map);const qs=q.toString();location.href=location.pathname+(qs?'?'+qs:'')}});if(JUNGLE){const t=$('lTitle');if(t)t.textContent=tr('정글 대난투!');const sb=$('lSub');if(sb)sb.textContent=tr('큰 강, 독 늪, 열매 수풀, 신전!')}if(DESERT){const t=$('lTitle');if(t)t.textContent=tr('사막 대난투!');const sb=$('lSub');if(sb)sb.textContent=tr('넓은 모래밭, 오아시스, 모래 회오리!')}if(SNOW){const t=$('lTitle');if(t)t.textContent=tr('설원 대난투!');const sb=$('lSub');if(sb)sb.textContent=tr('추워서 장전·탄속 10% 느려요. 얼음 조심!')}}}
 document.querySelectorAll('.chip.mode').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.m===MODE);b.onclick=()=>{if(b.dataset.m!==MODE)location.href=location.pathname+(b.dataset.m==='ctf'?'?m=ctf':'')}});
-if(CTF){$('lTitle').textContent=KOTH?'땅따먹기 한 판!':'깃발뺏기 한 판!';$('lSub').textContent=KOTH?'거점 3곳을 차지하고 점수를 먼저 쌓아요!':'두 팀으로 나눠 상대 깃발을 우리 기지로!';$('hTitle').value=KOTH?'땅따먹기 한 판!':'깃발뺏기 한 판!';document.querySelector('#board h2').textContent='팀전 점수';
+if(CTF){$('lTitle').textContent=KOTH?'땅따먹기 한 판!':'깃발뺏기 한 판!';$('lSub').textContent=KOTH?'거점 3곳을 점령해 점수를 쌓는 팀전!':'두 팀으로 나눠 상대 깃발을 우리 기지로!';$('hTitle').value=KOTH?'땅따먹기 한 판!':'깃발뺏기 한 판!';document.querySelector('#board h2').textContent='팀전 점수';
   [...$('botN').options].forEach((o,i)=>o.text=['2 vs 2','3 vs 3','4 vs 4','5 vs 5'][i]);document.querySelector('.cyc[data-sel=botN] small').textContent='팀';cycLbl()}
 $('soloGo').onclick=()=>{P0B='land';solo={n:5,lv:1};$('soloOpts').hidden=false;show('joinForm');page(0);$('jTitle').textContent="혼자 하기";$('jSub').textContent="이름만 정하면 바로 시작해요.";};
 $('again').onclick=()=>{
