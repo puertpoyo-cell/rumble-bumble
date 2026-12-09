@@ -2576,11 +2576,11 @@ function bgmFetch(k){if(!BGMON||!BGM[k]||BST[k])return;BST[k]='load';BRAW[k]=fet
 function bgmNeed(k){if(!BGM[k])return false;BUSE[k]=performance.now();bgmFetch(k);if(BBUF[k])return true;if(BST[k]==='load'&&BRAW[k]&&!BRAW[k].dec){BRAW[k].dec=1;const P=BRAW[k];P.then(b=>b?new Promise((ok,no)=>ac.decodeAudioData(b.slice(0),ok,no)):Promise.reject()).then(b=>{BBUF[k]=b;BST[k]='ok';P.dec=0}).catch(()=>{BST[k]='fail'})}return false}
 function bgmGC(){const t=performance.now();for(const k in BBUF)if(BBUF[k]&&k!==bgmK&&t-(BUSE[k]||0)>8000){BBUF[k]=null;if(BST[k]==='ok')BST[k]='load'}}
 function bgmLate(){return mode==='play'&&roomState.phase==='play'&&(nightA>.5||lcT>0)}
-function bgmScene(){if(!$('result').hidden)return'result';if(mode==='play'&&me&&roomState.phase==='play'&&$('joinForm').hidden)return'battle';if(mode==='play'||!$('joinForm').hidden||!$('hostForm').hidden||!$('invite').hidden)return'lobby';return'title'}
+function bgmScene(){if(!$('result').hidden)return'result';if(mode==='play'&&solo&&solo.tut)return'tut';if(mode==='play'&&me&&roomState.phase==='play'&&$('joinForm').hidden)return'battle';if(mode==='play'||!$('joinForm').hidden||!$('hostForm').hidden||!$('invite').hidden)return'lobby';return'title'}
 // which song should play now: null = silence (loading / jingle), 'chip' = synth fallback
 function bgmWant(){if(!VOL)return null;const sc=bgmScene();
   if(sc==='result')return bgmJ&&ac.currentTime<bgmJ.end?null:(bgmNeed('lobby')?'lobby':null);
-  if(sc==='title')return bgmNeed('title')?'title':null;if(sc==='lobby')return bgmNeed('lobby')?'lobby':null;
+  if(sc==='tut')return bgmNeed(BGM.tut?'tut':'lobby')?(BGM.tut?'tut':'lobby'):null;if(sc==='title')return bgmNeed('title')?'title':null;if(sc==='lobby')return bgmNeed('lobby')?'lobby':null;
   const b=bgmBase();bgmNeed(b);const L=bgmLateK();if(BGM[L]&&BST[b]!=='load')bgmNeed(L);
   if(BGM[L]&&bgmLate()&&BBUF[L])return L;if(BBUF[b])return b;if(BST[b]==='fail'||!BGM[b])return'chip';return null}
 function bgmSet(k){if(k===bgmK)return;if(k)bgmBus();const now=ac.currentTime;if(bgmCur){const c=bgmCur;c.g.gain.cancelScheduledValues(now);c.g.gain.setTargetAtTime(0,now,.35);try{c.src.stop(now+1.6)}catch(e){}bgmCur=null}bgmK=k;if(!k||!BBUF[k])return;
@@ -2609,7 +2609,7 @@ function stepMusic(){if(!BGMON){music(mode==='play'&&VOL>0);return}if(bgmScene()
 addEventListener('load',()=>{if(BGMON&&bgmScene()==='title')bgmFetch('title')});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ac&&ac.state!=='running')try{ac.resume()}catch(e){}});
 // "사운드 켜기" pill top-right (Han 12/09): outside a match, when no music is playing (browser still blocking audio, or 🔊 muted), offer one tap to turn sound on
 let sndPopT=0;function sndPopUpd(){const el=$('sndPop');if(!el)return;let sc='title';try{sc=bgmScene()}catch(e){}
-  const off=!ac||ac.state!=='running'||!VOL||BGMON&&!bgmK&&!(bgmJ&&ac.currentTime<bgmJ.end),vis=document.visibilityState==='visible',inG=sc==='battle'||!!(solo&&solo.tut),out=!inG&&vis;
+  const off=!ac||ac.state!=='running'||!VOL||BGMON&&!bgmK&&!(bgmJ&&ac.currentTime<bgmJ.end),vis=document.visibilityState==='visible',inG=sc==='battle'||sc==='tut',out=!inG&&vis;
   if(off&&vis){sndPopT+=.4}else sndPopT=0;
   // in a match (Han 12/09): only a 2 s blink every 10 s, under the top HUD so it never covers the ranking
   const show=off&&(out&&(sndPopT>=1.6||!ac||!VOL)||inG&&vis&&sndPopT>=1.6&&(sndPopT%10)<2.01);el.classList.toggle('ig',inG);if(show&&inG){const tb=$('topbar'),r=tb&&tb.getBoundingClientRect();el.style.top=r&&r.height?Math.round(r.bottom+8)+'px':''}else if(el.style.top)el.style.top='';if(el.hidden===show){el.hidden=!show}const t=LANG==='en'?(innerWidth<430?'🔊 On':'🔊 Sound on'):'🔊 사운드 켜기';if(el.textContent!==t)el.textContent=t}
