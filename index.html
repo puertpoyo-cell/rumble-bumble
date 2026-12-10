@@ -1211,8 +1211,10 @@ function hdDozer(ci){const K=hdMats(ci),RW=-6.6,RZ=4.35,RR=4.35,FW=5.2,FR=1.75;
     // rear counterweight with hazard stripes
     if(x<-11.2&&x>-13.6&&ay<5&&z>1.2&&z<5.2){if(x<-13&&((y+z+40)%2.4)<1.2)return K.HZ;return K.ST}
     return 0}};
-  const top={ex:[-1,8.6,-4.4,4.4,4],f:(x,y,z)=>{if(sdBox(x,y,z,1.8,0,1.4,2.4,2.2,1.4,.8)<=0)return K.TD;for(const s of[-2,2]){const r=Math.hypot(y-s,z-2);if(x>2&&x<8.4&&r<1.15)return x>7.8&&r<.6?K.BO:(x>7.2?K.GN:(r<.5&&z>2.3?K.WH:K.GN))}return 0}};
-  return{base,top}}
+  // 12/10 Han "쌍포는 포물선이니 사선으로 더 작게, 꼬리쪽에": small twin mortar tubes tilted up on a turntable at the tail
+  const top={ex:[-2.4,5.6,-3.4,3.4,5.6],f:(x,y,z)=>{if(Math.hypot(x,y)<1.9&&z<.9)return z>.6?K.TL:K.TD;if(sdBox(x,y,z,.2,0,1.3,1.3,1.9,.6,.3)<=0)return K.TD;
+    for(const s of[-1.15,1.15]){const a=[.3,s,1.3],b2=[3.9,s,4.4],d=sdSeg(x,y,z,a,b2,.78);if(d<=0){const t=((x-a[0])*3.6+(z-a[2])*3.1)/(3.6*3.6+3.1*3.1);if(t>.92)return d>-.32?K.GN:K.BO;return t>.8?K.ST:K.GN}}return 0}};
+return{base,top}}
 function hdVan(ci){const K=hdMats(ci);
   const base={ex:[-13.6,13.8,-8,8,8.2],f:(x,y,z)=>{const ay=Math.abs(y);
     for(const wx of[-9,1.5]){const t=tyre(x,z,wx,1.9,1.9,ay,5,7.2,K);if(t)return t}
@@ -1292,7 +1294,7 @@ function hdGun(ci){const K=hdMats(ci);return{ex:[-2.6,6,-2,2,3.2],f:(x,y,z)=>{if
 // 12/09 Han "버기 물에 들어가면 차체 반이 잠기고 바퀴는 안 보이게": sunk variants of the buggy hull (cut at the waterline, wheels dropped), 2 steps so entering/leaving eases
 const SW_D=2.8;function hdSwim(){if(!HD)return;const S=SPR.buggy,k=HDK;S.sw=[null,.5,1].map(f=>f&&S.base.map(L=>{const B=L.vx,d=SW_D*k*f,A=L.slice();A.vx={ex:B.ex.slice(),f:(x,y,z)=>{const zz=z+d;const ay=Math.abs(y)/k;if(ay>=3.8&&ay<=5.6&&(Math.hypot(x/k-4.5,zz/k-1.8)<1.9||Math.hypot(x/k+4.5,zz/k-1.8)<1.9))return 0;return B.f(x,y,zz)}};return A}))}
 function swimLv(c){if(!HD||!SPR.buggy.sw||c.u!=='buggy')return 0;const t=c.dead<=0&&!(c.jump>0)&&(riverAt(c.x,c.y)||isLake(c.x,c.y))?1:0;c.swk=(c.swk||0)+(t-(c.swk||0))*.12;return c.swk>.7?2:c.swk>.25?1:0}
-function hdAttachAll(){if(!HD)return;const dz={van:8,mortar:5,shotgun:4,buggy:4,mech:6};if(HDK!==1)for(const k of['van','mortar','shotgun','buggy','mech']){const u=UNITS[k];u.dl=Math.round(u.dl*HDK);if(u.dOff)u.dOff*=HDK;if(u.tOff)u.tOff*=HDK}if(HD){const SEAT={mortar:{tOff:-7.2},tank:{dT:-1.6},van:DOZER?{dOff:1.2,tOff:-9.6}:{dOff:6.2,tOff:-7.5},shotgun:{dOff:-3.2,tOff:1.6},buggy:{dOff:-.6,tOff:4.8},mech:{dT:-3.2}};for(const k in SEAT)Object.assign(UNITS[k],SEAT[k])}COLORS.forEach((_,i)=>{
+function hdAttachAll(){if(!HD)return;const dz={van:8,mortar:5,shotgun:4,buggy:4,mech:6};if(HDK!==1)for(const k of['van','mortar','shotgun','buggy','mech']){const u=UNITS[k];u.dl=Math.round(u.dl*HDK);if(u.dOff)u.dOff*=HDK;if(u.tOff)u.tOff*=HDK}if(HD){const SEAT={mortar:{tOff:-7.2},tank:{dT:-1.6},van:DOZER?{dOff:1.2,tOff:-10.6}:{dOff:6.2,tOff:-7.5},shotgun:{dOff:-3.2,tOff:1.6},buggy:{dOff:-.6,tOff:4.8},mech:{dT:-3.2}};for(const k in SEAT)Object.assign(UNITS[k],SEAT[k])}COLORS.forEach((_,i)=>{
   const v=DOZER?hdDozer(i):hdVan(i),a=hdArty(i),s=hdMole(i),b=hdBuggy(i);
   const P=(k,mm)=>{SPR[k].base[i].vx=hdScale(mm.base,0);SPR[k].top[i].vx=hdScale(mm.top,UNITS[k].lift*(HDK-1))};P('van',v);P('mortar',a);P('shotgun',s);P('buggy',b);
   SPR.mech.fr[i].forEach((L,f)=>{L.vx=hdScale(hdMech(i,f),0);L.vx.still=1});SPR.mech.top[i].vx=hdScale(hdGun(i),UNITS.mech.lift*(HDK-1))})}
