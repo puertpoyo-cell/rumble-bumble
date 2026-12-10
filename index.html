@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <script>/* tutorial page load (Han 12/08 "메인화면 나왔다가 들어감"): hide the landing until the practice island is up */if(/[?&](tut|camp)=/.test(location.search)){document.documentElement.classList.add('tutL');setTimeout(()=>document.documentElement.classList.remove('tutL'),6000)}</script>
-<style>html.tutL body>*{visibility:hidden!important}html.tutL::after{content:'🎓';position:fixed;inset:0;display:grid;place-items:center;font-size:42px;background:#10162a;z-index:99}</style>
+<style>html.tutL body>*{visibility:hidden!important}html.tutL::after{content:'';position:fixed;inset:0;z-index:99;background:radial-gradient(ellipse at center,rgba(30,38,62,0) 30%,rgba(30,38,62,.85) 100%),linear-gradient(135deg,#7c7f86 0 32%,#484a50 32% 33%,#868a92 33% 66%,#484a50 66% 67%,#777a82 67%)}</style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#14130f">
@@ -483,6 +483,7 @@ body.campTalkOn #fireBtn,body.campTalkOn #skBtn,body.campTalkOn #airBtn,body.cam
 .crend{font-size:13px!important;color:#5ee0a0!important;margin:0 0 8px!important}
 #crNext{width:100%;margin:0 0 6px}.crb{display:grid;grid-template-columns:1fr 1fr;gap:6px}.crb .ghost{margin:0}.crb .ghost[hidden]{display:none}.crb:has(#crAgain[hidden]){grid-template-columns:1fr}
 @media(max-height:620px){#campSel .csc{padding:10px}.cshero p{font-size:11.5px}.csm{padding:6px 8px}#campTalk img{width:84px;height:63px}#campTalk p{font-size:13.5px}}
+#wipe{position:fixed;inset:0;z-index:98;display:none}#wipe.on{display:block}#wipe .ldr{border-radius:0;transition:opacity .4s}#wipe .ldr.on{transition:opacity .12s}#wipe b{position:absolute;z-index:3;left:0;right:0;top:calc(50% + min(26vw,26vh) + 10px);text-align:center;font:17px var(--pxf);color:#f6f1e4;text-shadow:0 2px 0 #0b0a07,0 0 6px #0b0a07;padding:0 16px;opacity:0;transition:opacity .3s}#wipe.on b:not(:empty){opacity:1}
 </style>
 </head>
 <body>
@@ -518,7 +519,7 @@ body.campTalkOn #fireBtn,body.campTalkOn #skBtn,body.campTalkOn #airBtn,body.cam
         <h2 class="ctr" id="lTitle">대난투 한 판!</h2>
         <p class="ctr" id="lSub">탈것 고르고, 링크로 친구 불러서 쾅!</p>
         <div class="lmenu"><button class="big" id="campGo" type="button" data-nudge data-ng="land"><i>📜</i><b>캠페인</b></button><button class="big" id="soloGo" type="button" data-nudge data-ng="land"><i>🎮</i><b>혼자 하기</b></button><button class="big" id="mpGo" type="button" data-nudge data-ng="land"><i>👥</i><b>같이 하기</b></button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.11-인트로루프</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.11-강철전환</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -3595,8 +3596,11 @@ function draw(t){if(!img)fit();const cx=W/2,cy=H/2,R=Math.min(W,H)*.25,N=12,hd=M
   const d=img.data;d[i]=r;d[i+1]=gg;d[i+2]=b;d[i+3]=255}
  g.putImageData(img,0,0)}
 function loop(ts){if(!on&&!hideT)return;fit();draw((ts-t0)/1000);raf=requestAnimationFrame(loop)}
-return{el:cv,show(){clearTimeout(hideT);hideT=0;fit();if(!on){on=true;t0=performance.now()-Math.random()*900;cv.classList.add('on');cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}shownAt=performance.now()},
+return{el:cv,show(){clearTimeout(hideT);hideT=0;fit();if(!on){on=true;t0=performance.now()-Math.random()*900;draw((performance.now()-t0)/1000);cv.classList.add('on');cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}shownAt=performance.now()},
  hide(min){if(!on)return;const left=Math.max(0,(min||0)-(performance.now()-shownAt));clearTimeout(hideT);hideT=setTimeout(()=>{on=false;cv.classList.remove('on');hideT=setTimeout(()=>{hideT=0},480)},left)}}}
+/* 12/11 Han "미션 중간 트랜지션도 우리 만들어놓은 거, 전체화면": full-screen steel loader (LOADER) for campaign/tutorial load, phase change, retry and leaving */
+let WIPE_=null;function WIPE(){if(WIPE_)return WIPE_;const d=document.createElement('div');d.id='wipe';const t=document.createElement('b');document.body.appendChild(d);const L=LOADER(d,{w:120});d.appendChild(t);let ht=0;
+ WIPE_={show(txt){clearTimeout(ht);t.textContent=txt||'';d.classList.add('on');L.show()},hide(min){L.hide(min);clearTimeout(ht);ht=setTimeout(()=>d.classList.remove('on'),(min||0)+460)},go(url,txt){WIPE_.show(txt);setTimeout(()=>{location.href=url},380)}};return WIPE_}
 let uLdr=null;const UVID_V=3;
 function uVidSet(k){const v=$('uVid');if(!v||!HD)return;if(v.dataset.k===k)return;v.dataset.k=k;if(!uLdr)uLdr=LOADER(v.parentNode);uLdr.show();v.hidden=false;v.classList.add('ld');try{v.pause();v.removeAttribute('src');v.load()}catch(e){}
  const done=()=>{if(v.dataset.k!==k)return;v.classList.remove('ld');uLdr.hide(300)};
@@ -3834,7 +3838,7 @@ function tutAI(c,dt){if(!me)return;const d=Math.hypot(me.x-c.x,me.y-c.y),want=Ma
   if(!seen)return;const da=aim(u.aim*.7);c.aimT=me;
   if(c.ft<=0&&d<u.range*.95&&Math.abs(da)<.2&&(c.u==='mortar'?d>MORTAR_MIN:lineClear(c.x,c.y,me.x,me.y))){c.ft=c.u==='mech'?.15:c.u==='shotgun'?.45:.7;botShoot(c,0)}
   if((c.sp||0)>=1&&d<(c.u==='van'?70:c.u==='shotgun'?45:c.u==='mortar'?34:c.u==='mech'?40:u.range)&&Math.random()<dt*.35)useSkill(c)}
-function startTut(u){requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove('tutL')));solo={n:0,lv:0,tut:1};document.body.classList.add('tutOn');store.set('dt.tip','1');autoFire=false;document.body.classList.toggle('auto',autoFire);document.body.classList.toggle('lefty',store.get('dt.lefty')==='1');document.body.classList.add('playing');$('mini').hidden=false;$('sndBtn').hidden=false;sndIcon();
+function startTut(u){WIPE().show();WIPE().hide(700);requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove('tutL')));solo={n:0,lv:0,tut:1};document.body.classList.add('tutOn');store.set('dt.tip','1');autoFire=false;document.body.classList.toggle('auto',autoFire);document.body.classList.toggle('lefty',store.get('dt.lefty')==='1');document.body.classList.add('playing');$('mini').hidden=false;$('sndBtn').hidden=false;sndIcon();
   me=newTank(store.get('dt.n')||'플레이어',0,myId,u,'shield',null);me.dv='none';me.nod=1;mode='play';roomState={phase:'lobby',left:0,len:120,max:2,title:'튜토리얼',round:0,ai:0};lobbyOff=true;show(null);fit();tutReset();bigMsg(UNITS[u].label,'튜토리얼 · '+(TUT_PLACE[MAPK]||''),2)}
 function tutClear(){bots=[];for(let i=VWALLS.length-1;i>=0;i--)if(String(VWALLS[i].owner).startsWith('bot-tut'))VWALLS.splice(i,1);MINES.length=0}
 function tutReset(){if(me.dead>0)respawn(me);me.dead=0;const p=tw(2.5,2.5);me.x=p[0];me.y=p[1];me.a=me.t=Math.PI/4;me.hp=MAXHP(me);me.inv=0;me.sp=0;me.rev=0;me.slow=0;me.wetN=0;me.bur=0;cam={x:me.x,y:me.y};PUDDLES.length=0;
@@ -4078,13 +4082,16 @@ function campAI(c,dt){if(!me||camp&&camp.over){move(c,0,0,dt);return}const d=Mat
   if(R==='turret'){move(c,0,0,dt);c.ft=(c.ft||0)-dt;if(me.dead>0||me.bur>0)return;const want=Math.atan2(me.y-c.y,me.x-c.x),da=Math.atan2(Math.sin(want-c.t),Math.cos(want-c.t)),ts=U(c).aim*.8*dt;c.t+=Math.max(-ts,Math.min(ts,da));c.aimT=me;
     const rg=U(c).range*(tierOf(c)>tierOf(me)?1.3:1);if(c.ft<=0&&d<rg&&Math.abs(da)<.15&&lineClear(c.x,c.y,me.x,me.y)){c.ft=1.7+Math.random()*.5;botShoot(c,0)}return}
   const f0=c.ft||0;tutAI(c,dt);if((c.ft||0)>f0+.01)c.ft*=c.u==='shotgun'?3:c.u==='mech'?2:1.7}// campaign foes fire slower than tutorial duelists
-function campStart(u,ms){requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove('tutL')));const C=CAMPS[u],M=C&&C.ms[ms-1];if(!M){show('land');return}
+function campStart(u,ms){{const C0=CAMPS[u];WIPE().show(C0&&C0.ms[ms-1]?CL('작전 ','Mission ')+ms+' · '+CL(C0.ms[ms-1].name[0],C0.ms[ms-1].name[1]):'');WIPE().hide(900)}requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove('tutL')));const C=CAMPS[u],M=C&&C.ms[ms-1];if(!M){show('land');return}
   solo={n:0,lv:0,tut:1,camp:1};document.body.classList.add('campOn');store.set('dt.tip','1');autoFire=false;document.body.classList.toggle('auto',false);document.body.classList.toggle('lefty',store.get('dt.lefty')==='1');document.body.classList.add('playing');$('mini').hidden=false;$('sndBtn').hidden=false;sndIcon();
   me=newTank(store.get('dt.n')||'플레이어',C.ci,myId,u,C.drv,null);mode='play';roomState={phase:'lobby',left:0,len:600,max:2,title:CL('캠페인','Campaign'),round:0,ai:0};lobbyOff=true;show(null);fit();
   camp={u,ms,M,pi:-1,t:0,lt:performance.now()/1000,hold:0,over:'',n:0,talk:null};campReset()}
-function campReset(){bots=[];VWALLS.length=0;MINES.length=0;PUDDLES.length=0;bullets.length=0;if(me.dead>0)respawn(me);const p=campTile(camp.M.start[0],camp.M.start[1]);Object.assign(me,{x:p[0],y:p[1],dead:0,mk:0,out:0,hp:MAXHP(me),inv:0,sp:0,rev:0,slow:0,wetN:0,bur:0,shield:0,abs:0,chg:0});me.a=me.t=-Math.PI*.75;cam={x:me.x,y:me.y};
+function campReset(){if(camp&&camp.res!==undefined){WIPE().show(CL('작전 ','Mission ')+camp.ms+' · '+CL(camp.M.name[0],camp.M.name[1]));WIPE().hide(800)}bots=[];VWALLS.length=0;MINES.length=0;PUDDLES.length=0;bullets.length=0;if(me.dead>0)respawn(me);const p=campTile(camp.M.start[0],camp.M.start[1]);Object.assign(me,{x:p[0],y:p[1],dead:0,mk:0,out:0,hp:MAXHP(me),inv:0,sp:0,rev:0,slow:0,wetN:0,bur:0,shield:0,abs:0,chg:0});me.a=me.t=-Math.PI*.75;cam={x:me.x,y:me.y};
   Object.assign(camp,{pi:-1,t:0,over:'',hold:0,n:0,res:0});$('campRes').hidden=true;campObj();campTalk(camp.M.pre,()=>{bigMsg(CL(camp.M.name[0],camp.M.name[1]),CL('작전 ','Mission ')+camp.ms+' · '+CL(camp.M.key[0],camp.M.key[1]),2.2);SND('start');campPhase(0)})}
-function campPhase(i){camp.pi=i;const P=camp.M.ph[i];bots=bots.filter(b=>!b.gone);const go=()=>{for(const f of P.foes)campFoe(f);if(P.msl||P.sk)me.sp=1;campObj()};if(P.talk&&i>0)campTalk(P.talk,go);else go()}
+function campPhase(i){camp.pi=i;const P=camp.M.ph[i];const go=()=>{for(const f of P.foes)campFoe(f);if(P.msl||P.sk)me.sp=1;campObj()};
+  if(i>0){camp.hold=1;campObj();setTimeout(()=>{if(!camp||camp.pi!==i)return;WIPE().show(CL('작전 ','Mission ')+camp.ms+' · '+(i+1)+'/'+camp.M.ph.length+'  '+CL(P.obj[0],P.obj[1]));
+    setTimeout(()=>{if(!camp||camp.pi!==i)return;bots=bots.filter(b=>!b.gone);camp.hold=0;camp.lt=performance.now()/1000;WIPE().hide(0);if(P.talk)campTalk(P.talk,go);else go()},1100)},700);return}
+  bots=bots.filter(b=>!b.gone);go()}
 function campLeft(){return bots.filter(b=>b.cmp&&b.tg&&!b.gone).length}
 function campTot(){const P=camp.M.ph[camp.pi];return P?P.foes.filter(f=>f[5].tg!==0).length:0}
 function campObj(){const el=$('campObj');if(!camp||camp.pi<0||camp.over){el.hidden=true;return}const P=camp.M.ph[camp.pi],n=campTot();el.hidden=false;
@@ -4112,10 +4119,10 @@ function campResult(win){if(!camp)return;camp.res=1;$('campObj').hidden=true;con
   $('crS').innerHTML=[0,1,2].map(k=>'<i class="'+(k<stars?'on':'')+'" style="animation-delay:'+(.25+k*.3)+'s">★</i>').join('');
   $('crL').innerHTML=[[win,CL('작전 성공','Clear the mission')],[win&&tOk,CL(par+' 안에 끝내기','Finish within '+par)+' · '+campClock()],[win&&hpOk,CL('하트 절반 이상 남기기','Keep half your hearts')+' · '+Math.max(0,Math.round(me.hp*10)/10)+'/'+MAXHP(me)]].map(([ok,t])=>'<li class="'+(ok?'ok':'')+'">'+(ok?'★ ':'☆ ')+t+'</li>').join('');
   const C=CAMPS[u],nx=win&&i<C.ms.length,nu=win&&!nx&&CAMPS[CAMP_NEXT[u]]?CAMP_NEXT[u]:null;$('crNext').hidden=!nx&&!nu&&win;$('crNext').textContent=win?(nx?'▶ '+CL('다음 작전','Next mission'):nu?'▶ '+CL('다음 캠페인: '+UNITS[nu].label,'Next campaign: '+tr(UNITS[nu].label)):''):'🔁 '+CL('다시 하기','Try again');$('crAgain').hidden=!win;
-  $('crNext').onclick=()=>{if(win&&nx)location.href=campURL(u,i+1);else if(nu)location.href=campURL(nu,1);else{$('campRes').hidden=true;campReset()}};$('crAgain').onclick=()=>{$('campRes').hidden=true;campReset()};
+  $('crNext').onclick=()=>{if(win&&nx)WIPE().go(campURL(u,i+1));else if(nu)WIPE().go(campURL(nu,1));else{$('campRes').hidden=true;campReset()}};$('crAgain').onclick=()=>{$('campRes').hidden=true;campReset()};
   $('crEnd').hidden=!(win&&i>=C.ms.length);{const nu=CAMP_NEXT[u];$('crEnd').textContent=nu&&UNITS[nu]?CL('🎉 '+UNITS[u].label+' 캠페인 완료! 다음은 '+UNITS[nu].label+' 차례예요.','🎉 '+tr(UNITS[u].label)+' campaign complete! '+tr(UNITS[nu].label)+' is next.'):CL('🎉 모든 캠페인 완료! AI 군단이 드디어 멈췄어요.','🎉 Every campaign complete! The AI army is finally stopped.')}
   $('campRes').hidden=false}
-$('crList').onclick=()=>{location.href=location.pathname+'?cs='+(camp?camp.u:'tank')};
+$('crList').onclick=()=>{WIPE().go(location.pathname+'?cs='+(camp?camp.u:'tank'))};
 // campaign picker (landing 📜 button): ride tabs (only rides with a campaign open; 뚱보 도저 marked next), rider + story line, mission list with stars
 let csU='tank';
 function campSel(u){csU=u||csU;if($('campSel').hidden)show('campSel');const C=CAMPS[csU];
@@ -4124,7 +4131,7 @@ function campSel(u){csU=u||csU;if($('campSel').hidden)show('campSel');const C=CA
   if(!C){$('csHero').innerHTML='<p class="cso">'+(csU===campNextU()?CL('🚧 '+UNITS[csU].label+' 캠페인은 다음 차례로 만들고 있어요.','🚧 The '+tr(UNITS[csU].label)+' campaign is up next.'):CL('🔒 '+UNITS[csU].label+' 캠페인은 곧 열려요.','🔒 The '+tr(UNITS[csU].label)+' campaign opens soon.'))+'</p>';$('csList').innerHTML='';return}
   const best=campBest(csU);let nz=0;$('csHero').innerHTML='<img class="csp" src="media/portraits/'+C.drv+'.png?v=6" alt=""><div><b>'+CL(C.title[0],C.title[1])+'</b><small>'+tr(UNITS[csU].label)+' × '+tr(DRIVERS[C.drv].label)+'</small><p>'+CL(C.blurb[0],C.blurb[1])+'</p></div>';
   $('csList').innerHTML=C.ms.map((M,j)=>{const i=j+1,op=campOpen(csU,i),s=best[i]||0;return'<button type="button" class="csm'+(op?'':' lk')+'" data-i="'+i+'"'+(op&&!s&&!nz++?' data-nudge':'')+'><span class="n">'+(op?i:'🔒')+'</span><span class="t"><b>'+CL(M.name[0],M.name[1])+'</b><small>'+CL(M.key[0],M.key[1])+'</small></span><span class="s">'+[0,1,2].map(k=>'<i class="'+(k<s?'on':'')+'">★</i>').join('')+'</span></button>'}).join('');
-  for(const b of $('csList').children)b.onclick=()=>{const i=+b.dataset.i;if(!campOpen(csU,i)){banner={t:1.2,s:CL('앞 작전을 먼저 깨요','Clear the previous mission first')};b.classList.remove('shk');void b.offsetWidth;b.classList.add('shk');return}location.href=campURL(csU,i)}}
+  for(const b of $('csList').children)b.onclick=()=>{const i=+b.dataset.i;if(!campOpen(csU,i)){banner={t:1.2,s:CL('앞 작전을 먼저 깨요','Clear the previous mission first')};b.classList.remove('shk');void b.offsetWidth;b.classList.add('shk');return}WIPE().go(campURL(csU,i))}}
 $('campGo').onclick=()=>campSel('tank');$('csBack').onclick=()=>show('land');
 let h=(location.hash||'').slice(1).toUpperCase();
 {const q=new URLSearchParams(location.search),r=(q.get('r')||'').toUpperCase();if(!h&&validCode(r)){h=r;q.delete('r');const qs=q.toString();history.replaceState(null,'',location.pathname+(qs?'?'+qs:'')+'#'+r)}}
