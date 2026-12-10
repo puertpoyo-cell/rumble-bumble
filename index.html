@@ -420,7 +420,7 @@ body:has(#land[hidden]) header #verTag{display:none}
         <button class="ghost" id="mkRoom" type="button">🏠 방 만들고 친구 부르기</button>
         <label for="joinCode">🔗 받은 코드로 들어가기</label>
         <div class="row"><input type="text" id="joinCode" maxlength="8" autocomplete="off" placeholder="방 코드 (A, B, C, D)"><button class="ghost" id="joinGo" type="button" style="margin:0;flex:0 0 90px">입장</button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.10-도저영상</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.10-도저너프</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -1875,7 +1875,7 @@ function ability(c,dt){if(c.dead>0)c.chg=0;c.slow=Math.max(0,(c.slow||0)-dt);if(
     if(t){c.abT=0;sandFx(c.x,c.y,t.x,t.y,c,t);if(t.isBot||t===me){t.slow=3;t.blind=BLIND_T;if(t===me&&mode==='play')sandScreen()}if((c===me||c.ai)&&ch)ch.send({type:'broadcast',event:'sand',payload:{id:c===me?myId:c.id,to:t.id,x:Math.round(c.x),y:Math.round(c.y)}});SND('sand',c.x,c.y)}}}
 const PK=[{label:'슈퍼 탱크 18초',col:'#ffc21a'},{label:'헬기 탑승 14초',col:'#5ec8ff'},{label:'드론 키트 15초',col:'#b6f04a'}];
 // 가속 차량 (Han 12/06 뚱보 도저): rev builds while driving straight, speed = lo+hi*rev, turning slows the turn rate by tw*rev, ram at rev>.85
-const ACCEL={kart:{t:2.2,dn:1.5,lo:.7,hi:.6,tw:0,dmg:1,r:14,kb:0,keep:.3},van:{t:2,dn:1,lo:.5,hi:1.3,tw:.35,dmg:1.6,r:24,kb:216,keep:.55,on:.7}};
+const ACCEL={kart:{t:2.2,dn:1.5,lo:.7,hi:.6,tw:0,dmg:1,r:14,kb:0,keep:.3},van:{t:2,dn:1,lo:.5,hi:1.3,tw:.35,dmg:1.4,r:24,kb:216,keep:.55,on:.7}};
 const BLIND_T=2,FLEE_T=1.2,FLEE_CD=8,HMG_DMG=.2,HMG_INT=.5,HMG_R=62,SUP_T=18,RIDE_T=14,DRN_T=15,CAP_T=2,PAD_R=14,DRN_R=72,DRN_DMG=.4,DRN_INT=.4,DRN_HEAL=1,BOMB_CD=.45,RIDE_SP=80,SUP_DMG=2.5,SUP_TAKE=.4;
 // drop n: helicopter appears at FIRST+n*INT, reaches its pad after HELI_IN s, crate falls for CRATE_FALL s
 const HELI_FIRST=12,HELI_INT=32,HELI_IN=7,HELI_ALL=14,HELI_ALT=44,CRATE_FALL=1.2;let heliEl=0,heliSeen=-1,heliLand=-1,heliRot=0;const CRATES=[],TAKEN=new Set();
@@ -2473,7 +2473,7 @@ function vwBlock(owner,x0,y0,x1,y1){let best=-1;for(const w of VWALLS){if(vwPass
 /* 12/09 Han "뚱보밴 방벽 개편": the van pushes its own wall like a bulldozer blade (it slides ahead and turns with the van, still
    blocks shots), and dashing into it shatters it: VW_SH shards fly forward in a fan. Enemies the moving wall runs into are shoved;
    at ram speed they also take VW_BUMP and a short stun. The owner's client moves the wall and tells the others (sk 'wmv' / 'wbr'). */
-const VW_SH=9,VW_SHD=.6,VW_SHSP=230,VW_SHL=.32,VW_BUMP=.6;
+const VW_SH=9,VW_SHD=.5,VW_SHSP=230,VW_SHL=.32,VW_BUMP=.6;
 function vwShards(w,owner){const nx=Math.cos(w.a),ny=Math.sin(w.a);SND('wall_down',w.x,w.y);shake=Math.max(shake,me&&Math.hypot(me.x-w.x,me.y-w.y)<120?6:0);
   for(let i=0;i<VW_SH;i++){const aa=w.a+(i-(VW_SH-1)/2)*.13+(Math.random()-.5)*.06,ox=-Math.sin(w.a)*(i-(VW_SH-1)/2)*4.5,oy=Math.cos(w.a)*(i-(VW_SH-1)/2)*4.5,x=w.x+ox+nx*3,y=w.y+oy+ny*3;
     bullets.push({owner,x,y,sx:x,sy:y,u:'shard',vx:Math.cos(aa)*VW_SHSP,vy:Math.sin(aa)*VW_SHSP,life:VW_SHL,bounce:0,dmg:VW_SHD,hit:0,size:3,col:i%2?'#c8d4de':'#ffd23a',pierce:0})}
