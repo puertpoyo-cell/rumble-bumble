@@ -420,7 +420,7 @@ body:has(#land[hidden]) header #verTag{display:none}
         <button class="ghost" id="mkRoom" type="button">🏠 방 만들고 친구 부르기</button>
         <label for="joinCode">🔗 받은 코드로 들어가기</label>
         <div class="row"><input type="text" id="joinCode" maxlength="8" autocomplete="off" placeholder="방 코드 (A, B, C, D)"><button class="ghost" id="joinGo" type="button" style="margin:0;flex:0 0 90px">입장</button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.10-물줄기너프</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.10-도저영상</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -3390,7 +3390,7 @@ function draw(t){if(!img)fit();const cx=W/2,cy=H/2,R=Math.min(W,H)*.25,N=12,hd=M
 function loop(ts){if(!on&&!hideT)return;fit();draw((ts-t0)/1000);raf=requestAnimationFrame(loop)}
 return{el:cv,show(){clearTimeout(hideT);hideT=0;fit();if(!on){on=true;t0=performance.now()-Math.random()*900;cv.classList.add('on');cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}shownAt=performance.now()},
  hide(min){if(!on)return;const left=Math.max(0,(min||0)-(performance.now()-shownAt));clearTimeout(hideT);hideT=setTimeout(()=>{on=false;cv.classList.remove('on');hideT=setTimeout(()=>{hideT=0},480)},left)}}}
-let uLdr=null;const UVID_V=2;
+let uLdr=null;const UVID_V=3;
 function uVidSet(k){const v=$('uVid');if(!v||!HD)return;if(v.dataset.k===k)return;v.dataset.k=k;if(!uLdr)uLdr=LOADER(v.parentNode);uLdr.show();v.hidden=false;v.classList.add('ld');try{v.pause();v.removeAttribute('src');v.load()}catch(e){}
  const done=()=>{if(v.dataset.k!==k)return;v.classList.remove('ld');uLdr.hide(300)};
  v.onplaying=()=>{if(v.dataset.k!==k)return;if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(()=>done());else setTimeout(done,90)};
@@ -3668,7 +3668,7 @@ fit();requestAnimationFrame(frame);
   let md=/[?&]m=ctf/.test(location.search)?'ctf':'ffa';const FFA={main:['ffa1','ffa2','ffa3'],snow:['ffa_snow'],desert:['ffa_desert'],jungle:['ffa_jungle']},OD={main:55,snow:15,desert:15,jungle:15};let last='';
   try{last=sessionStorage.getItem('rb.clip.'+md)||''}catch(e){}
   const pick=()=>{let c;for(let t=0;t<8;t++){if(md==='ctf')c='ctf'+(1+Math.floor(Math.random()*3));else{let r=Math.random()*100,k='main';for(const m in OD){if(r<OD[m]){k=m;break}r-=OD[m]}const l=FFA[k];c=l[Math.floor(Math.random()*l.length)]}if(c!==last)break}last=c;try{sessionStorage.setItem('rb.clip.'+md,c)}catch(e){}return c};
-  const play=first=>{const c=pick();if(first)v.poster='media/'+c+'_poster.png?v=4';v.src='media/'+c+'.mp4?v=4';v.play&&v.play().catch(()=>{})};
+  const play=first=>{const c=pick();if(first)v.poster='media/'+c+'_poster.png?v=5';v.src='media/'+c+'.mp4?v=5';v.play&&v.play().catch(()=>{})};
   v.loop=false;v.removeAttribute('loop');v.addEventListener('ended',()=>play(false));v.addEventListener('error',()=>{if(!v._err){v._err=1;play(false)}});
   // 12/09 Han: no blank clip box while a clip loads (first load, refresh, next clip, mode switch): steel loader over the box until the clip shows a frame
   let ld=null;try{const wr=document.createElement('div');wr.className='lwrap';v.parentNode.insertBefore(wr,v);wr.appendChild(v);ld=LOADER(wr)}catch(e){}
