@@ -20,7 +20,7 @@
 <script>
 // language: ?lang=en|ko, then the saved choice, then the browser language
 const LANG=(()=>{const q=new URLSearchParams(location.search).get('lang');if(q==='en'||q==='ko'){try{localStorage.setItem('rb.lang',q)}catch(e){}return q}let v=null;try{v=localStorage.getItem('rb.lang')}catch(e){}return v||((navigator.language||'').toLowerCase().startsWith('ko')?'ko':'en')})();
-const EN={"👑 방장이 시작하면 바로 출발해요":"👑 Starts when the host taps Start","🔄 고르는 중…":"🔄 Picking…","한마디 (30자)":"Say something (30)","보내기":"Send","잠깐만!":"Wait!","ㄱㄱ!":"Go go!","ㅋㅋㅋ":"LOL","💬 버튼을 눌러 한마디!":"💬 Tap a bubble to chat!","AI 없음":"No AI",
+const EN={"이름 정하고 바로 출발!":"Pick a name and go!","▶ 시작하기":"▶ Start","입장하기 ▶":"Join ▶","✏ 이름 바꾸기":"✏ Change name","👑 방장이 시작하면 바로 출발해요":"👑 Starts when the host taps Start","🔄 고르는 중…":"🔄 Picking…","한마디 (30자)":"Say something (30)","보내기":"Send","잠깐만!":"Wait!","ㄱㄱ!":"Go go!","ㅋㅋㅋ":"LOL","💬 버튼을 눌러 한마디!":"💬 Tap a bubble to chat!","AI 없음":"No AI",
 "미끼 출동!":"Decoy out!","붕 떴어요!":"Launched!","벽에 쾅! 어질어질":"Wall slam! Dizzy","돌진":"RAM","돌진 쾅!":"Ram slam!","자동 포격":"Auto lob","표적 둘에게 다가가면 포탄이 알아서 날아가요":"Get near the two targets and your shells fly on their own","발사 버튼 없이 가까운 적 둘에게 작은 포탄이 포물선으로 떨어져요. 한 방은 약해도 튼튼한 몸으로 버티며 깎아요.":"No button needed: small shells arc onto the 2 nearest foes. Each is weak, but your tough body outlasts them.","돌진 박치기":"Ram dash","발사 버튼으로 돌진해서 표적을 들이받아요":"Press FIRE to dash and ram the target","누르면 포신 쪽으로 바로 돌아서 돌진해요. 노란 >> 화살표가 돌진 방향이에요. 박치기 피해 2배! 한 번 쓰면 충전을 기다려요. 빗나가서 벽에 박으면 내가 어질어질하고 하트도 깎여요.":"You snap toward the barrel and charge. The yellow >> arrows show the way. Double ram damage! One use, then it recharges. Miss and hit a wall, and you get dizzy and lose hearts.","적 탄은 막고, 방벽이 서 있는 동안 내 포탄이 2배로 세지고 장전도 빨라져요.":"Blocks enemy shots; while it stands your shells hit twice as hard and reload faster.","돌진 준비!":"Dash ready!","우리":"US","우리 팀":"Our team","우리 팀은":"Your team:","꿀꺽! 흡수":"Gulp! Absorbed","흡수 가득!":"Absorb full!","미끼 탱크":"Decoy","📦 미끼 탱크 출동!":"📦 Decoy tanks out!","우리 땅에서 수리 · 빨리 부활":"Repairs on our zones · fast respawn","우리 거점마다 미끼 탱크":"A decoy tank at each of our zones","자동 폭격 지원":"Auto air strikes","A 정비소":"A Workshop","B 군수창고":"B Depot","C 레이더":"C Radar","🔧 정비소 확보!":"🔧 Workshop secured!","📦 군수창고 확보!":"📦 Depot secured!","📡 레이더 확보!":"📡 Radar secured!","🔧 정비소 뺏김":"🔧 Workshop lost","📦 군수창고 뺏김":"📦 Depot lost","📡 레이더 뺏김":"📡 Radar lost","우리 땅에서 수리 · 빨리 부활 끊김":"Repairs stopped","우리 거점마다 미끼 탱크 끊김":"No more decoys","자동 폭격 지원 끊김":"No more air strikes",
 "친구 부르기":"Invite friends","QR을 찍거나 링크를 보내면 바로 들어와요":"Scan the QR or send the link to join","📤 초대 링크 보내기":"📤 Send invite link","다음 ▶ 탈것 고르기":"Next ▶ Pick a ride","대기실에서도 📤 초대 · QR로 다시 볼 수 있어요":"You can reopen 📤 Invite · QR in the lobby",
 "🎓 튜토리얼":"🎓 Tutorial","튜토리얼":"Tutorial","연습 탱크":"Practice tank","🎉 튜토리얼 완료!":"🎉 Tutorial complete!","튜토리얼 완료!":"Tutorial complete!","이제 진짜 한 판!":"Now for a real match!","준비 끝!":"Ready to roll!","기술 버튼을 눌러 보세요":"Tap the SKILL button","다른 탈것도 연습할 수 있어요.":"You can practise other rides too.","◀ 돌아가기":"◀ Back","✕ 끝내기":"✕ Quit","🔁 다시 하기":"🔁 Again","좋아요! 다음 단계":"Nice! Next step","🎓 1/4 · 이동":"🎓 1/4 · Move","🎓 2/4 · 공격":"🎓 2/4 · Attack","🎓 3/4 · 기술":"🎓 3/4 · Skill","🎓 4/4 · 격파":"🎓 4/4 · Knock out","화면을 끌어서 움직여 보세요":"Drag the screen to move","멈추면 포탑이 가까운 적을 자동으로 노려요.":"Your turret auto-aims at the nearest rival.","발사 버튼으로 연습 탱크를 3번 맞혀요":"Hit the practice tank 3 times with FIRE","연습 탱크를 격파해 보세요!":"Knock out the practice tank!","기술은 적을 맞힐수록 다시 차올라요.":"Your skill recharges as you land hits.","꾹 누르는 동안 앞 방패가 총알을 흡수해요! 다음 포탄이 세져요. 등 뒤가 약해요.":"While you hold, the front shield absorbs bullets! Your next shell hits harder. Weak from behind.","누르고 있으면 레이저가 5단계까지 달아올라요. 3~4단계로 꾸준히, 5단계는 한 방에 몰아서!":"Hold and the laser heats up to stage 5. Keep steady at 3-4, burst at 5!","물줄기는 낮은 벽을 넘어가요. 젖은 적은 느려지고 더 아파요.":"The stream arcs over low walls. Wet rivals are slower and take more damage.","가까이 붙을수록 세요. 등 뒤를 맞히면 1.5배!":"Stronger up close. Hits from behind do 1.5x!","곧게 달리면 점점 빨라져요. 최고 속도로 들이받으면 박치기!":"Drive straight to build speed. Ram at top speed!","포탄은 벽을 넘어가요. 너무 가까우면 못 쏘니 거리를 벌려요.":"Shells fly over walls. Too close and you can't fire, so keep your distance.","모두 레디하면 시작 버튼이 켜져요 · 급하면 두 번 눌러 바로 시작":"Start lights up when everyone is ready · tap twice to start now","준비되면 ✋ 레디를 눌러 주세요":"Tap ✋ Ready when you're set","모두 레디! ▶ 시작을 눌러요":"Everyone's ready! Tap ▶ Start","▶ 시작":"▶ Start",
@@ -419,6 +419,22 @@ body.playing .box>#lobby.lb2:not([hidden]){position:absolute;inset:0;min-height:
 #lobby.lb2{place-items:stretch}#lobby.lb2 .lobbyc{margin:auto}
 #lobby.lb2 .lbgrid.many .lbp{min-height:36px}#lobby.lb2 .lbgrid.many .lbav,#lobby.lb2 .lbgrid.many .lbav img{width:38px;height:26px}#lobby.lb2 .lbgrid.many .lbav img.dp{width:18px;height:14px}#lobby.lb2 .lbgrid.many .lbp small{font-size:10px}#lobby.lb2 .lbgrid.many .lbp{font-size:12px}#lobby.lb2 .lbgrid.many .lbtp{gap:3px;padding:3px}#lobby.lb2 .lbgrid.many .lbtp h4{font-size:12px;margin:0}#lobby.lb2 .lbgrid.many .lbtp .lbp{min-height:34px;padding-top:1px;padding-bottom:1px}
 @media(max-height:620px){#lobby.lb2{padding:4px 6px calc(4px + env(safe-area-inset-bottom))}#lbLog{max-height:17px}#lbLog p:not(:last-child){display:none}.lbq button{padding-top:4px!important;padding-bottom:4px!important}#lobby.lb2 .lbchips button{padding:5px 4px}#lobby.lb2 .lbp{min-height:38px}#lobby.lb2 .lobbyc{gap:5px;padding:8px 10px}#lobby.lb2 #lbGo{padding:9px}#lobby.lb2 .lbwait{padding:8px}}
+
+/* 12/10 intro screen: video on top (ends on the 럼블범블 logo), name below */
+#intro{background:#121a33}
+#intro .card{display:flex;flex-direction:column;padding-top:12px;padding-bottom:12px}
+#intro .ivw{position:relative;width:100%;aspect-ratio:4/3;max-height:calc(100dvh - 300px);min-height:150px;border:3px solid #0b0a07;border-radius:4px;overflow:hidden;background:#24502c;box-sizing:content-box;margin:0 -3px}
+#intro video{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 42%;image-rendering:pixelated;image-rendering:crisp-edges}
+#intro #introRe{position:absolute;right:6px;bottom:6px;margin:0;padding:4px 10px;font-size:16px;opacity:.85}
+#intro .isub{margin:10px 0 2px;font:700 18px/1.2 var(--pxf);color:#fff;text-shadow:2px 2px 0 #000}
+#intro label{margin-top:4px}
+#intro .hint{margin:4px 0 8px}
+#intro .ifoot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+#intro .ifoot .chip{margin:0}
+body.introOn header{display:none}
+#land .lhi{margin:0 0 6px;font-size:14px;color:#cfc8b4;display:flex;align-items:center;justify-content:center;gap:8px}
+#land .lhi b{color:#fff}
+#land #lNameEd{margin:0;width:auto;min-height:0;height:auto;padding:2px 8px;font-size:12px;line-height:1.3;border-width:2px;box-shadow:none}
 </style>
 </head>
 <body>
@@ -434,8 +450,20 @@ body.playing .box>#lobby.lb2:not([hidden]){position:absolute;inset:0;min-height:
     <div id="specBar" hidden><button type="button" id="specPrev" aria-label="prev">◀</button><span id="specName"></span><button type="button" id="specNext" aria-label="next">▶</button></div><button type="button" id="sndPop" hidden>🔊 사운드 켜기</button><button type="button" class="sndB" id="sndBtn" aria-label="sound" hidden>🔉</button>
     <div id="mapIntro" hidden></div><div id="msg"></div><div id="big" hidden><b id="bigT"></b><small id="bigS"></small></div>
     <div id="tip" hidden><div class="tl"><b id="tipL">왼손</b><span id="tipLt">화면을 끌어서 이동</span></div><div class="tr"><b id="tipR">오른손</b><span id="tipRt">발사 · 기술</span></div></div>
+        <div class="over" id="intro" hidden>
+      <div class="card introc">
+        <div class="ivw"><video id="introV" muted playsinline preload="auto" disablepictureinpicture poster="media/intro_poster.png?v=1"></video><button type="button" class="chip" id="introRe" aria-label="다시 보기" hidden>🔁</button></div>
+        <p class="ctr isub" id="iSub">이름 정하고 바로 출발!</p>
+        <label for="nick">내 이름</label>
+        <div class="row nk"><input type="text" id="nick" style="min-width:0" maxlength="10" autocomplete="off" enterkeyhint="next"><button class="ghost" type="button" id="reroll" aria-label="이름 자동으로 짓기" style="margin:0;flex:0 0 auto;width:auto;padding-left:12px;padding-right:12px;white-space:nowrap">📍 이름 짓기</button></div>
+        <p class="hint">📍를 누르면 우리 동네 이름으로 지어 줘요.</p>
+        <button class="big" id="introGo" type="button" data-nudge>▶ 시작하기</button>
+        <div class="ifoot"><button type="button" class="chip" id="langBtn2">🌐 EN</button><span class="hint" id="iVer"></span></div>
+      </div>
+    </div>
         <div class="over" id="land">
       <div class="card">
+        <p class="ctr lhi" id="lHi">👋 <b id="lName"></b> <button type="button" class="ghost" id="lNameEd">✏ 이름 바꾸기</button></p>
         <div class="modes"><button type="button" class="chip mode" data-m="ffa">⚔ 대난투</button><button type="button" class="chip mode" data-m="ctf">🚩 땅따먹기</button><button type="button" class="chip" id="langBtn">🌐 EN</button><button type="button" class="chip sndB" id="sndBtn2" aria-label="sound">🔉</button></div>
         <div class="modes" id="mapRow" hidden><button type="button" class="chip mapc" data-map="main">🗺 메인</button><button type="button" class="chip mapc" data-map="snow">❄ 설원</button><button type="button" class="chip mapc" data-map="jungle">🌴 정글</button><button type="button" class="chip mapc" data-map="desert">🏜 사막</button></div>
         <video class="logo" id="demoV" autoplay muted loop playsinline preload="auto" hidden style="object-fit:cover;background:#3e8e3c"></video><canvas class="logo" id="pv0" width="128" height="80"></canvas>
@@ -445,7 +473,7 @@ body.playing .box>#lobby.lb2:not([hidden]){position:absolute;inset:0;min-height:
         <button class="ghost" id="mkRoom" type="button">🏠 방 만들고 친구 부르기</button>
         <label for="joinCode">🔗 받은 코드로 들어가기</label>
         <div class="row"><input type="text" id="joinCode" maxlength="8" autocomplete="off" placeholder="방 코드 (A, B, C, D)"><button class="ghost" id="joinGo" type="button" style="margin:0;flex:0 0 90px">입장</button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.10-역시짱</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.10-인트로</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -520,9 +548,6 @@ body.playing .box>#lobby.lb2:not([hidden]){position:absolute;inset:0;min-height:
         <h2 id="jTitle">방에 참가하기</h2>
         <p id="jSub">이름만 정하면 바로 들어가요.</p>
         <div id="pg0">
-          <label for="nick">내 이름</label>
-          <div class="row nk"><input type="text" id="nick" style="min-width:0" maxlength="10" autocomplete="off" enterkeyhint="next"><button class="ghost" type="button" id="reroll" aria-label="이름 자동으로 짓기" style="margin:0;flex:0 0 auto;width:auto;padding-left:12px;padding-right:12px;white-space:nowrap">📍 이름 짓기</button></div>
-          <p class="hint">📍를 누르면 우리 동네 이름으로 지어 줘요.</p>
           <div class="navr"><button class="ghost" type="button" id="back0">◀ 이전</button><button class="big" type="button" id="next0">입장하기</button></div>
         </div>
         <div id="pgT" hidden class="sel">
@@ -3250,7 +3275,12 @@ function frame(t){const dt=Math.max(0,Math.min(.05,(t-last)/1000));last=t;
   banner.t-=dt;if((me&&(me.u==='mortar'||me.out&&me.dead>0)&&mode==='play')!==fitU)fit();ui();render(dt);if(!$('joinForm').hidden){if($('uVid').hidden)drawPv('pv1',false);drawPv('pv2',true);if(!$('pgT').hidden&&(tm*2|0)!==(teamT|0)){teamT=tm*2;teamUI()}}if(!$('result').hidden)drawResult(dt);if(!$('land').hidden){const n=Math.max(0,Math.floor(tm/2.6)||0);drawPv('pv0',false,UKEYS[n%UKEYS.length],DKEYS[n%DKEYS.length],(n*3)%COLORS.length)}if(mode==='play'&&(tm*10|0)!==(miniT|0)){miniT=tm*10;drawMini()}requestAnimationFrame(frame)}
 
 /* ---------- screens ---------- */
-function show(id){for(const x of['land','hostForm','invite','joinForm','result'])$(x).hidden=x!==id}
+// 12/10 Han "첫 화면 = 고퀄 인트로 영상 + 밑에 이름 입력, 그 다음에 플레이 메뉴": #intro comes before the mode screen (#land) once per browser session; the name is asked there, so the old name page (pg0) is skipped
+let NAMED=(()=>{try{return sessionStorage.getItem('rb.named')==='1'}catch(e){return false}})(),IJOIN=false;
+function show(id){if(id==='land'&&!NAMED)id='intro';for(const x of['intro','land','hostForm','invite','joinForm','result'])$(x).hidden=x!==id;document.body.classList.toggle('introOn',id==='intro');if(id==='intro')introShow();if(id==='land'){const n=store.get('dt.n');$('lName').textContent=n||'';$('lHi').hidden=!n}}
+function introShow(){const v=$('introV');$('introGo').textContent=tr(IJOIN?'입장하기 ▶':'▶ 시작하기');const sub=()=>{$('iSub').textContent=IJOIN?$('jSub').textContent:tr('이름 정하고 바로 출발!')};sub();setTimeout(sub,0);const n=store.get('dt.n');if(n&&!$('nick').dataset.iv){$('nick').value=n}$('nick').dataset.iv=1;{const lb=$('langBtn'),l2=$('langBtn2');if(lb&&l2){l2.textContent=lb.textContent;l2.onclick=()=>lb.click()}const vt=$('verTag');if(vt)$('iVer').textContent=vt.textContent}if(v&&!v.src){v.src='media/intro.mp4?v=1'}if(v){$('introRe').hidden=true;try{v.currentTime=0}catch(e){}const pr=v.play&&v.play();if(pr&&pr.catch)pr.catch(()=>{$('introRe').hidden=false})}}
+function introGo(){let n=clean($('nick').value.trim(),10);if(!n){n=suggestName();$('nick').value=n}store.set('dt.n',n);NAMED=true;try{sessionStorage.setItem('rb.named','1')}catch(e){}try{$('introV').pause()}catch(e){}if(IJOIN){IJOIN=false;show('joinForm');page0(CTF&&solo?'T':1)}else show('land')}
+function page(n){if(n!==0)return page0(n);const back=!$('joinForm').hidden&&(!$('pg1').hidden||!$('pgT').hidden||!$('pg2').hidden);if(NAMED){if(back)$('back0').onclick();else page0(CTF&&solo?'T':1);return}IJOIN=true;show('intro')}
 function setView(host){$('wrap').classList.toggle('host',host);$('side').hidden=!host;document.body.classList.toggle('hosting',host);fit()}
 /* 12/09 Han "테스터 버전이니까 방코드 A, B, C, D": a new room takes the first letter nobody is in (asks the relay who is there).
    The relay only takes 3+ char room names, so the wire name is 'RB'+letter. All 4 busy: E..H, then the old random code. */
@@ -3379,6 +3409,7 @@ async function findPlace(){let c=null;try{c=await plPos()}catch(e){}
    const n=plClean(a.suburb||a.quarter||a.neighbourhood||a.village||a.town||a.borough||a.city_district||a.city);if(n)return n}catch(e){}}
  try{return plOf(await plGet(''),0)||null}catch(e){return null}}
 function placeName(pl){const ok=PL_NOUN.filter(w=>(pl+' '+w).length<=10);if(ok.length)return pl+' '+rnd(ok);const o2=PL_NOUN.filter(w=>(pl+w).length<=10);if(o2.length)return pl+rnd(o2);return pl.length<=10?pl:suggestName()}
+$('introGo').onclick=introGo;$('nick').addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('intro').hidden){e.preventDefault();introGo()}});$('introV').addEventListener('ended',()=>{$('introRe').hidden=false});$('introRe').onclick=()=>{const v=$('introV');$('introRe').hidden=true;v.currentTime=0;v.play().catch(()=>{})};$('lNameEd').onclick=()=>{IJOIN=false;show('intro')};
 $('reroll').onclick=async()=>{const b=$('reroll');if(myPlace){$('nick').value=placeName(myPlace);return}if(myPlace===''){$('nick').value=suggestName();return}if(plBusy)return;plBusy=true;const t=b.textContent;b.textContent='📍 …';b.disabled=true;
  let pl=null;try{pl=await findPlace()}catch(e){}plBusy=false;b.disabled=false;b.textContent=t;
  if(pl){myPlace=pl;try{localStorage.setItem('rb.place',JSON.stringify({n:pl,l:LANG,t:Date.now()}))}catch(e){}$('nick').value=placeName(pl)}else{myPlace='';$('nick').value=suggestName()}};
@@ -3440,7 +3471,7 @@ function selDrv(k){dpick=k;[...$('drvs').children].forEach((x,j)=>x.setAttribute
 for(const k of UKEYS){const bt=document.createElement('button');bt.type='button';const t=document.createElement('b');t.textContent=UNITS[k].label;bt.append(t);bt.onclick=()=>selUnit(k);$('units').append(bt)}
 for(const k of DKEYS){const bt=document.createElement('button');bt.type='button';const t=document.createElement('b');t.textContent=DRIVERS[k].label;t.style.color=DRIVERS[k].acc;bt.append(t);bt.onclick=()=>selDrv(k);$('drvs').append(bt)}
 selUnit(upick);selDrv(dpick);document.fonts&&document.fonts.ready.then(()=>{selUnit(upick);selDrv(dpick)});$('autoF').checked=autoFire;$('leftyF').checked=store.get('dt.lefty')==='1';
-function page(n){const t3=CTF&&solo;document.querySelector('#pg1 .step').textContent=tr(t3?'2 / 3 · 탈것':'1 / 2 · 탈것');document.querySelector('#pg2 .step').textContent=tr(t3?'3 / 3 · 캐릭터':'2 / 2 · 캐릭터');for(const i of[0,'T',1,2])$('pg'+i).hidden=n!==i;$('tutBtn').hidden=HOST;if(n==='T')teamUI();$('joinForm').scrollTop=0;if(n===0)setTimeout(()=>$('nick').focus(),50);$('jSub').hidden=n!==0}
+function page0(n){const t3=CTF&&solo;document.querySelector('#pg1 .step').textContent=tr(t3?'2 / 3 · 탈것':'1 / 2 · 탈것');document.querySelector('#pg2 .step').textContent=tr(t3?'3 / 3 · 캐릭터':'2 / 2 · 캐릭터');for(const i of[0,'T',1,2])$('pg'+i).hidden=n!==i;$('tutBtn').hidden=HOST;if(n==='T')teamUI();$('joinForm').scrollTop=0;if(n===0)setTimeout(()=>$('nick').focus(),50);$('jSub').hidden=n!==0}
 $('next0').onclick=()=>page(CTF&&solo?'T':1);$('back0').onclick=()=>{if(P0B==='invite'){show('invite');return}if(P0B==='leave'){location.href=location.pathname+location.search;return}solo=null;$('soloOpts').hidden=true;show('land')};$('next1').onclick=()=>page(2);$('back2').onclick=()=>page(1);$('back1').onclick=()=>page(CTF&&solo?'T':0);$('nextT').onclick=()=>page(1);$('backT').onclick=()=>page(0);
 // team page (CTF): pick A or B; a team already two players bigger is closed so sides stay even
 let tpick=null,teamT=0,resRound=-1;function teamCounts(){const n=[0,0];for(const r of remotes.values())if(r.team===0||r.team===1)n[r.team]++;return n}
