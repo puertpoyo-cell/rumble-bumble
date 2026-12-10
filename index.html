@@ -445,7 +445,7 @@ body.playing .box>#lobby.lb2:not([hidden]){position:absolute;inset:0;min-height:
         <button class="ghost" id="mkRoom" type="button">🏠 방 만들고 친구 부르기</button>
         <label for="joinCode">🔗 받은 코드로 들어가기</label>
         <div class="row"><input type="text" id="joinCode" maxlength="8" autocomplete="off" placeholder="방 코드 (A, B, C, D)"><button class="ghost" id="joinGo" type="button" style="margin:0;flex:0 0 90px">입장</button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.10-박치기너프</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.10-무음모드</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -2623,7 +2623,9 @@ function myControl(dt){let mx=0,my=0;
 // ---- sound: everything is synthesized in code (no audio files): sfx bus + chiptune music + zone ambience ----
 let ac=null,MG=null,SFXB=null,MUSB=null,AMBB=null,NOISE=null,voices=0;const VOLS=[0,.35,.7,1];let VOL=+(store.get('rb.vol')??2);if(!(VOL>=0&&VOL<=3))VOL=2;
 function audioUnlock(){if(!ac)return;if(ac.state!=='running')try{ac.resume()}catch(e){}try{const b=ac.createBuffer(1,1,22050),s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(0)}catch(e){}}
-function audioInit(){if(ac){if(ac.state!=='running')audioUnlock();return}try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}audioUnlock();
+// 12/10 Han "소리켜기가 안보임" (iPhone): the page was playing but the ringer switch was on silent, which mutes Web Audio and can't be detected. 'playback' makes iOS 16.4+ play game audio like a video, regardless of the switch
+function audioSess(){try{const a=navigator.audioSession;if(a&&a.type!=='playback')a.type='playback'}catch(e){}}audioSess();
+function audioInit(){audioSess();if(ac){if(ac.state!=='running')audioUnlock();return}try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}audioUnlock();
   const comp=ac.createDynamicsCompressor();comp.threshold.value=-16;comp.knee.value=8;comp.ratio.value=5;comp.attack.value=.003;comp.release.value=.2;
   MG=ac.createGain();MG.gain.value=VOLS[VOL];MG.connect(comp);comp.connect(ac.destination);
   SFXB=ac.createGain();SFXB.gain.value=.85;SFXB.connect(MG);roomInit();MUSB=ac.createGain();MUSB.gain.value=.154;MUSB.connect(MG);AMBB=ac.createGain();AMBB.gain.value=.6;AMBB.connect(MG);
