@@ -468,7 +468,7 @@ body.introOn header{display:none}
 body.campOn #board{display:none!important}body.campOn #msg{top:calc(env(safe-area-inset-top) + 160px)}
 #campTalk{position:absolute;z-index:9;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 18px);width:min(420px,calc(100% - 16px));display:flex;gap:10px;align-items:stretch;background:rgba(16,22,42,.96);border:3px solid #0b0a07;border-radius:10px;box-shadow:inset 0 0 0 2px var(--ac,#3a4a6e),0 6px 0 #0b0a07;padding:8px;color:#f4ecd8;cursor:pointer;pointer-events:auto;animation:ctIn .25s ease-out}
 #campTalk.rt{flex-direction:row-reverse}#campTalk.rt .ctb{text-align:right}
-#campTalk img{width:104px;height:78px;flex:0 0 auto;image-rendering:pixelated;border-radius:5px;border:2px solid var(--ac,#7fd8ff);background:#0b0f1e}
+#campTalk img{width:104px;height:78px;flex:0 0 auto;image-rendering:pixelated;border:0;border-radius:0;background:none}
 #campTalk .ctb{flex:1;min-width:0;display:flex;flex-direction:column}#campTalk b{font:15px var(--pxf);color:var(--ac,#7fd8ff)}#campTalk p{margin:3px 0 0;font-size:14.5px;line-height:1.4;flex:1;min-height:3.9em}#campTalk small{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;font-size:10px;color:var(--dim);animation:glow .6s ease-in-out infinite alternate}
 #ctSkip{position:absolute;top:-14px;right:-6px;width:30px;height:26px;padding:0;border-radius:6px;border:2px solid #0b0a07;background:#2a3358;color:#fff;font-size:13px;cursor:pointer}#campTalk.rt #ctSkip{right:auto;left:-6px}
 @keyframes ctIn{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translate(-50%,0)}}
@@ -515,7 +515,7 @@ body.campTalkOn #fireBtn,body.campTalkOn #skBtn,body.campTalkOn #airBtn,body.cam
         <h2 class="ctr" id="lTitle">대난투 한 판!</h2>
         <p class="ctr" id="lSub">탈것 고르고, 링크로 친구 불러서 쾅!</p>
         <div class="lmenu"><button class="big" id="campGo" type="button" data-nudge data-ng="land"><i>📜</i><b>캠페인</b></button><button class="big" id="soloGo" type="button" data-nudge data-ng="land"><i>🎮</i><b>혼자 하기</b></button><button class="big" id="mpGo" type="button" data-nudge data-ng="land"><i>👥</i><b>같이 하기</b></button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.10-메뉴세줄</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.11-초상화테두리</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
