@@ -1186,6 +1186,15 @@ function hdMats(ci){const T0=hdTeam(ci),M=r=>hdM(r);return{TM:M(T0),TD:M(T0.map(
 const tyre=(x,z,cx,cz,r,ay,y0,y1,K)=>ay>=y0&&ay<=y1&&Math.hypot(x-cx,z-cz)<r?(Math.hypot(x-cx,z-cz)<r*.45&&ay>y1-.5?K.WH:K.TY):0;
 // 12/10 Han "뚱보밴 불도저 스타일, 뒷바퀴 왕크게 앞바퀴 좀 작게": wheel loader / dozer body (?dozer=0 = old van)
 const DOZER=!/[?&]dozer=0/.test(location.search);
+// 12/10 Han "벽체 만들기도 지금 모델링에 연계": van barrier = giant dozer blade (same concave steel, hazard band, saw teeth), rises in front of the van
+function hdBigBlade(ci){const K=hdMats(ci);return{ex:[-3.6,4.4,-22.6,22.6,12.4],f:(x,y,z)=>{const ay=Math.abs(y),xf=1.3+.045*(z-5.6)*(z-5.6)-.004*ay*ay;
+  if(ay<22.4&&z>1.1&&z<11.6&&x<=xf&&x>xf-1.2){if(z>10)return((y+z+60)%3)<1.5?K.HZ:K.TD;if(ay>21.4)return K.TD;if(x>xf-.4&&((z*1.4)%1)<.14)return K.WH;if(x>xf-.4&&ay%7.4<.5)return K.WT;return K.ST}
+  if(ay<22.4&&z<=1.5&&x>xf-1.2){const fy=((y+60)/2.8)%1,tw=2*(1-Math.abs(fy-.5)*2)*(1-z/1.5*.4);if(x-xf<tw)return x-xf>tw-.6?K.WT:K.ST}
+  // team-coloured back ribs + braces down to two skid feet
+  for(const yy of[-14.8,-7.4,0,7.4,14.8])if(Math.abs(y-yy)<.8&&x<xf-1.1&&x>xf-2.4&&z>1&&z<10.2)return K.TM;
+  for(const yy of[-11,11])if(sdSeg(x,y,z,[xf-1.2,yy,8.6],[-3,yy,.8],.7)<=0)return K.TD;
+  return 0}}}
+const BLADEW={};function bladeOf(ci){ci=ci|0;if(!BLADEW[ci]){const L=[document.createElement('canvas')];L.vx=hdBigBlade(ci);BLADEW[ci]=L}return BLADEW[ci]}
 function hdDozer(ci){const K=hdMats(ci),RW=-6.6,RZ=4.35,RR=4.35,FW=5.2,FR=1.75;
   const base={ex:[-13.6,14,-8.8,8.8,10.6],f:(x,y,z)=>{const ay=Math.abs(y);
     // huge rear tyres: chunky chevron lugs, steel rim + hub
@@ -1213,7 +1222,7 @@ function hdDozer(ci){const K=hdMats(ci),RW=-6.6,RZ=4.35,RR=4.35,FW=5.2,FR=1.75;
     return 0}};
   // 12/10 Han "쌍포는 포물선이니 사선으로 더 작게, 꼬리쪽에": small twin mortar tubes tilted up on a turntable at the tail
   const top={ex:[-2.4,5.6,-3.4,3.4,5.6],f:(x,y,z)=>{if(Math.hypot(x,y)<1.9&&z<.9)return z>.6?K.TL:K.TD;if(sdBox(x,y,z,.2,0,1.3,1.3,1.9,.6,.3)<=0)return K.TD;
-    for(const s of[-1.15,1.15]){const a=[.3,s,1.3],b2=[3.9,s,4.4],d=sdSeg(x,y,z,a,b2,.78);if(d<=0){const t=((x-a[0])*3.6+(z-a[2])*3.1)/(3.6*3.6+3.1*3.1);if(t>.92)return d>-.32?K.GN:K.BO;return t>.8?K.ST:K.GN}}return 0}};
+    for(const s of[-1,1]){const a=[.3,s*.6,1.3],b2=[3.7,s*2.3,4.4],d=sdSeg(x,y,z,a,b2,.78);if(d<=0){const t=((x-a[0])*3.6+(z-a[2])*3.1)/(3.6*3.6+3.1*3.1);if(t>.92)return d>-.32?K.GN:K.BO;return t>.8?K.ST:K.GN}}return 0}};
 return{base,top}}
 function hdVan(ci){const K=hdMats(ci);
   const base={ex:[-13.6,13.8,-8,8,8.2],f:(x,y,z)=>{const ay=Math.abs(y);
@@ -2909,7 +2918,7 @@ function render(dt){b.setTransform(Z,0,0,Z,0,0);tm+=dt;shx=shake>0?(Math.random(
     else if(k==='T')list.push({y:p[1],f:()=>{oval(RZ(p[0])+2,RZ(p[1])+1,6,'rgba(0,0,0,.25)');stack(DESERT&&DPALM.has(ty*MW+tx)?PALM:TREE,cx,cy,0,JUNGLE&&me&&mode==='play'&&Math.hypot(me.x-cx,me.y-cy)<34?.45:1,0)}});
     else list.push({y:p[1]+(big?8:4),f:()=>stack(bldg(big?2:1,bS(tx,ty),bH(tx,ty)+(big?4:0),DESERT&&birdOn(tx,ty)),cx,cy,0,hideFade(cx,cy,bH(tx,ty)+(big?4:0),big),0)})}
   if(CAMP)campDraw(list);if(DESERT)desertDraw(list);extrasDraw(list);caravanDraw(list);
-  for(const w of VWALLS){const bl=w.t<1.2&&Math.floor(tm*10)%2;for(let i=-1;i<=1;i++){const cx=w.x-Math.sin(w.a)*i*15-Math.cos(w.a)*5,cy=w.y+Math.cos(w.a)*i*15-Math.sin(w.a)*5,p=P(cx,cy),hl=Math.round(hgtAt(cx,cy)*6);list.push({y:p[1]+3,f:()=>{stack(BARRSPR,cx,cy,w.a,bl?.45:1,hl);if(i===0){const q=P(w.x,w.y),x=RZ(q[0]),y=RZ(q[1])-hl-17,f=Math.max(0,w.t/VW_T);b.fillStyle='#0b0a07';b.fillRect(x-9,y,19,3);b.fillStyle=f<.3?'#ff5d6c':'#7fd8ff';b.fillRect(x-8,y+1,Math.round(17*f),1)}}})}}
+  for(const w of VWALLS){const bl=w.t<1.2&&Math.floor(tm*10)%2;if(HD&&DOZER){const cx=w.x-Math.cos(w.a)*4,cy=w.y-Math.sin(w.a)*4,p=P(cx,cy),hl=Math.round(hgtAt(cx,cy)*6),ow=tankById(w.owner),ag=VW_T-w.t,gr=ag<.32?Math.min(1.08,.35+ag/.32*.73):ag<.45?1.08-(ag-.32)/.13*.08:1;list.push({y:p[1]+3,f:()=>{const s0=SCL;SCL=s0*gr;stack(bladeOf(ow?ow.ci:0),cx,cy,w.a,bl?.45:1,hl);SCL=s0;const q=P(w.x,w.y),x=RZ(q[0]),y=RZ(q[1])-hl-25,f=Math.max(0,w.t/VW_T);b.fillStyle='#0b0a07';b.fillRect(x-9,y,19,3);b.fillStyle=f<.3?'#ff5d6c':'#7fd8ff';b.fillRect(x-8,y+1,Math.round(17*f),1)}});continue}for(let i=-1;i<=1;i++){const cx=w.x-Math.sin(w.a)*i*15-Math.cos(w.a)*5,cy=w.y+Math.cos(w.a)*i*15-Math.sin(w.a)*5,p=P(cx,cy),hl=Math.round(hgtAt(cx,cy)*6);list.push({y:p[1]+3,f:()=>{stack(BARRSPR,cx,cy,w.a,bl?.45:1,hl);if(i===0){const q=P(w.x,w.y),x=RZ(q[0]),y=RZ(q[1])-hl-17,f=Math.max(0,w.t/VW_T);b.fillStyle='#0b0a07';b.fillRect(x-9,y,19,3);b.fillStyle=f<.3?'#ff5d6c':'#7fd8ff';b.fillRect(x-8,y+1,Math.round(17*f),1)}}})}}
   const blist=[];{const hN=mode==='play'?heliNow():null,tgt=hN&&hN.t>=0&&hN.t<HELI_IN+CRATE_FALL?hN.pi:-1;
   PADS.forEach((q,i)=>{const p=P(q.x,q.y),ql=Math.round(hgtAt(q.x,q.y)*6);list.push({y:p[1]-8.45,f:()=>{const x=RZ(p[0]),y=RZ(p[1])-ql,hot=i===tgt&&Math.floor(tm*6)%2;oval(x,y,14,'#1d2028');oval(x,y,13,'#3a404c');oval(x,y,11,hot?'#ff5d6c':'#ffd23a',true);oval(x,y,10,'#454c5a');{const cq=CRATES[i];if(cq&&(cq.cap>0||cq.con)){const f=Math.min(1,(cq.cap||0)/CAP_T),ow=tankById(cq.by),col=cq.con?(Math.floor(tm*10)%2?'#ff5d6c':'#ffffff'):ow===me?'#5ee0b0':me&&ow&&ally(ow,me)?ALLYC:'#ff5d6c';b.strokeStyle='#0b0a07';b.lineWidth=3;b.beginPath();b.ellipse(x,y,17,17*SQ,0,0,7);b.stroke();b.strokeStyle=col;b.lineWidth=2;b.beginPath();b.ellipse(x,y,17,17*SQ,0,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.max(.02,f));b.stroke();b.lineWidth=1}}
     b.fillStyle='#f4ecd8';b.fillRect(x-4,y-3,2,6);b.fillRect(x+2,y-3,2,6);b.fillRect(x-2,y-1,4,2);b.fillStyle='rgba(0,0,0,.25)';b.fillRect(x-4,y+3,2,1);b.fillRect(x+2,y+3,2,1)}})});
