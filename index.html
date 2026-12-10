@@ -4153,7 +4153,7 @@ window.__rb={get camp(){return camp},campResult:w=>campResult(w),get VWALLS(){re
 const CRQ=new URLSearchParams(location.search);
 const CR_WARN=8,CR_RISE=2.6,CR_PTS=10,CR_TK=4,CR_FAIL=5,CR_TOP=3;
 // Han 12/11: HP = base + per tank in the match (6 tanks = 36). Nobody kills it by the end = #1 loses CR_FAIL, top damage dealer gets CR_TOP
-const CR_HPB=+(CRQ.get('crhp')||18),CR_HPN=3;
+const CR_HPB=+(CRQ.get('crhp')||27),CR_HPN=4.5;
 const CRK=!CRM?null:SNOW?'bear':JUNGLE?'hippo':'worm';
 const L2=(k,e)=>LANG==='en'?e:k;
 const CRN={bear:[L2('엄마 북극곰','Mama Polar Bear'),L2('등 뒤가 약점 · 아기곰은 방패 · 내려찍기는 도저 빼고 한방','Hit her back · cubs shield her · the slam one-shots all but the Dozer')],
