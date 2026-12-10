@@ -418,7 +418,7 @@ body:has(#land[hidden]) header #verTag{display:none}
         <button class="ghost" id="mkRoom" type="button">🏠 방 만들고 친구 부르기</button>
         <label for="joinCode">🔗 받은 코드로 들어가기</label>
         <div class="row"><input type="text" id="joinCode" maxlength="8" autocomplete="off" placeholder="방 코드 (A, B, C, D)"><button class="ghost" id="joinGo" type="button" style="margin:0;flex:0 0 90px">입장</button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.10-사운드코랄</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.10-불도저밴</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -1183,6 +1183,35 @@ function hdMats(ci){const T0=hdTeam(ci),M=r=>hdM(r);return{TM:M(T0),TD:M(T0.map(
   GL:M(['#1a2a40','#2a3550','#3d5a86','#5f7fb3','#9cc2ee','#e8f4ff']),OL:M(['#2a3220','#3e4a2e','#4e5a3a','#5d6b44','#7d8a58','#9aa874']),SB:M(['#5a4c30','#7a6a48','#a8956c','#c9b48a','#e0cfa4','#f2e6c4']),
   CY:M(['#0f4a66','#1a7aa8','#3ad0ff','#7fe4ff','#c4f4ff','#ffffff']),RD:M(HDRAMP.red),WT:M(['#8a909a','#b4bac4','#d4d9e0','#eceff3','#f8fafc','#ffffff'])}}
 const tyre=(x,z,cx,cz,r,ay,y0,y1,K)=>ay>=y0&&ay<=y1&&Math.hypot(x-cx,z-cz)<r?(Math.hypot(x-cx,z-cz)<r*.45&&ay>y1-.5?K.WH:K.TY):0;
+// 12/10 Han "뚱보밴 불도저 스타일, 뒷바퀴 왕크게 앞바퀴 좀 작게": wheel loader / dozer body (?dozer=0 = old van)
+const DOZER=!/[?&]dozer=0/.test(location.search);
+function hdDozer(ci){const K=hdMats(ci),RW=-6.6,RZ=4.35,RR=4.35,FW=5.2,FR=1.75;
+  const base={ex:[-13.6,14,-8.8,8.8,10.6],f:(x,y,z)=>{const ay=Math.abs(y);
+    // huge rear tyres: chunky chevron lugs, steel rim + hub
+    if(ay>=4.9&&ay<=8.5){const d=Math.hypot(x-RW,z-RZ);if(d<RR){if(d>RR-.7){const an=Math.atan2(z-RZ,x-RW),u=((an/(Math.PI*2))*20+Math.abs(ay-6.7)*.35+40)%1;if(u>.58)return 0;return K.TY}
+        if(ay>7.9){if(d<.7)return K.ST;if(d<RR*.5)return((Math.atan2(z-RZ,x-RW)*6/Math.PI+30)%2)<.35?K.TY:K.WH}return K.TY}
+      // fenders hugging the big tyres
+      if(d>RR+.25&&d<RR+.95&&z>RZ-.4&&ay<8.3)return ay>7.6?K.TL:K.TD}
+    // small front tyres
+    {const t=tyre(x,z,FW,FR,FR,ay,4.9,6.9,K);if(t)return t}
+    // dozer blade: concave front face, hazard band on top, saw teeth on the bottom lip
+    const xf=11.5+.12*(z-3.4)*(z-3.4);
+    if(ay<8.6&&z>.6&&z<6.6&&x<=xf&&x>xf-1){if(z>5.4)return((y+z+40)%2.4)<1.2?K.HZ:K.TD;if(x>xf-.35&&((z*2.2)%1)<.18)return K.WH;return K.ST}
+    if(ay<8.6&&z>0&&z<=1.4&&x>xf-1){const fy=((y+30)/2.15)%1,tw=1.7*(1-Math.abs(fy-.5)*2)*(1-(z)/1.4*.4);if(x-xf<tw)return x-xf>tw-.5?K.WT:K.ST}
+    // push arms + lift cylinders
+    for(const s of[-1,1]){if(sdSeg(x,y,z,[10.4,s*4.4,2.4],[1.4,s*4.4,1.9],.62)<=0)return K.ST;if(sdSeg(x,y,z,[10.6,s*2.6,4.6],[6.4,s*2.6,4.4],.42)<=0)return x>8.6?K.WT:K.GN}
+    // low chassis rail
+    if(x>-12.4&&x<9&&z>.9&&z<2.2&&ay<3.6)return K.TK;
+    // sloped engine hood in front, grille, lamps, exhaust stack
+    if(x>.6&&x<8.6&&ay<4.3&&z>1.6&&z<5.6-(x-.6)*.24){if(x>8.1){if(ay>2.9&&z>3.3&&z<4.2)return K.LP;return((z*2.4)%1)<.45?K.TD:K.ST}if(z>5.2-(x-.6)*.24&&ay<1.3)return K.TL;if(ay>3.9&&((x+20)%1.6)<.5&&z<4.4)return K.TD;return K.TM}
+    if(Math.hypot(x-3,y+2.6)<.62&&z>4&&z<9.8)return z>9.2?K.BO:(z>8.1?K.TD:K.GN);
+    // high rear deck between the big wheels (driver sits on its front edge)
+    if(sdBox(x,y,z,-5.6,0,4.8,6.2,4.7,2.6,.7)<=0){if(z>7.1&&ay<3&&x<-1.5&&x>-10.4)return K.TL;if(ay>4.3&&z>3.6&&z<6.6&&x<-8.6&&((z*1.8)%1)<.4)return K.TD;if(z<2.6)return K.TD;return K.TM}
+    // rear counterweight with hazard stripes
+    if(x<-11.2&&x>-13.6&&ay<5&&z>1.2&&z<5.2){if(x<-13&&((y+z+40)%2.4)<1.2)return K.HZ;return K.ST}
+    return 0}};
+  const top={ex:[-1,8.6,-4.4,4.4,4],f:(x,y,z)=>{if(sdBox(x,y,z,1.8,0,1.4,2.4,2.2,1.4,.8)<=0)return K.TD;for(const s of[-2,2]){const r=Math.hypot(y-s,z-2);if(x>2&&x<8.4&&r<1.15)return x>7.8&&r<.6?K.BO:(x>7.2?K.GN:(r<.5&&z>2.3?K.WH:K.GN))}return 0}};
+  return{base,top}}
 function hdVan(ci){const K=hdMats(ci);
   const base={ex:[-13.6,13.8,-8,8,8.2],f:(x,y,z)=>{const ay=Math.abs(y);
     for(const wx of[-9,1.5]){const t=tyre(x,z,wx,1.9,1.9,ay,5,7.2,K);if(t)return t}
@@ -1262,8 +1291,8 @@ function hdGun(ci){const K=hdMats(ci);return{ex:[-2.6,6,-2,2,3.2],f:(x,y,z)=>{if
 // 12/09 Han "버기 물에 들어가면 차체 반이 잠기고 바퀴는 안 보이게": sunk variants of the buggy hull (cut at the waterline, wheels dropped), 2 steps so entering/leaving eases
 const SW_D=2.8;function hdSwim(){if(!HD)return;const S=SPR.buggy,k=HDK;S.sw=[null,.5,1].map(f=>f&&S.base.map(L=>{const B=L.vx,d=SW_D*k*f,A=L.slice();A.vx={ex:B.ex.slice(),f:(x,y,z)=>{const zz=z+d;const ay=Math.abs(y)/k;if(ay>=3.8&&ay<=5.6&&(Math.hypot(x/k-4.5,zz/k-1.8)<1.9||Math.hypot(x/k+4.5,zz/k-1.8)<1.9))return 0;return B.f(x,y,zz)}};return A}))}
 function swimLv(c){if(!HD||!SPR.buggy.sw||c.u!=='buggy')return 0;const t=c.dead<=0&&!(c.jump>0)&&(riverAt(c.x,c.y)||isLake(c.x,c.y))?1:0;c.swk=(c.swk||0)+(t-(c.swk||0))*.12;return c.swk>.7?2:c.swk>.25?1:0}
-function hdAttachAll(){if(!HD)return;const dz={van:8,mortar:5,shotgun:4,buggy:4,mech:6};if(HDK!==1)for(const k of['van','mortar','shotgun','buggy','mech']){const u=UNITS[k];u.dl=Math.round(u.dl*HDK);if(u.dOff)u.dOff*=HDK;if(u.tOff)u.tOff*=HDK}if(HD){const SEAT={mortar:{tOff:-7.2},tank:{dT:-1.6},van:{dOff:6.2,tOff:-7.5},shotgun:{dOff:-3.2,tOff:1.6},buggy:{dOff:-.6,tOff:4.8},mech:{dT:-3.2}};for(const k in SEAT)Object.assign(UNITS[k],SEAT[k])}COLORS.forEach((_,i)=>{
-  const v=hdVan(i),a=hdArty(i),s=hdMole(i),b=hdBuggy(i);
+function hdAttachAll(){if(!HD)return;const dz={van:8,mortar:5,shotgun:4,buggy:4,mech:6};if(HDK!==1)for(const k of['van','mortar','shotgun','buggy','mech']){const u=UNITS[k];u.dl=Math.round(u.dl*HDK);if(u.dOff)u.dOff*=HDK;if(u.tOff)u.tOff*=HDK}if(HD){const SEAT={mortar:{tOff:-7.2},tank:{dT:-1.6},van:DOZER?{dOff:1.2,tOff:-9.6}:{dOff:6.2,tOff:-7.5},shotgun:{dOff:-3.2,tOff:1.6},buggy:{dOff:-.6,tOff:4.8},mech:{dT:-3.2}};for(const k in SEAT)Object.assign(UNITS[k],SEAT[k])}COLORS.forEach((_,i)=>{
+  const v=DOZER?hdDozer(i):hdVan(i),a=hdArty(i),s=hdMole(i),b=hdBuggy(i);
   const P=(k,mm)=>{SPR[k].base[i].vx=hdScale(mm.base,0);SPR[k].top[i].vx=hdScale(mm.top,UNITS[k].lift*(HDK-1))};P('van',v);P('mortar',a);P('shotgun',s);P('buggy',b);
   SPR.mech.fr[i].forEach((L,f)=>{L.vx=hdScale(hdMech(i,f),0);L.vx.still=1});SPR.mech.top[i].vx=hdScale(hdGun(i),UNITS.mech.lift*(HDK-1))})}
 hdAttach();hdAttachAll();hdSwim();window.__hd={tipOf:k=>tipOf(k),drvOf:c=>drvOf(c),runnerOf:c=>runnerOf(c),SPR,DRV,UNITS,baked:(...a)=>baked(...a),fwdV};
