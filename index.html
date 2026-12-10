@@ -1832,9 +1832,12 @@ const BOMBER=(()=>{const L=[],W=26,H=26,s=fn=>mk(W,H,fn),G='#4f5a66',GD='#363e48
   L.push(s(g=>{px(g,6,12,14,2,GL);px(g,3,11,2,4,G);px(g,18,12,3,2,'#bfe8ff')}));return shade(L,.3)})();
 function callStrike(t,x,y){const n=Math.floor(Math.random()*1e4);x=Math.round(x);y=Math.round(y);radarStrike(t,x,y,n);if(ch)ch.send({type:'broadcast',event:'zstrike',payload:{t,x,y,n}})}
 function radarStrike(t,x,y,n){radarStrike.n=(radarStrike.n||0)+1;radC[t]=0;radW[t]=0;STRIKES.push({t,x,y,n,at:performance.now()/1000+STRIKE_WARN});SND('ping',x,y,{v:.6});if(me&&me.team!=null&&me.team!==t&&Math.hypot(me.x-x,me.y-y)<60)banner={t:1.6,s:'📡 폭격 예고! 3초 뒤 표시된 곳'}}
+// 12/10 Han "땅따먹기 다 중앙으로만 오는 경향": each bot has a home lane (A/B/C by its order in the team) and avoids crowded zones
+const ZLANE=.6,ZCROWD=.22;function laneOf(c){const L=bots.filter(b=>b.team===c.team&&!b.dec&&b.isBot!==false).sort((a,b)=>String(a.id)<String(b.id)?-1:1),i=L.indexOf(c);return i<0?1:[0,2,1][i%3]}
 function zoneGoal(c){c.zT=(c.zT||0)-1/60;if(c.zg==null||c.zT<=0){c.zT=2.5+Math.random()*2;let best=0,bs=1e9;
     for(const z of ZONES){const d=Math.hypot(z.x-c.x,z.y-c.y),ours=z.o===c.team&&!z.n[1-c.team],mates=bots.filter(b=>b!==c&&b.team===c.team&&b.zg===z.i).length+(me&&me.team===c.team&&Math.hypot(me.x-z.x,me.y-z.y)<ZR*2?1:0);
-      const sc=d/120+(ours?1.6:0)+mates*.7-(z.n[1-c.team]&&z.o===c.team?.8:0)+Math.random()*.4;if(sc<bs){bs=sc;best=z.i}}
+      const crowd=tanks().filter(o=>o!==c&&o.dead<=0&&!o.dec&&Math.hypot(o.x-z.x,o.y-z.y)<ZR*2.5).length,ln=laneOf(c);
+      const sc=d/120+(ours?1.6:0)+mates*.7-(z.n[1-c.team]&&z.o===c.team?.8:0)+crowd*ZCROWD+(z.i===ln?0:ZLANE)+Math.random()*.4;if(sc<bs){bs=sc;best=z.i}}
     c.zg=best;const a=Math.random()*7,r=ZBT.size?ZBHW+9+Math.random()*(ZR-ZBHW-13):Math.random()*ZR*.55;c.zo=[Math.cos(a)*r,Math.sin(a)*r]}
   const z=ZONES[c.zg];return[z.x+c.zo[0],z.y+c.zo[1]]}
 // bots find their way with a breadth-first flow field on the tile grid (cached per goal tile)
