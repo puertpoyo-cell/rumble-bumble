@@ -436,7 +436,7 @@ body.playing .box>#lobby.lb2:not([hidden]){position:absolute;inset:0;min-height:
 #intro .card{display:flex;flex-direction:column;padding-top:12px;padding-bottom:12px}
 #intro .ivw{position:relative;width:min(100%,calc(100dvh - 312px));aspect-ratio:1/1;min-width:150px;align-self:center;border:3px solid #0b0a07;border-radius:4px;overflow:hidden;background:#24502c;box-sizing:content-box;margin:0 auto}
 #intro video{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0;image-rendering:pixelated;image-rendering:crisp-edges}
-#intro #introRe{position:absolute;right:6px;bottom:6px;margin:0;padding:4px 10px;font-size:16px;opacity:.85}
+
 #intro .isub{margin:10px 0 2px;font:700 18px/1.2 var(--pxf);color:#fff;text-shadow:2px 2px 0 #000}
 #intro label{margin-top:4px}
 #intro .hint{margin:4px 0 8px}
@@ -497,7 +497,7 @@ body.campTalkOn #fireBtn,body.campTalkOn #skBtn,body.campTalkOn #airBtn,body.cam
     <div id="tip" hidden><div class="tl"><b id="tipL">왼손</b><span id="tipLt">화면을 끌어서 이동</span></div><div class="tr"><b id="tipR">오른손</b><span id="tipRt">발사 · 기술</span></div></div>
         <div class="over" id="intro" hidden>
       <div class="card introc">
-        <div class="ivw"><video id="introV" muted playsinline preload="auto" disablepictureinpicture poster="media/intro_poster.png?v=8"></video><button type="button" class="chip" id="introRe" aria-label="다시 보기" hidden>🔁</button></div>
+        <div class="ivw"><video id="introV" muted playsinline preload="auto" disablepictureinpicture poster="media/intro_poster.png?v=8"></video></div>
         <p class="ctr isub" id="iSub">이름 정하고 바로 출발!</p>
         <label for="nick">내 이름</label>
         <div class="row nk"><input type="text" id="nick" style="min-width:0" maxlength="10" autocomplete="off" enterkeyhint="next"><button class="ghost" type="button" id="reroll" aria-label="이름 자동으로 짓기" style="margin:0;flex:0 0 auto;width:auto;padding-left:12px;padding-right:12px;white-space:nowrap">📍 이름 짓기</button></div>
@@ -515,7 +515,7 @@ body.campTalkOn #fireBtn,body.campTalkOn #skBtn,body.campTalkOn #airBtn,body.cam
         <h2 class="ctr" id="lTitle">대난투 한 판!</h2>
         <p class="ctr" id="lSub">탈것 고르고, 링크로 친구 불러서 쾅!</p>
         <div class="lmenu"><button class="big" id="campGo" type="button" data-nudge data-ng="land"><i>📜</i><b>캠페인</b></button><button class="big" id="soloGo" type="button" data-nudge data-ng="land"><i>🎮</i><b>혼자 하기</b></button><button class="big" id="mpGo" type="button" data-nudge data-ng="land"><i>👥</i><b>같이 하기</b></button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.11-캠페인상향</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.11-인트로루프</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -2902,17 +2902,17 @@ let sndPopT=0;function sndPopUpd(){const el=$('sndPop');if(!el)return;let sc='ti
   // in a match (Han 12/09): 4 s out of every 10 s (Han: a bit longer), under the top HUD so it never covers the ranking
   // 12/10 Han "인게임에서도 계속": in a match it now stays up the whole time sound is off; it sits under the top HUD and under the lobby bar when that is open
   const show=off&&(out&&(sndPopT>=1.6||!ac||!VOL)||inG&&vis&&sndPopT>=1.6);el.classList.toggle('ig',inG);const inR=inG||mode==='play'&&!!me;if(show&&inR){let y=0;for(const id of['topbar','lbBar']){const e=$(id);if(!e||e.hidden||e.offsetParent===null)continue;const r=e.getBoundingClientRect();if(r.height&&r.right>innerWidth-160)y=Math.max(y,r.bottom)}el.style.top=y?Math.round(y+8)+'px':''}else if(el.style.top)el.style.top='';if(el.hidden===show){el.hidden=!show}document.body.classList.toggle('sndp',show&&!inR);const t=LANG==='en'?(innerWidth<430?'🔊 On':'🔊 Sound on'):'🔊 사운드 켜기';if(el.textContent!==t)el.textContent=t}
-addEventListener('DOMContentLoaded',()=>{const el=$('sndPop');if(!el)return;el.addEventListener('click',e=>{e.stopPropagation();audioInit();if(!VOL)setVol(2);el.hidden=true;sndPopT=-3;const v=$('introV');if(v&&!$('intro').hidden&&BGMON){$('introRe').hidden=true;try{v.currentTime=0}catch(e){}v.play().catch(()=>{})}});setInterval(sndPopUpd,400)});
+addEventListener('DOMContentLoaded',()=>{const el=$('sndPop');if(!el)return;el.addEventListener('click',e=>{e.stopPropagation();audioInit();if(!VOL)setVol(2);el.hidden=true;sndPopT=-3;if(!$('intro').hidden&&BGMON)introPlay()});setInterval(sndPopUpd,400)});
 // intro sting (Han 12/10 "Suno 짧은 소리", pick 4): plays with the intro video, its big hit (BGM.intro.hit s into the file) lands on the video's 펑 / logo slam at INTRO_HIT s.
-// New intro video = change INTRO_HIT only. Browsers block sound on the first visit, so it plays only once sound is on: 🔊 pill or 🔁 replay restarts the video with it.
+// New intro video = change INTRO_HIT only. Browsers block sound on the first visit, so it plays only once sound is on: the 🔊 pill restarts the video with it. After the first play the page loops media/intro_loop.mp4 silently (dataset.lp).
 const INTRO_HIT=1.40;let introJ=null,introRun=0;
 function introJStop(){if(introJ){try{introJ.g.gain.setTargetAtTime(0,ac.currentTime,.08);introJ.src.stop(ac.currentTime+.4)}catch(e){}introJ=null}}
-function introJTick(){const v=$('introV');if(!BGMON||!v||$('intro').hidden||v.paused||v.ended)return;if(introJ&&introJ.run===introRun)return;
+function introJTick(){const v=$('introV');if(!BGMON||!v||$('intro').hidden||v.paused||v.ended||v.dataset.lp)return;if(introJ&&introJ.run===introRun)return;
   if(!ac||ac.state!=='running'||!VOL){bgmFetch('intro');return}if(!bgmNeed('intro'))return;
   const m=BGM.intro,b=BBUF.intro,p=v.currentTime+(m.hit-INTRO_HIT);if(p>m.hit+.25||p>=b.duration){introJ={run:introRun,end:0};return}
   introJStop();bgmBus();bgmSet(null);const now=ac.currentTime,src=ac.createBufferSource(),g=ac.createGain();src.buffer=b;g.gain.value=m.v||1;src.connect(g);g.connect(BGMB);
   if(p>=0)src.start(now,p);else src.start(now-p);introJ={src,g,run:introRun,end:now+Math.max(0,-p)+b.duration-Math.max(0,p)+.3}}
-addEventListener('DOMContentLoaded',()=>{const v=$('introV');if(!v)return;v.addEventListener('playing',()=>{if(v.currentTime<.3){introRun++;if(introJ&&introJ.src)introJStop()}});setInterval(introJTick,80)});
+addEventListener('DOMContentLoaded',()=>{const v=$('introV');if(!v)return;v.addEventListener('playing',()=>{if(!v.dataset.lp&&v.currentTime<.3){introRun++;if(introJ&&introJ.src)introJStop()}});setInterval(introJTick,80)});
 window.__bgm={st:()=>({...BST}),ij:()=>introJ&&{run:introJ.run,end:introJ.end,now:ac.currentTime},cur:()=>bgmK,scene:()=>bgmScene(),dec:()=>Object.keys(BBUF).filter(k=>BBUF[k]),BGM,n:BGMN,wx:()=>({lp:WXF&&Math.round(WXF.frequency.value),ng:WXN&&+WXN.g.gain.value.toFixed(3),rate:bgmCur&&+bgmCur.src.playbackRate.value.toFixed(4),bliz:BLIZ,night:nightA})};
 // zone ambience around me: river rush near water, low city hum near buildings, wind + birds in forests and fields
 let AMB=null,ambK=0,birdT=2;
@@ -3372,7 +3372,13 @@ function frame(t){const dt=Math.max(0,Math.min(.05,(t-last)/1000));last=t;
 // 12/10 Han "첫 화면 = 고퀄 인트로 영상 + 밑에 이름 입력, 그 다음에 플레이 메뉴": #intro comes before the mode screen (#land) once per browser session; the name is asked there, so the old name page (pg0) is skipped
 let NAMED=(()=>{try{return sessionStorage.getItem('rb.named')==='1'}catch(e){return false}})(),IJOIN=false;
 function show(id){if(id==='land'&&!NAMED)id='intro';for(const x of['intro','land','rooms','hostForm','invite','joinForm','result','campSel'])$(x).hidden=x!==id;if(id==='rooms')rmOpen();else rmStop();document.body.classList.toggle('introOn',id==='intro');if(id==='intro')introShow();if(id==='land'){const n=store.get('dt.n');$('lName').textContent=n||'';$('lHi').hidden=!n}}
-function introShow(){const v=$('introV');$('introGo').textContent=tr(IJOIN?'입장하기 ▶':'▶ 시작하기');const sub=()=>{$('iSub').textContent=IJOIN?$('jSub').textContent:tr('이름 정하고 바로 출발!')};sub();setTimeout(sub,0);const n=store.get('dt.n');if(n&&!$('nick').dataset.iv){$('nick').value=n}$('nick').dataset.iv=1;{const lb=$('langBtn'),l2=$('langBtn2');if(lb&&l2){l2.textContent=lb.textContent;l2.onclick=()=>lb.click()}const vt=$('verTag');if(vt)$('iVer').textContent=vt.textContent}if(v&&!v.src){v.src='media/intro.mp4?v=8'}if(v){$('introRe').hidden=true;try{v.currentTime=0}catch(e){}const pr=v.play&&v.play();if(pr&&pr.catch)pr.catch(()=>{$('introRe').hidden=false})}}
+function introShow(){const v=$('introV');$('introGo').textContent=tr(IJOIN?'입장하기 ▶':'▶ 시작하기');const sub=()=>{$('iSub').textContent=IJOIN?$('jSub').textContent:tr('이름 정하고 바로 출발!')};sub();setTimeout(sub,0);const n=store.get('dt.n');if(n&&!$('nick').dataset.iv){$('nick').value=n}$('nick').dataset.iv=1;{const lb=$('langBtn'),l2=$('langBtn2');if(lb&&l2){l2.textContent=lb.textContent;l2.onclick=()=>lb.click()}const vt=$('verTag');if(vt)$('iVer').textContent=vt.textContent}introPlay()}
+// intro plays once, then loops the after-logo part (media/intro_loop.mp4 = frames 5.0s back to ~2.0s and forward again, so the seam is invisible). Han 12/11: no replay button.
+// stale page check (Han saw an old version right after a deploy: Pages caches index.html ~10 min). On load, fetch the page uncached; if its version tag differs, reload once.
+addEventListener('load',()=>{if(location.protocol==='file:')return;const cur=($('verTag')||{}).textContent||'';fetch(location.pathname+'?vc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/id="verTag"[^>]*>([^<]*)</.exec(t);if(!m||m[1]===cur)return;let k='';try{k=sessionStorage.getItem('rb.vr')}catch(e){}if(k===m[1]||document.body.classList.contains('playing'))return;try{sessionStorage.setItem('rb.vr',m[1])}catch(e){}location.reload()}).catch(()=>{})});
+const INTRO_SRC='media/intro.mp4?v=8',INTRO_LOOP='media/intro_loop.mp4?v=1';
+function introPlay(){const v=$('introV');if(!v)return;delete v.dataset.lp;v.loop=false;if(!v.src||v.src.indexOf('intro.mp4')<0)v.src=INTRO_SRC;try{v.currentTime=0}catch(e){}const pr=v.play&&v.play();if(pr&&pr.catch)pr.catch(()=>{const go=()=>{removeEventListener('pointerdown',go,true);if(!$('intro').hidden&&v.paused)v.play().catch(()=>{})};addEventListener('pointerdown',go,true)})}
+function introLoop(){const v=$('introV');if(!v||$('intro').hidden)return;v.dataset.lp=1;v.loop=true;v.src=INTRO_LOOP;v.play().catch(()=>{})}
 function introGo(){let n=clean($('nick').value.trim(),10);if(!n){n=suggestName();$('nick').value=n}store.set('dt.n',n);NAMED=true;try{sessionStorage.setItem('rb.named','1')}catch(e){}try{$('introV').pause()}catch(e){}if(IJOIN){IJOIN=false;show('joinForm');page0(CTF&&solo?'T':1)}else show('land')}
 function page(n){if(n!==0)return page0(n);const back=!$('joinForm').hidden&&(!$('pg1').hidden||!$('pgT').hidden||!$('pg2').hidden);if(NAMED){if(back)$('back0').onclick();else page0(CTF&&solo?'T':1);return}IJOIN=true;show('intro')}
 function setView(host){$('wrap').classList.toggle('host',host);$('side').hidden=!host;document.body.classList.toggle('hosting',host);fit()}
@@ -3536,7 +3542,7 @@ async function findPlace(){let c=null;try{c=await plPos()}catch(e){}
    const n=plClean(a.suburb||a.quarter||a.neighbourhood||a.village||a.town||a.borough||a.city_district||a.city);if(n)return n}catch(e){}}
  try{return plOf(await plGet(''),0)||null}catch(e){return null}}
 function placeName(pl){const ok=PL_NOUN.filter(w=>(pl+' '+w).length<=10);if(ok.length)return pl+' '+rnd(ok);const o2=PL_NOUN.filter(w=>(pl+w).length<=10);if(o2.length)return pl+rnd(o2);return pl.length<=10?pl:suggestName()}
-$('introGo').onclick=introGo;$('nick').addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('intro').hidden){e.preventDefault();introGo()}});$('introV').addEventListener('ended',()=>{$('introRe').hidden=false});$('introRe').onclick=()=>{const v=$('introV');$('introRe').hidden=true;v.currentTime=0;v.play().catch(()=>{})};$('lNameEd').onclick=()=>{IJOIN=false;show('intro')};
+$('introGo').onclick=introGo;$('nick').addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('intro').hidden){e.preventDefault();introGo()}});$('introV').addEventListener('ended',()=>{if(!$('introV').dataset.lp)introLoop()});$('lNameEd').onclick=()=>{IJOIN=false;show('intro')};
 $('reroll').onclick=async()=>{const b=$('reroll');if(myPlace){$('nick').value=placeName(myPlace);return}if(myPlace===''){$('nick').value=suggestName();return}if(plBusy)return;plBusy=true;const t=b.textContent;b.textContent='📍 …';b.disabled=true;
  let pl=null;try{pl=await findPlace()}catch(e){}plBusy=false;b.disabled=false;b.textContent=t;
  if(pl){myPlace=pl;try{localStorage.setItem('rb.place',JSON.stringify({n:pl,l:LANG,t:Date.now()}))}catch(e){}$('nick').value=placeName(pl)}else{myPlace='';$('nick').value=suggestName()}};
