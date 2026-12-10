@@ -482,7 +482,7 @@ body.introOn header{display:none}
         <p class="ctr" id="lSub">탈것 고르고, 링크로 친구 불러서 쾅!</p>
         <button class="big" id="soloGo" type="button" data-nudge>🎮 혼자 하기</button>
         <button class="ghost" id="mpGo" type="button">👥 멀티플레이</button>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.10-인트로2</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.10-초상화리뉴얼</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -586,7 +586,7 @@ body.introOn header{display:none}
         </div>
         <div id="pg2" hidden class="sel">
           <div class="step">2 / 2 · 캐릭터</div>
-          <div class="top2"><canvas class="pv" id="pv2" width="120" height="80"></canvas><img class="portrait" id="dPort" alt="" src="media/portraits/shield.png?v=5"></div>
+          <div class="top2"><canvas class="pv" id="pv2" width="120" height="80"></canvas><img class="portrait" id="dPort" alt="" src="media/portraits/shield.png?v=6"></div>
           <div class="pinfo"><b id="dName"></b><span class="role" id="dRole"></span><p id="dDesc"></p></div>
           <div class="units drv" id="drvs"></div>
           <div class="opts">
@@ -3419,7 +3419,7 @@ function lobbyUI(){const inRoom=mode==='play'&&(!!solo||!!ch)&&!!me,ph=roomState
   const gs=hum.filter(h=>!hs.includes(h===me?myId:h.id)&&(h!==me||!HOST)),rd=gs.filter(h=>h.ry).length,allR=rd>=gs.length;$('lbGo').textContent=!allR?tr(`⏳ 레디 기다리는 중 ${rd}/${gs.length}`):tr(`▶ 시작! (${hum.length+nAi}명)`)+(gs.length?tr(' · 모두 레디!'):'');$('lbGo').classList.toggle('wait',!allR);$('lbGo').classList.toggle('allr',allR&&gs.length>0);$('lbWait').textContent=HOST?(!allR?tr('모두 레디하면 시작 버튼이 켜져요 · 급하면 두 번 눌러 바로 시작'):''):tr(me.ry?`방장이 시작하길 기다려요 · 레디 ${rd}/${gs.length}`:'준비되면 ✋ 레디를 눌러 주세요');$('lobby').classList.toggle('ctf',CTF);if(LB2&&ph!=='count'){$('lbGo').textContent=tr(`▶ 시작! (${hum.length+nAi}명)`);$('lbGo').classList.remove('wait','allr','cnt');$('lbWait').textContent=tr('👑 방장이 시작하면 바로 출발해요');$('lbWait').classList.remove('cnt');lbLogUI()}
   const g=$('lbGrid');const old={};g.querySelectorAll('[data-k]').forEach(e=>old[e.dataset.k]=e.getBoundingClientRect());g.textContent='';let tp=null;if(CTF){tp=[0,1].map(t=>{const d=document.createElement('div');d.className='lbtp';d.style.setProperty('--tc',TEAMS[t].col);const h4=document.createElement('h4');h4.textContent=tr(`${TEAMS[t].n}팀`);d.append(h4);g.append(d);return d})}
   const card=(c,ai,k)=>{const d=document.createElement('div');d.className='lbp'+(c===me?' me':'')+(ai?' ai':'')+(!ai&&c.ry?' rdy':'');d.dataset.k=k;const i=document.createElement('i');i.style.background=CTF&&c.team!=null?TEAMS[c.team].col:COLORS[c.ci%COLORS.length][0];d.append(i);
-    const src=pvIcon(c.u||'tank',c.ci||0);if(LB2){const av=document.createElement('div');av.className='lbav';if(src){const im=document.createElement('img');im.src=src;im.alt='';av.append(im)}if(DRIVERS[c.dv]){const dp=document.createElement('img');dp.className='dp';dp.src='media/portraits/'+c.dv+'.png?v=5';dp.alt='';av.append(dp)}d.append(av)}else if(src){const im=document.createElement('img');im.src=src;im.alt='';d.append(im)}
+    const src=pvIcon(c.u||'tank',c.ci||0);if(LB2){const av=document.createElement('div');av.className='lbav';if(src){const im=document.createElement('img');im.src=src;im.alt='';av.append(im)}if(DRIVERS[c.dv]){const dp=document.createElement('img');dp.className='dp';dp.src='media/portraits/'+c.dv+'.png?v=6';dp.alt='';av.append(dp)}d.append(av)}else if(src){const im=document.createElement('img');im.src=src;im.alt='';d.append(im)}
     const sp=document.createElement('span');sp.textContent=ai?(c.name?'🤖 '+c.name.replace(/^AI /,''):'🤖 AI'):c.name;const sm=document.createElement('small');sm.textContent=!ai&&c.pk&&LB2?tr('🔄 고르는 중…'):ai&&!(LB2&&DRIVERS[c.dv])?tr('AI · 빈자리 채움'):tr(UNITS[c.u]?UNITS[c.u].label:'')+' · '+tr((DRIVERS[c.dv]?DRIVERS[c.dv].label:'').split(' ').pop());if(!ai&&c.pk&&LB2)d.classList.add('pk');sp.append(sm);d.append(sp);{const bb=!ai&&BUB[c===me?myId:c.id];if(bb&&nowB-bb.at<BUB_MS){const q=document.createElement('b');q.className='bub';q.textContent=bb.t;d.append(q)}}
     const tag=(hs.includes(c.id)?'👑':'')+(!ai&&c.ry&&!hs.includes(c.id)?'✅':'')+(c===me?tr(' 나'):'');if(tag.trim()){const em=document.createElement('em');em.textContent=tag;d.append(em)}(tp?tp[c.team===1?1:0]:g).append(d)};
   g.classList.toggle('many',LB2&&hum.length+nAi>8);
@@ -3536,7 +3536,7 @@ function selUnit(k){upick=k;uVidSet(k);[...$('units').children].forEach((x,j)=>x
   const sh=u.shot,wp=sh.count>1?`${sh.count}발 부채꼴`:sh.bounce?'벽에 1번 튕김':'일직선';
   radar('uRadar',['체력','속도','회전','사거리','화력','포탑'],u.bars,'#3aa8e8');
   $('uStats').innerHTML=''}
-function selDrv(k){dpick=k;[...$('drvs').children].forEach((x,j)=>x.setAttribute('aria-pressed',DKEYS[j]===k));const d=DRIVERS[k];$('dName').textContent=d.label;$('dName').style.color=d.acc;$('dRole').textContent=d.role;$('dDesc').textContent=d.desc;{const im=$('dPort');im.src='media/portraits/'+k+'.png?v=5'}}
+function selDrv(k){dpick=k;[...$('drvs').children].forEach((x,j)=>x.setAttribute('aria-pressed',DKEYS[j]===k));const d=DRIVERS[k];$('dName').textContent=d.label;$('dName').style.color=d.acc;$('dRole').textContent=d.role;$('dDesc').textContent=d.desc;{const im=$('dPort');im.src='media/portraits/'+k+'.png?v=6'}}
 for(const k of UKEYS){const bt=document.createElement('button');bt.type='button';const t=document.createElement('b');t.textContent=UNITS[k].label;bt.append(t);bt.onclick=()=>selUnit(k);$('units').append(bt)}
 for(const k of DKEYS){const bt=document.createElement('button');bt.type='button';const t=document.createElement('b');t.textContent=DRIVERS[k].label;t.style.color=DRIVERS[k].acc;bt.append(t);bt.onclick=()=>selDrv(k);$('drvs').append(bt)}
 selUnit(upick);selDrv(dpick);document.fonts&&document.fonts.ready.then(()=>{selUnit(upick);selDrv(dpick)});$('autoF').checked=autoFire;$('leftyF').checked=store.get('dt.lefty')==='1';
