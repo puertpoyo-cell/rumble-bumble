@@ -515,7 +515,7 @@ body.campTalkOn #fireBtn,body.campTalkOn #skBtn,body.campTalkOn #airBtn,body.cam
         <h2 class="ctr" id="lTitle">대난투 한 판!</h2>
         <p class="ctr" id="lSub">탈것 고르고, 링크로 친구 불러서 쾅!</p>
         <div class="lmenu"><button class="big" id="campGo" type="button" data-nudge data-ng="land"><i>📜</i><b>캠페인</b></button><button class="big" id="soloGo" type="button" data-nudge data-ng="land"><i>🎮</i><b>혼자 하기</b></button><button class="big" id="mpGo" type="button" data-nudge data-ng="land"><i>👥</i><b>같이 하기</b></button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.11-캠페인프레임</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.11-캠페인상향</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -4049,8 +4049,9 @@ const campOpen=(u,i)=>i<=1||new URLSearchParams(location.search).get('campall')=
 function campURL(u,i){return location.pathname+'?camp='+u+'&ms='+i}
 function campTile(tx,ty){const x0=Math.floor(tx),y0=Math.floor(ty);for(let r=0;r<6;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const x=x0+dx,y=y0+dy;if(MAP[y]&&MAP[y][x]&&!wall(x,y)&&REACH[y*MW+x])return[(x+(r?.5:tx-x0))*T,(y+(r?.5:ty-y0))*T]}return[tx*T,ty*T]}
 function campNear(k){const h0=TH(MAP[me.y/T|0][me.x/T|0]);for(let i=0;i<80;i++){const a=(k||0)*2.1+i*.7,r=100+(i%5)*12,x=me.x+Math.cos(a)*r,y=me.y+Math.sin(a)*r,tx=x/T|0,ty=y/T|0;if(MAP[ty]&&MAP[ty][tx]&&!wall(tx,ty)&&REACH[ty*MW+tx]&&TH(MAP[ty][tx])===h0&&!hitWall(x,y,TR+2)&&lineClear(x,y,me.x,me.y))return[x,y]}for(let i=0;i<200;i++){const a=i*.37,r=70+(i%7)*15,x=me.x+Math.cos(a)*r,y=me.y+Math.sin(a)*r,tx=x/T|0,ty=y/T|0;if(MAP[ty]&&MAP[ty][tx]&&!wall(tx,ty)&&REACH[ty*MW+tx]&&!hitWall(x,y,TR+2))return[x,y]}return null}
+const CAMP_UP=1.15;// 12.11 Han: all campaigns a bit harder (foe hp x1.15, dmg x1.2; tank+mech x1.1 both)
 function campFoe(f){const[u,tx,ty,role,nm,o]=f,n=(camp.n=(camp.n||0)+1),b=newTank(CL(nm[0],nm[1]),CAMPS[camp.u].fci||2,'bot-cmp'+n,u,o.dv||'heart',null);
-  b.dv=o.dv||'none';b.nod=o.dv?0:1;b.cmp=1;b.tut=1;b.role=role;b.mhp=o.hp||U(b).hp;b.dmK=(o.dmK||(o.boss?.5:.45))*(CAMPS[camp.u].dk||1);b.agR=o.agR||150;b.tg=o.tg==null?1:o.tg;b.boss=o.boss||0;
+  b.dv=o.dv||'none';b.nod=o.dv?0:1;b.cmp=1;b.tut=1;b.role=role;const lo=camp.u==='tank'||camp.u==='mech',HK=lo?1.1:CAMP_UP;b.mhp=Math.ceil((o.hp||U(b).hp)*HK*2)/2;b.dmK=(o.dmK||(o.boss?.5:.45))*(CAMPS[camp.u].dk||1)*(lo?1.1:1.2);b.agR=o.agR||150;b.tg=o.tg==null?1:o.tg;b.boss=o.boss||0;
   const p=o.near&&campNear(n)||campTile(tx,ty);b.x=b.hx=p[0];b.y=b.hy=p[1];b.inv=0;b.dead=0;b.hp=b.mhp;b.a=b.t=Math.atan2(me.y-b.y,me.x-b.x);b.ft=1.2+Math.random();b.s=0;if(o.big)b.sup=1e9;bots.push(b);return b}
 function campAI(c,dt){if(!me||camp&&camp.over){move(c,0,0,dt);return}const d=Math.hypot(me.x-c.x,me.y-c.y);
   if(!c.awake){if(me.dead<=0&&(d<c.agR||c.hp<c.mhp)){c.awake=1;fx.push({txt:'!',big:1,x:c.x,y:c.y,z:22,vx:0,vy:-8,life:.8,L:.8,col:'#ffd23a'})}else{move(c,0,0,dt);return}}
