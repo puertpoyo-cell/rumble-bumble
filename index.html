@@ -3740,7 +3740,9 @@ function drawPv(id,showDrv,uk,dk,ci){uk=uk||upick;dk=dk||dpick;ci=ci==null?pick:
     else{if(f.g)f.vy+=160*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;g.fillStyle=f.col;const z=f.sz||2;g.fillRect(Math.round(f.x),Math.round(f.y),z,z)}}
   S.fx=S.fx.filter(f=>f.life>0);
   if(S.tt>0&&S.txt){g.font='700 11px Galmuri11, sans-serif';g.textAlign='center';const y=Math.round(h*.18-(1-Math.min(1,S.tt))*4);g.lineWidth=3;g.strokeStyle='#0b0a07';g.strokeText(S.txt,w/2,y);g.fillStyle=S.txt==='+♥'?'#ff5c8a':'#fff';g.fillText(S.txt,w/2,y)}}
-$('nick').value=suggestName();
+// 12/12 Han "캐릭이름 한번 정했는데 들어가면 이상하게 섞이더라": after a reload in the same tab (room join, map/mode follow, 한 판 더) the intro is skipped,
+// so the field must start with the saved name, not a fresh random one
+$('nick').value=clean(store.get('dt.n')||'',10)||suggestName();
 function soloStart(){roomState.phase="play";KSEED=Math.random()*6|0;bots=[];MINES.length=0;heliEl=0;heliSeen=-1;for(const k in HPI)delete HPI[k];heliLand=-1;CRATES.length=0;TAKEN.clear();VWALLS.length=0;if(CTF)resetFlags();makeBots(solo.n);me.s=0;respawn(me);for(const c of bots){c.s=0;respawn(c)}roomState={phase:"play",left:0,len:FIXLEN||240,max:10,title:"혼자 하기",round:1};endAt=performance.now()+(FIXLEN||240)*1000;banner={t:1.5,s:"경기 시작!"};modeIntro();show(null)}
 function respawn(c){c.out=0;c.mk=0;c.spT=0;c.dead=.001;revive(c,1)}
 function soloLobby(){bots=[];MINES.length=0;CRATES.length=0;TAKEN.clear();VWALLS.length=0;roomState={phase:'lobby',left:0,len:FIXLEN||240,max:10,title:'혼자 하기',round:0,ai:0};makeBots(solo.n);me.s=0;respawn(me);for(const c of bots){c.s=0;respawn(c)}lobbyOff=true;show(null)}
