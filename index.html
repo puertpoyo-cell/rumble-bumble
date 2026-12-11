@@ -530,7 +530,7 @@ body.campTalkOn #fireBtn,body.campTalkOn #skBtn,body.campTalkOn #airBtn,body.cam
         <h2 class="ctr" id="lTitle">대난투 한 판!</h2>
         <p class="ctr" id="lSub">탈것 고르고, 링크로 친구 불러서 쾅!</p>
         <div class="lmenu"><button class="big" id="campGo" type="button" data-nudge data-ng="land"><i>📜</i><b>캠페인</b></button><button class="big" id="soloGo" type="button" data-nudge data-ng="land"><i>🎮</i><b>혼자 하기</b></button><button class="big" id="mpGo" type="button" data-nudge data-ng="land"><i>👥</i><b>같이 하기</b></button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.12-시상대</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.12-관중석</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -3991,7 +3991,7 @@ function drawResult(dt){if(!RES)return;const c=$('rCv'),g=c.getContext('2d'),w=c
   if(WIN&&RES.conf.length<60&&Math.random()<.9)RES.conf.push({x:Math.random()*w,y:-4,vx:(Math.random()-.5)*20,vy:20+Math.random()*30,c:['#ffd23a','#ff5d6c','#3aa8e8','#5ee0a0','#ffffff'][Math.random()*5|0],r:Math.random()*6});
   for(const q of RES.conf){q.x+=q.vx*dt;q.y+=q.vy*dt;q.r+=dt*8;g.fillStyle=q.c;g.fillRect(Math.round(q.x),Math.round(q.y),Math.sin(q.r)>0?3:1,2)}RES.conf=RES.conf.filter(q=>q.y<h+4);g.restore()}
 // 12/12 Han "시상대 더 고민해서 역제안, 2개만": two alternative result scenes, both quarter view. ?pod=a stadium, ?pod=b heli rooftop.
-const POD=(new URLSearchParams(location.search).get('pod')||'q').slice(0,1);
+const POD=(new URLSearchParams(location.search).get('pod')||'a').slice(0,1);
 function PQ(g,pts,col){let y0=1e9,y1=-1e9;for(const p of pts){y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])}g.fillStyle=col;for(let y=Math.ceil(y0);y<=Math.floor(y1);y++){let xa=1e9,xb=-1e9;for(let i=0;i<pts.length;i++){const p=pts[i],q=pts[(i+1)%pts.length];if((p[1]<=y&&q[1]>=y)||(q[1]<=y&&p[1]>=y)){if(p[1]===q[1]){xa=Math.min(xa,p[0],q[0]);xb=Math.max(xb,p[0],q[0])}else{const x=p[0]+(q[0]-p[0])*(y-p[1])/(q[1]-p[1]);xa=Math.min(xa,x);xb=Math.max(xb,x)}}}if(xb>=xa)g.fillRect(Math.round(xa),y,Math.round(xb)-Math.round(xa)+1,1)}}
 // iso cylinder (turntable / pad): top ellipse rx x rx/2, side band height hh, dark outline, rim lights chase when lit
 function PCYL(g,x,y,rx,hh,c,lit,t){const ry=rx/2,E=(cx,cy,r1,r2,col)=>{g.fillStyle=col;for(let yy=-Math.floor(r2);yy<=Math.floor(r2);yy++){const ww=Math.round(r1*Math.sqrt(Math.max(0,1-(yy/r2)**2)));g.fillRect(Math.round(cx-ww),Math.round(cy+yy),ww*2+1,1)}};
