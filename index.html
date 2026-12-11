@@ -4647,6 +4647,21 @@ function crWormGulp(o,dt){const cd=o.cd;if(cd.gulp==null)cd.gulp=6;
   o.st='gdive';o.t=GULP.dive;o.gx=gx;o.gy=gy;o.hx=o.x;o.hy=o.y;cd.gulp=GULP_CD;cd.spit=Math.max(cd.spit||0,GULP.dive+GULP.move+GULP.bite+GULP.sink+GULP.ret+GULP.rise+.6);
   crAtk({f:'circ',x:gx,y:gy,r:GULP_R,t:GULP.dive+GULP.move,dmg:GULP_DMG,gulp:GULP_HOLD,fx:'gulp'});crSandBurst(o.x,o.y,14);SND('roar',o.x,o.y,{R:560});
   crSay(L2('꿀꺽 주의!','GULP INCOMING!'),'#ff8a3a');return true}
+// gulp motion (Han "모션만 조금 업뎃"): rear-up before the dive, stretch out of the sand with a hop, a hard squash = jaws snapping shut,
+// swallow pulses, a recoil stretch when it spits, then it slumps back down. squash/stretch about the sand line
+function crGulpPose(o){if(!crGulpSt(o))return null;const t=Math.max(0,o.t),E=x=>x*x*(3-2*x),cl=x=>Math.max(0,Math.min(1,x));let sx=1,sy=1,lift=0,lean=0,cut=0;
+  if(o.st==='gdive'){const e=GULP.dive-t,u=cl(e/.25);sy=1+.16*Math.sin(u*Math.PI)-.12*cl((e-.25)/.35);sx=1-.08*Math.sin(u*Math.PI)+.1*cl((e-.25)/.35);lean=.18*Math.sin(u*Math.PI)}
+  else if(o.st==='gbite'){const e=GULP.bite-t;
+    if(e<.34){const u=cl(e/.34);lift=Math.sin(u*Math.PI)*18;sy=1.32-.3*E(u);sx=.8+.18*E(u);cut=-2-Math.round(lift*Z)}
+    else if(e<.5){const u=cl((e-.34)/.16);sy=1.02-.28*Math.sin(u*Math.PI);sx=.98+.22*Math.sin(u*Math.PI)}
+    else if(e<1.15){const u=(e-.5)/.65;sy=1+.07*Math.sin(u*Math.PI*4)*(1-u*.5);sx=1-.05*Math.sin(u*Math.PI*4)*(1-u*.5);lift=Math.max(0,Math.sin(u*Math.PI*4))*1.5}
+    else{const u=cl((e-1.15)/.25);sy=1+.22*Math.sin(u*Math.PI);sx=1-.12*Math.sin(u*Math.PI);lean=-.22*Math.sin(u*Math.PI)}}
+  else if(o.st==='gsink'){const u=1-t/GULP.sink;sy=1-.2*u;sx=1+.12*u}
+  else if(o.st==='grise'){const u=1-t/GULP.rise;sy=1+.18*Math.sin(u*Math.PI);sx=1-.1*Math.sin(u*Math.PI)}
+  return{sx,sy,lift,lean,cut}}
+// travelling sand bulge while the worm is under the sand
+function crGulpMound(o){if(!(o.st==='gmove'||o.st==='gret'||o.st==='gdive'&&o.t<.2))return;const p=P(o.x,o.y),hl=hgtAt(o.x,o.y)*6,X=RZ(p[0]),Y=RZ(p[1]-hl),w=Math.round(Math.sin(tm*18)*.6);
+  b.globalAlpha=.3;oval(X,Y+2,15,'#000');b.globalAlpha=1;oval(X,Y,14,'#946a34');oval(X+w,Y-2,11,'#c8a070');oval(X-2+w,Y-4,7,'#e2c48e');b.fillStyle='#5a3a18';for(let i=0;i<5;i++){const a=tm*3+i*1.26;b.fillRect(X+Math.round(Math.cos(a)*8),Y-2+Math.round(Math.sin(a)*3),1,1)}}
 function crGulpFx(o){SND('slam',o.x,o.y,{R:520});SND('roar',o.x,o.y,{R:520});crImpact(o.x,o.y,26,{n:26,dn:14,sh:9,fc:'#fff3b0'});crSandBurst(o.x,o.y,18);
   fx.push({ring:1,x:o.x,y:o.y,r:6,R:o.r*1.8,life:.5,col:'#eecb90'});fx.push({txt:L2('꿀꺽!','GULP!'),big:1,x:o.x,y:o.y,z:52,vx:0,vy:-8,life:1.2,L:1.2,col:'#ff8a3a'})}
 function crSpitOut(v){v.gulp=0;if(v.dead>0)return;const a=Math.random()*7;v.kbx=Math.cos(a)*230;v.kby=Math.sin(a)*230;v.kbz=.55;v.stun=Math.max(v.stun||0,.35);v.slow=Math.max(v.slow||0,1.6);
@@ -4742,7 +4757,7 @@ const CRND=32;function crPxDir(a){return((Math.round((a+QR)/(2*Math.PI/CRND))%CR
 function crPxF(n,an,fi){const e=CRPX[n];if(!e||!e.ok)return null;const A=e.m[an]||e.m.idle;return A[((fi%A.length)+A.length)%A.length]}
 // draws frame fi of anim an; returns false while the sheet is loading (caller falls back to the old sprite)
 function crPx(n,an,fi,x,y,a,lift,o){const F=crPxF(n,an,fi);if(!F)return false;o=o||{};const r=F[crPxDir(a)],e=CRPX[n];const p=P(x,y),hl=Math.round(hgtAt(x,y)*6);let X=Math.round(p[0]*Z)-r[4],Y=Math.round((p[1]-hl-(lift||0))*Z)-r[5];
-  b.save();b.setTransform(1,0,0,1,0,0);if(o.lean){const by=Y+r[5];b.setTransform(1,0,o.lean,1,-o.lean*by,0)}// turning: body leans into the curve (shear about the feet)
+  b.save();b.setTransform(1,0,0,1,0,0);if(o.sx||o.sy){const sx=o.sx||1,sy=o.sy||1,fx0=X+r[4],fy0=Y+r[5],ln=o.lean||0;b.setTransform(sx,0,ln*sy,sy,fx0-sx*fx0-ln*sy*fy0,fy0-sy*fy0)}else if(o.lean){const by=Y+r[5];b.setTransform(1,0,o.lean,1,-o.lean*by,0)}// turning: body leans into the curve (shear about the feet)
   if(o.sink){Y+=Math.round(o.sink*Z);b.beginPath();b.rect(X-4,0,r[2]+8,Math.round((p[1]-hl)*Z)+(o.cut||2));b.clip()}if(o.al!=null)b.globalAlpha=o.al;
   if(o.wh){const k=r.join(',');let c=e.wh.get(k);if(!c){c=mk(r[2],r[3],g=>{g.drawImage(e.ims[r[6]|0],r[0],r[1],r[2],r[3],0,0,r[2],r[3]);g.globalCompositeOperation='source-in';g.fillStyle='#ffffff';g.fillRect(0,0,r[2],r[3])});e.wh.set(k,c)}b.drawImage(c,X,Y)}
   else b.drawImage(e.ims[r[6]|0],r[0],r[1],r[2],r[3],X,Y,r[2],r[3]);b.restore();
@@ -4786,7 +4801,7 @@ function creatureDraw(list){if(!CRM||!CR||mode!=='play')return;const o=CR,left=c
   const waking=play&&left<=CR_AT+CR_WARN&&left>CR_AT,shk=waking?Math.round(Math.sin(tm*40)*(1-(left-CR_AT)/CR_WARN)*1.5):0;
   // before it wakes: bear den igloo with Zzz, worm = sand swirl, hippo = bubbles (stepped in crStep)
   if(CRK==='bear'&&(o.st==='sleep'||o.st==='rise'&&o.t>CR_RISE-.2)){const p=P(CRHOME.x,CRHOME.y);list.push({y:p[1]+6,f:()=>{stack(igloo(2,24),CRHOME.x+shk,CRHOME.y,0,1,0);if(Math.floor(tm*1.5)%3!==2){const x=RZ(p[0])+14,y=RZ(p[1])-40-(tm*6%10);b.font='8px Galmuri11, monospace';b.textAlign='left';b.fillStyle='#0b0a07';b.fillText('Zz',x+1,y+1);b.fillStyle='#e8f4ff';b.fillText('Zz',x,y)}}})}
-  if(CRK==='worm'&&(play&&left<=CR_AT+CR_WARN||o.st!=='sleep')&&!(o.dead&&o.dT>3)){const R=o.st==='sleep'?Math.max(4,(1-(left-CR_AT)/CR_WARN)*50):50*crPitK(o);const p=P(o.x,o.y);list.push({y:p[1]-8.6,f:()=>crPit(o.x,o.y,R*(o.dead?Math.max(0,1-o.dT/3):1))})}
+  if(CRK==='worm'&&(play&&left<=CR_AT+CR_WARN||o.st!=='sleep')&&!(o.dead&&o.dT>3)){const R=o.st==='sleep'?Math.max(4,(1-(left-CR_AT)/CR_WARN)*50):50*crPitK(o);const p=P(o.x,o.y);list.push({y:p[1]-8.6,f:()=>{crPit(o.x,o.y,R*(o.dead?Math.max(0,1-o.dT/3):1));crGulpMound(o)}})}
   if(o.st==='sleep')return;
   const al=o.dead?Math.max(0,1-o.dT/1.6):1;if(al<=0)return;const rise=o.rise,wh=o.hitF>0&&Math.floor(tm*30)%2===0;
   // body
@@ -4802,7 +4817,7 @@ function creatureDraw(list){if(!CRM||!CR||mode!=='play')return;const o=CR,left=c
       if(CRK==='hippo'&&o.st==='swim'&&o._mv>.15&&Math.random()<.5){const ba=o.a+Math.PI;for(const sd of[-1,1])fx.push({x:o.x+Math.cos(ba)*14-Math.sin(ba)*sd*8,y:o.y+Math.sin(ba)*14+Math.cos(ba)*sd*8,vx:Math.cos(ba+sd*.6)*18,vy:Math.sin(ba+sd*.6)*18,z:1,vz:8,g:1,life:.7,L:.7,col:Math.random()<.5?'#ffffff':'#bfe8ff'})}
       if(CRK==='worm'&&sink>3&&!o.dead&&Math.random()<.6)crShed(o.x,o.y,Math.max(4,46-sink),'sand',2);
       if(CRK==='bear'&&sink>2&&!o.dead&&Math.random()<.5)crShed(o.x,o.y,Math.max(4,30-sink),'snow',2);
-      {const[an,fi]=crAnim(o),X=o.x+(o.st==='stun'?Math.sin(tm*50)*.6:0),op={lean:Math.max(-.14,Math.min(.14,-(o._ts||0)*5)),sink:CRK==='worm'?Math.max(sink,.01):sink,al,wh,cut:CRK==='worm'?-2:2,uw:wet?12:0};if(!crPx(CRK,an,fi,X,o.y,a,CRK==='worm'?0:lift,op))crSpr(L,X,o.y,a,lift,op)}if(showLip)crLip(o.x,o.y,lipR,lipK,true);
+      {const[an,fi]=crAnim(o),X=o.x+(o.st==='stun'?Math.sin(tm*50)*.6:0),op={lean:Math.max(-.14,Math.min(.14,-(o._ts||0)*5)),sink:CRK==='worm'?Math.max(sink,.01):sink,al,wh,cut:CRK==='worm'?-2:2,uw:wet?12:0},gp=CRK==='worm'?crGulpPose(o):null;if(gp){op.sx=gp.sx;op.sy=gp.sy;op.lean=gp.lean;if(gp.cut)op.cut=gp.cut}if(!crPx(CRK,an,fi,X,o.y,a,CRK==='worm'?(gp?gp.lift:0):lift,op))crSpr(L,X,o.y,a,lift,op)}if(showLip)crLip(o.x,o.y,lipR,lipK,true);
       if(o.st==='stun'||CRK==='bear'&&o.st==='slam'){const h=CRK==='hippo'?26:30;for(let k=0;k<4;k++){const aa=tm*7+k*1.57,x0=RZ(p[0])+Math.round(Math.cos(aa)*13),y0=RZ(p[1])-h+Math.round(Math.sin(aa)*4);b.fillStyle=k%2?'#fff36a':'#ffffff';b.fillRect(x0,y0,2,1);b.fillRect(x0+.5,y0-.5,1,2)}}
 }})}
   // parts
