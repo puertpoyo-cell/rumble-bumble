@@ -29,7 +29,7 @@ const EN={"📜 캠페인":"📜 Campaign","📜 작전 목록":"📜 Missions",
 "⏱ 시간":"⏱ Time","■ 경기 끝내기":"■ End match","▶ 경기 시작":"▶ Start match","◀ 이전":"◀ Back","⚔ 대난투":"⚔ Brawl","격파 순위":"KO ranking","점수 순위":"Score ranking","경기":"Match","경기 끝!":"Match over!","기술":"SKILL","내 이름":"My name","다음 ▶":"Next ▶",
 "대기 중 · 자유 연습":"Waiting · free practice","뒤로":"Back","럼블범블":"Rumble Bumble","발사 · 기술":"Fire · Skill","방 만들기":"Create room","🤖 AI 채우기":"🤖 AI fill","끄기":"Off","4명까지":"Up to 4","6명까지":"Up to 6","8명까지":"Up to 8","10명까지":"Up to 10","방 열기":"Open room","방 이름":"Room name","방 코드":"Room code","방에 참가하기":"Join a room","방장 패널":"Host panel",
 "방장이 다시 시작하면 바로 이어서 해요.":"You'll jump back in when the host restarts.","버튼 왼쪽":"Buttons left","보통":"Normal","빨강 · 아래 기지":"Red · bottom base","상대":"Rivals","설정":"Settings","쉬움":"Easy","어느 팀으로 뛸까요?":"Which team?","어려움":"Hard",
-"오른손":"Right hand","왼손":"Left hand","이름만 정하면 바로 들어가요.":"Pick a name and you're in.","입장":"Enter","입장하기":"Let's go","자동 발사":"Auto fire","참가자":"Players","출동!":"Roll out!","탈것 고르고, 링크로 친구 불러서 쾅!":"Pick a ride, send a link, and bump!",
+"오른손":"Right hand","왼손":"Left hand","이름만 정하면 바로 들어가요.":"Pick a name and you're in.","입장":"Enter","입장하기":"Let's go","자동 발사":"Auto fire","조금 더!":"Closer!","막혔어요":"Blocked","참가자":"Players","출동!":"Roll out!","탈것 고르고, 링크로 친구 불러서 쾅!":"Pick a ride, send a link, and bump!",
 "파랑 · 위 기지":"Blue · top base","화면을 끌어서 이동":"Drag to move","🎮 나도 하기":"🎮 Join in","🎮 다른 게임":"🎮 Other mode","🎮 혼자 하기":"🎮 Play solo","📍를 누르면 우리 동네 이름으로 지어 줘요.":"Tap 📍 for a name from your neighbourhood.","📍 이름 짓기":"📍 Name me","이름 자동으로 짓기":"Make a name for me","🏠 방 만들고 친구 부르기":"🏠 Make a room, invite friends",
 "👥 인원":"👥 Players","📋 링크 복사":"📋 Copy link","🔁 한 판 더":"🔁 Again","🔗 받은 코드로 들어가기":"🔗 Join with a code","🚩 깃발뺏기":"🚩 Flag Grab","🚩 땅따먹기":"🚩 Turf War","막판뒤집기!":"Last-Second Comeback!","지금 1등 잡으면 +10점":"Take out #1 now for +10","1등 잡으면 +10점":"Take out #1 for +10","10초 남음!":"10 seconds left!","1등 격파!":"#1 down!","막판뒤집기 +10점":"Comeback +10","땅따먹기 한 판!":"Turf War time!","거점 3곳을 점령해 점수를 쌓는 팀전!":"Team battle: hold the 3 zones to score!","🚩 땅따먹기":"🚩 Turf War",
 "가는 방향으로 가볍게 껑충 뛰어요. 공중에선 안 맞고, 수풀·물·바리케이드도 넘어가요. 5초마다 다시 써요.":"A quick, light hop the way you're moving. Can't be hit mid-air, clears bushes, water and barricades. Ready every 5s.","껑충 회피":"Hop Dodge",
@@ -519,7 +519,7 @@ body.campTalkOn #fireBtn,body.campTalkOn #skBtn,body.campTalkOn #airBtn,body.cam
         <h2 class="ctr" id="lTitle">대난투 한 판!</h2>
         <p class="ctr" id="lSub">탈것 고르고, 링크로 친구 불러서 쾅!</p>
         <div class="lmenu"><button class="big" id="campGo" type="button" data-nudge data-ng="land"><i>📜</i><b>캠페인</b></button><button class="big" id="soloGo" type="button" data-nudge data-ng="land"><i>🎮</i><b>혼자 하기</b></button><button class="big" id="mpGo" type="button" data-nudge data-ng="land"><i>👥</i><b>같이 하기</b></button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.11-팀AI채움</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.11-조준AB</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -2691,7 +2691,7 @@ cv.addEventListener('pointermove',e=>{if(me&&(me.out&&me.dead>0||waitSpec())&&mo
    (mortar also fires by itself after HA_MRT s). haGo hands the final angle/distance to myControl, which fires through the usual path. */
 let HA=null,haGo=null;const HA_MRT=1,HA_K=.45,HA_NR={msl:30,mrt:24,tk:40,sg:40,vd:40},HA_NA={tk:.3,sg:.3,vd:.4},HA_CAP={mrt:HA_MRT,sg:.6}; // 12/09 Han: short aim windows except tank and van
 function haR(){if(HA&&HA.k==='vd'||haGo&&haGo.k==='vd')return[20,90];if(me.u==='tank'&&HA&&HA.k==='tk'||me.u==='shotgun')return[14,U(me).range*HB(tierOf(me))];return me.u==='mortar'?[MORTAR_MIN+2,UNITS.mortar.range*HB(tierOf(me))]:[30,MSL_R*HB(tierOf(me))]}
-function haPt(){const[r0,r1]=haR(),t=me.aimT&&me.aimT.dead<=0?me.aimT:null;let bx,by;if(t){bx=t.x;by=t.y}else{const d=r1*.7;bx=me.x+Math.cos(me.t)*d;by=me.y+Math.sin(me.t)*d}
+function haPt(){const[r0,r1]=haR(),t=me.aimT&&me.aimT.dead<=0?me.aimT:me.aimS&&!(me.aimS.dead>0)?me.aimS:null;let bx,by;if(t){bx=t.x;by=t.y}else{const d=r1*.7;bx=me.x+Math.cos(me.t)*d;by=me.y+Math.sin(me.t)*d}
   // 12/09 Han "확확 움직이면 안 됨, 원래 조준에서 마이너하게 추가 보정만": low sensitivity, small cap (landing radius / angle)
   const a0=Math.atan2(by-me.y,bx-me.x);if(Math.hypot(HA.dx,HA.dy)>4){const r=box.getBoundingClientRect(),kk=cv.width/Math.max(1,r.width)/SC,w=toWorld(HA.dx*kk,HA.dy*kk);let ox=w[0]*HA_K,oy=w[1]*HA_K;const cap=HA_NR[HA.k]||24,m=Math.hypot(ox,oy);if(m>cap){ox*=cap/m;oy*=cap/m}bx+=ox;by+=oy}
   let a=Math.atan2(by-me.y,bx-me.x),d=Math.hypot(bx-me.x,by-me.y);const lim=HA_NA[HA.k];if(lim){const da=Math.atan2(Math.sin(a-a0),Math.cos(a-a0));a=a0+Math.max(-lim,Math.min(lim,da))}d=Math.max(r0,Math.min(r1,d));return{a,d,x:me.x+Math.cos(a)*d,y:me.y+Math.sin(a)*d}}
@@ -2707,13 +2707,23 @@ const lzOff=()=>{if(lzOn){lzOn=false;lzOnHud()}};
 {const fb=$('fireBtn');const up=e=>{fireHeld=false;fb.classList.remove('dn');if(HA&&HA.k!=='msl'&&e.pointerId===HA.id)haEnd(e.type==='pointerup'&&HA.k!=='tk')};fb.addEventListener('pointermove',e=>{if(HA&&HA.k!=='msl'&&e.pointerId===HA.id){HA.dx=e.clientX-HA.x0;HA.dy=e.clientY-HA.y0}});fb.addEventListener('pointerdown',e=>{e.preventDefault();if(me&&isTankU(me.u)&&!autoFire&&!(me.ride>0)){lzOn=!lzOn;lzOnHud();return}if(me&&mode==='play'&&me.dead<=0&&!(me.ride>0)){if(me.u==='mortar'&&me.ammo>0&&!(me.mag>0)){haStart(e,'mrt',fb);fb.classList.add('dn');return}if(me.u==='shotgun'){haStart(e,'sg',fb);fb.classList.add('dn');return}if(me.u==='van'&&!(me.vdCd>0)){haStart(e,'vd',fb);fb.classList.add('dn');return}if(me.u==='tank')haStart(e,'tk',fb)}fireHeld=true;fb.classList.add('dn');try{fb.setPointerCapture(e.pointerId)}catch(_){}});fb.addEventListener('pointerup',up);fb.addEventListener('pointercancel',up);fb.addEventListener('contextmenu',e=>e.preventDefault())}
 const endT=e=>{if(SPEC_L.delete(e.pointerId)&&SPEC.free&&!SPEC_L.size)SPEC.back=SPEC_BACK;if(e.pointerId===touch.id){touch.on=false;touch.dx=touch.dy=0}};cv.addEventListener('pointerup',endT);cv.addEventListener('pointercancel',endT);
 function nearestEnemy(){if(me.blind>0)return null;let t=null,bd=1e9;for(const o of tanks()){if(o===me||o.dead>0||ally(o,me)||hiddenFrom(o,me))continue;const d=Math.hypot(o.x-me.x,o.y-me.y);if(d<bd){bd=d;t=o}}if(CRM){const q=crNear(me,bd,10);if(q)t=q.t}return t}
+/* 12/11 Han "조준이 직관적이지 못함" -> A+B: aimPick splits targets into hard (in range + clear line: auto-aim as before, now the nearest CLEAR one)
+   and soft (nearest enemy a bit out of range, or in range but behind a wall). The turret follows a soft target too (instead of the drive
+   direction), and a tank/shotgun tap with only a soft target is held for up to AIMQ_T s and fires the moment the target is in range (AIMQ). ?aim2=0 = old aim */
+const AIM2=new URLSearchParams(location.search).get('aim2')!=='0',AIM_SOFT=2.2,AIMQ_T=.45;let AIMQ=null;
+function aimPick(){const o0={t:null,td:1e9,s:null,sd:1e9,sb:0};if(me.blind>0)return o0;if(!AIM2){const t=nearestEnemy();if(t)Object.assign(o0,{t,td:Math.hypot(t.x-me.x,t.y-me.y)-(t.crP?t.r:0)});return o0}
+  const R=U(me).range*HB(tierOf(me));const test=(o,dd)=>{const ok=dd<R&&(me.u==='mortar'?dd>MORTAR_MIN:lineClear(me.x,me.y,o.x,o.y));if(ok){if(dd<o0.td){o0.t=o;o0.td=dd}}else if(dd<R*AIM_SOFT&&dd<o0.sd){o0.s=o;o0.sd=dd;o0.sb=dd<R?1:0}};
+  for(const o of tanks()){if(o===me||o.dead>0||ally(o,me)||hiddenFrom(o,me))continue;test(o,Math.hypot(o.x-me.x,o.y-me.y))}
+  if(CRM){const q=crNear(me,1e9,10);if(q)test(q.t,q.d)}if(o0.t){o0.s=null}return o0}
+function doFire(cg){const s=shoot(me,cg);me.haD=null;if(s&&ch)ch.send({type:'broadcast',event:'fire',payload:{id:myId,u:me.u,x2:s.x2,h:s.hi,d:Math.round(s.dist||0),g:Math.round((s.cg||0)*10),ab:Math.round((s.ab||0)*10),a2:Math.round((s.a2||0)*100)/100,d2:Math.round(s.d2||0),x:Math.round(s.x),y:Math.round(s.y),a:Math.round(s.a*100)/100}});return s}
 function myControl(dt){let mx=0,my=0;
   if(keys.w||keys.arrowup)my-=1;if(keys.s||keys.arrowdown)my+=1;if(keys.a||keys.arrowleft)mx-=1;if(keys.d||keys.arrowright)mx+=1;
   if(touch.on){const m=Math.hypot(touch.dx,touch.dy);if(m>8){mx=touch.dx/m*Math.min(1,m/45);my=touch.dy/m*Math.min(1,m/45)}}
   {const w=toWorld(mx,my);mx=w[0];my=w[1]}
   move(me,mx,my,dt);
   // auto-aim: turret turns toward the nearest enemy in range with a clear line, and fires once lined up
-  const t=nearestEnemy(),d=t?Math.hypot(t.x-me.x,t.y-me.y)-(t.crP?t.r:0):1e9;let want=Math.hypot(mx,my)>.1?(me.u==='mech'&&me.mvA!=null?me.mvA:me.a):me.t,clear=false;
+  const pk=aimPick(),t=pk.t,d=t?pk.td:1e9;let want=Math.hypot(mx,my)>.1?(me.u==='mech'&&me.mvA!=null?me.mvA:me.a):me.t,clear=false;me.aimS=pk.s;me.aimSB=pk.sb;
+  if(pk.s)want=Math.atan2(pk.s.y-me.y,pk.s.x-me.x);
   if(t&&d<U(me).range*HB(tierOf(me))&&(me.u==='mortar'?d>MORTAR_MIN:lineClear(me.x,me.y,t.x,t.y))){want=Math.atan2(t.y-me.y,t.x-me.x);clear=true}
   if(HA&&(HA.k==='tk'||HA.k==='sg'||HA.k==='vd')&&me.dead<=0)want=haPt().a;
   const da=Math.atan2(Math.sin(want-me.t),Math.cos(want-me.t)),ts=U(me).aim*dt*(me.u==='tank'&&me.chg>0?CHG_AIM:1);me.t+=Math.max(-ts,Math.min(ts,da));
@@ -2733,7 +2743,10 @@ function myControl(dt){let mx=0,my=0;
   else if(me.u==='mortar'&&(HA||haGo)){go=false;if(haGo){me.t=haGo.a;me.haD=haGo.d;haGo=null;go=true}}
   else go=autoFire?(clear&&Math.abs(da)<(me.u==='mech'?.25:.12)):held;
   if(haGo&&haGo.k==='tk'&&!held){me.t=haGo.a;haGo=null;if(!go&&me.ammo>0&&me.cool<=0)go=true}
-  if(go&&me.inv<=0){const s=shoot(me,cg);me.haD=null;if(s&&ch)ch.send({type:'broadcast',event:'fire',payload:{id:myId,u:me.u,x2:s.x2,h:s.hi,d:Math.round(s.dist||0),g:Math.round((s.cg||0)*10),ab:Math.round((s.ab||0)*10),a2:Math.round((s.a2||0)*100)/100,d2:Math.round(s.d2||0),x:Math.round(s.x),y:Math.round(s.y),a:Math.round(s.a*100)/100}})}else if(go)me.chg=0
+  // A: a tap with only a soft target waits (turret keeps turning) and fires as soon as the target is in range, or after AIMQ_T anyway
+  if(AIM2&&go&&me.inv<=0&&!clear&&me.aimS&&!me.aimSB&&!AIMQ&&(me.u==='shotgun'||me.u==='tank'&&cg<.35)&&me.ammo>0){AIMQ={t0:performance.now(),cg,s:me.aimS};me.chg=0;go=false}
+  if(AIMQ){if(me.dead>0||me.ride>0||me.ammo<=0)AIMQ=null;else if(clear&&t){me.t=Math.atan2(t.y-me.y,t.x-me.x);doFire(AIMQ.cg);AIMQ=null}else if(performance.now()-AIMQ.t0>AIMQ_T*1000){const q=AIMQ.s;if(q&&!(q.dead>0))me.t=Math.atan2(q.y-me.y,q.x-me.x);doFire(AIMQ.cg);AIMQ=null}}
+  if(go&&me.inv<=0){doFire(cg)}else if(go)me.chg=0
   if(me.inv>0&&(mx||my))me.inv=0}
 
 /* ---------- sound ---------- */
@@ -3192,11 +3205,17 @@ function render(dt){b.setTransform(Z,0,0,Z,0,0);tm+=dt;shx=shake>0?(Math.random(
     // 12/07 Han: target = dashed line + dashed ring; where the barrel points NOW = red cross (it matters more), at the target's distance
     if(me.u==='van'){const rdy=!(me.vdCd>0),ph=(performance.now()/300)%1;ctx.save();for(let i=0;i<3;i++){const dd=16+(i+ph)*13,q=P(me.x+Math.cos(me.t)*dd,me.y+Math.sin(me.t)*dd),qx=q[0]*s,qy=(q[1]-3)*s,ang=Math.atan2((Math.sin(me.t)*(QC)+Math.cos(me.t)*QS)*SQ,Math.cos(me.t)*QC-Math.sin(me.t)*QS),r=4*s,al=rdy?(.95-i*.22):.35;ctx.save();ctx.translate(qx,qy);ctx.rotate(ang);for(const[cl,lw]of[['#0b0a07',Math.max(3,s*1.5)],[rdy?'#ffd23a':'#c8c8d0',Math.max(1.5,s*.8)]]){ctx.globalAlpha=al;ctx.strokeStyle=cl;ctx.lineWidth=lw;ctx.beginPath();ctx.moveTo(-r*.6,-r);ctx.lineTo(r*.4,0);ctx.lineTo(-r*.6,r);ctx.stroke()}ctx.restore()}ctx.restore()}
     const m0=P(me.x+Math.cos(me.t)*10,me.y+Math.sin(me.t)*10);ctx.save();if(me.u==='van')ctx.globalAlpha=0;ctx.setLineDash([2*s,3*s]);ctx.lineWidth=Math.max(1,s*.6);
-    if(tg){const q=P(tg.x,tg.y),tx=q[0]*s,ty=(q[1]-4)*s;ctx.strokeStyle='rgba(255,255,255,.6)';ctx.beginPath();ctx.moveTo(m0[0]*s,(m0[1]-6)*s);ctx.lineTo(tx,ty);ctx.stroke();ctx.beginPath();ctx.ellipse(tx,ty+3*s,9*s,9*SQ*s,0,0,7);ctx.stroke()}
+    if(tg&&!AIM2){const q=P(tg.x,tg.y),tx=q[0]*s,ty=(q[1]-4)*s;ctx.strokeStyle='rgba(255,255,255,.6)';ctx.beginPath();ctx.moveTo(m0[0]*s,(m0[1]-6)*s);ctx.lineTo(tx,ty);ctx.stroke();ctx.beginPath();ctx.ellipse(tx,ty+3*s,9*s,9*SQ*s,0,0,7);ctx.stroke()}
+    // B (12/11): target brackets. red = in range, auto-aimed (pulses); yellow = soft target: "조금 더!" out of range / "막혔어요" behind a wall
+    if(AIM2&&me.u!=='van'){const sg=!tg&&me.aimS&&!(me.aimS.dead>0)?me.aimS:null,o=tg||sg;if(o){const q=P(o.x,o.y),tx=q[0]*s,ty=(q[1]-4)*s,tm=performance.now()/1000,
+      r=(o.crP?Math.min(o.r,30):12)*s*(tg?1+.12*Math.sin(tm*9):1),k=r*.45,col=tg?'#ff3a2a':'#ffd23a';
+      ctx.setLineDash(tg?[]:[2*s,3*s]);ctx.lineWidth=Math.max(1,s*.6);ctx.strokeStyle=tg?'rgba(255,120,100,.75)':'rgba(255,220,120,.6)';ctx.beginPath();ctx.moveTo(m0[0]*s,(m0[1]-6)*s);ctx.lineTo(tx,ty);ctx.stroke();ctx.setLineDash([]);
+      for(const[cl,lw]of[['#0b0a07',Math.max(4,s*1.6)],[col,Math.max(2,s*.85)]]){ctx.strokeStyle=cl;ctx.lineWidth=lw;ctx.beginPath();for(const sx of[-1,1])for(const sy of[-1,1]){const px=tx+sx*r,py=ty+sy*r*.8;ctx.moveTo(px-sx*k,py);ctx.lineTo(px,py);ctx.lineTo(px,py-sy*k)}ctx.stroke()}
+      if(sg){const lb=me.aimSB?tr('막혔어요'):tr('조금 더!');ctx.font=`${Math.max(Math.round(11*DPR),Math.round(3.8*s))}px "Noto Sans KR",sans-serif`;ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#0b0a07';ctx.textBaseline='top';ctx.strokeText(lb,tx,ty+r*.8+2*s);ctx.fillStyle='#ffd23a';ctx.fillText(lb,tx,ty+r*.8+2*s);ctx.textBaseline='alphabetic'}}}
     ctx.setLineDash([]);const bd=tg?Math.min(rg,Math.hypot(tg.x-me.x,tg.y-me.y)):rg*.8,q=P(me.x+Math.cos(me.t)*bd,me.y+Math.sin(me.t)*bd),qx=q[0]*s,qy=(q[1]-4)*s,r=5*s,on=tg&&Math.abs(Math.atan2(Math.sin(Math.atan2(tg.y-me.y,tg.x-me.x)-me.t),Math.cos(Math.atan2(tg.y-me.y,tg.x-me.x)-me.t)))<.12;
     ctx.translate(qx,qy);for(const [cl,lw] of [['#0b0a07',Math.max(3,s*1.4)],[on?'#ff2a1a':'#ff6a5a',Math.max(1.5,s*.7)]]){ctx.strokeStyle=cl;ctx.lineWidth=lw;ctx.beginPath();ctx.moveTo(-r,0);ctx.lineTo(-r*.3,0);ctx.moveTo(r*.3,0);ctx.lineTo(r,0);ctx.moveTo(0,-r);ctx.lineTo(0,-r*.3);ctx.moveTo(0,r*.3);ctx.lineTo(0,r);ctx.stroke()}if(on){ctx.fillStyle='#ff2a1a';ctx.fillRect(-s*.7,-s*.7,s*1.4,s*1.4)}ctx.globalAlpha=1;ctx.restore();
     const p=P(me.x,me.y),x=p[0]*s,y=(p[1]+8)*s;
-    ctx.strokeStyle='rgba(255,240,200,.2)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(p[0]*s,p[1]*s,U(me).range*s,U(me).range*SQ*s,0,0,7);ctx.stroke();if(me.u==='mortar'){ctx.strokeStyle='rgba(255,93,108,.35)';ctx.setLineDash([3*s,3*s]);ctx.beginPath();ctx.ellipse(p[0]*s,p[1]*s,MORTAR_MIN*s,MORTAR_MIN*SQ*s,0,0,7);ctx.stroke();ctx.setLineDash([])}}
+    if(AIM2){const sg=!tg&&me.aimS&&!me.aimSB;ctx.strokeStyle=sg?'rgba(255,220,120,.6)':'rgba(255,240,200,.36)';ctx.lineWidth=Math.max(2,s*.7);ctx.beginPath();ctx.ellipse(p[0]*s,p[1]*s,rg*s,rg*SQ*s,0,0,7);ctx.stroke()}else{ctx.strokeStyle='rgba(255,240,200,.2)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(p[0]*s,p[1]*s,U(me).range*s,U(me).range*SQ*s,0,0,7);ctx.stroke()}if(me.u==='mortar'){ctx.strokeStyle='rgba(255,93,108,.35)';ctx.setLineDash([3*s,3*s]);ctx.beginPath();ctx.ellipse(p[0]*s,p[1]*s,MORTAR_MIN*s,MORTAR_MIN*SQ*s,0,0,7);ctx.stroke();ctx.setLineDash([])}}
   if(me&&mode==="play"&&me.dead<=0){edgeArrows(s);supplyArrows(s)}
   ctx.restore();drawSand(dt);
   if(touch.on){const r=box.getBoundingClientRect(),k=cv.width/r.width,x=(touch.ox-r.left)*k,y=(touch.oy-r.top)*k,cl=v=>Math.max(-45,Math.min(45,v));ctx.strokeStyle='rgba(255,255,255,.5)';ctx.beginPath();ctx.arc(x,y,45*k,0,7);ctx.stroke();ctx.beginPath();ctx.arc(x+cl(touch.dx)*k,y+cl(touch.dy)*k,15*k,0,7);ctx.stroke()}}
