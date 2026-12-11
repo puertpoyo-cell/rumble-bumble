@@ -2579,11 +2579,15 @@ function powFx(c){if(c.dead>0||c.bur>0){c._pwP=c.pow;return}const on=!!c.pow;
   c._pwP=on}
 // 12/11 Han "아이삭 열정충전 불타는거 맞고있는 느낌, 방패처럼 불 아이콘이 120도 간격으로 돌게": the flames rising off the body are gone;
 // dot flame icons orbit instead: one more appears per third of the 5s charge (dim, small), all 3 bright + faster spin when the shot is ready
-const FLROW=[['....r....','...rr....','...ror...','..rrorr..','..rooor..','.rroyorr.','.royyyor.','rooyyyoor','royywyyor','royywwyor','.royyyor.','..rrrrr..'],['.....r...','....rr...','...ror...','..rroor..','..rooorr.','.rroyyor.','.royyyor.','rooyywyor','royywwyor','royywwyor','.royyyor.','..rrrrr..']],FLCOL={r:'#c8341a',o:'#ff7a1a',y:'#ffd23a',w:'#fff3b0'};let FLSPR=null;
-function powOrbit(c,list){if(c.dead>0||c.bur>0||c.ride>0)return;if(!FLSPR)FLSPR=FLROW.map(rw=>mk(11,14,g=>{for(const k of[0,1])for(const[ox,oy]of k?[[1,1]]:[[0,1],[2,1],[1,0],[1,2]])rw.forEach((row,j)=>[...row].forEach((ch,i)=>{if(FLCOL[ch]){g.fillStyle=k?FLCOL[ch]:'#3a0e08';g.fillRect(i+ox,j+oy,1,1)}}))}));
+// 12/11 Han "불아이콘 더 리얼하게 작게": small procedural dot flames (7x10, 6 frames): swaying tongue, white-yellow core low down, orange body, red flickering tips, a spark that breaks off
+let FLSPR=null;function flameSpr(){const W=7,H=10,out=[];for(let f=0;f<6;f++){const ph=f/6*6.283;out.push(mk(W+2,H+3,g=>{const cell=(x,y,c)=>{g.fillStyle=c;g.fillRect(x+1,y+2,1,1)};
+  for(let y=0;y<H;y++){const t=y/(H-1),u=.15+.85*t,hw=3.1*Math.pow(Math.sin(Math.PI*Math.pow(u,1.6)*.92),.7)*(1-.12*Math.sin(ph+y)),sw=Math.sin(ph+y*.7)*(1-t)*1.3+Math.sin(ph*2+y)*.3*(1-t),cx=(W-1)/2+sw;
+    for(let x=0;x<W;x++){const d=Math.abs(x-cx)/Math.max(.5,hw);if(d>1)continue;const heat=(1-d)*(.3+.8*Math.sin(Math.PI*Math.min(1,t*1.05)*.85));cell(x,y,heat>.8?'#fff6c8':heat>.5?'#ffd23a':heat>.28?'#ff8a1a':d>.75&&t<.5?'#a8200e':'#e0461a')}}
+  if(f%3===1){cell(Math.round((W-1)/2+Math.sin(ph)*2),-2,'#ffb02a')}if(f%3===2)cell(Math.round((W-1)/2-Math.sin(ph)*2),-1,'#ff7a1a')}))}return out}
+function powOrbit(c,list){if(c.dead>0||c.bur>0||c.ride>0)return;if(!FLSPR)FLSPR=flameSpr();
   const on=!!c.pow,k=on?1:Math.min(1,(c.abT||0)/5),n=on?3:Math.floor(k*3+1e-6);if(!n)return;const hl=HL(c),a0=tm*(on?3.6:1.8)+(c.id?String(c.id).length:0)+1;
-  for(let i=0;i<n;i++){const a=a0+i*2*Math.PI/3,x=c.x+Math.cos(a)*15,y=c.y+Math.sin(a)*15,p=P(x,y),bob=Math.round(Math.sin(tm*5+i*2)*1.2),fr=Math.floor(tm*8+i)%2;
-    list.push({y:p[1],f:()=>{const s=FLSPR[fr],al=on?1:.7;b.globalAlpha=.22;oval(RZ(p[0]),RZ(p[1])-hl,3,'#000');b.globalAlpha=al;b.save();b.setTransform(1,0,0,1,0,0);const X=Math.round(p[0]*Z),Y=Math.round((p[1]-hl-7-bob)*Z);b.drawImage(s,X-5,Y-(on?14:13));b.restore();b.globalAlpha=1}})}}
+  for(let i=0;i<n;i++){const a=a0+i*2*Math.PI/3,x=c.x+Math.cos(a)*14,y=c.y+Math.sin(a)*14,p=P(x,y),bob=Math.round(Math.sin(tm*5+i*2)*1),fr=Math.floor(tm*14+i*2)%6;
+    list.push({y:p[1],f:()=>{const s=FLSPR[fr];b.globalAlpha=.2;oval(RZ(p[0]),RZ(p[1])-hl,2,'#000');b.globalAlpha=on?1:.65;b.save();b.setTransform(1,0,0,1,0,0);const X=Math.round(p[0]*Z),Y=Math.round((p[1]-hl-6-bob)*Z);b.drawImage(s,X-4,Y-12);b.restore();b.globalAlpha=1}})}}
 function shieldOrbit(c,list){if(!SHL)SHL={vx:shieldModel()};const hl=HL(c),a0=tm*SH_SP+(c.id?String(c.id).length:0),gk=Math.min(1,(tm-(c.shT??-9))/.45),gr=gk<1?1+2.2*Math.pow(gk-1,3)+1.2*Math.pow(gk-1,2):1;
   for(let i=0;i<SH_N;i++){const a=a0+i*2*Math.PI/SH_N+(1-gk)*2,x=c.x+Math.cos(a)*SH_R*gr,y=c.y+Math.sin(a)*SH_R*gr,p=P(x,y),bob=Math.round(Math.sin(tm*4+i*3)*1.2);
     list.push({y:p[1],f:()=>{const s=baked(SHL,a,0,true),al=c.inv>0&&Math.floor(tm*10)%2?.5:.95;b.globalAlpha=.25;oval(RZ(p[0]),RZ(p[1])-hl,4,'#000');b.globalAlpha=al;b.save();b.setTransform(1,0,0,1,0,0);b.drawImage(s.c,Math.round(p[0]*Z)-s.ax,Math.round((p[1]-hl-SH_Z*gk-bob)*Z)-s.ay);b.restore();b.globalAlpha=1}})}}
