@@ -4188,74 +4188,169 @@ const CRC={fur:hdM(['#4f5f76','#76889e','#a3b3c5','#cdd8e3','#eaf0f5','#ffffff']
   hip:hdM(['#2a2234','#40354c','#5b4d68','#786885','#9886a2','#b9a8c0']),hip2:hdM(['#272031','#3b3146','#544760','#6f607c','#8d7c98','#ad9cb6']),hipk:hdM(['#4a2632','#6e3646','#934e60','#b86c7e','#d68e9c','#efb4be']),
   sand:hdM(['#4a3216','#6e4c22','#946a34','#b88c4c','#d6ac6a','#eecb90']),sandD:hdM(['#3a2410','#553818','#744e24','#946836','#b2844a','#cc9e62']),
   flesh:hdM(['#4a2620','#6e382c','#95503c','#ba6c52','#d68c6c','#eeb08c']),fleshD:hdM(['#3a1c18','#562a22','#743c2e','#945240','#b06a52','#c88466']),sucker:hdM(['#7a4a52','#a06470','#c4868e','#e0a8ae','#f2c8cc','#ffe4e6'])};
-// polar bear: fr 0/1 walk, 2 = rearing up on the hind legs (slam windup), 3 = roar (head up, mouth open). cub = small, big head
-function crBearF(fr,cub){const C=CRC,sw=fr===0?3:fr===1?-3:0,open=fr>=2,hs=cub?1.32:1;
-  const body=(x,y,z)=>{const ay=Math.abs(y);
-    // head (bigger for cubs), mouth open on frames 2/3
-    const hx=20*(cub?.92:1),hz=17+(fr===3?2.5:0)+(cub?.5:0),HX=x-hx,HZ=z-hz;
-    if(crE(HX,y,HZ,4.4*hs,Math.sign(y)*2.6*hs,1.9*hs,.95,.95,1))return C.blk; // eyes
-    if(crE(HX,y,HZ,0,0,0,6*hs,5.8*hs,5.4*hs)){if(ay>3.6*hs&&HZ>3.6*hs&&HX<-.5&&crE(HX,y,HZ,-1.6,Math.sign(y)*4.3*hs,4.6*hs,1.2,1.2,1.3))return C.paw;return crH(x*1.4,y*1.4,z*1.4)<.25?C.fur2:C.fur}
-    if(crE(HX,y,HZ,-2,Math.sign(y)*4.3*hs,4.8*hs,1.7,1.8,1.9))return C.fur; // ears
-    // snout: upper jaw, lower jaw (dropped when open), nose
-    const sx=HX-5.5*hs,up=open?1.3:0;
-    if(crE(sx,y,HZ-1.5*hs+up,0,0,0,4*hs,3.1*hs,2.4*hs)){if(crE(sx,y,HZ-1.5*hs+up,3.4*hs,0,1.2*hs,1.5,1.8,1.3))return C.blk;return C.fur}
-    if(crE(sx,y,HZ+(open?2.6:0)-1.5*hs,0,0,0,3.7*hs,2.8*hs,2*hs)&&HZ<-1.5*hs-(open?1.4:0)+.2)return C.fur;
-    if(open&&crE(sx,y,HZ,0,0,-1.7,3.4,2.4,2.1))return crE(sx,y,HZ,-.6,0,-2.6,2.4,1.5,.8)?C.tongue:C.mouth;
-    if(crE(x,y,z,15,0,15.5,6,6.5,6))return C.fur; // neck
-    if(cub){if(crE(x,y,z,1,0,12.5,13,8.8,7.6)||crE(x,y,z,-8,0,12,9,8.8,8))return crH(x*1.4,y*1.4,z*1.4)<.22?C.fur2:C.fur}
-    else if(crE(x,y,z,0,0,14,15,10,9.5)||crE(x,y,z,-9,0,13.5,10.5,10.5,10)||crE(x,y,z,7,0,15.2,9.5,10,9.8))return crH(x*1.3,y*1.3,z*1.3)<.25?C.fur2:C.fur;
-    if(crE(x,y,z,-19.5,0,16,2.4,2.2,2.2))return C.fur; // tail
-    return 0};
-  const leg=(x,y,z,lx,ly,s,front)=>{const fx=lx+s,r=front?3.7:4.2;const[d2]=crSeg(x,y,z,[lx,ly,12],[fx,ly,2.2]);if(d2<r*r)return crH(x*1.5,y*1.5,z*1.5)<.2?C.fur2:C.fur;
-    if(crE(x,y,z,fx+1,ly,1.8,4.4,3.7,2.1)){if(x>fx+4.1&&z<1.6&&Math.abs(((y-ly)+2.4)%1.6-.8)<.42)return C.claw;return C.paw}if(x>fx+4.3&&x<fx+5.6&&z<1.1&&z>-.4&&Math.abs(y-ly)<2.6&&Math.abs(((y-ly)+2.4)%1.6-.8)<.38)return C.claw;return 0};
-  const walkF=(x,y,z)=>body(x,y,z)||leg(x,y,z,9,6.2,sw,1)||leg(x,y,z,9,-6.2,-sw,1)||leg(x,y,z,-10,6.4,-sw,0)||leg(x,y,z,-10,-6.4,sw,0);
-  let f=walkF;
-  if(fr===2){const th=1.05,ct=Math.cos(th),st=Math.sin(th),Px=-12,Pz=6;// upper body pitched nose-up around the hips; hind legs stay planted
-    f=(x,y,z)=>{const L=leg(x,y,z,-10,6.4,0,0)||leg(x,y,z,-10,-6.4,0,0);if(L)return L;const dx=x-Px,dz=z-Pz,mx=Px+dx*ct+dz*st,mz=Pz-dx*st+dz*ct;if(mx<-21)return 0;
-      return body(mx,y,mz)||leg(mx,y,mz,9,6.2,3.5,1)||leg(mx,y,mz,9,-6.2,3.5,1)}}
-  const S=cub?.52:1.18,M={ex:[-24,32,-12,12,fr===2?44:fr===3?26:24],f};
-  if(fr===2)M.ex=[-26,18,-12,12,46];
-  return{vx:{ex:M.ex.map(v=>v*S),f:(x,y,z)=>f(x/S,y/S,z/S)}}}
-// hippo: fr 0/1 walk, 2 = mouth wide open (charge / poop windup)
-function crHippoF(fr){const C=CRC,sw=fr===0?2.2:fr===1?-2.2:0,op=fr===2;
-  const f=(x,y,z)=>{const ay=Math.abs(y);
-    // head + muzzle (upper jaw lifted when open)
-    const ux=op?Math.max(0,x-17)*.0:0,lift=op?Math.max(0,x-18)*.45:0;
-    if(crE(x,y,z-lift,24.5,0,11.5,6.2,9.6,5.4)){if(crE(x,y,z-lift,28.6,3.3,15.6,1.5,1.4,1.3)||crE(x,y,z-lift,28.6,-3.3,15.6,1.5,1.4,1.3))return C.blk;if(z-lift<9.3&&!op&&x>21)return C.hipk;return crH(x,y,z)<.2?C.hip2:C.hip}
-    if(op){const dz=-Math.max(0,x-18)*.32;if(crE(x,y,z-dz,24,0,6.2,6,9,2.6))return C.hipk;if(crE(x,y,z,23.5,0,8.4+dz*.5,5.4,8,3))return C.mouth;
-      if(ay>4.3&&ay<6.3&&x>26&&x<28.2&&z>6.5+dz&&z<11+dz*.4)return C.white}
-    if(crE(x,y,z,17,0,13,8,8.8,7.4)){return crH(x,y,z)<.2?C.hip2:C.hip}
-    if(crE(x,y,z,17.8,Math.sign(y)*5.4,18.4,2.5,2.3,2.3)){if(crE(x,y,z,19.6,Math.sign(y)*5.8,19,.95,.95,1))return C.blk;return C.hip}
-    if(crE(x,y,z,14.2,Math.sign(y)*6.8,19.6,1.5,1.3,1.9))return ay>6.9?C.hipk:C.hip;
-    if(crE(x,y,z,-2,0,12.5,18.5,12.4,10)){if(z<7.6)return C.hipk;return crH(x*1.2,y*1.2,z*1.2)<.22?C.hip2:C.hip}
-    if(crE(x,y,z,-20.6,0,13,1.6,1.1,2.6))return C.hip;
-    for(const[lx,ly,s]of[[11,8,sw],[11,-8,-sw],[-12,8,-sw],[-12,-8,sw]]){const[d2]=crSeg(x,y,z,[lx,ly,7],[lx+s,ly,1]);if(d2<18){if(z<1.2&&x>lx+s+2.6)return C.white;return z<2?C.hip2:C.hip}}
-    return 0};
-  return{vx:{ex:[-23,31,-13,13,op?24:21],f}}}
-// sandworm head: a leaning segmented column with a toothed maw on top (fr 0 idle, 1 = lunge/spit)
-function crWormF(fr){const C=CRC,H=40,bend=fr?1.7:1.0,chain=[];for(let i=0;i<=10;i++){const s=i/10;chain.push([bend*s*s*13,0,s*H])}
-  const rad=s=>12.2-3.4*s;
-  const f=(x,y,z)=>{const[d,s]=crChain(x,y,z,chain),rb=Math.abs(Math.sin(s*H/4.2*Math.PI)),r=rad(s)+(s<.93?rb*.9-.4:0);if(d>r)return 0;
-    if(s<.9&&rb<.22)return C.sandD;if(s<.88&&d>r-.9&&((s*H/4.2+.5)%1)<.5&&crH(x,y,z)<.4)return C.sand;
-    if(s>.93){const c=chain[10],dx=x-c[0],dy=y-c[1],rr=Math.hypot(dx,dy);if(rr<r-3.4)return z>H-3?0:C.mouth;if(rr<r-2&&z>H-2.4){const ang=Math.atan2(dy,dx);return((ang+7)*12/6.283)%1<.5?C.white:C.mouth}}
-    const band=(z+x*.4)%4.2;if(band<.8)return C.sandD;if(x<chain[Math.round(s*10)][0]-r*.72&&band>2&&band<3.2&&s<.9)return C.sandD;
-    return crH(x*1.3,y*1.3,z*1.3)<.18?C.sandD:C.sand};
-  return{vx:{ex:[-14,bend*13+13,-13,13,H+2],f}}}
-// tentacle: fr 0/1 sway, 2 = raised (windup), 3 = slammed flat forward
-function crTentF(fr){const C=CRC,H=24,chain=[];for(let i=0;i<=8;i++){const s=i/8;
-    if(fr===3)chain.push([s*25,0,2.6+Math.sin(s*Math.PI)*2.6*(1-s)]);
-    else if(fr===2)chain.push([-s*s*5,0,s*(H+4)]);
-    else chain.push([(fr?-1:1)*s*s*6,(fr?1:-1)*Math.sin(s*3)*1.4,s*H])}
-  const rad=s=>3.9-2.5*s+Math.abs(Math.sin(s*22))*.35;
-  const f=(x,y,z)=>{const[d,s]=crChain(x,y,z,chain),r=rad(s);if(d>r)return 0;if(s>.88)return s>.95?C.claw:C.fleshD;
-    const i=Math.min(7,Math.floor(s*8)),c=chain[i],n=chain[i+1],tx=n[0]-c[0],tz=n[2]-c[2],tl=Math.hypot(tx,tz)||1,nx=-tz/tl,nz=tx/tl;
-    const side=((x-c[0])*nx+(z-c[2])*nz);if(side>r*.45&&Math.abs(y)<r*.6&&(s*18)%1<.55)return C.sucker;
-    return((s*14)%1<.18)?C.fleshD:C.flesh};
-  return{vx:{ex:fr===3?[-5,31,-5,5,8]:[-9,9,-5,5,H+5],f}}}
-const crSc=(M,S)=>({vx:{ex:M.vx.ex.map(v=>v*S),f:(x,y,z)=>M.vx.f(x/S,y/S,z/S)}});
-const CRS=!CRK?null:CRK==='bear'?{m:[0,1,2,3].map(i=>crBearF(i,0)),c:[0,1].map(i=>crBearF(i,1))}:CRK==='hippo'?{m:[0,1,2].map(i=>crSc(crHippoF(i),1.1))}:{m:[0,1].map(i=>crSc(crWormF(i),1.0)),t:[0,1,2,3].map(i=>crSc(crTentF(i),1.3))};
-// warm the 32-direction bakes in the background long before the creature wakes
-if(CRS&&HD)setTimeout(()=>{for(const k in CRS)for(const L of CRS[k])baked(L,0,0,true)},2500);
+/* ---------- jointed rigs (12/11 Han "크리처 모델링 구림 · 다리/목 관절 분리해서 파츠별 32방향 · 자연스런 움직임") ----------
+ Every creature is a puppet of separate parts (torso, head, jaw, upper leg, lower leg, paw, tail, worm rings, maw petals, tentacle links).
+ Each part is its own SDF voxel model, baked per pitch step (crFr) and per 32 directions (baked), so a part can swing on its joint
+ and turn its own way (head looks at you, tail wags). Feet use 2-bone IK so they stay planted while walking.
+ Parts are drawn back to front into one canvas per creature, each with a soft inner outline, then the whole silhouette gets the thick black outline. */
+const sdE=(x,y,z,rx,ry,rz)=>{const k0=Math.hypot(x/rx,y/ry,z/rz),k1=Math.hypot(x/(rx*rx),y/(ry*ry),z/(rz*rz));return k1?k0*(k0-1)/k1:-Math.min(rx,ry,rz)};
+const sdC=(x,y,z,a,b2,r1,r2)=>{const bx=b2[0]-a[0],by=b2[1]-a[1],bz=b2[2]-a[2],px=x-a[0],py=y-a[1],pz=z-a[2],L=bx*bx+by*by+bz*bz||1,h=Math.max(0,Math.min(1,(px*bx+py*by+pz*bz)/L));return Math.hypot(px-bx*h,py-by*h,pz-bz*h)-(r1+(r2-r1)*h)};
+const smin=(a,b2,k)=>{const h=Math.max(k-Math.abs(a-b2),0)/k;return Math.min(a,b2)-h*h*k*.25};
+const crRamp=a=>hdM(a);
+const CRM2={furT:crRamp(['#56667c','#7d8fa4','#a9b8c9','#d2dce6','#edf2f6','#ffffff']),furB:crRamp(['#46546a','#66788f','#8c9db1','#b2c1d0','#d2dde7','#e8eef4']),
+  nose:crRamp(['#0b0a07','#14120e','#1f1c17','#2c2822','#3d3830','#565048']),eye:crRamp(['#0b0a07','#0b0a07','#14120e','#1f1c17','#3d3830','#e8eef4']),
+  hipT:crRamp(['#2e2539','#463a54','#615270','#7e6e8e','#9c8bab','#bcaec8']),hipB:crRamp(['#3e2632','#5e3848','#7f5060','#a06a7a','#bf8898','#dcaab6']),
+  ringA:crRamp(['#4a3216','#6e4c22','#946a34','#b88c4c','#d6ac6a','#eecb90']),ringB:crRamp(['#3a2410','#553818','#744e24','#946836','#b2844a','#cc9e62']),
+  belly:crRamp(['#5a3a2a','#7e5440','#a4705a','#c48e76','#dcae94','#f0cdb6']),gum:crRamp(['#3a0a10','#5a1018','#7a1820','#9a2630','#b83c44','#d0585c'])};
+// a part spec: fn(x,y,z) -> material in the part's own frame (pivot at 0, x forward, z up); box = [x0,x1,y0,y1,z0,z1]
+function crSpec(fn,box,st,res){return{fn,box,st:st||.2,res:res||.25,F:new Map(),c:[(box[0]+box[1])/2,0,(box[4]+box[5])/2]}}
+// sample the part once into a voxel grid (material ids), so every pitch/direction bake is a cheap lookup instead of SDF maths
+function crGrid(sp){if(sp.G)return sp.G;const[x0,x1,y0,y1,z0,z1]=sp.box,r=sp.res,nx=Math.ceil((x1-x0)/r)+1,ny=Math.ceil((y1-y0)/r)+1,nz=Math.ceil((z1-z0)/r)+1,G=new Uint8Array(nx*ny*nz),mats=[0],mi=new Map();
+  for(let k=0;k<nz;k++)for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const m=sp.fn(x0+(i+.5)*r,y0+(j+.5)*r,z0+(k+.5)*r);if(!m)continue;let id=mi.get(m);if(id==null){id=mats.length;mats.push(m);mi.set(m,id)}G[(k*ny+j)*nx+i]=id}
+  const ir=1/r;sp.G=(x,y,z)=>{const i=((x-x0)*ir)|0,j=((y-y0)*ir)|0,k=((z-z0)*ir)|0;if(x<x0||y<y0||z<z0||i>=nx||j>=ny||k>=nz)return 0;return mats[G[(k*ny+j)*nx+i]]};return sp.G}
+function crScl(sp,S){return crSpec((x,y,z)=>sp.fn(x/S,y/S,z/S),sp.box.map(v=>v*S),sp.st,S<.6?.2:.25)}
+// one pitch step of a part, as a model for hdBake: the box is rotated by the pitch and re-centred so the bake stays small
+function crFr(sp,th){const i=Math.round(th/sp.st);let L=sp.F.get(i);if(L)return L;const t=i*sp.st,c=Math.cos(t),s=Math.sin(t),[x0,x1,y0,y1,z0,z1]=sp.box;let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;
+  for(const x of[x0,x1])for(const z of[z0,z1]){const wx=x*c-z*s,wz=x*s+z*c;a0=Math.min(a0,wx);a1=Math.max(a1,wx);b0=Math.min(b0,wz);b1=Math.max(b1,wz)}
+  const cx=(a0+a1)/2,hx=(a1-a0)/2+.6,zb=b0-.6,fn=crGrid(sp);
+  L={vx:{ex:[-hx,hx,y0-.6,y1+.6,b1-zb+.6],f:(X,Y,Zm)=>{const wx=X+cx,wz=Zm+zb;return fn(wx*c+wz*s,Y,-wx*s+wz*c)}},ox:cx,oz:zb,th:t};sp.F.set(i,L);return L}
+// joint frame J={p:[x,y,z] body frame, yaw, th}: local point -> body frame
+function crTo(J,l){const c=Math.cos(J.th),s=Math.sin(J.th),x=l[0]*c-l[2]*s,z=l[0]*s+l[2]*c,cy=Math.cos(J.yaw||0),sy=Math.sin(J.yaw||0);return[J.p[0]+x*cy-l[1]*sy,J.p[1]+x*sy+l[1]*cy,J.p[2]+z]}
+// put a part: returns its joint frame (with the snapped pitch, so children attach exactly where it is drawn)
+function crPut(out,sp,th,p,yaw,ol,dep){const L=crFr(sp,th),J={p,yaw:yaw||0,th:L.th};out.push({L,J,sp,ol,dep:dep||0});return J}
+// 2-bone IK in a leg's plane: H hip, F ankle ([x,z]); kf = knee bends forward. returns [thigh, shin] pitch (0 = straight down, + = forward)
+function crIK(H,F,l1,l2,kf){const vx=F[0]-H[0],vz=F[1]-H[1];let d=Math.hypot(vx,vz);d=Math.max(Math.abs(l1-l2)+.2,Math.min(l1+l2-.05,d));
+  const base=Math.atan2(vx,-vz),al=Math.acos(Math.max(-1,Math.min(1,(l1*l1+d*d-l2*l2)/(2*l1*d))));return base+(kf?al:-al)}
+const crDown=(J,L)=>crTo(J,[0,0,-L]);
+// one leg: hip joint p (body frame), ankle target [x,z], lengths, specs; returns nothing (pushes 3 parts)
+function crLeg(out,G,p,ft,kf,pawTh,ol){const t1=crIK([p[0],p[2]],ft,G.l1,G.l2,kf),J1=crPut(out,G.u,t1,p,0,ol,G.du||0),K=crDown(J1,G.l1),t2=Math.atan2(ft[0]-K[0],-(ft[1]-K[2])),J2=crPut(out,G.d,t2,K,0,ol,G.dd||0);if(G.p)crPut(out,G.p,pawTh||0,crDown(J2,G.l2),0,ol,G.dp||0)}
+// the walk cycle: phase driven by distance moved (and turning), so feet do not slide; m = how much it is walking (eases in/out)
+function crGait(o,x,y,a,stride,dt){const g=o._g||(o._g={ph:Math.random(),m:0,x,y,a,hy:0});const d=Math.hypot(x-g.x,y-g.y),da=Math.abs(Math.atan2(Math.sin(a-g.a),Math.cos(a-g.a)));
+  const mv=d<20?d+da*14:0;g.ph=(g.ph+mv/stride)%1;g.m+=((mv>.02?1:0)-g.m)*Math.min(1,dt*6);g.x=x;g.y=y;g.a=a;return g}
+// foot target for leg phase u: stance (65%) slides back on the ground, swing lifts and swings forward
+function crFoot(u,S,lift){u=((u%1)+1)%1;if(u<.65){const k=u/.65;return[S*(1-2*k),0,0]}const k=(u-.65)/.35;return[-S+2*S*(k*k*(3-2*k)),lift*Math.sin(k*Math.PI),k]}
+function crLook(o,g,dt,lim){let tg=null,bd=220;for(const c of crTargets()){const d=Math.hypot(c.x-o.x,c.y-o.y);if(d<bd){bd=d;tg=c}}let w=0;if(tg){w=Math.atan2(tg.y-o.y,tg.x-o.x)-o.a;w=Math.atan2(Math.sin(w),Math.cos(w));w=Math.max(-lim,Math.min(lim,w))}else w=Math.sin(tm*.7)*lim*.5;g.hy+=(w-g.hy)*Math.min(1,dt*4);return g.hy}
+const crEase=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
+
+/* ----- polar bear (S = scale, hs = head scale for cubs) ----- */
+function crBearSet(S,hs){const C=CRC,M=CRM2,fur=(x,y,z,top)=>z>top?M.furT:crH(x*1.7,y*1.7,z*1.7)<.16?C.fur2:C.fur;
+  const torso=crSpec((x,y,z)=>{let d=sdE(x+2,y,z-1,13,11,11.5);d=smin(d,sdE(x-9,y,z,14,10.5,10.5),6);d=smin(d,sdE(x-20,y,z+.5,12.5,10,11),6);d=smin(d,sdE(x-17,y,z-6.5,7,6.5,4.5),5);
+      d=smin(d,sdC(x,y,z,[27,0,2],[36,0,6],7.4,5.4),4);d=smin(d,sdE(x+15,y,z-4,2.8,2.6,2.6),2);if(d>0)return 0;if(z<-7&&Math.abs(x-8)<16)return M.furB;return fur(x,y,z,8.5)},[-18.5,43,-12,12,-12.5,13]);
+  const head=crSpec((x,y,z)=>{const ay=Math.abs(y);if(sdE(x-14.6,y,z+.8,1.6,2,1.4)<0)return M.nose;if(sdE(x-9.4,ay-3,z-2.5,1.05,1.05,1.05)<0)return M.eye;
+      let d=sdE(x-4,y,z-1,6.6,5.6,5.4);d=smin(d,sdC(x,y,z,[7,0,0],[13.8,0,-1.2],3.7,2.7),3);const de=sdE(x-1.5,ay-4.2,z-5.2,1.9,1.5,2);if(de<0)return de<-.7&&x>1.2?C.paw:M.furT;if(d>0)return 0;
+      if(z<-2.4&&x>7&&Math.abs(y)<2.2)return C.mouth;return fur(x,y,z,3.2)},[-3,16.5,-6.6,6.6,-5,7.6]);
+  const jaw=crSpec((x,y,z)=>{const d=sdC(x,y,z,[0,0,0],[7.2,0,-.4],2.6,1.8);if(d>0)return 0;if(z>.9&&x>1)return x>6&&Math.abs(y)>.7?C.white:C.tongue;return M.furB},[-3,9.6,-3,3,-3,3.2]);
+  const uA=crSpec((x,y,z)=>{let d=sdE(x,y,z+2,5,4.6,6.2);d=smin(d,sdC(x,y,z,[0,0,-1],[0,0,-9],4.1,3.3),3);return d<0?fur(x,y,z,1.5):0},[-5.6,5.6,-5,5,-12.6,4.6]);
+  const lA=crSpec((x,y,z)=>sdC(x,y,z,[0,0,0],[0,0,-8.5],3.4,3)<0?fur(x,y,z,-1):0,[-3.8,3.8,-3.8,3.8,-11.8,3.8]);
+  const uL=crSpec((x,y,z)=>{let d=sdE(x+.4,y,z+3,6.2,5.4,7.4);d=smin(d,sdC(x,y,z,[0,0,-2],[0,0,-10],4.6,3.6),3);return d<0?fur(x,y,z,2):0},[-7,7,-6,6,-13.8,4.6]);
+  const lL=crSpec((x,y,z)=>sdC(x,y,z,[0,0,0],[0,0,-8],3.7,3.1)<0?fur(x,y,z,-1):0,[-4,4,-4,4,-11.4,4]);
+  const paw=crSpec((x,y,z)=>{for(const k of[-1.5,0,1.5])if(sdC(x,y,z,[5.6,k*1.15,-2.3],[7.3,k*1.15,-3.2],.55,.32)<0)return C.claw;const d=sdE(x-2.2,y,z+1.6,4.7,3.6,2.2);if(d>0)return 0;return z<-2.9?C.paw:fur(x,y,z,0)},[-3,8,-4,4,-4,1]);
+  const tS=sp=>S===1&&hs===1?sp:crScl(sp,S),hS=sp=>crScl(sp,S*hs);
+  return{S,T:tS(torso),H:hS(head),Jw:hS(jaw),F:{u:tS(uA),d:tS(lA),p:tS(paw),l1:9*S,l2:8.5*S},B:{u:tS(uL),d:tS(lL),p:tS(paw),l1:10*S,l2:8*S}}}
+const CR_BEAR=CRK==='bear'?crBearSet(.84,1):null,CR_CUB=CRK==='bear'?crBearSet(.4,1.4):null;
+// pose: o = creature or cub, R = part set, st = state, u = 0..1 progress inside the state
+function crBearPose(o,R,st,u,g,hy){const S=R.S,out=[],ol=['#5d6d84'],m=g.m,br=Math.sin(tm*2.2)*.35*S;
+  let tp=0,hp=-.08,jw=0,armL=null,armR=null,fwdF=null,hz=24*S+br+Math.abs(Math.sin(g.ph*Math.PI*2))*.6*m*S,hx=-14*S;
+  if(st==='rear'){const e=crEase(u*2.4);tp=1.05*e+Math.sin(tm*30)*.02*e;hp=-.08+.22*e;jw=-.55*e;armL=armR=[1.25*e,2.0*e,1.3*e]}
+  else if(st==='slam'){const e=1-crEase(u/.13),r=crEase((u-.55)/.45);tp=1.05*e-.13*(1-e)*(1-r);hp=-.35*(1-r);jw=-.45*(1-r);if(e<.6)fwdF=12*S*(1-r)}
+  else if(st==='howl'){tp=.2;hp=.75+Math.sin(tm*40)*.05;jw=-.9}
+  else if(st==='throw'){const k=Math.sin(Math.min(1,u)*Math.PI);tp=.32*k;hp=.2*k;jw=-.4*k;armR=[1.2+1.2*k,1.6+1.4*k,1]}
+  else if(st==='dead'){tp=-.1;hp=-.5;jw=-.3}
+  const T=crPut(out,R.T,tp,[hx,0,hz],0,ol,0),H=crPut(out,R.H,hp,crTo(T,[36*S,0,6*S]),hy,ol,.5);crPut(out,R.Jw,hp+jw,crTo(H,[6.5*S*(R===CR_CUB?1.4:1),0,-2.6*S*(R===CR_CUB?1.4:1)]),hy,ol,.6);
+  const SX=6.2*S,LF=3.4*S,az=3.6*S;
+  for(const sd of[-1,1]){// hind legs (diagonal pairs: LH 0, LF .25, RH .5, RF .75)
+    const hp0=crTo(T,[-3*S,sd*7*S,-4*S]),fu=crFoot(g.ph+(sd<0?0:.5),SX*m,LF*m),hb=st==='rear'||st==='slam'||st==='howl'?0:1;
+    crLeg(out,R.B,hp0,[hx-2*S+fu[0]*hb,az+fu[1]*hb],1,-.5*Math.sin(fu[2]*Math.PI)*hb,ol);
+    const sp0=crTo(T,[21*S,sd*6.5*S,-5*S]),arm=sd<0?armL:armR;
+    if(arm){const J1=crPut(out,R.F.u,arm[0],sp0,0,ol,0),J2=crPut(out,R.F.d,arm[1],crDown(J1,R.F.l1),0,ol,0);crPut(out,R.F.p,arm[2],crDown(J2,R.F.l2),0,ol,0)}
+    else{const fv=crFoot(g.ph+(sd<0?.25:.75),SX*m,LF*m),gx=fwdF!=null?sp0[0]+fwdF:(st==='howl'||st==='dead'?sp0[0]+2*S:hx+35*S+fv[0]);crLeg(out,R.F,sp0,[gx,az+(fwdF!=null?0:fv[1])],0,-.6*Math.sin(fv[2]*Math.PI),ol)}}
+  return out}
+
+/* ----- hippo ----- */
+function crHippoSet(S){const C=CRC,M=CRM2,sk=(x,y,z,top,bot)=>z<bot?M.hipB:z>top?M.hipT:crH(x*1.2,y*1.2,z*1.2)<.12?C.hip2:C.hip;
+  const torso=crSpec((x,y,z)=>{let d=sdE(x-10,y,z-1,21,12.5,10.5);d=smin(d,sdE(x+1,y,z,10,11.6,10),6);d=smin(d,sdE(x-10,y,z+3.5,17,11,8),5);d=smin(d,sdC(x,y,z,[26,0,1],[31,0,2],8.6,8.2),5);if(d>0)return 0;return sk(x,y,z,6,-6.5)},[-11,40,-13.4,13.4,-12,12]);
+  const head=crSpec((x,y,z)=>{const ay=Math.abs(y);if(sdE(x-5.6,ay-5.4,z-9,1.05,1.05,1.05)<0)return M.eye;if(sdE(x-17.2,ay-3.2,z-3.8,1.2,1,.8)<0)return M.nose;
+      if(sdE(x-.4,ay-5.4,z-9.6,1.4,1.1,1.9)<0)return C.hipk;let d=sdE(x-3,y,z-3,7.2,8,6.4);d=smin(d,sdE(x-12,y,z+.4,7.6,9.4,5.4),4);d=smin(d,sdE(x-4.6,ay-5,z-7.6,2.5,2.3,2.2),2);
+      if(x>11.5&&x<15&&ay>5.5&&ay<7.4&&z<-3.6&&z>-6.2)return C.white;if(d>0)return 0;if(z<-3.6&&x>3)return C.mouth;return sk(x,y,z,3.4,-2.2)},[-5,20,-10,10,-6.4,11]);
+  const jaw=crSpec((x,y,z)=>{const ay=Math.abs(y);if(sdC(x,y,z,[14.4,0,1],[14.8,0,5.4],1.25,.55)<0&&ay>5.3&&ay<7.4)return C.white;if(sdC(x,ay,z,[14.4,6.3,0],[14.9,6.3,5.2],1.2,.5)<0)return C.white;
+      const d=sdE(x-8,y,z+1.1,9,8.6,3.2);if(d>0)return 0;if(z>.6)return d<-.9&&x>3?(ay<3.6&&x<11?C.tongue:C.mouth):C.hipk;return M.hipB},[-2,17,-9.4,9.4,-5,6]);
+  const uL=crSpec((x,y,z)=>{let d=sdE(x,y,z+1.5,5,5,6.2);d=smin(d,sdC(x,y,z,[0,0,0],[0,0,-5],4.6,4.2),2);return d<0?sk(x,y,z,2,-9):0},[-5.6,5.6,-5.6,5.6,-9.6,4.8]);
+  const lL=crSpec((x,y,z)=>sdC(x,y,z,[0,0,0],[0,0,-4],4.2,4)<0?sk(x,y,z,9,-9):0,[-4.6,4.6,-4.6,4.6,-8.6,4.6]);
+  const foot=crSpec((x,y,z)=>{if(z<-.7&&x>2.4&&sdE(x-1,y,z+1,3.9,3.7,2.3)<0&&((Math.atan2(y,x-1)+3.2)*3)%1<.6)return C.white;return sdE(x-.6,y,z+1,3.8,3.8,2.3)<0?M.hipB:0},[-3.6,5,-4,4,-3.6,1.6]);
+  const tail=crSpec((x,y,z)=>{if(sdE(x+5.4,y,z+3,1.4,1.2,1.4)<0)return C.blk;return sdC(x,y,z,[0,0,0],[-5,0,-3],1.7,.9)<0?C.hip2:0},[-7,1.8,-2,2,-4.6,1.8],.25);
+  const sc=sp=>crScl(sp,S);return{S,T:sc(torso),H:sc(head),Jw:sc(jaw),Tl:sc(tail),F:{u:sc(uL),d:sc(lL),p:sc(foot),l1:5*S,l2:4*S},B:{u:sc(uL),d:sc(lL),p:sc(foot),l1:5*S,l2:4*S}}}
+const CR_HIP=CRK==='hippo'?crHippoSet(.84):null;
+function crHippoPose(o,R,st,u,g,hy){const S=R.S,out=[],ol=['#2e2539'],m=g.m,run=st==='charge',bob=Math.abs(Math.sin(g.ph*Math.PI*2))*(run?1.6:.7)*m*S,br=Math.sin(tm*1.8)*.3*S;
+  let tp=0,hp=0,jw=0,tw=Math.sin(tm*3)*.3,tl=-.2,sw=0,scr=0,hz=15*S+br+bob,hx=-10*S,shk=0;
+  if(run){tp=-.07;hp=-.22;jw=-.3}else if(st==='aim'){hp=-.28+Math.sin(tm*10)*.03;jw=-1.0;scr=1;tp=-.04}
+  else if(st==='stun'){hp=-.42;jw=-.35;hz-=1.4*S;sw=1;shk=Math.sin(tm*6)*.25;tw=Math.sin(tm*4)*.2}
+  else if(st==='skid'){tp=-.12;hp=-.15;jw=-.2}
+  else if(st==='poop'){tw=Math.sin(tm*26)*.85;tl=.55;hp=.1;jw=-.15}
+  else if(st==='surface'||st==='swim'||st==='sink'){hp=.12;jw=0}
+  else if(st==='dead'){hp=-.5;jw=-.5}
+  const T=crPut(out,R.T,tp,[hx,0,hz],0,ol,0),H=crPut(out,R.H,hp,crTo(T,[31*S,0,2*S]),hy+shk,ol,.5);crPut(out,R.Jw,hp+jw,crTo(H,[2*S,0,-4*S]),hy+shk,ol,.6);
+  crPut(out,R.Tl,tl,crTo(T,[-10.4*S,0,3*S]),Math.PI+tw,ol,-.2);
+  const SX=(run?6:4)*S,LF=(run?4:2.6)*S,az=2.2*S;
+  for(const sd of[-1,1]){const hp0=crTo(T,[-1*S,sd*8.2*S,-6*S]),fp=run?(sd<0?0:.08):(sd<0?0:.5),fu=crFoot(g.ph+fp,SX*m,LF*m);crLeg(out,R.B,hp0,[hp0[0]-1*S+fu[0],az+fu[1]],1,-.4*Math.sin(fu[2]*Math.PI),ol);
+    const sp0=crTo(T,[23*S,sd*8.2*S,-6*S]),fq=run?(sd<0?.5:.58):(sd<0?.25:.75),fv=crFoot(g.ph+fq,SX*m,LF*m);let fx=sp0[0]+1*S+fv[0],fz=az+fv[1];
+    if(scr&&sd>0){const k=(tm*3.2)%1;fx=sp0[0]+3*S-6*S*k;fz=az+(k>.7?Math.sin((k-.7)/.3*Math.PI)*3*S:0)}if(st==='skid')fx=sp0[0]+7*S;if(sw){fx=sp0[0]+3*S}
+    crLeg(out,R.F,sp0,[fx,fz],0,-.4*Math.sin(fv[2]*Math.PI),ol)}
+  return out}
+
+/* ----- sandworm: 8 armoured rings up a swaying spine, a head ring with a toothed maw and 4 mandible petals ----- */
+function crWormSet(S){const M=CRM2,C=CRC,ring=(r,h,top)=>crSpec((x,y,z)=>{const rr=Math.hypot(x,y);if(z<-.4||z>h+1.4)return 0;const s=Math.min(1,Math.max(0,z/h)),R=r*(1.04-.1*s)+Math.sin(s*Math.PI)*.9;
+      if(rr>R)return 0;const an=Math.atan2(y,x);if(top&&z>h-.6){if(rr<R-3.8)return rr<R-5?M.gum:C.mouth;if(rr<R-2.2)return((an+7)*14/6.283)%1<.5?C.white:M.gum}
+      if(x>0&&Math.abs(y)<R*.48)return(z%2.2)<.5?M.ringB:M.belly;if(z<.9||z>h-.6)return M.ringB;return((an+7)*9/6.283)%1<.12?M.ringB:crH(x*1.4,y*1.4,z*1.4)<.12?M.ringB:M.ringA},[-r-1,r+1,-r-1,r+1,-.4,h+1.4],.15);
+  const rings=[13,12.4,11.8,11.2,10.6,10,9.4].map(r=>crScl(ring(r,5.4,0),S)),head=crScl(ring(9.2,6.2,1),S);
+  const petal=crSpec((x,y,z)=>{const d=sdC(x,y,z,[0,0,0],[-1.6,0,8.5],2.8,.7);if(d>0)return 0;if(x<-.8&&z>1.5)return((z*1.6)%1)<.45?C.white:M.gum;return z>7?C.claw:M.ringA},[-4.4,3,-3,3,-3,10],.15);
+  const tent=[4.8,4.2,3.6,3,2.4,1.8].map((r,i,a)=>{const r2=a[i+1]||.8;return crSpec((x,y,z)=>{const d=sdC(x,y,z,[0,0,0],[0,0,5.2],r,r2);if(i===a.length-1&&sdC(x,y,z,[0,0,3.5],[2.4,0,7.6],1.2,.35)<0)return C.claw;if(d>0)return 0;
+      if(x>r*.35&&Math.abs(y)<r*.6&&(z%1.5)<.9)return C.sucker;return(z%2.2)<.4?C.fleshD:C.flesh},[-r-.4,r+.4,-r-.4,r+.4,-r,5.2+r2+(i===5?2.8:0)],.15)});
+  return{S,rings,head,petal:crScl(petal,S),tent}}
+const CR_WRM=CRK==='worm'?crWormSet(.8):null;
+function crWormPose(o,R,st,u){const S=R.S,out=[],ol=['#3a2410'];let lean=.18+Math.sin(tm*1.3)*.16,open=.25+Math.sin(tm*3.1)*.12,wob=Math.sin(tm*1.7)*.08;
+  if(st==='spit'){const k=u<.35?-crEase(u/.35)*.5:crEase((u-.35)/.25)*.95*(1-crEase((u-.75)/.25)*.6);lean=.15+k;open=u<.35?.1:1}
+  if(st==='dead'){lean=.9;open=1}
+  // spine: segments pitched progressively (more lean towards the top), with a slow S-wave
+  let J={p:[0,0,-4],yaw:0,th:0};const n=R.rings.length;
+  for(let i=0;i<=n;i++){const s=i/n,th=-(lean*s*1.25)+Math.sin(tm*1.6-s*3)*.1*s+wob*s;const sp=i<n?R.rings[i]:R.head;J=crPut(out,sp,th,i?crTo(J,[0,0,5.4*S]):[0,0,-4*S],0,ol,0)}
+  for(let k=0;k<4;k++){const an=k*Math.PI/2+Math.PI/4,rp=crTo(J,[Math.cos(an)*7*S,Math.sin(an)*7*S,6*S]),th=.35-open*1.15;crPut(out,R.petal,th,rp,an,ol,.2)}
+  return out}
+function crTentPose(c,R,st,u){const out=[],ol=['#3a1c18'],n=R.tent.length,ph=c.i*1.7;let J={p:[0,0,-3],yaw:0,th:0};
+  for(let i=0;i<n;i++){const s=i/(n-1);let th,yw=Math.sin(tm*2.3+ph+i*.8)*.22*s;
+    if(st==='wind')th=.25+s*1.1+Math.sin(tm*14)*.04;else if(st==='slam'){const e=crEase(u/.16);th=(.25+s*1.1)*(1-e)+(i===0?-1.35:-1.57+s*.12)*e;yw*=.3}
+    else th=Math.sin(tm*1.9+ph-s*2.4)*.32*(.4+s)+(c.mv?-.25:0);
+    J=crPut(out,R.tent[i],th,i?crTo(J,[0,0,5.2]):[0,0,-3],yw,ol,0)}
+  return out}
+
+/* ----- compositing ----- */
+// per-part bake cache: only the directions actually seen get baked (no 32-dir warm queue per pitch step)
+// a frame may spend ~3ms baking; past that a missing direction borrows the nearest baked one and is queued for idle time
+const CRBK={n:0,ms:0,t:-1,sp:0,q:[]};function crBk(L,a){const d=((Math.round(a/(2*Math.PI)*DIRS)%DIRS)+DIRS)%DIRS,B=L.B||(L.B=[]);let s=B[d];if(s)return s;
+  if(CRBK.t!==tm){CRBK.t=tm;CRBK.sp=0}if(CRBK.sp>3){for(let k=1;k<=DIRS/2;k++){const q=B[(d+k)%DIRS]||B[(d-k+DIRS)%DIRS];if(q){if(!B['q'+d]){B['q'+d]=1;CRBK.q.push([L,d]);if(CRBK.q.length===1)setTimeout(crBkIdle,16)}return q}}}
+  const t=performance.now();s=B[d]=hdBake(L.vx,d,0,false);const e=performance.now()-t;CRBK.n++;CRBK.ms+=e;CRBK.sp+=e;return s}
+function crBkIdle(){const t=performance.now();while(CRBK.q.length&&performance.now()-t<4){const[L,d]=CRBK.q.shift();if(!L.B[d]){const t0=performance.now();L.B[d]=hdBake(L.vx,d,0,false);CRBK.n++;CRBK.ms+=performance.now()-t0}}if(CRBK.q.length)setTimeout(crBkIdle,16)}
+const CROL=new WeakMap();function crOl(s,col){let m=CROL.get(s.c);if(!m){m=new Map();CROL.set(s.c,m)}let c=m.get(col);if(!c){const w=s.c.width+2,h=s.c.height+2,sil=mk(w,h,g=>{g.drawImage(s.c,1,1);g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,w,h)});
+  c=mk(w,h,g=>{for(const[ox,oy]of[[1,0],[-1,0],[0,1],[0,-1]])g.drawImage(sil,ox,oy);g.drawImage(s.c,1,1)});m.set(col,c)}return c}
+function crCv(R,k,w,h){let c=R[k];if(!c||c.width<w||c.height<h){c=document.createElement('canvas');c.width=Math.max(w,c?c.width:0);c.height=Math.max(h,c?c.height:0);R[k]=c}return c}
+function crRigComp(R,items,x,y,a,o){o=o||{};const ca=Math.cos(a),sa=Math.sin(a),hl=Math.round(hgtAt(x,y)*6),lift=o.lift||0,dr=[];let X0=1e9,Y0=1e9,X1=-1e9,Y1=-1e9;
+  for(const it of items){const J=it.J,L=it.L,cy=Math.cos(J.yaw),sy=Math.sin(J.yaw),bx=J.p[0]+cy*L.ox,by=J.p[1]+sy*L.ox,bz=J.p[2]+L.oz,wx=bx*ca-by*sa,wy=bx*sa+by*ca,pp=P(x+wx,y+wy);
+    const s=crBk(L,a+J.yaw),c=crOl(s,it.ol[0]),X=Math.round(pp[0]*Z)-s.ax-1,Y=Math.round((pp[1]-hl-lift-bz)*Z)-s.ay-1;
+    const cc=crTo(J,it.sp.c),dx=cc[0]*ca-cc[1]*sa,dy=cc[0]*sa+cc[1]*ca;dr.push({c,X,Y,d:(dx+dy)*.555+cc[2]*.62+it.dep});X0=Math.min(X0,X);Y0=Math.min(Y0,Y);X1=Math.max(X1,X+c.width);Y1=Math.max(Y1,Y+c.height)}
+  if(!dr.length)return null;dr.sort((p,q)=>p.d-q.d);const w=X1-X0+2,h=Y1-Y0+2,cv=crCv(R,'cv',w,h),sl=crCv(R,'sl',w,h),ot=crCv(R,'ot',w,h);
+  let g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);for(const q of dr)g.drawImage(q.c,q.X-X0+1,q.Y-Y0+1);
+  g=sl.getContext('2d');g.globalCompositeOperation='copy';g.drawImage(cv,0,0);g.globalCompositeOperation='source-in';g.fillStyle=o.wh?'#ffffff':'#0b0a07';g.fillRect(0,0,sl.width,sl.height);g.globalCompositeOperation='source-over';
+  g=ot.getContext('2d');g.clearRect(0,0,ot.width,ot.height);for(const[ox,oy]of[[1,0],[-1,0],[0,1],[0,-1]])g.drawImage(sl,ox,oy);g.drawImage(o.wh?sl:cv,0,0);
+  return{ot,X0,Y0,w,h,hl}}
+function crRigDraw(R,items,x,y,a,o){o=o||{};const q=crRigComp(R,items,x,y,a,o);if(!q)return;const{ot,X0,Y0,w,h,hl}=q;
+  const p0=P(x,y);let DX=X0-1,DY=Y0-1;b.save();b.setTransform(1,0,0,1,0,0);if(o.sink){DY+=Math.round(o.sink*Z);b.beginPath();b.rect(DX-4,0,w+8,Math.round((p0[1]-hl)*Z)+(o.cut||2));b.clip()}if(o.al!=null)b.globalAlpha=o.al;
+  b.drawImage(ot,0,0,w,h,DX,DY,w,h);b.restore()}
+// warm the common bakes in the background (walk-range pitches) long before the creature wakes
+if(CRK&&HD)setTimeout(()=>{const fake={x:0,y:0,a:0,i:0,mv:0},g={ph:0,m:1,hy:0};const L=[];const add=its=>{for(const it of its)L.push(it.L)};
+  for(let k=0;k<8;k++){g.ph=k/8;if(CR_BEAR){add(crBearPose(fake,CR_BEAR,'walk',0,g,0));add(crBearPose(fake,CR_CUB,'walk',0,g,0))}if(CR_HIP)add(crHippoPose(fake,CR_HIP,'walk',0,g,0));}
+  for(let k=0;k<=10;k++){const u=k/10;if(CR_BEAR)for(const st of['rear','slam','howl','throw'])add(crBearPose(fake,CR_BEAR,st,u,{ph:0,m:0,hy:0},0));if(CR_HIP)for(const st of['charge','aim','stun','poop','skid'])add(crHippoPose(fake,CR_HIP,st,u,{ph:u,m:st==='charge'?1:0,hy:0},0));
+    if(CR_WRM){add(crWormPose(fake,CR_WRM,'spit',u));for(const st of['wind','slam'])add(crTentPose({i:0,mv:0},CR_WRM,st,u))}}
+  if(CR_WRM){add(crWormPose(fake,CR_WRM,'idle',0));for(let i=0;i<4;i++)add(crTentPose({i,mv:0},CR_WRM,'idle',0))}const Q=[];for(const l of new Set(L))for(let d=0;d<DIRS;d++)Q.push([l,d]);const step=()=>{const t=performance.now();while(Q.length&&performance.now()-t<4){const[l,d]=Q.shift();crBk(l,d*2*Math.PI/DIRS)}if(Q.length)setTimeout(step,30)};step()},2500);
+const CRS={};
 
 /* ---------- state ---------- */
 let CR=null;const ATK=[];let crAtkN=0,crSyncT=0,crPrevPh='',crAnn={},crLastSeen=0;
@@ -4483,24 +4578,26 @@ function creatureDraw(list){if(!CRM||!CR||mode!=='play')return;const o=CR,left=c
   if(CRK==='worm'&&(play&&left<=CR_AT+CR_WARN||o.st!=='sleep')&&!(o.dead&&o.dT>3)){const R=o.st==='sleep'?Math.max(4,(1-(left-CR_AT)/CR_WARN)*50):50;const p=P(o.x,o.y);list.push({y:p[1]-8.6,f:()=>crPit(o.x,o.y,R*(o.dead?Math.max(0,1-o.dT/3):1))})}
   if(o.st==='sleep')return;
   const al=o.dead?Math.max(0,1-o.dT/1.6):1;if(al<=0)return;const rise=o.rise,wh=o.hitF>0&&Math.floor(tm*30)%2===0;
-  // body
-  {const p=P(o.x,o.y),walkF=Math.floor(tm*(CRK==='hippo'&&o.st==='charge'?10:4))%2;let L,sink=0,lift=0;
-    if(CRK==='bear'){L=CRS.m[o.st==='rear'?2:o.st==='howl'?3:o.st==='slam'?1:walkF];sink=(1-Math.min(1,rise*1.4))*30;if(o.dead)sink+=o.dT*10}
-    else if(CRK==='hippo'){L=CRS.m[o.st==='aim'||o.st==='charge'||o.st==='poop'?2:walkF];sink=o.st==='swim'?16:o.st==='sink'?Math.min(16,(.9-o.t)/.9*16):o.st==='surface'?Math.max(0,Math.min(16,o.t*16)):0;if(o.dead)sink=Math.min(18,o.dT*10)}
-    else{L=CRS.m[o.st==='spit'?1:0];sink=(1-rise)*44+(o.dead?o.dT*16:0);lift=Math.round(Math.sin(tm*2)*1)}
-    const a=CRK==='hippo'&&o.st==='poop'?o.a:o.a;
-    list.push({y:p[1]+(CRK==='worm'?2:6),f:()=>{if(!(o.off&&CRK==='hippo'&&o.st==='swim')){b.globalAlpha=.28*al;oval(RZ(p[0]),RZ(p[1]-hgtAt(o.x,o.y)*6)+1,CRK==='worm'?14:18,'#000');b.globalAlpha=1}
-      if(CRK==='hippo'&&(o.st==='swim'||o.st==='sink')){crRipples(o.x,o.y);if(o.st==='swim'){crEyes(o.x,o.y,o.a);return}}
-      crSpr(L,o.x+(o.st==='stun'?Math.sin(tm*50)*.6:0),o.y,a,lift,{sink,al,wh,cut:CRK==='worm'?-2:2});
-      if(o.st==='stun'||CRK==='bear'&&o.st==='slam'){const h=CRK==='hippo'?26:30;for(let k=0;k<4;k++){const aa=tm*7+k*1.57,x0=RZ(p[0])+Math.round(Math.cos(aa)*13),y0=RZ(p[1])-h+Math.round(Math.sin(aa)*4);b.fillStyle=k%2?'#fff36a':'#ffffff';b.fillRect(x0,y0,2,1);b.fillRect(x0+.5,y0-.5,1,2)}}
-}})}
+  // body: jointed rig (12/11), parts posed per state
+  const dtR=Math.min(.1,Math.max(0,tm-(o._tm==null?tm:o._tm)));o._tm=tm;
+  {const p=P(o.x,o.y),st=o.dead?'dead':o.st;o._R=o._R||{};let items,sink=0,lift=0;
+    if(CRK==='bear'){const g=crGait(o,o.x,o.y,o.a,26,dtR),hy=crLook(o,g,dtR,.55),u=st==='rear'?1-o.t/2:st==='slam'?1-o.t/1.1:st==='howl'?1-o.t:st==='throw'?1-o.t/.7:0;
+      items=crBearPose(o,CR_BEAR,st,u,g,st==='walk'||st==='home'||st==='rise'?hy:0);sink=(1-Math.min(1,rise*1.4))*34;if(o.dead)sink+=o.dT*10}
+    else if(CRK==='hippo'){const g=crGait(o,o.x,o.y,o.a,st==='charge'?34:20,dtR),hy=crLook(o,g,dtR,.4);items=crHippoPose(o,CR_HIP,st,0,g,st==='walk'||st==='swim'?hy:0);
+      const SW=23;sink=st==='swim'?SW:st==='sink'?Math.min(SW,(.9-o.t)/.9*SW):st==='surface'?Math.max(0,Math.min(SW,o.t*SW)):0;if(o.dead)sink=Math.min(26,o.dT*12)}
+    else{const u=st==='spit'?1-o.t/.8:0;items=crWormPose(o,CR_WRM,st,u);sink=(1-rise)*50+(o.dead?o.dT*18:0);lift=Math.round(Math.sin(tm*2)*1)}
+    list.push({y:p[1]+(CRK==='worm'?2:6),f:()=>{if(!(CRK==='hippo'&&(o.st==='swim'||o.st==='sink'))){b.globalAlpha=.28*al;oval(RZ(p[0]),RZ(p[1]-hgtAt(o.x,o.y)*6)+1,CRK==='worm'?15:20,'#000');b.globalAlpha=1}
+      if(CRK==='hippo'&&(o.st==='swim'||o.st==='sink'||o.st==='surface'))crRipples(o.x,o.y);
+      crRigDraw(o._R,items,o.x+(o.st==='stun'?Math.sin(tm*50)*.6:0),o.y,o.a,{lift,sink,al,wh,cut:CRK==='worm'?-2:2});
+      if(o.st==='stun'||CRK==='bear'&&o.st==='slam'){const h=CRK==='hippo'?34:40;for(let k=0;k<4;k++){const aa=tm*7+k*1.57,x0=RZ(p[0])+Math.round(Math.cos(aa)*13),y0=RZ(p[1])-h+Math.round(Math.sin(aa)*4);b.fillStyle=k%2?'#fff36a':'#ffffff';b.fillRect(x0,y0,2,1);b.fillRect(x0+.5,y0-.5,1,2)}}}})}
   // parts
-  for(const c of o.parts){if(c.main)continue;if(c.dead&&!(c.tent&&c.re>12))continue;const p=P(c.x,c.y);
-    if(c.cub){let z=0;if(c.fly&&c.fly.t>0){const f=Math.min(1,c.fly.t/c.fly.T);z=Math.sin(f*Math.PI)*70}const wf=Math.floor(tm*7+c.i)%2;list.push({y:p[1]+(z?60:3),f:()=>{b.globalAlpha=.25;oval(RZ(p[0]),RZ(p[1]-hgtAt(c.x,c.y)*6)+1,7,'#000');b.globalAlpha=1;crSpr(CRS.c[wf],c.x,c.y,c.fly?tm*9:c.a,z,{wh:c.hf>0&&Math.floor(tm*30)%2===0,sink:(1-Math.min(1,rise*1.4))*14});
-      if(c.dz>0){for(let k=0;k<3;k++){const aa=tm*8+k*2.1;b.fillStyle='#fff36a';b.fillRect(RZ(p[0])+Math.round(Math.cos(aa)*6),RZ(p[1])-16+Math.round(Math.sin(aa)*2),1,1)}}
-      if(c.hp<c.HP){const y0=RZ(p[1])-20-z;b.fillStyle='#0b0a07';b.fillRect(RZ(p[0])-6,y0,13,3);b.fillStyle='#ff9a3a';b.fillRect(RZ(p[0])-5,y0+1,Math.round(11*c.hp/c.HP),1)}}})}
-    if(c.tent){const fr=c.st==='wind'?2:c.st==='slam'?3:Math.floor(tm*3+c.i)%2,sink=c.dead?Math.min(30,(14-c.re)*30):c.st==='pop'?Math.max(0,c.t/.6)*26:(1-rise)*26;
-      list.push({y:p[1]+3,f:()=>{crMound(c.x,c.y);crSpr(CRS.t[fr],c.x,c.y,c.a,0,{sink,wh:c.hf>0&&Math.floor(tm*30)%2===0,cut:-1});if(!c.dead&&c.hp<c.HP){const y0=RZ(p[1])-34;b.fillStyle='#0b0a07';b.fillRect(RZ(p[0])-6,y0,13,3);b.fillStyle='#ff9a3a';b.fillRect(RZ(p[0])-5,y0+1,Math.round(11*c.hp/c.HP),1)}}})}}}
+  for(const c of o.parts){if(c.main)continue;if(c.dead&&!(c.tent&&c.re>12))continue;const p=P(c.x,c.y);c._R=c._R||{};
+    if(c.cub){let z=0;if(c.fly&&c.fly.t>0){const f=Math.min(1,c.fly.t/c.fly.T);z=Math.sin(f*Math.PI)*70}const g=crGait(c,c.x,c.y,c.a,13,dtR),items=crBearPose(c,CR_CUB,c.fly?'throw':'walk',c.fly?.5:0,g,0);
+      list.push({y:p[1]+(z?60:3),f:()=>{b.globalAlpha=.25;oval(RZ(p[0]),RZ(p[1]-hgtAt(c.x,c.y)*6)+1,8,'#000');b.globalAlpha=1;crRigDraw(c._R,items,c.x,c.y,c.fly?tm*9:c.a,{lift:z,wh:c.hf>0&&Math.floor(tm*30)%2===0,sink:(1-Math.min(1,rise*1.4))*16});
+      if(c.dz>0){for(let k=0;k<3;k++){const aa=tm*8+k*2.1;b.fillStyle='#fff36a';b.fillRect(RZ(p[0])+Math.round(Math.cos(aa)*6),RZ(p[1])-18+Math.round(Math.sin(aa)*2),1,1)}}
+      if(c.hp<c.HP){const y0=RZ(p[1])-22-z;b.fillStyle='#0b0a07';b.fillRect(RZ(p[0])-6,y0,13,3);b.fillStyle='#ff9a3a';b.fillRect(RZ(p[0])-5,y0+1,Math.round(11*c.hp/c.HP),1)}}})}
+    if(c.tent){const sink=c.dead?Math.min(34,(14-c.re)*34):c.st==='pop'?Math.max(0,c.t/.6)*30:(1-rise)*30,items=crTentPose(c,CR_WRM,c.st,c.st==='slam'?1-c.t/.7:c.st==='wind'?1-c.t:0);
+      list.push({y:p[1]+3,f:()=>{crMound(c.x,c.y);crRigDraw(c._R,items,c.x,c.y,c.a,{sink,wh:c.hf>0&&Math.floor(tm*30)%2===0,cut:-1});if(!c.dead&&c.hp<c.HP){const y0=RZ(p[1])-36;b.fillStyle='#0b0a07';b.fillRect(RZ(p[0])-6,y0,13,3);b.fillStyle='#ff9a3a';b.fillRect(RZ(p[0])-5,y0+1,Math.round(11*c.hp/c.HP),1)}}})}}}
 function crPit(x,y,R){if(R<2)return;const p=P(x,y),hl=hgtAt(x,y)*6,X=RZ(p[0]),Y=RZ(p[1]-hl);b.globalAlpha=.9;oval(X,Y,R,'#b88c4c');oval(X,Y,R*.78,'#946a34');oval(X,Y,R*.52,'#6e4c22');oval(X,Y,R*.26,'#3a2410');b.globalAlpha=1;
   for(let i=0;i<36;i++){const a=i*.9+tm*(1.2+(i%3)*.4),r=R*(.18+((i*37)%80)/100),q=P(x+Math.cos(a)*r,y+Math.sin(a)*r);b.fillStyle=i%3?'#d6ac6a':'#eecb90';b.fillRect(RZ(q[0]),RZ(q[1]-hl),DD,1/Z)}
   crRing(x,y,R,'#eecb90',0,0)}
@@ -4512,7 +4609,7 @@ function crMini(g,mP){if(!CRM||!CR||mode!=='play')return;const left=crLeft();if(
   g.fillStyle='#0b0a07';g.fillRect(x-4,y-4,9,9);g.fillStyle=bl?'#ff5d6c':'#ffd23a';g.fillRect(x-3,y-3,7,7);g.fillStyle='#0b0a07';g.fillRect(x-2,y-1,1,1);g.fillRect(x+2,y-1,1,1);g.fillRect(x-1,y+1,3,1)}
 // sounds: a low roar for the creatures
 if(typeof SD==='object'){SD.roar=(o,t)=>{tn(o,'sawtooth',140,60,t,.9,.45);tn(o,'square',95,48,t+.05,.8,.25);nz(o,t,1.1,.55,'bandpass',700,180,1.6);nz(o,t,.9,.5,'lowpass',500,90)}}
-window.__cr={CRST,get CR(){return CR},ATK,get HOME(){return CRHOME},kill:by=>crKill(by||myId),dmg:(p,d,by)=>crDmg(p,d,by||myId),CRS};
+window.__cr={CRST,get CR(){return CR},ATK,get HOME(){return CRHOME},kill:by=>crKill(by||myId),dmg:(p,d,by)=>crDmg(p,d,by||myId),CRS,rig:{crBearPose,crHippoPose,crWormPose,crTentPose,crRigComp,get B(){return CR_BEAR},get C(){return CR_CUB},get H(){return CR_HIP},get W(){return CR_WRM},CRBK}};
 fit();requestAnimationFrame(frame);
 }
 </script>
