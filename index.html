@@ -2296,8 +2296,8 @@ function damage(c,by,dmg,pc){if(c.inv>0||c.dead>0||c.jump>0||c.ride>0)return;if(
     if(!CTF)c.s=(c.s||0)-1;c.dnn=(c.dnn||0)+1;if(by===myId&&c!==me)gotKill(lead);else{const o=bots.find(x=>x.id===by);if(o){o.s+=(CTF?1:3)+lead;if(o.dv==='power')killHeal(o)}}}}
 // 막판뒤집기: in the last 15s of a free-for-all, taking out the current #1 is worth +10 more
 const CLUTCH=15,CLUTCH_PTS=10;const clutch=()=>!CTF&&roomState.phase==='play'&&endAt-performance.now()<=(CRM?CR_AT:CLUTCH)*1000&&endAt>performance.now();
-// 12/11 Han: creature event OFF until the hand-pixelled creatures are done ("완료되기전까지는 괴수이벤트는 일단 빼자"); ?cr=1 turns it on for testing. Off = old last-15s 1등 +10 rule.
-const CRM=!CTF&&(SNOW||JUNGLE||DESERT)&&!TUT_MAP[TUT_Q]&&!CAMP_MAP[CAMP_Q]&&new URLSearchParams(location.search).get('cr')==='1',CR_AT=+(new URLSearchParams(location.search).get('crat')||75);
+// 12/11 Han: creature event back ON with the hand-pixelled 32-dir creatures (PR 56); ?cr=0 = old last-15s 1등 +10 rule.
+const CRM=!CTF&&(SNOW||JUNGLE||DESERT)&&!TUT_MAP[TUT_Q]&&!CAMP_MAP[CAMP_Q]&&new URLSearchParams(location.search).get('cr')!=='0',CR_AT=+(new URLSearchParams(location.search).get('crat')||75);
 const isLeader=c=>{if(!c||!(c.s>0))return false;for(const o of tanks())if(o!==c&&o.u&&(o.s||0)>c.s)return false;return true};
 // 12/09 Han "모드설명만 추가": one-line rule card when a 땅따먹기 match starts
 function modeIntro(){if(KOTH&&!tut)bigMsg('🚩 땅따먹기',LANG==='en'?'Capture and hold zones to score. First to '+ZWIN+' wins!':'거점을 점령하고 지키면 점수가 쌓여요. '+ZWIN+'점을 먼저 내면 승리!',3)}
