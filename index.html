@@ -2292,8 +2292,8 @@ const wetRL=c=>(c.u==='mortar'||c.u==='shotgun')&&c.slow>0&&c.wetN>0?Math.max(.4
 function damage(c,by,dmg,pc){if(c.inv>0||c.dead>0||c.jump>0||c.ride>0)return;if(window.__DS){const o=tankById(by),k=(o?o.u:'?')+':'+(TSRC||'hit');__DS[k]=(__DS[k]||0)+dmg}if(dmg>=.3&&!c.god)lzBreak(c);if(typeof by==="string"&&by.startsWith("bot-tut")){const at=tankById(by);dmg*=at&&at.role==="duel"?.5:.35}if(typeof by==="string"&&by.startsWith("bot-cmp")){if(c.cmp)return;const at=tankById(by);dmg*=at&&at.dmK||.45}
   // 쫑 줄행랑 (Han 12/06): the first hit (once per FLEE_CD) sends him off at x2 speed for FLEE_T s
   if(c.dv==='sand'&&(c===me||c.isBot)&&!(c.fleeCd>0)&&!(c.bur>0)){c.flee=FLEE_T;c.fleeCd=FLEE_CD;puff(c.x,c.y,'#e0c070');SND('dash',c.x,c.y,{v:c===me?1:.5});if(c===me)banner={t:1,s:'줄행랑!'}}if(c.bur>0){c.bur=0;for(let i=0;i<3;i++)puff(c.x,c.y,'#8a6a3a');if(c===me)banner={t:.8,s:'들켰어요! 튀어나옴'}}{const at=by!=null?tankById(by):null;dmg=dmg||1;if(heatOn())dmg*=HEAT_DMG;if(at&&at.sup>0)dmg*=SUP_DMG;dmg*=muM(at,c);if(c.sup>0)dmg*=SUP_TAKE;if(c.slow>0&&c.wetN>0&&c.u!=='van')dmg*=1+WET_DMG*c.wetN;if(c.u==='buggy'&&onWet(c))dmg*=BUG_WDEF;dmg=at&&at.cmp?Math.max(.1,Math.round(dmg*10)/10):Math.max(.2,Math.round(dmg*5)/5)}if(c.god>0){puff(c.x,c.y,'#b98cff');return}c.calm=0;if(c.shield){c.shield=0;c.god=Math.max(c.god||0,.8);puff(c.x,c.y,'#7fd8ff');puff(c.x,c.y,'#ffffff');SND('shield_break',c.x,c.y);if(!pc)return}c.hp=Math.round((c.hp-(dmg||1))*10)/10;if(tut&&c.tut)tutHit(c,by,dmg,pc);c.wob=.5;hitFx(c.x,c.y,dmg||1,(dmg||1)>=2);dmgTxt(c.x,c.y,dmg||1,c);if(c.u==='van')c.sp=Math.min(1,(c.sp||0)+.15*(dmg||1));if(c===me){shake=Math.max(shake,Math.min(9,3+2*(dmg||1)));SND('hurt')}
-  if(c.hp<=0){const lead=!CRM&&clutch()&&by!=null&&by!==c.id&&isLeader(c);c.dead=c.team!=null&&behindT()===c.team?.8:wsOwn(c)?1:1.5;c.mk=1;if(c===me){SPEC.id=by!=null&&by!==c.id?by:null;SPEC.free=0}if(CTF)dropFlagOf(c);boom(c.x,c.y,c.ci,c.nod?'none':D(c));if(c.dv==='sand'&&(c===me||c.isBot)&&!c.cmp)startVest(c);kothDeath(c,by);if(c===me){banner={t:2,s:KOTH?"격파당했어요! 팀 -"+KDEATH:CTF?"격파당했어요!":"격파당했어요! -1"};ch&&ch.send({type:'broadcast',event:'die',payload:{id:myId,by,lead:lead?1:0}})}else if(c.ai&&ch)ch.send({type:'broadcast',event:'die',payload:{id:c.id,by,lead:lead?1:0}});
-    if(!CTF)c.s=(c.s||0)-1;c.dnn=(c.dnn||0)+1;if(by===myId&&c!==me)gotKill(lead);else{const o=bots.find(x=>x.id===by);if(o){o.s+=(CTF?1:3)+(lead?CLUTCH_PTS:0);if(o.dv==='power')killHeal(o)}}}}
+  if(c.hp<=0){const lead=clutch()&&by!=null&&by!==c.id&&isLeader(c)?(CRM?crBounty():CLUTCH_PTS):0;c.dead=c.team!=null&&behindT()===c.team?.8:wsOwn(c)?1:1.5;c.mk=1;if(c===me){SPEC.id=by!=null&&by!==c.id?by:null;SPEC.free=0}if(CTF)dropFlagOf(c);boom(c.x,c.y,c.ci,c.nod?'none':D(c));if(c.dv==='sand'&&(c===me||c.isBot)&&!c.cmp)startVest(c);kothDeath(c,by);if(c===me){banner={t:2,s:KOTH?"격파당했어요! 팀 -"+KDEATH:CTF?"격파당했어요!":"격파당했어요! -1"};ch&&ch.send({type:'broadcast',event:'die',payload:{id:myId,by,lead}})}else if(c.ai&&ch)ch.send({type:'broadcast',event:'die',payload:{id:c.id,by,lead}});
+    if(!CTF)c.s=(c.s||0)-1;c.dnn=(c.dnn||0)+1;if(by===myId&&c!==me)gotKill(lead);else{const o=bots.find(x=>x.id===by);if(o){o.s+=(CTF?1:3)+lead;if(o.dv==='power')killHeal(o)}}}}
 // 막판뒤집기: in the last 15s of a free-for-all, taking out the current #1 is worth +10 more
 const CLUTCH=15,CLUTCH_PTS=10;const clutch=()=>!CTF&&roomState.phase==='play'&&endAt-performance.now()<=(CRM?CR_AT:CLUTCH)*1000&&endAt>performance.now();
 // 12/11 Han: on 설원/정글/사막 the +10 goes to whoever kills the big creature (see creature.js block); from its wake-up (CR_AT s left) a knock-out = spectator. ?cr=0 = old rule
@@ -2304,7 +2304,7 @@ function modeIntro(){if(KOTH&&!tut)bigMsg('🚩 땅따먹기',LANG==='en'?'Captu
 let bigT=0;const annK={};function bigMsg(t,sub,dur){$('bigT').textContent=tr(t);$('bigS').textContent=sub?tr(sub):'';const el=$('big');el.hidden=false;el.style.animation='none';void el.offsetWidth;el.style.animation='';bigT=performance.now()+(dur||2.2)*1000}
 // 12/09 Han "아이삭 격파시 체력 50% 회복" (was full)
 function killHeal(c){const M=MAXHP(c);if(c.hp<M)c.hp=Math.min(M,Math.round((c.hp+M*.5)*5)/5)}
-function gotKill(lead){me.s+=CTF?1:3;if(lead){me.s+=CLUTCH_PTS;bigMsg('1등 격파!','막판뒤집기 +10점',2);SND('score_us')}if(me.dv==='power'){killHeal(me);me.hpl=1;for(let i=0;i<10;i++)fx.push({star:1,x:me.x+(Math.random()-.5)*16,y:me.y+(Math.random()-.5)*10,z:6,vz:25,s:3,life:.6,L:.6,col:'#ff7a1a'})}if(!lead)banner={t:1.2,s:CTF?"격파! +1":"격파! +3"};SND('kill')}
+function gotKill(lead){me.s+=CTF?1:3;if(lead){me.s+=lead;bigMsg('1등 격파!',(CRM?'1등 사냥 +':'막판뒤집기 +')+lead+'점',2);SND('score_us')}if(me.dv==='power'){killHeal(me);me.hpl=1;for(let i=0;i<10;i++)fx.push({star:1,x:me.x+(Math.random()-.5)*16,y:me.y+(Math.random()-.5)*10,z:6,vz:25,s:3,life:.6,L:.6,col:'#ff7a1a'})}if(!lead)banner={t:1.2,s:CTF?"격파! +1":"격파! +3"};SND('kill')}
 // 쫑's last trick: when his vehicle is destroyed he jumps out in a bomb vest and runs at an enemy for up to 2.5s; touching a vehicle = 1 heart, otherwise he just pops
 // 12/07 Han "관전 시 시점 다음 플레이어로 부드럽게, 드래그하면 자유시점"
 // 12/09 Han "죽고나서 부활카운트 전까지 관전모드": the short wait between dying and the respawn marker follows the killer (or nearest player); drag = free look
@@ -3099,7 +3099,7 @@ function render(dt){b.setTransform(Z,0,0,Z,0,0);tm+=dt;shx=shake>0?(Math.random(
     if(c.chg>0){const r=5+c.chg*9,fl=c.chg>=.95&&Math.floor(tm*12)%2;oval(px,py-hl,r,fl?'#ffffff':'#ffd23a',true);const mx=Math.round(P(c.x+Math.cos(c.t)*12,c.y+Math.sin(c.t)*12)[0]),my=Math.round(P(c.x+Math.cos(c.t)*12,c.y+Math.sin(c.t)*12)[1])-U(c).lift-hl-2,z=1+Math.round(c.chg*3);b.fillStyle=fl?'#fff':'#ffb020';b.fillRect(mx-z,my-z,z*2+1,z*2+1)}
     if(c.u==='van'&&(c.rev||0)>.35&&c.dead<=0){const rv=c.rev,n=rv>.7?3:1;for(let i=0;i<n;i++){const sd=(Math.random()<.5?-1:1)*(6+Math.random()*4),px=-Math.sin(c.a)*sd,py=Math.cos(c.a)*sd;fx.push({x:c.x+px-Math.cos(c.a)*6,y:c.y+py-Math.sin(c.a)*6,vx:-Math.cos(c.a)*140*rv,vy:-Math.sin(c.a)*140*rv,life:.12+.1*rv,col:rv>.7?'#ffd23a':'#e8e2d0'})}if(rv>.7&&Math.random()<.6)fx.push({x:c.x+Math.cos(c.a)*11,y:c.y+Math.sin(c.a)*11,vx:Math.cos(c.a)*20+(Math.random()-.5)*30,vy:Math.sin(c.a)*20+(Math.random()-.5)*30,life:.15,col:Math.random()<.5?'#ff5a1a':'#ffd23a'});if(c===me&&rv>.7)shake=Math.max(shake,.8)}
     if(ACCEL[c.u]&&((c.rev||0)>.85||c.rv)&&Math.random()<.7)fx.push({x:c.x-Math.cos(c.a)*8+(Math.random()-.5)*6,y:c.y-Math.sin(c.a)*8+(Math.random()-.5)*6,vx:-Math.cos(c.a)*60,vy:-Math.sin(c.a)*60,life:.18,col:'#ffffff'});
-    if(!CRM&&clutch()&&isLeader(c)&&c.dead<=0&&Math.floor(tm*4)%2){const y0=py-U(c).dl-24;b.fillStyle='#0b0a07';b.fillRect(px-6,y0-1,13,8);b.fillStyle='#ffd23a';b.fillRect(px-5,y0+2,11,4);b.fillRect(px-5,y0,1,2);b.fillRect(px,y0,1,2);b.fillRect(px+5,y0,1,2);b.fillStyle='#ff4d6d';b.fillRect(px,y0+3,1,1)}
+    if(clutch()&&isLeader(c)&&c.dead<=0&&Math.floor(tm*4)%2){const y0=py-U(c).dl-24;b.fillStyle='#0b0a07';b.fillRect(px-6,y0-1,13,8);b.fillStyle='#ffd23a';b.fillRect(px-5,y0+2,11,4);b.fillRect(px-5,y0,1,2);b.fillRect(px,y0,1,2);b.fillRect(px+5,y0,1,2);b.fillStyle='#ff4d6d';b.fillRect(px,y0+3,1,1)}
     if(c.frz>0){const h=U(c).dl+10;for(let k=0;k<3;k++){const a=tm*9+k*2.1,r=10+((Math.floor(tm*20)+k)%3);const x0=px+Math.round(Math.cos(a)*r),y0=py-h/2+Math.round(Math.sin(a)*r*.6);b.fillStyle=k%2?'#fff36a':'#ffffff';b.fillRect(x0,y0,2,1);b.fillRect(x0+1,y0+1,1,2);b.fillRect(x0+2,y0+3,2,1)}if(Math.floor(tm*14)%3===0){b.globalAlpha=.35;b.fillStyle='#fff36a';b.fillRect(px-11,py-h,22,h+4);b.globalAlpha=1}}
     else if(c.stun>0)for(let i=0;i<3;i++){const a=tm*6+i*2.1;b.fillStyle='#ffd23a';b.fillRect(px+Math.round(Math.cos(a)*7),py-U(c).dl-12+Math.round(Math.sin(a)*2),2,2)}
     if(c.shield&&!HD){b.globalAlpha=Math.floor(tm*4)%2?.3:.2;oval(px,py-6-hl,13,'#7fd8ff');b.globalAlpha=1;oval(px,py-6-hl,13,Math.floor(tm*6)%2?'#7fd8ff':'#bff0ff',true);b.fillStyle='#ffffff';b.fillRect(px-8,py-13-hl,2,2)}
@@ -3281,7 +3281,7 @@ function connect(code){roomCode=code;if(!window.supabase){ui();return}
   ch.on('broadcast',{event:'vboom'},({payload:p})=>{if(!p)return;const r=remotes.get(p.id)||{id:p.id};vestBoom(r,num(p.x,0,WW),num(p.y,0,WH),false)});
   ch.on('broadcast',{event:'mboom'},({payload:p})=>{if(p&&typeof p.id==='string')mineBoom(p.id,false)});
   ch.on('broadcast',{event:'pick'},({payload:p})=>{const n=p&&p.n|0;TAKEN.add(n);for(let i=0;i<CRATES.length;i++){const q=CRATES[i];if(q&&q.n===n){CRATES[i]=null;puff(q.x,q.y,PK[q.k].col)}}});
-  ch.on('broadcast',{event:'die'},({payload:p})=>{if(!p)return;kothDeath(remotes.get(p.id),p.by);if(p.by===myId&&me)gotKill(!!p.lead);else{const o=bots.find(x=>x.ai&&x.id===p.by);if(o)o.s+=(CTF?1:3)+(p.lead?CLUTCH_PTS:0)}});
+  ch.on('broadcast',{event:'die'},({payload:p})=>{if(!p)return;kothDeath(remotes.get(p.id),p.by);const ld=p.lead>0?Math.min(CLUTCH_PTS,Math.round(+p.lead)===1&&!CRM?CLUTCH_PTS:Math.round(+p.lead)):0;if(CRM&&ld)crBountySeen();if(p.by===myId&&me)gotKill(ld);else{const o=bots.find(x=>x.ai&&x.id===p.by);if(o)o.s+=(CTF?1:3)+ld}});
   ch.on('broadcast',{event:'room'},({payload:p})=>{if(!p)return;if(!hostGate(p))return;hostSeen=performance.now();
     if(!CTF&&!HOST&&mode!=='host'){const pm=MAPS.includes(p.map)?p.map:'main';if(pm!==MAPK){let g={};try{g=JSON.parse(sessionStorage.getItem('rb.mapgo'))||{}}catch(e){}const n=g.pm===pm&&Date.now()-g.t<30000?g.n|0:0;if(n<2){sessionStorage.setItem('rb.mapgo',JSON.stringify({pm,t:Date.now(),n:n+1}));if(me)sessionStorage.setItem('rb.resume',JSON.stringify({k:'room',t:Date.now()}));const q=new URLSearchParams(location.search);q.set('map',pm);q.delete('r');if($('nick')&&$('nick').value)store.set('dt.n',$('nick').value);location.replace(location.pathname+'?'+q.toString()+'#'+roomCode);return}}}
     const ph=["lobby","play","end","count"].includes(p.phase)?p.phase:"lobby";roomState={phase:ph,left:Math.max(0,+p.left||0),len:+p.len||120,max:Math.max(2,Math.min(16,p.max|0||8)),title:clean(p.title,20),round:p.round|0,ai:Math.max(0,Math.min(8,p.ai|0))};
@@ -4162,9 +4162,9 @@ const CRN={bear:[L2('엄마 북극곰','Mama Polar Bear'),L2('등 뒤가 약점 
 const CRW={bear:[L2('🐻‍❄️ 쿨… 쿨…','🐻‍❄️ Zzz… Zzz…'),L2('큰 이글루에서 코 고는 소리 · 곧 엄마 북극곰이 깨어나요','Snoring in the big igloo · Mama Polar Bear wakes up soon')],
   hippo:[L2('🦛 부글부글…','🦛 Blub… blub…'),L2('강물이 끓어올라요 · 곧 대형 하마가 올라와요','The river is bubbling · a giant hippo is coming up')],
   worm:[L2('🪱 꿈틀꿈틀…','🪱 Rumble…'),L2('모래가 빨려 들어가요 · 곧 모래벌레가 나와요','The sand is sinking · a giant sandworm is coming')]};
-const CRE={bear:[L2('엄마 북극곰 등장!','Mama Polar Bear!'),L2('크아앙! 잡으면 +10점','ROAR! Kill her for +10')],
-  hippo:[L2('대형 하마 등장!','Giant Hippo!'),L2('푸하아! 잡으면 +10점','SPLASH! Kill it for +10')],
-  worm:[L2('모래벌레 출현!','Giant Sandworm!'),L2('쿠구궁! 잡으면 +10점','RUMBLE! Kill it for +10')]};
+const CRE={bear:[L2('엄마 북극곰 등장!','Mama Polar Bear!'),L2('크아앙! 잡으면 +10점 · 1등 잡기 10/5/3점','ROAR! Kill her for +10 · topple #1 for 10/5/3')],
+  hippo:[L2('대형 하마 등장!','Giant Hippo!'),L2('푸하아! 잡으면 +10점 · 1등 잡기 10/5/3점','SPLASH! Kill it for +10 · topple #1 for 10/5/3')],
+  worm:[L2('모래벌레 출현!','Giant Sandworm!'),L2('쿠구궁! 잡으면 +10점 · 1등 잡기 10/5/3점','RUMBLE! Kill it for +10 · topple #1 for 10/5/3')]};
 
 /* ---------- where it lives ---------- */
 const CRWALK=new Set([...',.gh:zbT']),CRWALKH=new Set([...',.gh:zbTr']);
@@ -4259,6 +4259,8 @@ if(CRS&&HD)setTimeout(()=>{for(const k in CRS)for(const L of CRS[k])baked(L,0,0,
 
 /* ---------- state ---------- */
 let CR=null;const ATK=[];let crAtkN=0,crSyncT=0,crPrevPh='',crAnn={},crLastSeen=0;
+// 12/11 Han: while the creature is up, taking out #1 pays a shrinking bounty (1st time 10, then 5, then 3, 2, 1); counted on every client from the die events
+const CR_BNT=[10,5,3,2,1];let CRLB=0;function crBounty(){const v=CR_BNT[Math.min(CRLB,CR_BNT.length-1)];CRLB++;return v}function crBountySeen(){CRLB++}
 function crNew(){const H=CR_HPB+CR_HPN*6,o={k:CRK,hp:H,HP:H,x:CRHOME.x,y:CRHOME.y,a:Math.PI*.75,st:'sleep',t:0,dead:0,dT:0,last:null,cd:{},parts:[],hitF:0,rise:0,sink:0,tgt:null,wd:{x:0,y:0,t:0},landT:0,rv:{}};
   o.body={crP:1,main:1,id:'crB',x:o.x,y:o.y,r:CRK==='bear'?17:CRK==='hippo'?18:14,dead:1};o.parts.push(o.body);
   if(CRK==='bear')for(let i=0;i<2;i++){const c={crP:1,cub:1,id:'crC'+i,i,x:o.x-20,y:o.y+(i?8:-8),a:o.a,hp:3,HP:3,dead:1,re:0,r:8,st:'walk'};o.parts.push(c)}
@@ -4416,7 +4418,7 @@ function crIn(p){if(!CRM||!CR)return;crLastSeen=performance.now();
 
 /* ---------- per-frame ---------- */
 function crStep(dt){if(!CRM||mode!=='play')return;const play=roomState.phase==='play',left=crLeft();
-  if(!CR||play&&left>CR_AT+CR_WARN+1&&CR.st!=='sleep'||play&&crPrevPh!=='play'){CR=crNew();crAnn={}}crPrevPh=roomState.phase;
+  if(!CR||play&&left>CR_AT+CR_WARN+1&&CR.st!=='sleep'||play&&crPrevPh!=='play'){CR=crNew();crAnn={};CRLB=0}crPrevPh=roomState.phase;
   for(const q of CRDUNG)q.t-=dt;for(let i=CRDUNG.length-1;i>=0;i--)if(CRDUNG[i].t<=0)CRDUNG.splice(i,1);
   crBar(play&&left<=CR_AT&&left>0&&!(CR.dead&&CR.dT>2.5));
   if(!play)return;const o=CR;o.hitF=Math.max(0,o.hitF-dt);for(const p of o.parts)p.hf=Math.max(0,(p.hf||0)-dt);
