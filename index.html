@@ -4481,7 +4481,7 @@ function crIn2(o,x,y,pad){pad=pad||0;const dx=x-o.x,dy=y-o.y;if(o.f==='circ')ret
   if(o.f==='lane'){const u=dx*Math.cos(o.a)+dy*Math.sin(o.a),v=-dx*Math.sin(o.a)+dy*Math.cos(o.a);return u>=-6&&u<=o.len+pad&&Math.abs(v)<=o.w+pad}return false}
 function crHitV(v,o){if(o.ko){const dm=v.u==='van'?5:99;damage(v,null,dm,1)}else if(o.dmg)damage(v,null,o.dmg);if(v.dead>0)return;
   if(o.st){v.stun=Math.max(v.stun||0,o.st);if(o.st>=1){v.frz=Math.max(v.frz||0,o.st);if(v===me)banner={t:1.2,s:L2('포효에 기절! '+o.st+'초','Stunned by the roar! '+o.st+'s')}}}
-  if(o.kb){const a=o.f==='circ'?Math.atan2(v.y-o.y,v.x-o.x):o.f==='lane'?o.a:Math.atan2(v.y-o.y,v.x-o.x);v.kbx=Math.cos(a)*o.kb;v.kby=Math.sin(a)*o.kb;v.kbz=.35}
+  if(o.kb){const a=o.ka!=null?o.ka:o.f==='circ'?Math.atan2(v.y-o.y,v.x-o.x):o.f==='lane'?o.a:Math.atan2(v.y-o.y,v.x-o.x);v.kbx=Math.cos(a)*o.kb;v.kby=Math.sin(a)*o.kb;v.kbz=o.kz||.35}
   if(o.slow){v.slow=Math.max(v.slow||0,o.slow);v.dung=Math.max(v.dung||0,o.slow)}if(o.fx==='dung'&&v===me)crSmear();
   if(o.gulp){v.gulp=o.gulp;v.gx=o.x;v.gy=o.y;v.x=o.x;v.y=o.y;v.frz=Math.max(v.frz||0,o.gulp+.2);v.stun=Math.max(v.stun||0,o.gulp+.2);v.kbx=v.kby=0;if(v===me){shake=Math.max(shake,8);banner={t:o.gulp,s:L2('모래벌레에게 꿀꺽 먹혔어요!','Swallowed by the sandworm!')}}}}
 // 하마똥 맞으면 화면에 똥 얼룩 (2.5s)
@@ -4541,11 +4541,12 @@ function crAtkFx(o){const k=o.fx;if(k==='slam'){shake=Math.max(shake,me&&Math.hy
     if(typeof craterPx==='function'&&SCORCH.length<40)SCORCH.push({x:cx,y:cy,r:16,t:10,cr:craterPx(16).map(q=>[q[0],q[1],['#c9d8e6','#a9bccb','#e6eef5','#8fa3b8'][Math.min(3,Math.floor(q[3]*4))],q[3]])})}
   else if(k==='howl'){SND('shock',o.x,o.y,{R:480});CRWV.push({x:o.x,y:o.y,a:o.a,h:o.h,R:o.r,t:0,L:.9});for(let i=0;i<14;i++){const a=o.a+(Math.random()-.5)*o.h*1.6,v=60+Math.random()*90;fx.push({smoke:1,x:o.x+Math.cos(o.a)*20,y:o.y+Math.sin(o.a)*20,z:12,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.7,r:2,R:5+Math.random()*4,life:.7,L:.7,col:i%2?'#ffffff':'#d8f0ff'})}for(let i=0;i<3;i++)fx.push({ring:1,x:o.x,y:o.y,r:6+i*6,R:o.r,life:.5+i*.12,col:i%2?'#ffffff':'#9fd8ff'})}
   else if(k==='gulp'){crGulpFx(o)}
+  else if(k==='icicle'||k==='chomp'||k==='flop'){crMoveFx(o)}
   else if(k==='cub'||k==='glob'||k==='dung'){const col=k==='cub'?'#ffffff':k==='dung'?'#6a4424':'#d6ac6a';SND(k==='dung'?'splash':'boom_s',o.x,o.y);fx.push({ring:1,x:o.x,y:o.y,r:3,R:o.r,life:.35,col});crImpact(o.x,o.y,o.r*.8,{n:k==='dung'?8:12,dn:k==='dung'?5:8,cr:k!=='dung',crc:k==='cub'?['#c9d8e6','#a9bccb','#e6eef5','#8fa3b8']:null,cols:k==='dung'?['#3e2a16','#5a3a1e','#8a5e34']:null,dc:k==='dung'?'#6a5034':null,fc:k==='dung'?'#c8925a':'#ffffff',sh:k==='cub'?4:2});
     for(let i=0;i<14;i++){const a=Math.random()*7,sp=30+Math.random()*70;fx.push({x:o.x,y:o.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*.7,z:2,vz:30+Math.random()*50,g:1,life:.5,L:.5,col:i%2?col:k==='dung'?'#3e2a16':k==='cub'?'#cfe3f2':'#946a34'})}
     if(k==='dung')CRDUNG.push({x:o.x,y:o.y,r:o.r*.8,t:7});if(k==='glob')smoke(o.x,o.y,3,o.r*.7,.8,'#c8a874',2)}
   else if(k==='whip'){SND('stomp',o.x,o.y);crImpact(o.x,o.y,o.r,{n:10,dn:6,cr:1,sh:4});fx.push({ring:1,x:o.x,y:o.y,r:3,R:o.r,life:.3,col:'#d6ac6a'});for(let i=0;i<10;i++){const a=Math.random()*7;fx.push({x:o.x,y:o.y,vx:Math.cos(a)*60,vy:Math.sin(a)*45,z:1,vz:40,g:1,life:.4,L:.4,col:i%2?'#d6ac6a':'#946a34'})}}}
-const CRDUNG=[];
+const CRDUNG=[],CRICE=[];
 
 /* ---------- damage to the creature ---------- */
 function crPartAt(x,y,rad){if(!crLive())return null;for(const p of CR.parts){if(p.dead||p.off)continue;if(Math.hypot(x-p.x,y-p.y)<p.r+(rad||0))return p}return null}
@@ -4610,6 +4611,7 @@ function crUnstick(o,a0,sp,dt,r,wset,TR){// all arcs blocked: walk out along the
 function crPick(o,R){let t=null,bd=R;const L=tanks();const last=o.last?L.find(c=>c.id===o.last):null;if(last&&crAlive(last)&&!(last.bur>0)&&Math.hypot(last.x-o.x,last.y-o.y)<R*.6){o.tgt=last.id;return last}for(const c of L){if(!crAlive(c)||c.bur>0)continue;const d=Math.hypot(c.x-o.x,c.y-o.y);if(d<bd){bd=d;t=c}}if(t)o.tgt=t.id;return t}
 function crBearBrain(dt){const o=CR,cd=o.cd;for(const k in cd)cd[k]-=dt;o.t-=dt;const t=crPick(o,700),d=t?Math.hypot(t.x-o.x,t.y-o.y):1e9,fw=[Math.cos(o.a),Math.sin(o.a)];
   if(o.st==='rear'||o.st==='howl'||o.st==='throw'||o.st==='slam'){if(o.t<=0){if(o.st==='rear'){o.st='slam';o.t=1.1;cd.slam=4.2}else{o.st='walk';o.t=0}}return}
+  if(crBearMoves(o,t,d,dt))return;
   o.st='walk';
   if(t){if(d>46)crGo(o,t.x,t.y,30,dt,15);else crArc(o,Math.atan2(t.y-o.y,t.x-o.x),1.4,12,dt,15);const da=Math.abs(Math.atan2(Math.sin(Math.atan2(t.y-o.y,t.x-o.x)-o.a),Math.cos(Math.atan2(t.y-o.y,t.x-o.x)-o.a)));
     const inCone=crTargets().filter(c=>crIn2({f:'cone',x:o.x,y:o.y,a:o.a,r:110,h:1.05},c.x,c.y)).length;
@@ -4637,6 +4639,7 @@ function crHippoBrain(dt){const o=CR,cd=o.cd;for(const k in cd)cd[k]-=dt;o.t-=dt
   if(o.st==='skid'||o.st==='stun'){if(o.st==='skid'){const s=Math.max(0,o.t)*80*dt,nx=o.x+Math.cos(o.a)*s,ny=o.y+Math.sin(o.a)*s;if(crFree(nx,ny,13,CRWALKH)){o.x=nx;o.y=ny}}if(o.t<=0)o.st='walk';return}
   if(o.st==='poop'){if(o.t<=0)o.st='walk';else{if(o.t>1.2)crArc(o,o.pa,4.2,16,dt,13,CRWALKH);else crDungSpray(o,dt)}return}// swing the rump round, then blast from the rear (Han "엉덩이서 나와야")
   if(o.st==='dive'){let best=null,bd=1e9;for(const w of W){const dd=Math.hypot(w[0]-o.x,w[1]-o.y);if(dd<bd){bd=dd;best=w}}if(inW(o.x,o.y)||!best||bd<10){o.st='sink';o.t=.9;mapEv({k:'crx',e:'sink'});crSplash(o.x,o.y,1);return}if(!crGo(o,best[0],best[1],40,dt,12,CRWALKH)){o.x+=(best[0]-o.x)*.05;o.y+=(best[1]-o.y)*.05}return}
+  if(crHippoMoves(o,t,d,dt))return;
   o.st='walk';o.landT+=dt;if(o.landT>14&&!(cd.chg>3)){o.st='dive';crSay(L2('하마가 물속으로…','Back into the water…'),'#9fd8ff');return}
   if(!t){if(!crGo(o,o.x+Math.cos(o.a+.6)*60,o.y+Math.sin(o.a+.6)*60,20,dt,13,CRWALKH))crArc(o,o.a+1,.8,8,dt,13,CRWALKH);return}
   if(d<=48)crArc(o,Math.atan2(t.y-o.y,t.x-o.x),1.3,12,dt,13,CRWALKH);const da=Math.abs(Math.atan2(Math.sin(Math.atan2(t.y-o.y,t.x-o.x)-o.a),Math.cos(Math.atan2(t.y-o.y,t.x-o.x)-o.a)));
@@ -4695,6 +4698,57 @@ function crGulpFx(o){SND('slam',o.x,o.y,{R:520});SND('roar',o.x,o.y,{R:520});crI
 function crSpitOut(v){v.gulp=0;if(v.dead>0)return;const a=Math.random()*7;v.kbx=Math.cos(a)*230;v.kby=Math.sin(a)*230;v.kbz=.55;v.stun=Math.max(v.stun||0,.35);v.slow=Math.max(v.slow||0,1.6);
   for(let i=0;i<26;i++){const b2=a+(Math.random()-.5)*1.4,sp=40+Math.random()*110;fx.push({x:v.x,y:v.y,vx:Math.cos(b2)*sp,vy:Math.sin(b2)*sp*.7,z:16,vz:30+Math.random()*70,g:1,life:.7,L:.7,col:['#eecb90','#d6ac6a','#c9d86a','#946a34'][i%4],pc:i%3?0:2})}
   smoke(v.x,v.y,3,10,.6,'#c8a874',2);SND('splash',v.x,v.y,{R:420});fx.push({txt:L2('퉤!','PTOO!'),big:1,x:v.x,y:v.y,z:30,vx:0,vy:-8,life:1,L:1,col:'#eecb90'});if(v===me){shake=Math.max(shake,6);banner={t:1,s:L2('퉤! 뱉어냈어요','Spat back out!')}}}
+// 12/12 Han "폴라베어랑 하마도 공격패턴 추가" (picked: 배 썰매 돌진 + 고드름 비, 하품 물기 + 엉덩방아 점프)
+const SLIDE_DMG=2.4,ICIC_DMG=1.8,CHOMP_DMG=2.2,FLOP_DMG=2.4,HJ_T=1.05;
+const crAng=(a,b)=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)));
+function crBearMoves(o,t,d,dt){const cd=o.cd;
+  if(o.st==='sprep'){if(o.t<=0){o.st='slide';o.t=1.4;o.v=70;o.sd=0;SND('dash',o.x,o.y,{R:500})}return true}
+  if(o.st==='slide'){o.v=Math.min(270,o.v+560*dt);const sp=o.v*dt,nx=o.x+Math.cos(o.a)*sp,ny=o.y+Math.sin(o.a)*sp;o.sd+=sp;const blk=!crFree(nx,ny,14);
+    if(blk||o.sd>=o.sl||o.t<=0){o.st='sget';o.t=.8;cd.slide=9;if(blk){crImpact(o.x+Math.cos(o.a)*18,o.y+Math.sin(o.a)*18,18,{n:14,dn:8,sh:6});SND('wallhit',o.x,o.y)}return true}
+    o.x=nx;o.y=ny;if(!o.li||Math.hypot(o.x-o.li.x,o.y-o.li.y)>8){o.li={x:o.x,y:o.y};CRICE.push({x:o.x,y:o.y,r:12,t:7,T:7,s:Math.random()*7})}
+    for(let i=0;i<3;i++){const a=o.a+Math.PI+(Math.random()-.5)*1.6,v=40+Math.random()*80;fx.push({x:o.x-Math.cos(o.a)*14,y:o.y-Math.sin(o.a)*14,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.7,z:2,vz:40+Math.random()*60,g:1,life:.5,L:.5,col:i%2?'#ffffff':'#cfe3f2'})}return true}
+  if(o.st==='sget'||o.st==='stomp'){if(o.t<=0)o.st='walk';return true}
+  if(!t)return false;const ta=Math.atan2(t.y-o.y,t.x-o.x);
+  if(!(cd.slide>0)&&d>70&&d<240&&Math.random()<dt*.9){let L=8;for(;L<260;L+=8)if(!crFree(o.x+Math.cos(ta)*L,o.y+Math.sin(ta)*L,14))break;if(L<100)return false;
+    o.a=ta;o.sl=Math.min(L-10,d+60);o.st='sprep';o.t=1.4;cd.slide=99;cd.slam=Math.max(cd.slam||0,2);crAtk({f:'lane',x:o.x,y:o.y,a:ta,len:o.sl+18,w:17,t:1.4,fx:'lane',vis:1});crSay(L2('배 썰매!','BELLY SLIDE!'),'#9fd8ff');SND('roar',o.x,o.y,{R:560});return true}
+  if(!(cd.icic>0)&&d<210&&Math.random()<dt*.7){o.st='stomp';o.t=1.1;cd.icic=10;cd.slam=Math.max(cd.slam||0,2.6);let i=0;
+    for(const c of crTargets().filter(c=>Math.hypot(c.x-o.x,c.y-o.y)<240).slice(0,3))crAtk({f:'circ',x:c.x+(c.vx||0)*.4,y:c.y+(c.vy||0)*.4,r:17,t:1.9+(i++)*.15,dmg:ICIC_DMG,slow:1,fx:'icicle'});
+    for(let k=0;k<4;k++){const a=Math.random()*7,r=50+Math.random()*120,x=o.x+Math.cos(a)*r,y=o.y+Math.sin(a)*r;if(crFree(x,y,4))crAtk({f:'circ',x,y,r:17,t:1.9+(i++)*.15,dmg:ICIC_DMG,slow:1,fx:'icicle'})}
+    crSay(L2('고드름 비!','ICICLE RAIN!'),'#bfe8ff');SND('roar',o.x,o.y,{R:600});return true}
+  return false}
+function crHippoMoves(o,t,d,dt){const cd=o.cd;
+  if(o.st==='yawn'){if(o.t<=0){o.st='chomp';o.t=.5}return true}
+  if(o.st==='chomp'||o.st==='hland'){if(o.t<=0)o.st='walk';return true}
+  if(o.st==='hcrouch'){if(o.t<=0){o.st='hjump';o.t=HJ_T;o.hs={x:o.x,y:o.y};SND('dash',o.x,o.y,{R:500})}return true}
+  if(o.st==='hjump'){const f=1-Math.max(0,o.t)/HJ_T;o.x=o.hs.x+(o.hx-o.hs.x)*f;o.y=o.hs.y+(o.hy-o.hs.y)*f;if(o.t<=0){o.x=o.hx;o.y=o.hy;o.st='hland';o.t=.7}return true}
+  if(!t||o.off)return false;const ta=Math.atan2(t.y-o.y,t.x-o.x),da=crAng(ta,o.a);
+  if(!(cd.yawn>0)&&d<85&&da<.8&&Math.random()<dt*1.6){o.st='yawn';o.t=1.5;o.a=ta;cd.yawn=6.5;cd.poop=Math.max(cd.poop||0,2.5);crAtk({f:'cone',x:o.x,y:o.y,a:ta,r:80,h:.72,t:1.5,dmg:CHOMP_DMG,kb:250,ka:ta+Math.PI,kz:.6,fx:'chomp'});crSay(L2('하아아암…','YAAAWN…'),'#ffd2a0');SND('roar',o.x,o.y,{R:500});return true}
+  if(!(cd.hop>0)&&d>80&&d<215&&Math.random()<dt*.6){const tx=t.x+(t.vx||0)*.4,ty=t.y+(t.vy||0)*.4;if(!crFree(tx,ty,13,CRWALKH))return false;o.st='hcrouch';o.t=.45;o.hx=tx;o.hy=ty;o.a=ta;cd.hop=9;cd.chg=Math.max(cd.chg||0,2);
+    crAtk({f:'circ',x:tx,y:ty,r:34,t:.45+HJ_T,dmg:FLOP_DMG,kb:170,fx:'flop'});crSay(L2('엉덩방아!','BELLY FLOP!'),'#ff8a3a');return true}
+  return false}
+// squash & stretch poses for the new moves (drawn about the feet)
+function crMovePose(o){const st=o.st,t=Math.max(0,o.t),cl=x=>Math.max(0,Math.min(1,x)),q0=P(o.x,o.y),q1=P(o.x+Math.cos(o.a),o.y+Math.sin(o.a)),sd=Math.sign(q1[0]-q0[0])||1;
+  if(CRK==='bear'){
+    if(st==='sprep'){const u=cl(1-t/1.4);return{sx:1+.08*u,sy:1-.12*u,lean:-.12*u*sd+Math.sin(tm*40)*.015*u,lift:0}}
+    if(st==='slide'){const w=Math.sin(tm*22)*.02;return{sx:1.22,sy:.66+w,lean:.22*sd,lift:0}}
+    if(st==='sget'){const u=cl(1-t/.8);return{sx:1.22-.22*u,sy:.66+.34*Math.min(1,u*1.3),lean:.22*sd*(1-u),lift:0}}
+    if(st==='stomp'){const e=1.1-t;if(e<.6){const u=e/.6;return{sx:1-.08*u,sy:1+.16*u,lean:0,lift:u*4}}const u=cl((e-.6)/.2);return{sx:.92+.26*Math.sin(Math.min(1,u)*Math.PI),sy:1.16-.36*Math.sin(Math.min(1,u)*Math.PI)-.02,lean:0,lift:0}}}
+  if(CRK==='hippo'){
+    if(st==='yawn'){const u=cl(1-t/1.5);return{sx:1-.04*u,sy:1+.1*u+Math.sin(tm*6)*.015,lean:-.16*u*sd,lift:0}}
+    if(st==='chomp'){const u=cl(1-t/.5),k=Math.sin(Math.min(1,u*2.5)*Math.PI);return{sx:1+.2*k,sy:1-.24*k,lean:.18*sd*k,lift:0}}
+    if(st==='hcrouch'){const u=cl(1-t/.45);return{sx:1+.16*u,sy:1-.22*u,lean:0,lift:0}}
+    if(st==='hjump'){const f=cl(1-t/HJ_T);return{sx:f<.5?.9:.96,sy:f<.5?1.14:1.04,lean:(f<.5?-.1:.12)*sd,lift:Math.sin(f*Math.PI)*48}}
+    if(st==='hland'){const u=cl(1-t/.7),k=Math.exp(-u*5)*Math.cos(u*14);return{sx:1+.3*k,sy:1-.34*k,lean:0,lift:0}}}
+  return null}
+function crMoveFx(o){const k=o.fx;
+  if(k==='icicle'){SND('brk',o.x,o.y,{R:420});fx.push({ring:1,x:o.x,y:o.y,r:3,R:o.r*1.2,life:.35,col:'#ffffff'});crImpact(o.x,o.y,14,{n:12,dn:5,cols:['#ffffff','#cfe9fa','#8fc8ee','#e6f4ff'],fc:'#e8f8ff'});for(let i=0;i<10;i++){const a=Math.random()*7,v=50+Math.random()*90;fx.push({x:o.x,y:o.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.7,z:4,vz:60+Math.random()*80,g:1,life:.6,L:.6,col:i%2?'#ffffff':'#9fd8ff',pc:2})}CRICE.push({x:o.x,y:o.y,r:9,t:4,T:4,s:Math.random()*7})}
+  else if(k==='chomp'){SND('slam',o.x,o.y,{R:520});const cx=o.x+Math.cos(o.a)*28,cy=o.y+Math.sin(o.a)*28;crImpact(cx,cy,18,{n:10,dn:6,sh:6,fc:'#fff3b0'});for(let i=0;i<8;i++){const a=o.a+(Math.random()-.5)*1.4;fx.push({x:cx,y:cy,vx:Math.cos(a)*90,vy:Math.sin(a)*60,z:10,vz:40,g:1,life:.4,L:.4,col:'#ffffff',pc:2})}fx.push({txt:L2('콱!','CHOMP!'),big:1,x:cx,y:cy,z:30,vx:0,vy:-8,life:1,L:1,col:'#ff8a3a'})}
+  else if(k==='flop'){const wet=crTile(o.x,o.y)==='r';SND('slam',o.x,o.y,{R:640});shake=Math.max(shake,me&&Math.hypot(me.x-o.x,me.y-o.y)<200?10:3);if(wet)crSplash(o.x,o.y,1);crImpact(o.x,o.y,o.r,{n:20,dn:16,sh:0,cr:!wet});fx.push({ring:1,x:o.x,y:o.y,r:o.r*.6,R:o.r*2.2,life:.6,col:'#ffffff'});fx.push({ring:1,x:o.x,y:o.y,r:o.r*.3,R:o.r*1.5,life:.45,col:wet?'#9fe0ff':'#c8b48a'});fx.push({txt:L2('쿵!','BOOM!'),big:1,x:o.x,y:o.y,z:40,vx:0,vy:-8,life:1.1,L:1.1,col:'#ff8a3a'})}}
+// falling icicle: pointed pixel spike + shadow that grows as it nears
+function crIcicle(x,y,z,i){const p=P(x,y),hl=hgtAt(x,y)*6,X=RZ(p[0]),G=RZ(p[1]-hl),Y=RZ(p[1]-hl-z),d=1/Z,sh=Math.max(1,6-z/22);b.globalAlpha=.35;oval(X,G,sh,'#1a2a3a');b.globalAlpha=1;
+  const L=16;for(let r=0;r<L;r++){const w=Math.max(0,Math.round((1-r/L)*3));for(let c=-w-1;c<=w+1;c++){const edge=Math.abs(c)===w+1;b.fillStyle=edge?'#2a3a52':c<0?'#ffffff':c===0?'#cfe9fa':'#8fc8ee';b.fillRect(X+c*d,Y-L*d+r*d,d,d)}}b.fillStyle='#2a3a52';b.fillRect(X,Y,d,d)}
+// slippery ice patch left by the belly slide / shattered icicles
+function crIceDraw(q){const p=P(q.x,q.y),hl=hgtAt(q.x,q.y)*6,X=RZ(p[0]),Y=RZ(p[1]-hl),al=Math.min(1,q.t/1.2)*.85;b.globalAlpha=al;oval(X,Y,q.r,'#bfe3f6');oval(X-1,Y-1,q.r*.7,'#e6f6ff');b.fillStyle='#ffffff';const k=Math.floor(q.s*3)%3;b.fillRect(X-3+k,Y-2,3,1);b.fillRect(X+1,Y,2,1);b.globalAlpha=1}
 function crSay(s,col){if(!CR)return;fx.push({txt:s,big:1,x:CR.x,y:CR.y,z:46,vx:0,vy:-6,life:1.3,L:1.3,col:col||'#ffffff'});if(crAuth()&&ch&&!solo)mapEv({k:'crx',e:'say',s,c:col})}
 function crSplash(x,y,big){if(big){for(let i=0;i<26;i++){const a=Math.random()*7,r=Math.random()*14;fx.push({x:x+Math.cos(a)*r,y:y+Math.sin(a)*r,vx:Math.cos(a)*20,vy:Math.sin(a)*14,z:2,vz:120+Math.random()*120,g:1,life:1,L:1,col:i%3?'#ffffff':'#9fe0ff',pc:2})}crDust(x,y,30,12,2,'#e8f6ff');fx.push({ring:1,x,y,r:10,R:64,life:.7,col:'#ffffff'})}for(let i=0;i<(big?30:14);i++){const a=Math.random()*7,sp=30+Math.random()*80;fx.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*.7,z:2,vz:50+Math.random()*80,g:1,life:.7,L:.7,col:i%2?'#d8f0ff':'#7fd8ff',pc:2})}fx.push({ring:1,x,y,r:6,R:big?44:26,life:.5,col:'#d8f0ff'});SND('splash',x,y,{R:520})}
 function crSurfFx(){crSplash(CR.x,CR.y,1);SND('roar',CR.x,CR.y,{R:560})}
@@ -4719,6 +4773,7 @@ function crIn(p){if(!CRM||!CR)return;crLastSeen=performance.now();
 function crStep(dt){if(!CRM||mode!=='play')return;const play=roomState.phase==='play',left=crLeft();
   if(!CR||play&&left>CR_AT+CR_WARN+1&&CR.st!=='sleep'||play&&crPrevPh!=='play'){CR=crNew();crAnn={};CRLB=0}crPrevPh=roomState.phase;
   for(const q of CRDUNG)q.t-=dt;for(let i=CRDUNG.length-1;i>=0;i--)if(CRDUNG[i].t<=0)CRDUNG.splice(i,1);
+  for(const q of CRICE)q.t-=dt;for(let i=CRICE.length-1;i>=0;i--)if(CRICE[i].t<=0)CRICE.splice(i,1);
   crBar(play&&left<=CR_AT&&left>0&&!(CR.dead&&CR.dT>2.5));
   if(!play){for(const v of[me,...bots])if(v&&v.gulp>0)v.gulp=0;return}const o=CR;o.hitF=Math.max(0,o.hitF-dt);for(const p of o.parts)p.hf=Math.max(0,(p.hf||0)-dt);
   if(left<=CR_AT+CR_WARN&&left>CR_AT&&!crAnn.w){crAnn.w=1;bigMsg(CRW[CRK][0],CRW[CRK][1],2.6);SND('stomp',o.x,o.y,{R:900})}
@@ -4746,10 +4801,12 @@ function crContact(dt){const o=CR;for(const v of[me,...bots]){if(v&&v.gulp>0){v.
     for(const p of o.parts){if(p.dead||p.off||p.fly)continue;const R=p.r+TR,dx=v.x-p.x,dy=v.y-p.y,d=Math.hypot(dx,dy);if(d>=R)continue;const a=d>.5?Math.atan2(dy,dx):Math.random()*7,push=(R-d)*.6;const nx=v.x+Math.cos(a)*push,ny=v.y+Math.sin(a)*push;if(!hitWall(nx,ny,TR)){v.x=nx;v.y=ny}
       if(p.cub&&!(v.crCd>0)&&!(p.dz>0)){v.crCd=1.2;damage(v,null,.4);puff(v.x,v.y,'#ffffff');if(v===me)banner={t:.8,s:L2('아기곰이 물었어요!','A cub bit you!')}}
       if(p.main&&CRK==='hippo'&&o.st==='charge'&&!(v.crCd>0)){v.crCd=1;const ka=o.a+(Math.sin(a-o.a)>=0?.6:-.6);damage(v,null,3);v.kbx=Math.cos(ka)*260;v.kby=Math.sin(ka)*260;v.kbz=.4;v.stun=Math.max(v.stun||0,.5);fx.push({txt:L2('쿵!','THUD!'),big:1,x:v.x,y:v.y,z:14,vx:0,vy:-6,life:.8,L:.8,col:'#ff8a3a'});SND('slam',v.x,v.y);if(v===me){shake=Math.max(shake,7);banner={t:1,s:L2('하마에게 치였어요!','Rammed by the hippo!')}}}
+      if(p.main&&CRK==='bear'&&o.st==='slide'&&!(v.crCd>0)){v.crCd=1;const ka=o.a+(Math.sin(a-o.a)>=0?.9:-.9);damage(v,null,SLIDE_DMG);v.kbx=Math.cos(ka)*250;v.kby=Math.sin(ka)*250;v.kbz=.45;v.stun=Math.max(v.stun||0,.4);fx.push({txt:L2('쿵!','THUD!'),big:1,x:v.x,y:v.y,z:14,vx:0,vy:-6,life:.8,L:.8,col:'#9fd8ff'});SND('slam',v.x,v.y);crImpact(v.x,v.y,14,{n:10,dn:6});if(v===me){shake=Math.max(shake,7);banner={t:1,s:L2('북극곰 썰매에 치였어요!','Hit by the belly slide!')}}}
       if(p.main&&v.u==='van'&&((v.rev||0)>.85||v.vch>0)&&!(v.crRam>0)){const da=Math.abs(Math.atan2(Math.sin(Math.atan2(p.y-v.y,p.x-v.x)-v.a),Math.cos(Math.atan2(p.y-v.y,p.x-v.x)-v.a)));if(da<RAM_FRONT){v.crRam=1;const dm=ACCEL.van.dmg*(v.vch>0?VD_DMG:1);if(v.vch>0)v.vch=0;v.rev=0;crHurt(p,dm*crMul(p,v.x,v.y,false),v.id,p.x,p.y,'');fx.push({txt:L2('쾅!','BAM!'),big:1,x:p.x,y:p.y,z:20,vx:0,vy:-6,life:.8,L:.8,col:'#ff8a3a'})}}}
     v.crRam=Math.max(0,(v.crRam||0)-dt);
     if(CRK==='worm'&&!o.dead&&!crGulpSt(o)){const d=Math.hypot(v.x-o.x,v.y-o.y);if(d<52&&d>1){v.slow=Math.max(v.slow||0,.3);const k=Math.min(1,(52-d)/30)*24*dt,nx=v.x-(v.x-o.x)/d*k,ny=v.y-(v.y-o.y)/d*k;if(!hitWall(nx,ny,TR)){v.x=nx;v.y=ny}if(v===me&&!(me.crQs>0)){me.crQs=3;banner={t:1.2,s:L2('유사에 빨려들어가요!','The pit is pulling you in!')}}}if(me.crQs>0&&v===me)me.crQs-=dt}
-    for(const q of CRDUNG)if(Math.hypot(v.x-q.x,v.y-q.y)<q.r)v.slow=Math.max(v.slow||0,.35)}}
+    for(const q of CRDUNG)if(Math.hypot(v.x-q.x,v.y-q.y)<q.r)v.slow=Math.max(v.slow||0,.35);
+    v.iceT=Math.max(0,(v.iceT||0)-dt);for(const q of CRICE)if(Math.hypot(v.x-q.x,v.y-q.y)<q.r&&!(v.iceT>0)){v.iceT=.7;const ka=(v.a||0)+(Math.random()-.5)*1.2;v.kbx=(v.kbx||0)+Math.cos(ka)*110;v.kby=(v.kby||0)+Math.sin(ka)*110;v.kbz=.25;v.spin=.35;for(let i=0;i<6;i++)fx.push({x:v.x,y:v.y,vx:(Math.random()-.5)*60,vy:(Math.random()-.5)*40,z:1,vz:30,g:1,life:.4,L:.4,col:i%2?'#ffffff':'#bfe8ff'});if(v===me)banner={t:.8,s:L2('빙판에 미끄덩!','Slipping on the ice!')};break}}}
 // HUD: boss bar under the top panel
 let crBarEl=null;function crBar(on){if(!crBarEl){crBarEl=document.createElement('div');crBarEl.id='crBar';crBarEl.innerHTML='<b></b><i><s></s></i><em></em>';document.body.appendChild(crBarEl)}
   const show=on&&!!CR&&document.body.classList.contains('playing');crBarEl.style.display=show?'':'none';if(!show)return;crBarEl.style.top=(TBH+6)+'px';
@@ -4763,7 +4820,7 @@ function crRing(x,y,r,col,dash,ph){const p=P(x,y),hl=hgtAt(x,y)*6;const n=Math.m
 function crPoly(pts,hl){b.beginPath();pts.forEach(([x,y],i)=>{const q=P(x,y);if(i)b.lineTo(q[0],q[1]-hl);else b.moveTo(q[0],q[1]-hl)});b.closePath()}
 function crTeleDraw(o){const f=Math.max(0,Math.min(1,1-o.t/o.T)),hl=hgtAt(o.x,o.y)*6,bl=Math.floor(tm*(o.t<.6?14:6))%2,c1=bl?'#ffffff':'#ff3a2a';
   if(o.f==='circ'){b.globalAlpha=.16+f*.3;oval(RZ(P(o.x,o.y)[0]),RZ(P(o.x,o.y)[1]-hl),o.r,'#ff3a2a');b.globalAlpha=1;crRing(o.x,o.y,o.r,c1,0,0);crRing(o.x,o.y,Math.max(2,o.r*f),'#ffd23a',1,Math.floor(tm*8));
-    if(o.fx==='cub'||o.fx==='glob'||o.fx==='dung'||o.fx==='gulp'){const q=P(o.x,o.y);b.fillStyle='#0b0a07';b.font='9px Galmuri11, monospace';b.textAlign='center';b.textBaseline='middle';const s=o.t.toFixed(1);for(const[ox,oy]of[[-1,0],[1,0],[0,-1],[0,1]])b.fillText(s,RZ(q[0])+ox,RZ(q[1]-hl)-o.r*SQ-6+oy);b.fillStyle=o.t<.6?'#ffffff':'#ffd23a';b.fillText(s,RZ(q[0]),RZ(q[1]-hl)-o.r*SQ-6)}}
+    if(o.fx==='cub'||o.fx==='glob'||o.fx==='dung'||o.fx==='gulp'||o.fx==='icicle'||o.fx==='flop'){const q=P(o.x,o.y);b.fillStyle='#0b0a07';b.font='9px Galmuri11, monospace';b.textAlign='center';b.textBaseline='middle';const s=o.t.toFixed(1);for(const[ox,oy]of[[-1,0],[1,0],[0,-1],[0,1]])b.fillText(s,RZ(q[0])+ox,RZ(q[1]-hl)-o.r*SQ-6+oy);b.fillStyle=o.t<.6?'#ffffff':'#ffd23a';b.fillText(s,RZ(q[0]),RZ(q[1]-hl)-o.r*SQ-6)}}
   else if(o.f==='cone'){const pts=[[o.x,o.y]];for(let i=0;i<=16;i++){const a=o.a-o.h+o.h*2*i/16;pts.push([o.x+Math.cos(a)*o.r,o.y+Math.sin(a)*o.r])}b.globalAlpha=.14+f*.3;b.fillStyle=o.fx==='howl'?'#5ab8ff':'#ff3a2a';crPoly(pts,hl);b.fill();b.globalAlpha=1;
     b.fillStyle=o.fx==='howl'?(bl?'#ffffff':'#5ab8ff'):c1;for(let i=0;i<=40;i++){const a=o.a-o.h+o.h*2*i/40,q=P(o.x+Math.cos(a)*o.r,o.y+Math.sin(a)*o.r);b.fillRect(RZ(q[0]),RZ(q[1]-hl),DD,DD)}
     for(const s of[-1,1])for(let r=8;r<o.r;r+=3){const q=P(o.x+Math.cos(o.a+s*o.h)*r,o.y+Math.sin(o.a+s*o.h)*r);b.fillRect(RZ(q[0]),RZ(q[1]-hl),DD,DD)}
@@ -4772,6 +4829,7 @@ function crTeleDraw(o){const f=Math.max(0,Math.min(1,1-o.t/o.T)),hl=hgtAt(o.x,o.
     b.globalAlpha=.14+f*.25;b.fillStyle='#ff3a2a';crPoly(pts,hl);b.fill();b.globalAlpha=1;b.fillStyle=c1;for(const s of[-1,1])for(let u=0;u<L;u+=3){const q=P(o.x+ca*u+nx*w*s,o.y+sa*u+ny*w*s);b.fillRect(RZ(q[0]),RZ(q[1]-hl),DD,DD)}
     b.fillStyle='#ffd23a';const sh=(tm*60)%22;for(let u=sh;u<L*Math.max(.25,f);u+=22)for(let k=-1;k<=1;k+=.25){const v=k*w*.7,uu=u-Math.abs(k)*8;const q=P(o.x+ca*uu+nx*v,o.y+sa*uu+ny*v);b.fillRect(RZ(q[0]),RZ(q[1]-hl),DD,DD)}}}
 function crProj(o,list){// things flying to a marker: cubs (drawn from the cub), sand globs, dung
+  if(o.fx==='icicle'){if(o.t>.55||o.t<0)return;const f=1-o.t/.55,z=110*(1-f*f),p=P(o.x,o.y);list.push({y:p[1]+60,f:()=>crIcicle(o.x,o.y,z,o.i)});return}
   if(o.fx!=='glob'&&o.fx!=='dung'||o.sx==null)return;const T=Math.min(o.T,1.2),f=1-o.t/T;if(f<0||f>1)return;const x=o.sx+(o.x-o.sx)*f,y=o.sy+(o.y-o.sy)*f,z=(o.fx==='glob'?44:16)*(1-f)+Math.sin(f*Math.PI)*60,p=P(x,y);
   list.push({y:p[1]+40,f:()=>{const X=RZ(p[0]),Y=RZ(p[1]-z);b.globalAlpha=.3;oval(X,RZ(p[1]),3,'#000');b.globalAlpha=1;const c=o.fx==='glob'?['#6e4c22','#b88c4c','#eecb90']:['#2e1e10','#5a3a1e','#8a5e34'];crBlob(X,Y,o.fx==='glob'?4:3,c,tm*9+o.i);if(Math.random()<.5)fx.push({x,y,z,vx:(Math.random()-.5)*10,vy:(Math.random()-.5)*10,vz:-10,g:1,life:.35,L:.35,col:c[Math.random()<.5?0:1]})}})}
 // 12/11 Han "걷는모션, 공격모션을 도트로 다 찍어서": hand-tuned pixel sprite sheets (32 directions x every frame, Han 12/11 "32방향으로") per creature,
@@ -4815,15 +4873,16 @@ const crLoopTail=(n,an,e,dur,k,fps)=>{const N=crN(n,an);return e<dur?Math.min(N-
 const crWalkF=(n,an,o,stride)=>{const N=crN(n,an);return Math.floor((o._d||0)/stride*N)%N};
 function crAnim(o){const e=crClk(o),mv=o._mv>.08||o._tv>.004,st=o.st,K=CRK;
   if(o.dead)return['hurt',Math.min(crN(K,'hurt')-1,Math.floor((o.dT||0)*5))];
-  if(K==='bear'){if(st==='rise')return['howl',crLoopTail(K,'howl',e,.8,3,7)];if(st==='rear')return['rear',crLoopTail(K,'rear',e,.9,2,9)];if(st==='slam')return['slam',crOnce(K,'slam',e,.75)];if(st==='howl')return['howl',crLoopTail(K,'howl',e,.75,3,8)];if(st==='throw')return['throw',crOnce(K,'throw',e,.6)];
+  if(K==='bear'){if(st==='sprep')return['rear',crLoopTail(K,'rear',e,.9,2,9)];if(st==='slide'||st==='sget')return['walk',0];if(st==='stomp')return e<.6?['rear',crLoopTail(K,'rear',e,.6,2,9)]:['slam',crOnce(K,'slam',e-.6,.5)];if(st==='rise')return['howl',crLoopTail(K,'howl',e,.8,3,7)];if(st==='rear')return['rear',crLoopTail(K,'rear',e,.9,2,9)];if(st==='slam')return['slam',crOnce(K,'slam',e,.75)];if(st==='howl')return['howl',crLoopTail(K,'howl',e,.75,3,8)];if(st==='throw')return['throw',crOnce(K,'throw',e,.6)];
     return mv?['walk',crWalkF(K,'walk',o,19)]:['idle',crSeq(tm,5,crN(K,'idle'))]}
-  if(K==='hippo'){if(st==='swim'||st==='sink')return['swim',mv?crWalkF(K,'swim',o,19):crSeq(tm,3,crN(K,'swim'))];if(st==='surface'||st==='rise')return['roar',crLoopTail(K,'roar',e,.9,3,7)];
+  if(K==='hippo'){if(st==='yawn')return['roar',crLoopTail(K,'roar',e,.9,3,7)];if(st==='chomp'||st==='hcrouch')return['charge',0];if(st==='hjump')return['charge',crSeq(tm,14,crN(K,'charge'))];if(st==='hland')return['stun',crSeq(tm,5,crN(K,'stun'))];if(st==='swim'||st==='sink')return['swim',mv?crWalkF(K,'swim',o,19):crSeq(tm,3,crN(K,'swim'))];if(st==='surface'||st==='rise')return['roar',crLoopTail(K,'roar',e,.9,3,7)];
     if(st==='aim')return['aim',crSeq(e,9,crN(K,'aim'))];if(st==='charge')return['charge',crSeq(tm,14,crN(K,'charge'))];if(st==='skid')return['charge',Math.min(crN(K,'charge')-1,Math.floor(e*6))];
     if(st==='stun')return['stun',crSeq(tm,5,crN(K,'stun'))];if(st==='poop')return['poop',crSeq(tm,14,crN(K,'poop'))];return mv?['walk',crWalkF(K,'walk',o,14.5)]:['idle',crSeq(tm,5,crN(K,'idle'))]}
   if(st==='rise')return['roar',crSeq(e,8,crN(K,'roar'))];if(st==='spit')return['spit',crOnce(K,'spit',e,.8)];return['idle',crSeq(tm,6,crN(K,'idle'))]}
 function crCubAnim(c){crClk(c);if(c.fly&&c.fly.t>0)return['fly',crSeq(tm,12,crN('cub','fly'))];if(c.dz>0)return['dizzy',crSeq(tm,6,crN('cub','dizzy'))];return c._mv>.05?['walk',crWalkF('cub','walk',c,10.6)]:['idle',crSeq(tm+c.i*.4,4,crN('cub','idle'))]}
 function crTentAnim(c){const e=crClk(c);if(c.st==='wind')return['wind',crOnce('tent','wind',e,1)];if(c.st==='slam')return['slam',crOnce('tent','slam',e,.35)];return['idle',crSeq(tm+c.i*.37,6,crN('tent','idle'))]}
 function creatureDraw(list){if(!CRM||!CR||mode!=='play')return;const o=CR,left=crLeft(),play=roomState.phase==='play';
+  for(const q of CRICE){const p=P(q.x,q.y);list.push({y:p[1]-9,f:()=>crIceDraw(q)})}
   for(const q of CRDUNG){const p=P(q.x,q.y),hl=Math.round(hgtAt(q.x,q.y)*6);list.push({y:p[1]-8.7,f:()=>{const x=RZ(p[0]),y=RZ(p[1])-hl;b.globalAlpha=Math.min(1,q.t/1.5);const sd=(q.x*7+q.y*13)|0;for(let i=0;i<9;i++){const a=i*2.4+sd,r=(i%3)*q.r*.3;b.fillStyle=i%2?'#5a3a1e':'#3e2a16';b.fillRect(RZ(x+Math.cos(a)*r),RZ(y+Math.sin(a)*r*SQ),3,2)}b.fillStyle='#8a5e34';b.fillRect(x-1,y-1,2,1);if(Math.floor(tm*6+sd)%2){b.fillStyle='#0b0a07';b.fillRect(x+Math.round(Math.sin(tm*7+sd)*4),y-6+Math.round(Math.cos(tm*9)*2),1,1)}b.globalAlpha=1}})}
   for(const a of ATK)list.push({y:-1e6+1,f:()=>{crTeleDraw(a);if(a.vis!==0&&a.fx!=='whip'){const cx=a.f==='cone'?a.x+Math.cos(a.a)*a.r*.55:a.f==='lane'?a.x+Math.cos(a.a)*Math.min(a.len*.5,60):a.x,cy=a.f==='cone'?a.y+Math.sin(a.a)*a.r*.55:a.f==='lane'?a.y+Math.sin(a.a)*Math.min(a.len*.5,60):a.y;crWarn(cx,cy,hgtAt(cx,cy)*6,a.t)}}});if(CRWV.length)list.push({y:1e6,f:crWaves});for(const a of ATK)crProj(a,list);
   const waking=play&&left<=CR_AT+CR_WARN&&left>CR_AT,shk=waking?Math.round(Math.sin(tm*40)*(1-(left-CR_AT)/CR_WARN)*1.5):0;
@@ -4845,7 +4904,7 @@ function creatureDraw(list){if(!CRM||!CR||mode!=='play')return;const o=CR,left=c
       if(CRK==='hippo'&&o.st==='swim'&&o._mv>.15&&Math.random()<.5){const ba=o.a+Math.PI;for(const sd of[-1,1])fx.push({x:o.x+Math.cos(ba)*14-Math.sin(ba)*sd*8,y:o.y+Math.sin(ba)*14+Math.cos(ba)*sd*8,vx:Math.cos(ba+sd*.6)*18,vy:Math.sin(ba+sd*.6)*18,z:1,vz:8,g:1,life:.7,L:.7,col:Math.random()<.5?'#ffffff':'#bfe8ff'})}
       if(CRK==='worm'&&sink>3&&!o.dead&&Math.random()<.6)crShed(o.x,o.y,Math.max(4,46-sink),'sand',2);
       if(CRK==='bear'&&sink>2&&!o.dead&&Math.random()<.5)crShed(o.x,o.y,Math.max(4,30-sink),'snow',2);
-      {const[an,fi]=crAnim(o),X=o.x+(o.st==='stun'?Math.sin(tm*50)*.6:0),op={lean:Math.max(-.14,Math.min(.14,-(o._ts||0)*5)),sink:CRK==='worm'?Math.max(sink,.01):sink,al,wh,cut:CRK==='worm'?-2:2,uw:wet?12:0},gp=CRK==='worm'?crGulpPose(o):null;if(gp){op.sx=gp.sx;op.sy=gp.sy;op.lean=gp.lean;if(gp.cut)op.cut=gp.cut}if(!crPx(CRK,an,fi,X,o.y,a,CRK==='worm'?(gp?gp.lift:0):lift,op))crSpr(L,X,o.y,a,lift,op)}if(showLip)crLip(o.x,o.y,lipR,lipK,true);
+      {const[an,fi]=crAnim(o),X=o.x+(o.st==='stun'?Math.sin(tm*50)*.6:0),op={lean:Math.max(-.14,Math.min(.14,-(o._ts||0)*5)),sink:CRK==='worm'?Math.max(sink,.01):sink,al,wh,cut:CRK==='worm'?-2:2,uw:wet?12:0},gp=CRK==='worm'?crGulpPose(o):crMovePose(o);if(gp){op.sx=gp.sx;op.sy=gp.sy;if(gp.lean!=null)op.lean=gp.lean;if(gp.cut)op.cut=gp.cut}if(!crPx(CRK,an,fi,X,o.y,a,CRK==='worm'?(gp?gp.lift:0):lift+(gp&&gp.lift||0),op))crSpr(L,X,o.y,a,lift,op)}if(showLip)crLip(o.x,o.y,lipR,lipK,true);
       if(o.st==='stun'||CRK==='bear'&&o.st==='slam'){const h=CRK==='hippo'?26:30;for(let k=0;k<4;k++){const aa=tm*7+k*1.57,x0=RZ(p[0])+Math.round(Math.cos(aa)*13),y0=RZ(p[1])-h+Math.round(Math.sin(aa)*4);b.fillStyle=k%2?'#fff36a':'#ffffff';b.fillRect(x0,y0,2,1);b.fillRect(x0+.5,y0-.5,1,2)}}
 }})}
   // parts
