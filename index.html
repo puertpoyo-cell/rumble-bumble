@@ -519,7 +519,7 @@ body.campTalkOn #fireBtn,body.campTalkOn #skBtn,body.campTalkOn #airBtn,body.cam
         <h2 class="ctr" id="lTitle">대난투 한 판!</h2>
         <p class="ctr" id="lSub">탈것 고르고, 링크로 친구 불러서 쾅!</p>
         <div class="lmenu"><button class="big" id="campGo" type="button" data-nudge data-ng="land"><i>📜</i><b>캠페인</b></button><button class="big" id="soloGo" type="button" data-nudge data-ng="land"><i>🎮</i><b>혼자 하기</b></button><button class="big" id="mpGo" type="button" data-nudge data-ng="land"><i>👥</i><b>같이 하기</b></button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.11-조준AB</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.12-징글루프</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -2930,13 +2930,14 @@ let sndPopT=0;function sndPopUpd(){const el=$('sndPop');if(!el)return;let sc='ti
 addEventListener('DOMContentLoaded',()=>{const el=$('sndPop');if(!el)return;el.addEventListener('click',e=>{e.stopPropagation();audioInit();if(!VOL)setVol(2);el.hidden=true;sndPopT=-3;if(!$('intro').hidden&&BGMON)introPlay()});setInterval(sndPopUpd,400)});
 // intro sting (Han 12/10 "Suno 짧은 소리", pick 4): plays with the intro video, its big hit (BGM.intro.hit s into the file) lands on the video's 펑 / logo slam at INTRO_HIT s.
 // New intro video = change INTRO_HIT only. Browsers block sound on the first visit, so it plays only once sound is on: the 🔊 pill restarts the video with it. After the first play the page loops media/intro_loop.mp4 silently (dataset.lp).
-const INTRO_HIT=1.40;let introJ=null,introRun=0;
+const INTRO_HIT=1.40,INTRO_LA=1.324,INTRO_LB=6.34;let introJ=null,introRun=0;
+// Han 12/11 "징글이 반복되게": while the intro screen is up the sting loops 12 beats (143.5 BPM) from INTRO_LA to INTRO_LB in the file, so its big hit comes back every ~5s; leaving the screen fades it out and the title song takes over.
 function introJStop(){if(introJ){try{introJ.g.gain.setTargetAtTime(0,ac.currentTime,.08);introJ.src.stop(ac.currentTime+.4)}catch(e){}introJ=null}}
-function introJTick(){const v=$('introV');if(!BGMON||!v||$('intro').hidden||v.paused||v.ended||v.dataset.lp)return;if(introJ&&introJ.run===introRun)return;
+function introJTick(){const v=$('introV');if(introJ&&introJ.src&&(!v||$('intro').hidden||!VOL)){introJStop();return}if(!BGMON||!v||$('intro').hidden||v.paused||v.ended||v.dataset.lp)return;if(introJ&&introJ.run===introRun)return;
   if(!ac||ac.state!=='running'||!VOL){bgmFetch('intro');return}if(!bgmNeed('intro'))return;
   const m=BGM.intro,b=BBUF.intro,p=v.currentTime+(m.hit-INTRO_HIT);if(p>m.hit+.25||p>=b.duration){introJ={run:introRun,end:0};return}
   introJStop();bgmBus();bgmSet(null);const now=ac.currentTime,src=ac.createBufferSource(),g=ac.createGain();src.buffer=b;g.gain.value=m.v||1;src.connect(g);g.connect(BGMB);
-  if(p>=0)src.start(now,p);else src.start(now-p);introJ={src,g,run:introRun,end:now+Math.max(0,-p)+b.duration-Math.max(0,p)+.3}}
+  if(p>=0)src.start(now,p);else src.start(now-p);src.loop=true;src.loopStart=INTRO_LA;src.loopEnd=Math.min(INTRO_LB,b.duration);introJ={src,g,run:introRun,end:1e9}}
 addEventListener('DOMContentLoaded',()=>{const v=$('introV');if(!v)return;v.addEventListener('playing',()=>{if(!v.dataset.lp&&v.currentTime<.3){introRun++;if(introJ&&introJ.src)introJStop()}});setInterval(introJTick,80)});
 window.__bgm={st:()=>({...BST}),ij:()=>introJ&&{run:introJ.run,end:introJ.end,now:ac.currentTime},cur:()=>bgmK,scene:()=>bgmScene(),dec:()=>Object.keys(BBUF).filter(k=>BBUF[k]),BGM,n:BGMN,wx:()=>({lp:WXF&&Math.round(WXF.frequency.value),ng:WXN&&+WXN.g.gain.value.toFixed(3),rate:bgmCur&&+bgmCur.src.playbackRate.value.toFixed(4),bliz:BLIZ,night:nightA})};
 // zone ambience around me: river rush near water, low city hum near buildings, wind + birds in forests and fields
