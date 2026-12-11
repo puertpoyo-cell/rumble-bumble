@@ -56,3 +56,10 @@ Recorded effects in this folder are made by mixing/trimming sounds from these pa
 | zap1.mp3 | sci-fi-sounds/laserSmall_000.ogg |
 | zap2.mp3 | sci-fi-sounds/laserSmall_003.ogg |
 | zap3.mp3 | sci-fi-sounds/laserSmall_004.ogg |
+
+Recorded crowd sounds (Freesound, CC0 1.0 public domain, HQ previews, trimmed/faded/mono):
+
+| file | source |
+|---|---|
+| cheer.mp3 | "Crowd Cheer" by FoolBoyMedia, https://freesound.org/s/397434/ (0.8–7.8s) |
+| clap.mp3 | "Small applause", https://freesound.org/s/462362/ |
