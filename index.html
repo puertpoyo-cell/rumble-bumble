@@ -2328,7 +2328,7 @@ function vestBoom(c,x,y,send){c.vest=null;fx.push({txt:(LANG==='en'?['BOOM!','KA
 const SPAWN_WARN=3;
 // 12/07 Han (땅따먹기 속도감): respawn near your own heliport, and dash x RSP_M for RSP_T s after respawning (ends when you shoot)
 const RSP_T=4,RSP_M=1.45,rspM=c=>c.rsp>0?RSP_M:1;
-function revive(c,dt){if(c.dec)return;if(c.dead>0){c.dead-=dt;if(c.spT>0)c.spT=Math.max(.001,c.spT-dt);if(c.dead<=0&&c.mk&&!c.vest&&clutch()&&mode==='play'&&!(CRM&&crRv(c))){c.dead=.3;if(!c.out){c.out=1;if(c===me){SPEC.x=cam.x;SPEC.y=cam.y;SPEC.id=null;SPEC.free=0;bigMsg('관전 모드','마지막 목숨이었어요 · 끌어서 둘러보기',2.4)}}return}if(c.dead<=0){if(c.mk&&!(c.spT>0)&&!(c.vest)){c.mk=0;const q=spawnPt(c.team);c.x=q[0];c.y=q[1];{const w=c.team!=null&&behindT()===c.team?1.5:SPAWN_WARN;c.spT=w;c.dead=w}if(c===me)banner={t:2.4,s:'곧 여기서 나와요 · 움직여서 옮기기'};return}c.mk=0;const p=c.spT>0?[c.x,c.y]:spawnPt(c.team);c.spT=0;if(KOTH&&c.team!=null){c.rsp=RSP_T;if(c===me)banner={t:2,s:'부활 질주! '+RSP_T+'초 동안 빨라요'}}Object.assign(c,{out:0,x:p[0],y:p[1],hp:MAXHP(c),ammo:U(c).ammo,inv:1.5,dead:0,abT:0,shield:0,pow:0,slow:0,bur:0,dash:0,god:0})}}}
+function revive(c,dt){if(c.dec)return;if(c.dead>0){c.dead-=dt;if(c.spT>0)c.spT=Math.max(.001,c.spT-dt);if(c.dead<=0&&c.mk&&!c.vest&&!CRM&&clutch()&&mode==='play'){c.dead=.3;if(!c.out){c.out=1;if(c===me){SPEC.x=cam.x;SPEC.y=cam.y;SPEC.id=null;SPEC.free=0;bigMsg('관전 모드','마지막 목숨이었어요 · 끌어서 둘러보기',2.4)}}return}if(c.dead<=0){if(c.mk&&!(c.spT>0)&&!(c.vest)){c.mk=0;const q=spawnPt(c.team);c.x=q[0];c.y=q[1];{const w=c.team!=null&&behindT()===c.team?1.5:SPAWN_WARN;c.spT=w;c.dead=w}if(c===me)banner={t:2.4,s:'곧 여기서 나와요 · 움직여서 옮기기'};return}c.mk=0;const p=c.spT>0?[c.x,c.y]:spawnPt(c.team);c.spT=0;if(KOTH&&c.team!=null){c.rsp=RSP_T;if(c===me)banner={t:2,s:'부활 질주! '+RSP_T+'초 동안 빨라요'}}Object.assign(c,{out:0,x:p[0],y:p[1],hp:MAXHP(c),ammo:U(c).ammo,inv:1.5,dead:0,abT:0,shield:0,pow:0,slow:0,bur:0,dash:0,god:0})}}}
 // juicier effects: impact flash + star + falling sparks, floating damage numbers, smoke, debris, scorch marks
 const SCORCH=[],WRECKS=[],DIRT=[],TRACKS=[];
 // tread marks on grass: dot pairs left behind for ~3s (mech leaves alternating footprints)
@@ -4162,9 +4162,9 @@ const CRN={bear:[L2('엄마 북극곰','Mama Polar Bear'),L2('등 뒤가 약점 
 const CRW={bear:[L2('🐻‍❄️ 쿨… 쿨…','🐻‍❄️ Zzz… Zzz…'),L2('큰 이글루에서 코 고는 소리 · 곧 엄마 북극곰이 깨어나요','Snoring in the big igloo · Mama Polar Bear wakes up soon')],
   hippo:[L2('🦛 부글부글…','🦛 Blub… blub…'),L2('강물이 끓어올라요 · 곧 대형 하마가 올라와요','The river is bubbling · a giant hippo is coming up')],
   worm:[L2('🪱 꿈틀꿈틀…','🪱 Rumble…'),L2('모래가 빨려 들어가요 · 곧 모래벌레가 나와요','The sand is sinking · a giant sandworm is coming')]};
-const CRE={bear:[L2('엄마 북극곰 등장!','Mama Polar Bear!'),L2('크아앙! 잡으면 +10점 · 부활은 딱 1번','ROAR! Kill her for +10 · only 1 respawn left')],
-  hippo:[L2('대형 하마 등장!','Giant Hippo!'),L2('푸하아! 잡으면 +10점 · 부활은 딱 1번','SPLASH! Kill it for +10 · only 1 respawn left')],
-  worm:[L2('모래벌레 출현!','Giant Sandworm!'),L2('쿠구궁! 잡으면 +10점 · 부활은 딱 1번','RUMBLE! Kill it for +10 · only 1 respawn left')]};
+const CRE={bear:[L2('엄마 북극곰 등장!','Mama Polar Bear!'),L2('크아앙! 잡으면 +10점','ROAR! Kill her for +10')],
+  hippo:[L2('대형 하마 등장!','Giant Hippo!'),L2('푸하아! 잡으면 +10점','SPLASH! Kill it for +10')],
+  worm:[L2('모래벌레 출현!','Giant Sandworm!'),L2('쿠구궁! 잡으면 +10점','RUMBLE! Kill it for +10')]};
 
 /* ---------- where it lives ---------- */
 const CRWALK=new Set([...',.gh:zbT']),CRWALKH=new Set([...',.gh:zbTr']);
@@ -4259,7 +4259,6 @@ if(CRS&&HD)setTimeout(()=>{for(const k in CRS)for(const L of CRS[k])baked(L,0,0,
 
 /* ---------- state ---------- */
 let CR=null;const ATK=[];let crAtkN=0,crSyncT=0,crPrevPh='',crAnn={},crLastSeen=0;
-function crRv(c){if(!CR||CR.rv[c.id])return false;CR.rv[c.id]=1;if(c===me)bigMsg(L2('마지막 기회!','LAST CHANCE!'),L2('한 번 더 부활 · 다음에 쓰러지면 관전','One more life · next time you spectate'),2.4);return true}
 function crNew(){const H=CR_HPB+CR_HPN*6,o={k:CRK,hp:H,HP:H,x:CRHOME.x,y:CRHOME.y,a:Math.PI*.75,st:'sleep',t:0,dead:0,dT:0,last:null,cd:{},parts:[],hitF:0,rise:0,sink:0,tgt:null,wd:{x:0,y:0,t:0},landT:0,rv:{}};
   o.body={crP:1,main:1,id:'crB',x:o.x,y:o.y,r:CRK==='bear'?17:CRK==='hippo'?18:14,dead:1};o.parts.push(o.body);
   if(CRK==='bear')for(let i=0;i<2;i++){const c={crP:1,cub:1,id:'crC'+i,i,x:o.x-20,y:o.y+(i?8:-8),a:o.a,hp:3,HP:3,dead:1,re:0,r:8,st:'walk'};o.parts.push(c)}
@@ -4451,9 +4450,9 @@ function crContact(dt){const o=CR;for(const v of[me,...bots]){if(!v||v.dead>0||v
     if(CRK==='worm'&&!o.dead){const d=Math.hypot(v.x-o.x,v.y-o.y);if(d<52&&d>1){v.slow=Math.max(v.slow||0,.3);const k=Math.min(1,(52-d)/30)*24*dt,nx=v.x-(v.x-o.x)/d*k,ny=v.y-(v.y-o.y)/d*k;if(!hitWall(nx,ny,TR)){v.x=nx;v.y=ny}if(v===me&&!(me.crQs>0)){me.crQs=3;banner={t:1.2,s:L2('유사에 빨려들어가요!','The pit is pulling you in!')}}}if(me.crQs>0&&v===me)me.crQs-=dt}
     for(const q of CRDUNG)if(Math.hypot(v.x-q.x,v.y-q.y)<q.r)v.slow=Math.max(v.slow||0,.35)}}
 // HUD: boss bar under the top panel
-let crBarEl=null;function crBar(on){if(!crBarEl){crBarEl=document.createElement('div');crBarEl.id='crBar';crBarEl.innerHTML='<b></b><i><s></s></i><em></em><u></u>';document.body.appendChild(crBarEl)}
+let crBarEl=null;function crBar(on){if(!crBarEl){crBarEl=document.createElement('div');crBarEl.id='crBar';crBarEl.innerHTML='<b></b><i><s></s></i><em></em>';document.body.appendChild(crBarEl)}
   const show=on&&!!CR&&document.body.classList.contains('playing');crBarEl.style.display=show?'':'none';if(!show)return;crBarEl.style.top=(TBH+6)+'px';
-  const f=CR.dead?0:Math.max(0,CR.hp/CR.HP);crBarEl.children[0].textContent=CRN[CRK][0];crBarEl.children[1].firstChild.style.width=(f*100).toFixed(1)+'%';crBarEl.children[2].textContent=CR.dead?L2('사냥 끝!','Down!'):CRN[CRK][1];crBarEl.classList.toggle('hit',CR.hitF>0);const u=crBarEl.children[3],st=me.out?2:CR.rv[me.id]?1:0;u.dataset.s=st;u.textContent=CR.dead?'':[L2('❤ 부활 1회 남음 · 쓰러져도 한 번은 돌아와요','❤ 1 respawn left'),L2('⚠ 마지막 기회! 쓰러지면 관전','⚠ Last chance! Go down and you spectate'),L2('👀 관전 중','👀 Spectating')][st]}
+  const f=CR.dead?0:Math.max(0,CR.hp/CR.HP);crBarEl.children[0].textContent=CRN[CRK][0];crBarEl.children[1].firstChild.style.width=(f*100).toFixed(1)+'%';crBarEl.children[2].textContent=CR.dead?L2('사냥 끝!','Down!'):CRN[CRK][1];crBarEl.classList.toggle('hit',CR.hitF>0);}
 
 /* ---------- drawing ---------- */
 function crSpr(L,x,y,a,lift,o){o=o||{};const p=P(x,y),s=baked(L,a,0,true),hl=Math.round(hgtAt(x,y)*6);let X=Math.round(p[0]*Z)-s.ax,Y=Math.round((p[1]-hl-(lift||0))*Z)-s.ay;
