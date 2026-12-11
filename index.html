@@ -488,6 +488,13 @@ body.campTalkOn #fireBtn,body.campTalkOn #skBtn,body.campTalkOn #airBtn,body.cam
 /* 12/12 room mode toggle (host taps, guests see the current mode) */
 #lobby .lbsub:has(+#lbMode){display:none}#lobby.solo .lbsub{display:block!important}
 .lbmode{display:flex;gap:4px;margin-top:4px}.lbmode button{width:auto;flex:none;margin:0;padding:4px 9px;font-size:13px;border-radius:14px;background:#1a2440;color:#9fb4e0;border:2px solid #33406b;box-shadow:none}.lbmode button.on{background:#ffd23a;color:#2a1a00;border-color:#ffd23a}.lbmode button:disabled{opacity:1;cursor:default}.lbmode button:disabled:not(.on){opacity:.45}
+
+/* 12/12 Han "대기방 캐릭터 조금더 크게": bigger ride + driver portrait on waiting-room cards (compact .many grid unchanged) */
+#lobby.lb2 .lbgrid:not(.many) .lbp{min-height:52px}
+#lobby.lb2 .lbgrid:not(.many) .lbav{width:60px;height:42px}#lobby.lb2 .lbgrid:not(.many) .lbav img:not(.dp){width:60px;height:41px}
+#lobby.lb2 .lbgrid:not(.many) .lbav img.dp{width:30px;height:23px;right:-4px;bottom:-3px}
+#lobby.lb2 .lbgrid:not(.many) .lbtp .lbp{min-height:50px}
+@media(max-height:620px){#lobby.lb2 .lbgrid:not(.many) .lbtp .lbp{min-height:44px;padding-top:1px;padding-bottom:1px}#lobby.lb2 .lbgrid:not(.many) .lbtp .lbav{width:52px;height:36px}#lobby.lb2 .lbgrid:not(.many) .lbtp .lbav img:not(.dp){width:52px;height:35px}#lobby.lb2 .lbgrid:not(.many) .lbtp .lbav img.dp{width:26px;height:20px}#lobby.lb2 .lbgrid:not(.many) .lbtp{gap:4px}.lbmode{margin-top:2px}.lbmode button{padding:2px 8px;font-size:12px}#lobby.lb2 h2{font-size:17px}#lobby.lb2 .lbgrid.many .lbp{min-height:33px}#lobby.lb2 .lbgrid.many .lbtp .lbp{min-height:32px}}
 </style>
 </head>
 <body>
