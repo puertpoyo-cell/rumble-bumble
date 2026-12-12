@@ -502,7 +502,7 @@ body.bi2.playing #skBtn{background:none!important;border:0;padding:0}
 body.bi2 #skBtn.ready{animation:glow2 .7s ease-in-out infinite alternate;border-radius:50%}
 @keyframes glow2{from{box-shadow:0 0 0 0 rgba(255,126,108,.9)}to{box-shadow:0 0 0 8px rgba(255,126,108,0)}}
 .bic{transition:transform .06s steps(2);position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;border-radius:50%;z-index:-1;pointer-events:none}
-body.bi2 #fireBtn em,body.bi2 #fireAm,body.bi2 #skName{position:relative;z-index:1}
+body.bi2 #fireBtn,body.bi2 #skBtn{isolation:isolate}body.bi2 #fireBtn em,body.bi2 #fireAm,body.bi2 #skName{position:relative;z-index:1}
 body.bi2 #fireBtn em{font-size:14px;text-shadow:2px 2px 0 #0a1a40,-1px -1px 0 #0a1a40,1px -1px 0 #0a1a40,-1px 1px 0 #0a1a40}
 body.bi2 #skBtn span{display:flex!important;flex-direction:column;align-items:center;font-size:11px;color:#fff;text-shadow:1px 1px 0 #5a1420,-1px -1px 0 #5a1420,1px -1px 0 #5a1420,-1px 1px 0 #5a1420;padding-bottom:9%}
 body.bi2 #fireAm[data-u=buggy],body.bi2 #fireAm[data-u=mech]{display:none}
@@ -542,7 +542,7 @@ body.bi2 #fireBtn.wton em,body.bi2 #fireBtn.lzon em{color:#fffbb0}
         <h2 class="ctr" id="lTitle">대난투 한 판!</h2>
         <p class="ctr" id="lSub">탈것 고르고, 링크로 친구 불러서 쾅!</p>
         <div class="lmenu"><button class="big" id="campGo" type="button" data-nudge data-ng="land"><i>📜</i><b>캠페인</b></button><button class="big" id="soloGo" type="button" data-nudge data-ng="land"><i>🎮</i><b>혼자 하기</b></button><button class="big" id="mpGo" type="button" data-nudge data-ng="land"><i>👥</i><b>같이 하기</b></button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.12-매번인트로</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.12-버튼겹침수정</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
