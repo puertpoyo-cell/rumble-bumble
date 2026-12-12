@@ -12,7 +12,7 @@
 <meta property="og:title" content="럼블범블 - 도트 탱크 대난투">
 <meta property="og:description" content="링크 하나로 바로 대난투 한 판! 설치 없이 친구랑 도트 탱크 배틀">
 <meta property="og:url" content="https://puertpoyo-cell.github.io/rumble-bumble/">
-<meta property="og:image" content="https://puertpoyo-cell.github.io/rumble-bumble/media/og.png?v=4">
+<meta property="og:image" content="https://puertpoyo-cell.github.io/rumble-bumble/media/og.png?v=5">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -524,7 +524,7 @@ body.bi2 #fireBtn.wton em,body.bi2 #fireBtn.lzon em{color:#fffbb0}
     <div id="tip" hidden><div class="tl"><b id="tipL">왼손</b><span id="tipLt">화면을 끌어서 이동</span></div><div class="tr"><b id="tipR">오른손</b><span id="tipRt">발사 · 기술</span></div></div>
         <div class="over" id="intro" hidden>
       <div class="card introc">
-        <div class="ivw"><video id="introV" muted playsinline preload="auto" disablepictureinpicture poster="media/intro_poster.png?v=10"></video></div>
+        <div class="ivw"><video id="introV" muted playsinline preload="auto" disablepictureinpicture poster="media/intro_poster.png?v=11"></video></div>
         <p class="ctr isub" id="iSub">이름 정하고 바로 출발!</p>
         <label for="nick">내 이름</label>
         <div class="row nk"><input type="text" id="nick" style="min-width:0" maxlength="10" autocomplete="off" enterkeyhint="next"><button class="ghost" type="button" id="reroll" aria-label="이름 자동으로 짓기" style="margin:0;flex:0 0 auto;width:auto;padding-left:12px;padding-right:12px;white-space:nowrap">📍 이름 짓기</button></div>
@@ -542,7 +542,7 @@ body.bi2 #fireBtn.wton em,body.bi2 #fireBtn.lzon em{color:#fffbb0}
         <h2 class="ctr" id="lTitle">대난투 한 판!</h2>
         <p class="ctr" id="lSub">탈것 고르고, 링크로 친구 불러서 쾅!</p>
         <div class="lmenu"><button class="big" id="campGo" type="button" data-nudge data-ng="land"><i>📜</i><b>캠페인</b></button><button class="big" id="soloGo" type="button" data-nudge data-ng="land"><i>🎮</i><b>혼자 하기</b></button><button class="big" id="mpGo" type="button" data-nudge data-ng="land"><i>👥</i><b>같이 하기</b></button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.12-인트로SNG</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.12-인트로제미나이</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -3621,7 +3621,7 @@ function introShow(){const v=$('introV');$('introGo').textContent=tr(IJOIN?'입�
 // intro plays once, then loops the after-logo part (media/intro_loop.mp4 = frames 5.0s back to ~2.0s and forward again, so the seam is invisible). Han 12/11: no replay button.
 // stale page check (Han saw an old version right after a deploy: Pages caches index.html ~10 min). On load, fetch the page uncached; if its version tag differs, reload once.
 addEventListener('load',()=>{if(location.protocol==='file:')return;const cur=($('verTag')||{}).textContent||'';fetch(location.pathname+'?vc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/id="verTag"[^>]*>([^<]*)</.exec(t);if(!m||m[1]===cur)return;let k='';try{k=sessionStorage.getItem('rb.vr')}catch(e){}if(k===m[1]||document.body.classList.contains('playing'))return;try{sessionStorage.setItem('rb.vr',m[1])}catch(e){}location.reload()}).catch(()=>{})});
-const INTRO_SRC='media/intro.mp4?v=10',INTRO_LOOP='media/intro_loop.mp4?v=3';
+const INTRO_SRC='media/intro.mp4?v=11',INTRO_LOOP='media/intro_loop.mp4?v=4';
 function introPlay(){const v=$('introV');if(!v)return;delete v.dataset.lp;v.loop=false;if(!v.src||v.src.indexOf('intro.mp4')<0)v.src=INTRO_SRC;try{v.currentTime=0}catch(e){}const pr=v.play&&v.play();if(pr&&pr.catch)pr.catch(()=>{const go=()=>{removeEventListener('pointerdown',go,true);if(!$('intro').hidden&&v.paused)v.play().catch(()=>{})};addEventListener('pointerdown',go,true)})}
 function introLoop(){const v=$('introV');if(!v||$('intro').hidden)return;v.dataset.lp=1;v.loop=true;v.src=INTRO_LOOP;v.play().catch(()=>{})}
 function introGo(){let n=clean($('nick').value.trim(),10);if(!n){n=suggestName();$('nick').value=n}store.set('dt.n',n);NAMED=true;try{sessionStorage.setItem('rb.named','1')}catch(e){}try{$('introV').pause()}catch(e){}if(IJOIN){IJOIN=false;show('joinForm');page0(CTF&&solo?'T':1)}else show('land')}
