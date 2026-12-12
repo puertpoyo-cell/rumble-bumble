@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<script>/* 12/12 Han "인트로로 들어가면 이전내용 정리하고 다시 세팅": a reload/reopen of a tab that already ran the game starts clean (no leftover room hash or map/mode params), unless an in-game reload just asked to resume (rb.resume < 60s). A fresh tab from an invite link keeps its code. */(()=>{try{const ss=sessionStorage;let r=null;try{r=JSON.parse(ss.getItem('rb.resume'))}catch(e){}const live=r&&Date.now()-r.t<60000;if(r&&!live)ss.removeItem('rb.resume');if(ss.getItem('rb.seen')==='1'&&!live){const q=new URLSearchParams(location.search);let ch=!!location.hash;['map','rr','r','m'].forEach(k=>{if(q.has(k)){q.delete(k);ch=true}});if(ch)history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:''))}ss.setItem('rb.seen','1')}catch(e){}})();</script>
 <script>/* tutorial page load (Han 12/08 "메인화면 나왔다가 들어감"): hide the landing until the practice island is up */if(/[?&](tut|camp)=/.test(location.search)){document.documentElement.classList.add('tutL');setTimeout(()=>document.documentElement.classList.remove('tutL'),6000)}</script>
 <style>html.tutL body>*{visibility:hidden!important}html.tutL::after{content:'';position:fixed;inset:0;z-index:99;background:radial-gradient(ellipse at center,rgba(30,38,62,0) 30%,rgba(30,38,62,.85) 100%),linear-gradient(135deg,#7c7f86 0 32%,#484a50 32% 33%,#868a92 33% 66%,#484a50 66% 67%,#777a82 67%)}</style>
 <meta charset="utf-8">
