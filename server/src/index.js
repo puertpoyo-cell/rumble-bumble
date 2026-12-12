@@ -1,5 +1,6 @@
 // 럼블범블 room relay. One Durable Object per room code; it forwards every message to everyone else in the room
 // (like Supabase broadcast with self:false) and keeps a tiny presence list. No game logic and no storage.
+// Also /lb/<board>: global ranking for the 연합 작전 missions (Board, one SQLite Durable Object).
 // Wire format (JSON text frames):
 //   client -> server  {"e":"st","p":{...}}     broadcast event, forwarded as-is to the other sockets
 //                     {"t":"track","m":{...}}  presence meta for this socket (role: host/player)
@@ -18,6 +19,8 @@ export default {
     const url = new URL(req.url);
     const m = url.pathname.match(/^\/room\/([A-Za-z0-9]{3,12})$/);
     if (url.pathname === "/" || url.pathname === "/health") return new Response("rumble-bumble relay ok");
+    const lb = url.pathname.match(/^\/lb\/([a-z0-9]{2,12})$/);
+    if (lb) return leaderboard(req, env, lb[1]);
     if (!m) return new Response("not found", { status: 404 });
     const origin = req.headers.get("Origin") || "";
     if (origin && !ORIGINS.some((r) => r.test(origin))) return new Response("forbidden", { status: 403 });
@@ -26,6 +29,75 @@ export default {
     return env.ROOM.get(id).fetch(req);
   },
 };
+
+// ---- global ranking (12/12, 연합 작전) ----------------------------------------------------------------
+// GET  /lb/<board>?pid=..            -> {top:[{n,s,u,t}], me:{rank,s}|null, name, ren}
+// POST /lb/<board> {pid,n,s,u,t}     -> same, after keeping the player's best score on that board
+// POST /lb/<board> {pid,n,rn:1}      -> rename only
+// Stores only a random device id (pid), the ranking name, score, ride and play seconds. The name is set at the
+// first registration and can be changed any time (Han 12/12; ren counts the changes).
+const BOARDS = { def: 300000, atk: 300000 };
+function cors(req) {
+  const o = req.headers.get("Origin") || "";
+  return ORIGINS.some((r) => r.test(o)) ? { "Access-Control-Allow-Origin": o, "Access-Control-Allow-Methods": "GET,POST,OPTIONS", "Access-Control-Allow-Headers": "Content-Type", "Vary": "Origin" } : {};
+}
+async function leaderboard(req, env, board) {
+  const h = cors(req);
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: h });
+  if (!BOARDS[board]) return new Response("no board", { status: 404, headers: h });
+  if (req.method !== "GET" && req.method !== "POST") return new Response("method", { status: 405, headers: h });
+  const stub = env.BOARD.get(env.BOARD.idFromName("global"));
+  const r = await stub.fetch(new Request(req.url, { method: req.method, body: req.method === "POST" ? await req.text() : undefined, headers: { "x-ip": req.headers.get("CF-Connecting-IP") || "" } }));
+  return new Response(r.body, { status: r.status, headers: { ...h, "Content-Type": "application/json", "Cache-Control": "no-store" } });
+}
+const PID = /^[A-Za-z0-9_-]{16,40}$/;
+const cleanName = (n) => String(n || "").replace(/[\u0000-\u001f\u007f<>]/g, "").trim().slice(0, 16);
+export class Board extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.sql = ctx.storage.sql;
+    this.sql.exec("CREATE TABLE IF NOT EXISTS pl (pid TEXT PRIMARY KEY, n TEXT, ren INTEGER DEFAULT 0)");
+    this.sql.exec("CREATE TABLE IF NOT EXISTS sc (b TEXT, pid TEXT, s INTEGER, u TEXT, t INTEGER, ts INTEGER, PRIMARY KEY (b, pid))");
+    this.sql.exec("CREATE INDEX IF NOT EXISTS sc_rank ON sc (b, s DESC)");
+    this.hits = new Map();
+  }
+  view(b, pid) {
+    const top = this.sql.exec("SELECT pl.n AS n, sc.s AS s, sc.u AS u, sc.t AS t FROM sc JOIN pl ON pl.pid = sc.pid WHERE sc.b = ? ORDER BY sc.s DESC, sc.ts ASC LIMIT 50", b).toArray();
+    let me = null, name = null, ren = 0;
+    if (pid && PID.test(pid)) {
+      const p = this.sql.exec("SELECT n, ren FROM pl WHERE pid = ?", pid).toArray()[0];
+      if (p) { name = p.n; ren = p.ren }
+      const m = this.sql.exec("SELECT s FROM sc WHERE b = ? AND pid = ?", b, pid).toArray()[0];
+      if (m) me = { s: m.s, rank: this.sql.exec("SELECT COUNT(*) AS c FROM sc WHERE b = ? AND s > ?", b, m.s).one().c + 1 };
+    }
+    const total = this.sql.exec("SELECT COUNT(*) AS c FROM sc WHERE b = ?", b).one().c;
+    return { top, me, name, ren, total };
+  }
+  async fetch(req) {
+    const url = new URL(req.url), b = url.pathname.split("/")[2];
+    if (req.method === "GET") return Response.json(this.view(b, url.searchParams.get("pid")));
+    const ip = req.headers.get("x-ip") || "?", now = Date.now(), w = this.hits.get(ip) || [];
+    const recent = w.filter((x) => now - x < 60000); recent.push(now); this.hits.set(ip, recent);
+    if (recent.length > 20) return Response.json({ err: "slow down" }, { status: 429 });
+    let d; try { d = JSON.parse(await req.text()) } catch (e) { return Response.json({ err: "bad json" }, { status: 400 }) }
+    const pid = String(d.pid || ""), n = cleanName(d.n), s = Math.floor(+d.s), t = Math.floor(+d.t), u = String(d.u || "").replace(/[^a-z]/g, "").slice(0, 10);
+    if (d.rn) { // rename only
+      if (!PID.test(pid) || !n) return Response.json({ err: "invalid" }, { status: 400 });
+      const p0 = this.sql.exec("SELECT n, ren FROM pl WHERE pid = ?", pid).toArray()[0];
+      if (!p0) this.sql.exec("INSERT INTO pl (pid, n, ren) VALUES (?, ?, 0)", pid, n);
+      else if (p0.n !== n) this.sql.exec("UPDATE pl SET n = ?, ren = ren + 1 WHERE pid = ?", n, pid);
+      return Response.json(this.view(b, pid));
+    }
+    if (!PID.test(pid) || !n || !(s >= 0 && s <= BOARDS[b]) || !(t >= 10 && t <= 7200)) return Response.json({ err: "invalid" }, { status: 400 });
+    const p = this.sql.exec("SELECT n, ren FROM pl WHERE pid = ?", pid).toArray()[0];
+    if (!p) this.sql.exec("INSERT INTO pl (pid, n, ren) VALUES (?, ?, 0)", pid, n);
+    else if (p.n !== n) this.sql.exec("UPDATE pl SET n = ?, ren = ren + 1 WHERE pid = ?", n, pid);
+    const old = this.sql.exec("SELECT s FROM sc WHERE b = ? AND pid = ?", b, pid).toArray()[0];
+    if (!old) this.sql.exec("INSERT INTO sc (b, pid, s, u, t, ts) VALUES (?, ?, ?, ?, ?, ?)", b, pid, s, u, t, now);
+    else if (s > old.s) this.sql.exec("UPDATE sc SET s = ?, u = ?, t = ?, ts = ? WHERE b = ? AND pid = ?", s, u, t, now, b, pid);
+    return Response.json({ ...this.view(b, pid), best: !old || s > old.s });
+  }
+}
 
 export class Room extends DurableObject {
   async fetch(req) {
