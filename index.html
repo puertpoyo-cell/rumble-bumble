@@ -557,7 +557,7 @@ body.bi2 #fireBtn.wton em,body.bi2 #fireBtn.lzon em{color:#fffbb0}
         <h2 class="ctr" id="lTitle">대난투 한 판!</h2>
         <p class="ctr" id="lSub">탈것 고르고, 링크로 친구 불러서 쾅!</p>
         <div class="lmenu"><button class="big" id="campGo" type="button" data-nudge data-ng="land"><i>📜</i><b>캠페인</b></button><button class="big" id="soloGo" type="button" data-nudge data-ng="land"><i>🎮</i><b>혼자 하기</b></button><button class="big" id="mpGo" type="button" data-nudge data-ng="land"><i>👥</i><b>같이 하기</b></button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.12-연합작전2</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.12-방어시설</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -788,7 +788,8 @@ function genFort(op){const N=68,m=Array.from({length:N},()=>Array(N).fill(' '));
     const in2=(x,y)=>Math.abs(x-y)<=25&&x+y>=25&&x+y<=107;
     for(let i=0;i<3;i++){let[dx,dy]=hl.lanes[i],x=cx+dx*12,y=cy+dy*12;const pts=[[x,y]];for(let k=0;k<26;k++){if(!in2(x+dx,y+dy)){const alt=[[1,0],[0,1],[-1,0],[0,-1]].filter(([a,b2])=>!(a===-dx&&b2===-dy)&&in2(x+a*3,y+b2*3));if(!alt.length)break;alt.sort((p,q)=>Math.max(Math.abs(x+q[0]-cx),Math.abs(y+q[1]-cy))-Math.max(Math.abs(x+p[0]-cx),Math.abs(y+p[1]-cy))||(q[0]+q[1])-(p[0]+p[1]));[dx,dy]=alt[0];pts.push([x,y])}x+=dx;y+=dy}pts.push([x,y]);road(pts,1);FORT.spawns.push([x*T+8,y*T+8])}
     bldgs(80,-6,7,3);bldgs(72,18,6,5);bldgs(60,-24,5,7);bldgs(92,8,6,9);
-    for(const g of hl.gates){const px=-g.ny,py=g.nx;for(const s of[-1,1])FORT.towers.push([(g.tx-g.nx*2+px*s*3)*T+8,(g.ty-g.ny*2+py*s*3)*T+8,Math.atan2(g.ny,g.nx)])}
+    for(const g of hl.gates){const px=-g.ny,py=g.nx;FORT.towers.push([(g.tx-g.nx*2-px*3)*T+8,(g.ty-g.ny*2-py*3)*T+8,Math.atan2(g.ny,g.nx),'mg'])}
+    for(const[ox,oy,k]of[[4.5,4.5,'msl'],[4.5,-4.5,'msl'],[-4.5,4.5,'mtr']])FORT.towers.push([(cx+ox)*T+8,(cy+oy)*T+8,Math.atan2(oy,ox),k]);
     FORT.pads.push([(cx+3)*T+8,(cy+6)*T+8]);FORT.gates=hl.gates}
   else{// west -> east: S stays ~67, D runs -56 .. +56
     const P=D=>{const S=67+Math.round(3*Math.sin(D*.11));return XY(S,D)};const pts=[];for(let D=-56;D<=36;D+=4)pts.push(P(D));road(pts,1);
@@ -801,7 +802,8 @@ function genFort(op){const N=68,m=Array.from({length:N},()=>Array(N).fill(' '));
       const[hx,hy]=XY(S0,D0-6);FORT.pads.push([hx*T+8,hy*T+8])}
     bldgs(67,-40,6,11);bldgs(67,-10,6,13);bldgs(67,22,6,17);
     const[ex,ey]=XY(67,46);const hl=hill(ex,ey,9,6,3,[[-1,0],[0,1]]);FORT.hill=hl;FORT.base=[ex*T+8,ey*T+8];FORT.gates=hl.gates;{const g=hl.gates[0];FORT.wps.push([g.x+g.nx*40,g.y+g.ny*40],[g.x-g.nx*20,g.y-g.ny*20],[g.x-g.nx*70,g.y-g.ny*70],[FORT.base[0]-g.nx*30,FORT.base[1]-g.ny*30])}for(const[dx,dy]of hl.lanes)road([P(34),[ex+dx*13,ey+dy*13],[ex+dx*12,ey+dy*12]],1);
-    for(const g of hl.gates){const px=-g.ny,py=g.nx;for(const s of[-1,1])FORT.towers.push([(g.tx-g.nx*2+px*s*3)*T+8,(g.ty-g.ny*2+py*s*3)*T+8,Math.atan2(g.ny,g.nx)])}
+    for(const g of hl.gates){const px=-g.ny,py=g.nx;FORT.towers.push([(g.tx-g.nx*2-px*3)*T+8,(g.ty-g.ny*2-py*3)*T+8,Math.atan2(g.ny,g.nx),'mg'])}
+    for(const[ox,oy,k]of[[-4.5,4.5,'msl'],[-4.5,-4.5,'mtr']])FORT.towers.push([(ex+ox)*T+8,(ey+oy)*T+8,Math.atan2(oy,ox),k]);
     {const[x,y]=P(30);FORT.pads.push([x*T+8,y*T+8])}}
   return m}
 
@@ -2338,7 +2340,7 @@ function stepBullets(dt){for(const u of bullets){
   else if(!u.air&&shotWall(Math.floor(u.x/T),Math.floor(ny/T))){if(u.bounce-->0){u.vy=-u.vy;puff(u.x,u.y,"#e8d9a8")}else u.life=0}
   else{u.x=nx;u.y=ny}
   u.life-=dt;if(u.life<=0)continue;if(CRM&&crBullet(u))continue;
-  for(const c of tanks()){if(c.id===u.owner||c.dead>0||c.ride>0)continue;if(CTF&&ally(tankById(u.owner),c))continue;if(u.phit&&u.phit.has(c.id))continue;if(Math.hypot(c.x-u.x,c.y-u.y)<TR+(c.u==='van'?6:2)+(u.hit||0)){
+  for(const c of tanks()){if(c.id===u.owner||c.dead>0||c.ride>0)continue;if(CTF&&ally(tankById(u.owner),c))continue;if(u.phit&&u.phit.has(c.id))continue;if(Math.hypot(c.x-u.x,c.y-u.y)<TR+(c.u==='van'?6:2)+(u.hit||0)+(c.hitR||0)){
     if(tankRefl(u,c))break;
     if(u.pierce&&c.dec){u.phit=u.phit||new Set();u.phit.add(c.id);sparks(u.x,u.y,6,80);if(c.isBot)damage(c,u.owner,pctDmg(u,c),1);continue}
     u.life=0;puff(u.x,u.y,"#ffcf5a");if(!u.boom&&c!==me)SND('hit',u.x,u.y);if(!u.boom){gain(u.owner,.2);if(c===me||c.isBot){let dm=u.dmg;
@@ -2401,7 +2403,7 @@ const MU_N={tank:['철갑','Tank'],van:['도저','Dozer'],mech:['크랩','Crab']
 const MU_DMG={mortar:{van:1.25,tank:1.25},shotgun:{mortar:1.25,mech:1.25}},LZ_VAN=.7,LZ_BUGGY=1.3,LZ_TANKBACK=1.5,WET_RL=.2;
 const muM=(at,c)=>at&&MU_DMG[at.u]&&MU_DMG[at.u][c.u]||1;
 const wetRL=c=>(c.u==='mortar'||c.u==='shotgun')&&c.slow>0&&c.wetN>0?Math.max(.4,1-WET_RL*c.wetN):1;
-function damage(c,by,dmg,pc){if(c.inv>0||c.dead>0||c.jump>0||c.ride>0||c.gulp>0)return;if(c.arm)dmg*=c.arm;if(window.__DS){const o=tankById(by),k=(o?o.u:'?')+':'+(TSRC||'hit');__DS[k]=(__DS[k]||0)+dmg}if(dmg>=.3&&!c.god)lzBreak(c);if(typeof by==="string"&&by.startsWith("bot-tut")){const at=tankById(by);dmg*=at&&at.role==="duel"?.5:.35}if(typeof by==="string"&&by.startsWith("bot-cmp")){if(c.cmp)return;const at=tankById(by);dmg*=at&&at.dmK||.45}
+function damage(c,by,dmg,pc){if(c.inv>0||c.dead>0||c.jump>0||c.ride>0||c.gulp>0)return;if(c.arm)dmg*=c.arm;if(window.__DS){const o=tankById(by),k=(o?o.u:'?')+':'+(TSRC||'hit');__DS[k]=(__DS[k]||0)+dmg}if(dmg>=.3&&!c.god)lzBreak(c);if(typeof by==="string"&&by.startsWith("bot-tut")){const at=tankById(by);dmg*=at&&at.role==="duel"?.5:.35}if(typeof by==="string"&&by.startsWith("bot-st")){const at=tankById(by);if(at&&at.dmK)dmg*=at.dmK}if(typeof by==="string"&&by.startsWith("bot-cmp")){if(c.cmp)return;const at=tankById(by);dmg*=at&&at.dmK||.45}
   // 쫑 줄행랑 (Han 12/06): the first hit (once per FLEE_CD) sends him off at x2 speed for FLEE_T s
   if(c.dv==='sand'&&(c===me||c.isBot)&&!(c.fleeCd>0)&&!(c.bur>0)){c.flee=FLEE_T;c.fleeCd=FLEE_CD;puff(c.x,c.y,'#e0c070');SND('dash',c.x,c.y,{v:c===me?1:.5});if(c===me)banner={t:1,s:'줄행랑!'}}if(c.bur>0){c.bur=0;for(let i=0;i<3;i++)puff(c.x,c.y,'#8a6a3a');if(c===me)banner={t:.8,s:'들켰어요! 튀어나옴'}}{const at=by!=null?tankById(by):null;dmg=dmg||1;if(heatOn())dmg*=HEAT_DMG;if(at&&at.sup>0)dmg*=SUP_DMG;dmg*=muM(at,c);if(c.sup>0)dmg*=SUP_TAKE;if(c.slow>0&&c.wetN>0&&c.u!=='van')dmg*=1+WET_DMG*c.wetN;if(c.u==='buggy'&&onWet(c))dmg*=BUG_WDEF;dmg=at&&at.cmp?Math.max(.1,Math.round(dmg*10)/10):Math.max(.2,Math.round(dmg*5)/5)}if(c.god>0){puff(c.x,c.y,'#b98cff');return}c.calm=0;if(c.shield){c.shield=0;c.god=Math.max(c.god||0,.8);puff(c.x,c.y,'#7fd8ff');puff(c.x,c.y,'#ffffff');SND('shield_break',c.x,c.y);if(!pc)return}c.hp=Math.round((c.hp-(dmg||1))*10)/10;if(tut&&c.tut)tutHit(c,by,dmg,pc);c.wob=.5;hitFx(c.x,c.y,dmg||1,(dmg||1)>=2);dmgTxt(c.x,c.y,dmg||1,c);if(c.u==='van')c.sp=Math.min(1,(c.sp||0)+.15*(dmg||1));if(c===me){shake=Math.max(shake,Math.min(9,3+2*(dmg||1)));SND('hurt');SFX.hit=SFX_T.hit;const zz=TSRC==='zap'||TSRC==='ezap';if(zz)SFX.zap=Math.max(SFX.zap,TSRC==='zap'?SFX_T.zap:SFX_T.zap*.7);vib(zz?[25,40,25]:(dmg||1)>=2?60:30)}
   if(c.hp<=0){const lead=clutch()&&by!=null&&by!==c.id&&isLeader(c)?(CRM?crBounty():CLUTCH_PTS):0;const sd=by!=null&&by!==c.id?sdPts(c,lead):0;c.ksN=0;c.ksB=0;c.ksT=null;c.dead=c.team!=null&&behindT()===c.team?.8:wsOwn(c)?1:1.5;c.mk=1;if(c===me){SPEC.id=by!=null&&by!==c.id?by:null;SPEC.free=0}if(CTF)dropFlagOf(c);boom(c.x,c.y,c.ci,c.nod?'none':D(c));if(c.dv==='sand'&&(c===me||c.isBot)&&!c.cmp)startVest(c);kothDeath(c,by);if(c===me){banner={t:2,s:KOTH?"격파당했어요! 팀 -"+KDEATH:CTF?"격파당했어요!":"격파당했어요! -1"};ch&&ch.send({type:'broadcast',event:'die',payload:{id:myId,by,lead,sd}})}else if(c.ai&&ch)ch.send({type:'broadcast',event:'die',payload:{id:c.id,by,lead,sd}});
@@ -2855,7 +2857,7 @@ function lineClear(x0,y0,x1,y1){const d=Math.hypot(x1-x0,y1-y0),n=Math.ceil(d/6)
 // bots contest drops: a crate on a pad, or a pad the chopper is about to reach
 function crateGoal(c){if(CTF&&carrying(c))return null;const lv=solo?solo.lv:1,R0=CTF?150:220+60*lv;let best=null,bd=R0;for(const q of CRATES){if(!q)continue;const d=Math.hypot(q.x-c.x,q.y-c.y);if(d<bd){bd=d;best=q}}if(best)return best;
   const h=heliNow();if(h&&h.t>=0&&h.t>HELI_IN-4&&h.t<HELI_IN+CRATE_FALL&&!TAKEN.has(h.n)){const d=Math.hypot(h.pad.x-c.x,h.pad.y-c.y);if(d<R0*.8)return h.pad}return null}
-function botThink(c,dt){if(c.hq||c.gate)return;reload(c,dt);revive(c,dt);if(c.vest)stepVest(c,dt,0,0);if(c.dead>0)return;if(c.u==='van'&&(!c.cmp||c.role==='duel')&&!(c.vdCd>0)&&!(c.vch>0)){const t=c.aimT&&c.aimT.dead<=0?c.aimT:null;if(t){const d=Math.hypot(t.x-c.x,t.y-c.y),ea=Math.abs(Math.atan2(Math.sin(Math.atan2(t.y-c.y,t.x-c.x)-c.t),Math.cos(Math.atan2(t.y-c.y,t.x-c.x)-c.t)));if(d<70&&d>16&&ea<.2&&lineClear(c.x,c.y,t.x,t.y)&&Math.random()<dt*2)vanDash(c)}}const lv=solo?solo.lv:1;
+function botThink(c,dt){if(c.hq||c.gate||c.tower)return;reload(c,dt);revive(c,dt);if(c.vest)stepVest(c,dt,0,0);if(c.dead>0)return;if(c.u==='van'&&(!c.cmp||c.role==='duel')&&!(c.vdCd>0)&&!(c.vch>0)){const t=c.aimT&&c.aimT.dead<=0?c.aimT:null;if(t){const d=Math.hypot(t.x-c.x,t.y-c.y),ea=Math.abs(Math.atan2(Math.sin(Math.atan2(t.y-c.y,t.x-c.x)-c.t),Math.cos(Math.atan2(t.y-c.y,t.x-c.x)-c.t)));if(d<70&&d>16&&ea<.2&&lineClear(c.x,c.y,t.x,t.y)&&Math.random()<dt*2)vanDash(c)}}const lv=solo?solo.lv:1;
   if(c.cmp){campAI(c,dt);return}
   if(c.tut){tutAI(c,dt);return}
   if(c.ride>0){let t=null,bd=1e9;for(const o of tanks()){if(!o||o===c||o.dead>0||ally(o,c)||o.ride>0||o.bur>0)continue;const d=Math.hypot(o.x-c.x,o.y-c.y);if(d<bd){bd=d;t=o}}if(t){const lead=Math.min(1,bd/20);move(c,(t.x-c.x)/bd*lead,(t.y-c.y)/bd*lead,dt);if(bd<14&&!(c.bombCd>0))dropBomb(c,!!c.ai)}return}
@@ -4656,7 +4658,7 @@ function lbNameRow(el,j){const d=lbMe(),can=1,nm=j&&j.name||d.n;if(!nm){el.inner
   el.querySelector('.lbok').onclick=async()=>{const v=inp.value.trim().slice(0,16);if(!v||v===nm){lbNameRow(el,j);return}el.innerHTML='<small>…</small>';const r=await lbCall(lbB,{n:v,rn:1});if(!r){el.innerHTML='<small>'+CL('바꾸지 못했어요','Could not rename')+'</small>';return}lbNameRow(el,r);if(!$('opLb').hidden)$('lbList').innerHTML=lbRows(r,1)}}}
 $('lbClose').onclick=()=>{$('opLb').hidden=true};
 const OP_ORDER=['def','atk'],OP_RIDE={shield:['tank',1],heart:['van',5],power:['shotgun',3],sand:['mech',2]},OP_FCI=6;
-const OP_PTS={tank:100,shotgun:100,buggy:100,van:150,mortar:150,mech:150,boss:2000,hq:1500,gate:300,tower:200};
+const OP_PTS={tank:100,shotgun:100,buggy:100,van:150,mortar:150,mech:150,boss:2000,hq:1500,gate:300,tower:200,mg:250,msl:300,mtr:250,crew:50};
 // ---- voxel models (quarter-view dot, baked like the rides) ----
 function hdFactory(ci){const K=hdMats(ci);return{ex:[-24,24,-24,24,34],f:(x,y,z)=>{
   // munitions hall: brick-red walls, sawtooth roof, rolling door; radar mast + dish on the east corner; striped chimney
@@ -4681,7 +4683,7 @@ function hdTowerM(ci){const K=hdMats(ci);return{ex:[-7,11,-7,7,15],f:(x,y,z)=>{c
   if(x>1.6&&x<10.6&&Math.hypot(y,z-9.2)<.95)return x>9.8?K.BO:K.GN;
   return 0}}}
 const STSPR={};function stSpr(kind,ci,a,open){const d=((Math.round(a/(2*Math.PI)*DIRS)%DIRS)+DIRS)%DIRS,k=kind+ci+':'+d+(open?'o':'');if(!STSPR[k]){const M=kind==='hq'?hdFactory(ci):kind==='gate'?hdGateM(ci,open):hdTowerM(ci);STSPR[k]=hdBake(hdScale(M,0),kind==='hq'?0:d,0,true)}return STSPR[k]}
-function stDraw(c,list){const p=P(c.x,c.y),hl=Math.round(hgtAt(c.x,c.y)*6),open=c.gate&&bots.concat([me]).some(o=>o&&o!==c&&o.dead<=0&&!o.stK&&ally(o,c)&&Math.hypot(o.x-c.x,o.y-c.y)<40);
+function stDraw(c,list){if(c.tower){turDraw(c,list);return}const p=P(c.x,c.y),hl=Math.round(hgtAt(c.x,c.y)*6),open=c.gate&&bots.concat([me]).some(o=>o&&o!==c&&o.dead<=0&&!o.stK&&ally(o,c)&&Math.hypot(o.x-c.x,o.y-c.y)<40);
   list.push({y:p[1]+(c.hq?10:c.gate?4:2),f:()=>{const s=stSpr(c.hq?'hq':c.gate?'gate':'tower',c.ci,c.sa||0,open),sx=Math.round(p[0]*Z),sy=Math.round((p[1]-hl)*Z);b.save();b.setTransform(1,0,0,1,0,0);
    if(c.hitT>0&&Math.floor(tm*20)%2)b.filter='brightness(1.8)';b.drawImage(s.c,sx-s.ax,sy-s.ay);b.filter='none';
    const full=c.hp>=MAXHP(c);if(c.hq||!full){const w=Math.round((c.hq?40:18)*Z),h=Math.max(3,Math.round(2.5*Z)),x0=sx-(w>>1),y0=sy-s.ay-Math.round(4*Z),k=Math.max(0,c.hp/MAXHP(c));b.fillStyle='#0b0a07';b.fillRect(x0-1,y0-1,w+2,h+2);b.fillStyle='#3a1418';b.fillRect(x0,y0,w,h);b.fillStyle=c.cmp?'#ff7a6a':k>.5?'#5be37a':k>.25?'#ffd23a':'#ff5d6c';b.fillRect(x0,y0,Math.round(w*k),h);
@@ -4695,6 +4697,51 @@ function opExtraDraw(list){if(!camp||!camp.hearts||camp._dt===tm)return;camp._dt
 function opStruct(kind,side,x,y,a,hp,name){const n=++camp.n,foe=side==='foe',b=newTank(name,foe?OP_FCI:1,(foe?'bot-cmp':'bot-st')+n,'tank','heart',null);
   Object.assign(b,{stK:kind,pin:1,px:x,py:y,x,y,sa:a||0,a:a||0,t:a||0,mhp:hp,hp,inv:0,dead:0,dv:'none',nod:1,kind,s:0});if(kind==='hq'){b.hq=1;b.arm=.55}if(kind==='gate')b.gate=1;if(kind==='tower')b.tower=1;
   if(foe){Object.assign(b,{cmp:1,tut:1,tg:1,role:kind==='tower'?'raid':'hqf',agR:150,dmK:.3,ft:1+Math.random()})}else{b.al=1;if(kind==='tower')b.dmTw=1}bots.push(b);return b}
+// ---- defence emplacements (12/12 Han "포탑은 두 단계로 포대랑 기관총, 퀄리티 대폭 상승", "미사일 포대는 패트리어트처럼, 고정형", "기관총은 병사 두 명의 기관총 포대", "맞으면 군인이 죽고 몇 초 뒤 다음 사람이 붙어서 부활", "박격포 벙커도"):
+// Gemini concept art -> dot sprites (media/ops/*.png, tank-arena/ops_def/), screen-space like the creature sheets; foe copies are re-tinted teal, flipped to face the target.
+// mg = MG nest manned by 2 soldiers (each OP_CREWHP of damage kills one; a reserve runs in after OP_CREWT s; no crew + no reserve = nest lost), msl = fixed 4-tube missile battery (salvo), mtr = mortar bunker.
+const OP_CREWHP=1.6,OP_CREWT=3.2,TURK={mg:{img:'mg_base',ax:52,ay:42,mz:[10,37],R:95,hitR:10},msl:{img:'missile',ax:43,ay:58,mz:[22,12],R:175,hitR:8},mtr:{img:'mortar',ax:51,ay:40,mz:[34,2],R:150,hitR:10}},
+  TURSLOT=[{img:'mg_gunner'},{img:'mg_loader'}],TURI={};
+for(const n of['mg_base','mg_gunner','mg_loader','missile','mortar']){const im=new Image();im.src='media/ops/'+n+'.png?v=2';TURI[n]=im}
+const TURC={};function turImg(n,foe,flip){const k=n+(foe?'f':'')+(flip?'x':'');if(TURC[k])return TURC[k];const im=TURI[n];if(!im||!im.complete||!im.naturalWidth)return null;
+  const c=mk(im.naturalWidth,im.naturalHeight,g=>{if(flip){g.translate(im.naturalWidth,0);g.scale(-1,1)}g.drawImage(im,0,0)});
+  if(foe){const g=c.getContext('2d'),d=g.getImageData(0,0,c.width,c.height),D=d.data;for(let i=0;i<D.length;i+=4){if(!D[i+3])continue;const r=D[i]/255,gg=D[i+1]/255,bb=D[i+2]/255,mx=Math.max(r,gg,bb),mn=Math.min(r,gg,bb);if(mx-mn<.18||bb<r||bb<gg){D[i]=Math.min(255,D[i]*1.12+14);D[i+1]=D[i+1]*.93;D[i+2]=D[i+2]*.8;continue}
+     // blue accents -> AI army red-orange so the two sides read apart at a glance
+     const l=(mx+mn)/2;D[i]=Math.round(Math.min(255,l*255*1.55+40));D[i+1]=Math.round(l*255*.62);D[i+2]=Math.round(l*255*.45)}g.putImageData(d,0,0)}
+  return TURC[k]=c}
+function opTur(kind,side,x,y,a){const foe=side==='foe',K=TURK[kind]||TURK.mg,nm={mg:CL('기관총 포대','MG nest'),msl:CL('미사일 포대','Missile battery'),mtr:CL('박격포 벙커','Mortar bunker')}[kind],hp=kind==='mg'?99:kind==='msl'?(foe?9:12):(foe?8:10);
+  const b=opStruct(kind,side,x,y,a,hp,nm);Object.assign(b,{tower:1,stK:kind,hitR:K.hitR,role:'hqf',dmK:kind==='mg'?(foe?.5:1):kind==='msl'?.3:(foe?.45:.6),flip:Math.cos(a+QR)>0?1:0,ft:1+Math.random()*2,bn:6,ml:0});
+  if(kind==='mg'){b.cw=[1,1];b.res=foe?2:3;b.dmA=0;b.die=[];b.run=null}return b}
+function turTarget(c){const K=TURK[c.stK],foe=!!c.cmp;let t=null,bd=1e9;for(const o of[me,...bots]){if(!o||o===c||o.dead>0||o.gone)continue;if(foe?!opSide(o):!(o.cmp&&!o.gone))continue;if(o.hq&&foe&&c.stK==='mg')continue;
+  const d=Math.hypot(o.x-c.x,o.y-c.y);if(d>K.R||c.stK==='mtr'&&d<MORTAR_MIN)continue;if(c.stK==='mg'&&!lineClear(c.x,c.y,o.x,o.y))continue;const w=d*(o.stK?1.4:1);if(w<bd){bd=w;t=o}}return t}
+function turStep(c,dt){const K=TURK[c.stK];if(c.mf>0)c.mf-=dt;
+  if(c.stK==='mg'){// crew: damage is soaked by the soldiers, the sandbags never break
+    if(c._h2!=null&&c.hp<c._h2)c.dmA+=c._h2-c.hp;c.hp=MAXHP(c);c._h2=c.hp;
+    while(c.dmA>=OP_CREWHP&&(c.cw[0]||c.cw[1])){c.dmA-=OP_CREWHP;const sl=c.cw[1]?1:0;c.cw[sl]=0;c.die.push({sl,t:0});SND('hit',c.x,c.y);if(c.cmp&&!camp.over){camp.kills++;opPts(OP_PTS.crew,c.x,c.y-8)}
+      if(c.run&&c.run.sl===sl)c.run=null}
+    if(!c.cw[0]&&!c.cw[1])c.dmA=0;
+    for(const d of c.die)d.t+=dt;c.die=c.die.filter(d=>d.t<1.1);
+    if(c.run){c.run.t+=dt;if(c.run.t>=.9){c.cw[c.run.sl]=1;c.run=null}}
+    else if((!c.cw[0]||!c.cw[1])&&c.res>0){c.rT=(c.rT||0)+dt;if(c.rT>=OP_CREWT){c.rT=0;c.res--;c.run={sl:c.cw[0]?1:0,t:0}}}else c.rT=0;
+    if(!c.cw[0]&&!c.cw[1]&&!c.run&&c.res<=0){c.hp=0;c.dead=1;puff(c.x,c.y,'#c9b48a');return}}
+  const t=turTarget(c);if(!t){c.bn=6;return}const px=P(t.x,t.y)[0]-P(c.x,c.y)[0];if(px>6)c.flip=1;else if(px<-6)c.flip=0;
+  const a=Math.atan2(t.y-c.y,t.x-c.x),d=Math.hypot(t.x-c.x,t.y-c.y),x=c.x+Math.cos(a)*10,y=c.y+Math.sin(a)*10;c.t=a;c.ft-=dt;
+  if(c.stK==='mg'){const n=(c.cw[0]?1:0)+(c.cw[1]?1:0);if(!n||c.ft>0)return;if(c.bn>0){c.bn--;c.ft=n>1?.11:.2;addBullet(c.id,'hmg',x,y,a+(Math.random()-.5)*.08,0,0,d,0);c.mf=.05}else{c.bn=6;c.ft=1.1+Math.random()*.4}}
+  else if(c.stK==='msl'){if(c.ml>0){c.mt-=dt;if(c.mt<=0){c.ml--;c.mt=.2;const k=c.ml-1.5;addBullet(c.id,'tank',x,y,a+k*.06,2,0,Math.max(30,d+k*6),0);c.mf=.08}return}if(c.ft<=0){c.ml=4;c.mt=0;c.ft=5.5+Math.random()}}
+  else if(c.stK==='mtr'){if(c.ft<=0){addBullet(c.id,'mortar',x,y,a,0,0,d,0);c.ft=3.4+Math.random()*.8;c.mf=.1}}}
+function turDraw(c,list){const K=TURK[c.stK],foe=!!c.cmp,p=P(c.x,c.y),hl=Math.round(hgtAt(c.x,c.y)*6);list.push({y:p[1]+6,f:()=>{const fl=c.flip,base=turImg(K.img,foe,fl);if(!base)return;const W=base.width,X=Math.round(p[0]*Z)-(fl?W-K.ax:K.ax),Y=Math.round((p[1]-hl)*Z)-K.ay;
+   b.save();b.setTransform(1,0,0,1,0,0);if(c.hitT>0&&Math.floor(tm*20)%2)b.filter='brightness(1.7)';b.drawImage(base,X,Y);
+   if(c.stK==='mg'){for(let sl=0;sl<2;sl++){const im=turImg(TURSLOT[sl].img,foe,fl);if(!im)continue;if(c.cw[sl])b.drawImage(im,X,Y)}
+     if(c.run){const im=turImg(TURSLOT[c.run.sl].img,foe,fl),k=Math.min(1,c.run.t/.9),e=1-(1-k)*(1-k),ox=Math.round((1-e)*(fl?-26:26)),oy=Math.round((1-e)*10-Math.abs(Math.sin(k*Math.PI*4))*2);if(im)b.drawImage(im,X+ox,Y+oy)}
+     for(const d of c.die){const im=turImg(TURSLOT[d.sl].img,foe,fl);if(!im)continue;const k=Math.min(1,d.t/.5);b.globalAlpha=Math.max(0,1-Math.max(0,d.t-.6)/.5);
+       // knocked over: tip back around the feet, then fade
+       const fx0=X+(d.sl?71:53)*(fl?-1:1)+(fl?W:0),fy0=Y+(d.sl?44:40),an=(fl?1:-1)*k*1.45;b.translate(fx0,fy0);b.rotate(an);b.drawImage(im,X-fx0,Y-fy0);b.setTransform(1,0,0,1,0,0);b.globalAlpha=1}}
+   b.filter='none';
+   if(c.mf>0){const mx=X+(fl?W-K.mz[0]:K.mz[0]),my=Y+K.mz[1];b.fillStyle='#fff3b0';b.fillRect(mx-2,my-2,5,5);b.fillStyle='#ffb02a';b.fillRect(mx-4,my,9,1);b.fillRect(mx,my-4,1,9)}
+   const bw=Math.round(18*Z),bx=Math.round(p[0]*Z)-(bw>>1),by=Y-4;
+   if(c.stK==='mg'){const n=(c.cw[0]?1:0)+(c.cw[1]?1:0)+(c.run?1:0),tot=2+c.res+n-(c.cw[0]?1:0)-(c.cw[1]?1:0)-(c.run?1:0);let x0=Math.round(p[0]*Z)-((2+c.res)*5>>1);for(let i=0;i<2+c.res;i++){const on=i<(c.cw[0]?1:0)+(c.cw[1]?1:0),rs=i>=2;b.fillStyle='#0b0a07';b.fillRect(x0+i*5-1,by-1,5,5);b.fillStyle=rs?(foe?'#c86a50':'#8fb6e8'):on?(foe?'#ff7a6a':'#5be37a'):'#3a1418';b.fillRect(x0+i*5,by,3,3)}}
+   else if(c.hp<MAXHP(c)){const h=Math.max(3,Math.round(2.5*Z)),k=Math.max(0,c.hp/MAXHP(c));b.fillStyle='#0b0a07';b.fillRect(bx-1,by-1,bw+2,h+2);b.fillStyle='#3a1418';b.fillRect(bx,by,bw,h);b.fillStyle=foe?'#ff7a6a':k>.5?'#5be37a':'#ffd23a';b.fillRect(bx,by,Math.round(bw*k),h)}
+   b.restore()}})}
 // ---- foe AI: nearest of us within reach (gates/towers included), else our HQ; steer by flow field; shoot on a timer ----
 function opSide(o){return!!o&&o.dead<=0&&!(o.bur>0)&&!(o.ride>0)&&(o===me||!!o.al)}
 function opTarget(c){let t=null,bd=1e9;for(const o of[me,...bots]){if(!opSide(o)||o.hq)continue;const d=Math.hypot(o.x-c.x,o.y-c.y)*(o.gate?.8:1);if(d<bd){bd=d;t=o}}
@@ -4722,7 +4769,7 @@ function opReset(){bots=[];VWALLS.length=0;MINES.length=0;PUDDLES.length=0;bulle
   const mine=CAMPS[camp.u].drv,others=['shield','heart','power','sand'].filter(k=>k!==mine);
   if(camp.op==='def'){camp.hq=opStruct('hq','us',F.base[0],F.base[1],0,O.hqHp,CL('군수공장','Factory'));
     for(const g of F.gates)opStruct('gate','us',g.x,g.y,Math.atan2(g.ny,g.nx),O.gateHp,CL('성문','Gate')).gd=g;
-    for(const t of F.towers)opStruct('tower','us',t[0],t[1],t[2],O.towerHp,CL('방어 타워','Tower'));
+    for(const t of F.towers)opTur(t[3],'us',t[0],t[1],t[2]);
     F.gates.forEach((g,i)=>opAlly('none',i,{home:[g.x-g.nx*34,g.y-g.ny*34]}));for(let i=0;i<2;i++)opAlly(others[i],i);
     const st=opRing(F.base[0],F.base[1],1.9,52);Object.assign(me,{x:st[0],y:st[1]})}
   else{const st=F.start;Object.assign(me,{x:st[0],y:st[1]});camp.big=opAlly('shield',0,{big:1,name:CL('대형 탱크','Big Tank'),mhp:O.bigHp,sup:1e9,u:'tank',ci:1});camp.big.x=st[0]+24;camp.big.y=st[1]-10;
@@ -4737,10 +4784,10 @@ function opPhase(i){camp.pi=i;const P=camp.M.ph[i],F=FORT;const run=()=>{if(camp
      // two hearts appear on the hill each wave
      for(let h=0;h<2;h++){const a=Math.random()*6.283,p=opRing(F.base[0],F.base[1],a,60+Math.random()*50);camp.hearts.push({x:p[0],y:p[1]})}}
    else{if(P.op!=null){const o=F.outposts[P.op],a=Math.atan2(o.y-camp.big.y,o.x-camp.big.x);const g=opStruct('gate','foe',o.x,o.y,Math.PI*.75,camp.O.gateHp,CL('적 성문','Enemy gate'));g.gd={x:o.x,y:o.y,nx:-.7071,ny:.7071,hw:26};
-       for(const s of[-1,1]){const p=opRing(o.top[0],o.top[1],s*1.4,14);opStruct('tower','foe',p[0],p[1],Math.PI*.75,camp.O.towerHp,CL('적 포탑','Enemy tower'))}
+       opTur('mg','foe',o.x+28,o.y-6,Math.PI*.75);opTur('mtr','foe',o.top[0],o.top[1],Math.PI*.75);
        let j=0;for(const[k,r]of P.foes){const p=opRing(o.x+40,o.y-40,j*1.3,20+(j%3)*12);opFoe(k,r,p[0],p[1],i);j++}camp.goal=[o.x-30,o.y+30]}
      else{const hq=opStruct('hq','foe',F.base[0],F.base[1],0,camp.O.hqHp,CL('AI 요새','AI Fortress'));hq.kind='hq';for(const g of F.gates)opStruct('gate','foe',g.x,g.y,Math.atan2(g.ny,g.nx),camp.O.gateHp,CL('적 성문','Enemy gate')).gd=g;
-       for(const t of F.towers)opStruct('tower','foe',t[0],t[1],t[2],camp.O.towerHp,CL('적 포탑','Enemy tower'));let j=0;for(const[k,r]of P.foes){const p=opRing(F.base[0],F.base[1],j*1.3,30+(j%2)*20);opFoe(k,r,p[0],p[1],i);j++}camp.goal=null}}
+       for(const t of F.towers)opTur(t[3],'foe',t[0],t[1],t[2]);let j=0;for(const[k,r]of P.foes){const p=opRing(F.base[0],F.base[1],j*1.3,30+(j%2)*20);opFoe(k,r,p[0],p[1],i);j++}camp.goal=null}}
    campObj()};
   if(i>0){camp.hold=1;campObj();setTimeout(()=>{if(!camp||camp.pi!==i)return;WIPE().show(camp.op==='def'?CL('웨이브 ','Wave ')+(i+1)+'/'+camp.M.ph.length:CL(P.obj[0],P.obj[1]));
     setTimeout(()=>{if(!camp||camp.pi!==i)return;bots=bots.filter(b=>!b.gone);camp.hold=0;camp.lt=performance.now()/1000;WIPE().hide(0);if(P.talk)campTalk(P.talk,run);else run()},1100)},50);return}
@@ -4750,6 +4797,7 @@ function opStep(){const now=performance.now()/1000,dt=Math.min(.1,now-camp.lt);c
   if(!camp.hold&&!camp.over&&camp.pi>=0){camp.t+=dt;for(let i=camp.q.length-1;i>=0;i--){const q=camp.q[i];if(camp.t<q.at)continue;camp.q.splice(i,1);const sp=F.spawns[q.ln%F.spawns.length],p=opRing(sp[0],sp[1],Math.random()*6.283,8);const f=opFoe(q.k,'raid',p[0],p[1],q.wv,q.big);puff(f.x,f.y,'#ff9a8a');if(q.bt){bigMsg(f.name,CL(q.bt[1],q.bt[2]),2);SND('ping')}}}
   // pinned structures, hit flash, gates block the other side (we pass ours, they pass theirs)
   for(const b of bots){if(b.pin&&b.dead<=0){b.x=b.px;b.y=b.py}if(b.stK){if(b.hitT>0)b.hitT-=dt;if(b._lh!=null&&b.hp<b._lh)b.hitT=.25;b._lh=b.hp}}
+  for(const b of bots)if(b.tower&&b.dead<=0)turStep(b,dt);
   for(const g of bots){if(!g.gate||g.dead>0||!g.gd)continue;const d=g.gd,nx=d.nx,ny=d.ny,tx=-ny,ty=nx,hw=d.hw||26;for(const o of[me,...bots]){if(!o||o===g||o.stK||o.dead>0||ally(o,g))continue;const rx=o.x-g.x,ry=o.y-g.y,a=rx*tx+ry*ty,bb=rx*nx+ry*ny;if(Math.abs(a)<hw&&bb<TR+2&&bb>-16){o.x=g.x+tx*a+nx*(TR+2);o.y=g.y+ty*a+ny*(TR+2)}}}
   // allies back from a knock-out reappear next to their post; the big tank walks its waypoints
   for(const b of bots){if(b.al&&!b.stK){if(b.dead>0)b._dd=1;else if(b._dd){b._dd=0;const h=b.home?{x:b.home[0],y:b.home[1]}:camp.op==='def'&&hq?hq:camp.big&&camp.big.dead<=0&&b!==camp.big?camp.big:me,p=opRing(h.x,h.y,b.slot||0,b.home?6:30);b.x=p[0];b.y=p[1];b.inv=1.5}}}
@@ -4770,13 +4818,13 @@ function opStep(){const now=performance.now()/1000,dt=Math.min(.1,now-camp.lt);c
     else{camp.over='win';for(const b of bots)if(b.cmp&&!b.gone){b.dead=1e9;b.gone=1;boom(b.x,b.y,b.ci,'none')}VWALLS.length=0;const tb=Math.max(0,Math.round(((camp.op==='def'?900:720)-camp.t)*(camp.op==='def'?3:10)));camp.tb=tb;opPts(3000+tb+(camp.op==='def'?Math.round(hq.hp*80):Math.round(camp.big.hp*60))+Math.round(me.hp*150));campObj();bigMsg(CL('작전 성공!','Mission clear!'),'',1.6);SND('start');setTimeout(()=>campTalk(camp.M.post,()=>opResult(true)),1500)}}}
 // supply pick between waves / areas (8 s; first one if none)
 function opPerk(){camp.hold=1;const el=$('opPerk'),D=camp.op==='def',hq=camp.hq;let left=8;
-  const P=D?[['fix','🔧',CL('기지 수리','Repair'),CL('공장 +15, 성문 +6','Factory +15, gates +6')],['ally','🤝',CL('지원군','Reinforcement'),CL('아군 탱크 1대 더','One more ally tank')],['tur','🛡️',CL('방어 타워','Tower'),CL('제일 약한 성문 뒤에 타워','A tower behind the weakest gate')]]
+  const P=D?[['fix','🔧',CL('기지 수리','Repair'),CL('공장 +15, 성문 +6','Factory +15, gates +6')],['ally','🤝',CL('지원군','Reinforcement'),CL('아군 탱크 1대 더','One more ally tank')],['tur','🪖',CL('기관총 포대','MG nest'),CL('제일 약한 성문 뒤에 기관총','An MG nest behind the weakest gate')]]
     :[['drone','🚁',CL('회복 드론','Heal drone'),CL('12초마다 하트 +1 (4번)','+1 heart every 12 s (4x)')],['big','🔧',CL('탱크 수리','Tank repair'),CL('대형 탱크 +12','Big tank +12')],['mini','🐣',CL('새끼 탱크','Baby tanks'),CL('작은 아군 탱크 2대','Two small ally tanks')]];
   $('pkT').textContent=D?CL('웨이브 ','Wave ')+(camp.pi+1)+' '+CL('막았어요! 보급 하나 고르기','held! Pick a supply'):CL('돌파! 보급 하나 고르기','Through! Pick a supply');$('pkL').innerHTML=P.map(([k,i,n,d])=>'<button type="button" class="big" data-k="'+k+'"><i>'+i+'</i><b>'+n+'</b><small>'+d+'</small></button>').join('');el.hidden=false;
   const go=k=>{if(el.hidden)return;el.hidden=true;clearInterval(t2);
     if(k==='fix'){hq.hp=Math.min(MAXHP(hq),hq.hp+15);for(const g of bots)if(g.gate&&g.al&&g.dead<=0)g.hp=Math.min(MAXHP(g),g.hp+6);puff(hq.x,hq.y,'#5be37a')}
     else if(k==='ally'){const g=FORT.gates[camp.al%FORT.gates.length];opAlly('none',camp.al,{home:[g.x-g.nx*40,g.y-g.ny*40]})}
-    else if(k==='tur'){let w=null;for(const g of bots)if(g.gate&&g.al&&(!w||g.dead<=0&&g.hp<w.hp))w=g;const gd=w?w.gd:FORT.gates[0],p=opRing(gd.x-gd.nx*36,gd.y-gd.ny*36,Math.random()*6.283,10);opStruct('tower','us',p[0],p[1],Math.atan2(gd.ny,gd.nx),camp.O.towerHp,CL('방어 타워','Tower'))}
+    else if(k==='tur'){let w=null;for(const g of bots)if(g.gate&&g.al&&(!w||g.dead<=0&&g.hp<w.hp))w=g;const gd=w?w.gd:FORT.gates[0],p=opRing(gd.x-gd.nx*36,gd.y-gd.ny*36,Math.random()*6.283,10);opTur('mg','us',p[0],p[1],Math.atan2(gd.ny,gd.nx))}
     else if(k==='drone'){camp.drone={t:4,n:4}}else if(k==='big'){const b=camp.big;b.hp=Math.min(MAXHP(b),b.hp+12);puff(b.x,b.y,'#5be37a')}
     else if(k==='mini'){for(let i=0;i<2;i++)opAlly('none',camp.al,{mini:1,name:CL('새끼 탱크','Baby tank'),mhp:3})}
     SND('pick',me.x,me.y);camp.hold=0;camp.lt=performance.now()/1000;opPhase(camp.pi+1)};
