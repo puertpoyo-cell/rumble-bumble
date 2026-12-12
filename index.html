@@ -542,7 +542,7 @@ body.bi2 #fireBtn.wton em,body.bi2 #fireBtn.lzon em{color:#fffbb0}
         <h2 class="ctr" id="lTitle">대난투 한 판!</h2>
         <p class="ctr" id="lSub">탈것 고르고, 링크로 친구 불러서 쾅!</p>
         <div class="lmenu"><button class="big" id="campGo" type="button" data-nudge data-ng="land"><i>📜</i><b>캠페인</b></button><button class="big" id="soloGo" type="button" data-nudge data-ng="land"><i>🎮</i><b>혼자 하기</b></button><button class="big" id="mpGo" type="button" data-nudge data-ng="land"><i>👥</i><b>같이 하기</b></button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.12-부활3곳</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.12-매번인트로</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -3629,7 +3629,7 @@ function frame(t){const dt=Math.max(0,Math.min(.05,(t-last)/1000));last=t;
 
 /* ---------- screens ---------- */
 // 12/10 Han "첫 화면 = 고퀄 인트로 영상 + 밑에 이름 입력, 그 다음에 플레이 메뉴": #intro comes before the mode screen (#land) once per browser session; the name is asked there, so the old name page (pg0) is skipped
-let NAMED=(()=>{try{return sessionStorage.getItem('rb.named')==='1'}catch(e){return false}})(),IJOIN=false;
+let NAMED=false,IJOIN=false;
 function show(id){if(id==='land'&&!NAMED)id='intro';for(const x of['intro','land','rooms','hostForm','invite','joinForm','result','campSel'])$(x).hidden=x!==id;if(id==='rooms')rmOpen();else rmStop();document.body.classList.toggle('introOn',id==='intro');if(id==='intro')introShow();if(id==='land'){const n=store.get('dt.n');$('lName').textContent=n||'';$('lHi').hidden=!n}}
 function introShow(){const v=$('introV');$('introGo').textContent=tr(IJOIN?'입장하기 ▶':'▶ 시작하기');const sub=()=>{$('iSub').textContent=IJOIN?$('jSub').textContent:tr('이름 정하고 바로 출발!')};sub();setTimeout(sub,0);const n=store.get('dt.n');if(n&&!$('nick').dataset.iv){$('nick').value=n}$('nick').dataset.iv=1;{const lb=$('langBtn'),l2=$('langBtn2');if(lb&&l2){l2.textContent=lb.textContent;l2.onclick=()=>lb.click()}const vt=$('verTag');if(vt)$('iVer').textContent=vt.textContent}introPlay()}
 // intro plays once, then loops the after-logo part (media/intro_loop.mp4 = frames 5.0s back to ~2.0s and forward again, so the seam is invisible). Han 12/11: no replay button.
