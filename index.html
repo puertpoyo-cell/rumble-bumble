@@ -557,7 +557,7 @@ body.bi2 #fireBtn.wton em,body.bi2 #fireBtn.lzon em{color:#fffbb0}
         <h2 class="ctr" id="lTitle">대난투 한 판!</h2>
         <p class="ctr" id="lSub">탈것 고르고, 링크로 친구 불러서 쾅!</p>
         <div class="lmenu"><button class="big" id="campGo" type="button" data-nudge data-ng="land"><i>📜</i><b>캠페인</b></button><button class="big" id="soloGo" type="button" data-nudge data-ng="land"><i>🎮</i><b>혼자 하기</b></button><button class="big" id="mpGo" type="button" data-nudge data-ng="land"><i>👥</i><b>같이 하기</b></button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.12-방어시설</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.12-방어시설2</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -4700,14 +4700,14 @@ function opStruct(kind,side,x,y,a,hp,name){const n=++camp.n,foe=side==='foe',b=n
 // ---- defence emplacements (12/12 Han "포탑은 두 단계로 포대랑 기관총, 퀄리티 대폭 상승", "미사일 포대는 패트리어트처럼, 고정형", "기관총은 병사 두 명의 기관총 포대", "맞으면 군인이 죽고 몇 초 뒤 다음 사람이 붙어서 부활", "박격포 벙커도"):
 // Gemini concept art -> dot sprites (media/ops/*.png, tank-arena/ops_def/), screen-space like the creature sheets; foe copies are re-tinted teal, flipped to face the target.
 // mg = MG nest manned by 2 soldiers (each OP_CREWHP of damage kills one; a reserve runs in after OP_CREWT s; no crew + no reserve = nest lost), msl = fixed 4-tube missile battery (salvo), mtr = mortar bunker.
-const OP_CREWHP=1.6,OP_CREWT=3.2,TURK={mg:{img:'mg_base',ax:52,ay:42,mz:[10,37],R:95,hitR:10},msl:{img:'missile',ax:43,ay:58,mz:[22,12],R:175,hitR:8},mtr:{img:'mortar',ax:51,ay:40,mz:[34,2],R:150,hitR:10}},
+const OP_CREWHP=1.6,OP_CREWT=3.2,TURK={mg:{img:'mg_base',ax:27,ay:38,mz:[7,32],R:95,hitR:8},msl:{img:'missile',ax:24,ay:40,mz:[12,10],R:175,hitR:7},mtr:{img:'mortar',ax:25,ay:38,mz:[17,10],R:150,hitR:8}},
   TURSLOT=[{img:'mg_gunner'},{img:'mg_loader'}],TURI={};
-for(const n of['mg_base','mg_gunner','mg_loader','missile','mortar']){const im=new Image();im.src='media/ops/'+n+'.png?v=2';TURI[n]=im}
+for(const n of['mg_base','mg_gunner','mg_loader','missile','mortar']){const im=new Image();im.src='media/ops/'+n+'.png?v=3';TURI[n]=im}
 const TURC={};function turImg(n,foe,flip){const k=n+(foe?'f':'')+(flip?'x':'');if(TURC[k])return TURC[k];const im=TURI[n];if(!im||!im.complete||!im.naturalWidth)return null;
   const c=mk(im.naturalWidth,im.naturalHeight,g=>{if(flip){g.translate(im.naturalWidth,0);g.scale(-1,1)}g.drawImage(im,0,0)});
-  if(foe){const g=c.getContext('2d'),d=g.getImageData(0,0,c.width,c.height),D=d.data;for(let i=0;i<D.length;i+=4){if(!D[i+3])continue;const r=D[i]/255,gg=D[i+1]/255,bb=D[i+2]/255,mx=Math.max(r,gg,bb),mn=Math.min(r,gg,bb);if(mx-mn<.18||bb<r||bb<gg){D[i]=Math.min(255,D[i]*1.12+14);D[i+1]=D[i+1]*.93;D[i+2]=D[i+2]*.8;continue}
-     // blue accents -> AI army red-orange so the two sides read apart at a glance
-     const l=(mx+mn)/2;D[i]=Math.round(Math.min(255,l*255*1.55+40));D[i+1]=Math.round(l*255*.62);D[i+2]=Math.round(l*255*.45)}g.putImageData(d,0,0)}
+  if(foe){const g=c.getContext('2d'),d=g.getImageData(0,0,c.width,c.height),D=d.data;for(let i=0;i<D.length;i+=4){if(!D[i+3])continue;const r=D[i]/255,gg=D[i+1]/255,bb=D[i+2]/255,mx=Math.max(r,gg,bb),mn=Math.min(r,gg,bb);if(!(D[i+2]>D[i]+40&&D[i+2]>150))continue;
+     // sky-blue key accents (flag, helmet band, ammo-box strap) -> AI red; the rest stays neutral
+     const l=(mx+mn)/2;D[i]=Math.round(Math.min(255,l*255*1.45+60));D[i+1]=Math.round(l*255*.42);D[i+2]=Math.round(l*255*.38)}g.putImageData(d,0,0)}
   return TURC[k]=c}
 function opTur(kind,side,x,y,a){const foe=side==='foe',K=TURK[kind]||TURK.mg,nm={mg:CL('기관총 포대','MG nest'),msl:CL('미사일 포대','Missile battery'),mtr:CL('박격포 벙커','Mortar bunker')}[kind],hp=kind==='mg'?99:kind==='msl'?(foe?9:12):(foe?8:10);
   const b=opStruct(kind,side,x,y,a,hp,nm);Object.assign(b,{tower:1,stK:kind,hitR:K.hitR,role:'hqf',dmK:kind==='mg'?(foe?.5:1):kind==='msl'?.3:(foe?.45:.6),flip:Math.cos(a+QR)>0?1:0,ft:1+Math.random()*2,bn:6,ml:0});
@@ -4732,10 +4732,10 @@ function turStep(c,dt){const K=TURK[c.stK];if(c.mf>0)c.mf-=dt;
 function turDraw(c,list){const K=TURK[c.stK],foe=!!c.cmp,p=P(c.x,c.y),hl=Math.round(hgtAt(c.x,c.y)*6);list.push({y:p[1]+6,f:()=>{const fl=c.flip,base=turImg(K.img,foe,fl);if(!base)return;const W=base.width,X=Math.round(p[0]*Z)-(fl?W-K.ax:K.ax),Y=Math.round((p[1]-hl)*Z)-K.ay;
    b.save();b.setTransform(1,0,0,1,0,0);if(c.hitT>0&&Math.floor(tm*20)%2)b.filter='brightness(1.7)';b.drawImage(base,X,Y);
    if(c.stK==='mg'){for(let sl=0;sl<2;sl++){const im=turImg(TURSLOT[sl].img,foe,fl);if(!im)continue;if(c.cw[sl])b.drawImage(im,X,Y)}
-     if(c.run){const im=turImg(TURSLOT[c.run.sl].img,foe,fl),k=Math.min(1,c.run.t/.9),e=1-(1-k)*(1-k),ox=Math.round((1-e)*(fl?-26:26)),oy=Math.round((1-e)*10-Math.abs(Math.sin(k*Math.PI*4))*2);if(im)b.drawImage(im,X+ox,Y+oy)}
+     if(c.run){const im=turImg(TURSLOT[c.run.sl].img,foe,fl),k=Math.min(1,c.run.t/.9),e=1-(1-k)*(1-k),ox=Math.round((1-e)*(fl?-16:16)),oy=Math.round((1-e)*6-Math.abs(Math.sin(k*Math.PI*4))*2);if(im)b.drawImage(im,X+ox,Y+oy)}
      for(const d of c.die){const im=turImg(TURSLOT[d.sl].img,foe,fl);if(!im)continue;const k=Math.min(1,d.t/.5);b.globalAlpha=Math.max(0,1-Math.max(0,d.t-.6)/.5);
        // knocked over: tip back around the feet, then fade
-       const fx0=X+(d.sl?71:53)*(fl?-1:1)+(fl?W:0),fy0=Y+(d.sl?44:40),an=(fl?1:-1)*k*1.45;b.translate(fx0,fy0);b.rotate(an);b.drawImage(im,X-fx0,Y-fy0);b.setTransform(1,0,0,1,0,0);b.globalAlpha=1}}
+       const fx0=X+(d.sl?44:31)*(fl?-1:1)+(fl?W:0),fy0=Y+(d.sl?41:37),an=(fl?1:-1)*k*1.45;b.translate(fx0,fy0);b.rotate(an);b.drawImage(im,X-fx0,Y-fy0);b.setTransform(1,0,0,1,0,0);b.globalAlpha=1}}
    b.filter='none';
    if(c.mf>0){const mx=X+(fl?W-K.mz[0]:K.mz[0]),my=Y+K.mz[1];b.fillStyle='#fff3b0';b.fillRect(mx-2,my-2,5,5);b.fillStyle='#ffb02a';b.fillRect(mx-4,my,9,1);b.fillRect(mx,my-4,1,9)}
    const bw=Math.round(18*Z),bx=Math.round(p[0]*Z)-(bw>>1),by=Y-4;
