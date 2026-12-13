@@ -599,7 +599,7 @@ body.bi2 #fireBtn.wton em,body.bi2 #fireBtn.lzon em{color:#fffbb0}
         <h2 class="ctr" id="lTitle">대난투 한 판!</h2>
         <p class="ctr" id="lSub">탈것 고르고, 링크로 친구 불러서 쾅!</p>
         <div class="lmenu"><button class="big" id="campGo" type="button" data-nudge data-ng="land"><i>📜</i><b>캠페인</b></button><button class="big" id="soloGo" type="button" data-nudge data-ng="land"><i>🎮</i><b>혼자 하기</b></button><button class="big" id="mpGo" type="button" data-nudge data-ng="land"><i>👥</i><b>같이 하기</b></button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.14-포탈2쌍</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.14-기지파괴승리</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -5800,10 +5800,13 @@ function opStep(){const now=performance.now()/1000,dt=Math.min(.1,now-camp.lt);c
   if(me.dead>0&&!camp.md){camp.md=1;camp.deaths++;opPts(camp.op==='def'?-300:-400,me.x,me.y,'#ff5d6c');if(camp.O.lives&&camp.deaths>=camp.O.lives){camp.over='fail';me.dead=1e9;me.mk=0;campObj();setTimeout(()=>opResult(false),1600);return}banner={t:2,s:CL('잠시 뒤 '+(camp.op==='def'?'공장':'대형 탱크')+' 옆에서 다시 나와요','Back in a moment next to '+(camp.op==='def'?'the factory':'the big tank'))}}
   if(camp.md&&me.dead<=0){camp.md=0;const p=opRsp();me.x=p[0];me.y=p[1];me.inv=2;cam={x:me.x,y:me.y}}
   const lost=camp.op==='def'?hq&&hq.dead>0:camp.big&&camp.big.dead>0;if(lost){camp.over='fail';campObj();bigMsg(camp.op==='def'?CL('공장이 무너졌어요','The factory fell'):CL('대형 탱크가 터졌어요','The big tank is down'),'',1.6);setTimeout(()=>opResult(false),1600);return}
+  if(camp.op==='atk'&&camp.pi>=0&&bots.some(b=>b.cmp&&b.hq&&b.gone)){opPts(800,me.x,me.y,'#7fe4ff');opWin(hq);return}
   if(camp.pi>=0&&!camp.hold&&!camp.q.length&&campLeft()===0&&bots.some(b=>b.cmp)){const last=camp.pi+1>=camp.M.ph.length;
     if(camp.op==='def')opPts(500*(camp.pi+1)+Math.round(hq.hp/MAXHP(hq)*500),hq.x,hq.y-10,'#7fe4ff');else opPts(800,me.x,me.y,'#7fe4ff');
     if(!last){SND("ping");bots=bots.filter(b=>!b.gone||b.rubble);opPerk()}
-    else{camp.over='win';for(const b of bots)if(b.cmp&&!b.gone){b.dead=1e9;b.gone=1;boom(b.x,b.y,b.ci,'none')}VWALLS.length=0;const tb=Math.max(0,Math.round(((camp.op==='def'?900:720)-camp.t)*(camp.op==='def'?3:10)));camp.tb=tb;opPts(3000+tb+(camp.op==='def'?Math.round(hq.hp*80):Math.round(camp.big.hp*60))+Math.round(me.hp*150));campObj();bigMsg(CL('작전 성공!','Mission clear!'),'',1.6);SND('start');setTimeout(()=>campTalk(camp.M.post,()=>opResult(true)),1500)}}}
+    else opWin(hq)}}
+// 12/14 Han "연합 공격시 메인기지 깨면 끝": the AI fortress falling ends 적진 돌격 at once, whatever is left on the map (수비 already ends the moment our factory falls)
+function opWin(hq){camp.over='win';for(const b of bots)if(b.cmp&&!b.gone){b.dead=1e9;b.gone=1;boom(b.x,b.y,b.ci,'none')}camp.q.length=0;VWALLS.length=0;const tb=Math.max(0,Math.round(((camp.op==='def'?900:720)-camp.t)*(camp.op==='def'?3:10)));camp.tb=tb;opPts(3000+tb+(camp.op==='def'?Math.round(hq.hp*80):Math.round(camp.big.hp*60))+Math.round(me.hp*150));campObj();bigMsg(CL('작전 성공!','Mission clear!'),'',1.6);SND('start');setTimeout(()=>campTalk(camp.M.post,()=>opResult(true)),1500)}
 // 12/13 Han "연합 공격 마지막 3단계시 오브제 생성되며 좀 끊기는 현상": the AI fortress' factory frames (each one a full voxel bake) were baked the moment
 // they first showed up in area 3. Now they are baked ahead, one per tick, only while the game is paused (story talk, supply pick, the area banner)
 let OPWQ=null;function opWarmQ(){if(OPWQ)return OPWQ;OPWQ=[];if(!camp||camp.op!=='atk'||!OPS_FORT)return OPWQ;const W=f=>{const q=()=>stSpr('hq',OP_FCI,0,f);q.must=f<100;OPWQ.push(q)};for(let f=0;f<8;f++)W(f);for(const g of FORT.gates){const q=()=>stSpr('gate',OP_FCI,Math.atan2(g.ny,g.nx),0,g.wk);q.must=1;OPWQ.push(q)}for(let f=100;f<108;f++)W(f);for(const f of[200,201,300,301,400,401,500])W(f);return OPWQ}// damage-stage frames (hqStage) after the intact ones
