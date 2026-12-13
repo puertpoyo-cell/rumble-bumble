@@ -1140,7 +1140,7 @@ for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const c=MAP[y][x];if(!TRAMP(c))contin
   if(d&&(d[0]&&d[1]||up(d[0],d[1])))continue;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]])if(up(dx,dy)){RAMPS[y*MW+x]=[dx,dy];break}}
 const RAM_FRONT=.9,RAM_RECOIL=220,POW_M=1.5,CLIMB_M=.18,VAN_WDMG=[.6,1];const canStep=(x0,y0,x1,y1)=>{const h0=hgtAt(x0,y0),h1=hgtAt(x1,y1);if(h1<=h0+.01)return true;const r0=h0%1===.5,r1=h1%1===.5;return r1&&h1-h0<=1.01||r0&&h1-h0<=.51};const BHP={},RUINS=[];const bushW={};
 const cellAt=(x,y)=>{const r=MAP[y>>4|0];return r?r[x>>4|0]:" "};
-const inBush=c=>cellAt(c.x,c.y)==='h'||DESERT&&twNear(c.x,c.y)||(OPS_FORT||KOTH)&&FORT.props.length&&FORT.props.some(q=>q.k==='vent'&&Math.abs(q.x-c.x)<10&&Math.abs(q.y-c.y)<10);
+const inBush=c=>cellAt(c.x,c.y)==='h'||DESERT&&twNear(c.x,c.y)||(OPS_FORT||KOTH)&&FORT.props.length&&FORT.props.some(q=>{const r=q.k==='kvent'?8:q.k==='vent'?10:0;return r&&Math.abs(q.x-c.x)<r&&Math.abs(q.y-c.y)<r});
 // hidden in a bush unless close or just fired
 const ally=(a,b)=>!!a&&!!b&&(!!a.afk||!!b.afk||!!a.cmp&&!!b.cmp||!!camp&&!!camp.op&&(a===me||!!a.al)&&(b===me||!!b.al)||CTF&&a.team!=null&&a.team===b.team);// campaign: 쫑's gang are all on one side
 // 12/09 Han "거점 점령하면 거점 시야 생김": a zone your team holds lights up at night and shows enemies in bushes around it (KOTH)
@@ -2010,7 +2010,10 @@ function bWarm(){if(!HD||!VXB||SNOW||DESERT)return;const Q=[],seen=new Set();for
   const run=()=>{const t=performance.now();while(Q.length&&performance.now()-t<6){const[L,lf]=Q.shift();baked(L,0,lf,false)}if(Q.length)setTimeout(run,30)};setTimeout(run,400)}
 setTimeout(bWarm,0);
 // 12/13 Han "그릴에 연기나오는거는 땅따먹기맵에도 적절히 배치": the ops-base steam vents (floor grill + soft steam, hides you like a bush) on the 땅따먹기 city streets, at the avenue crossings, mirrored for both teams
-if(KOTH&&KCITY&&new URLSearchParams(location.search).get('kv')!=='0')for(const S of KCITY.cr){const D=KCITY.avf(S),x=Math.round((S+D)/2),y=Math.round((S-D)/2);if(MAP[y]&&'u,.:g'.includes(MAP[y][x]))FORT.props.push({k:'vent',x:x*T+8,y:y*T+8,a:0})}
+if(KOTH&&KCITY&&new URLSearchParams(location.search).get('kv')!=='0'){// 12/13 Han "도로 근처 옆, 도로중앙은 아니게, 그릴사이즈 반, 증기 좀 더 짙게": small grills on the sidewalk beside the avenue / cross street, blue half then mirrored in S (144-S)
+  const KVO=1.25*1.4142,put=(S,D)=>{const fx=(S+D)/2,fy=(S-D)/2,tx=Math.floor(fx+.5),ty=Math.floor(fy+.5);if(!MAP[ty]||MAP[ty][tx]!=='u')return 0;FORT.props.push({k:'kvent',x:fx*T+8,y:fy*T+8,a:0});return 1};
+  const c1=Math.min(KCITY.cr[0],KCITY.cr[1]),c2=Math.max(KCITY.cr[0],KCITY.cr[1]);
+  for(const alt of[[[c1+3,KCITY.avf(c1+3)-KVO]],[[c2-3,KCITY.avf(c2-3)+KVO]],[[c2+KVO,KCITY.avf(c2)+3.2],[c2+KVO,KCITY.avf(c2)-3.2],[c1-KVO,KCITY.avf(c1)+3.2]]])for(const[S,D]of alt)if(put(S,D)){put(144-S,D);break}}
 
 
 /* ---------- state ---------- */
@@ -3511,7 +3514,7 @@ function render(dt){b.setTransform(Z,0,0,Z,0,0);tm+=dt;shx=shake>0?(Math.random(
     if(q.mz){mzDraw(q,dt);continue}if(q.sgb){sgbDraw(q,dt);continue}if(q.fb){fbDraw(q,dt);continue}if(q.ko){koDraw(q,dt);continue}
     if(q.flash){q.life-=dt;const p=P(q.x,q.y),f=Math.max(0,q.life/q.L);b.globalAlpha=f;oval(RZ(p[0]),RZ(p[1])-(q.z||0),q.r*(.6+.4*f),q.col);b.globalAlpha=1;continue}
     if(q.star){q.life-=dt;if(q.vz)q.z+=q.vz*dt;const p=P(q.x,q.y),f=Math.max(0,Math.min(1,q.life/(q.L*.5))),s=Math.max(1,Math.round(q.s*f)),x=RZ(p[0]),y=RZ(p[1]-(q.z||0));b.fillStyle=q.col||'#ffffff';b.fillRect(x-s,y,s*2+1,1);b.fillRect(x,y-s,1,s*2+1);b.fillStyle='#ffffff';b.fillRect(x-1,y-1,3,3);continue}
-    if(q.smoke){q.life-=dt;q.z+=dt*(q.st?15:9);q.x+=q.vx*dt;q.y+=q.vy*dt;const p=P(q.x,q.y),f=Math.max(0,q.life/q.L),r=q.R-(q.R-q.r)*f;b.globalAlpha=Math.min(1,f*1.6)*(q.st?.62:.45);oval(RZ(p[0]),RZ(p[1]-q.z),Math.round(r),q.col);b.globalAlpha=Math.min(1,f*1.6)*.3;oval(RZ(p[0])-1,RZ(p[1]-q.z)-1,Math.round(r*.6),q.st?'#ffffff':'#8a8590');b.globalAlpha=1;continue}
+    if(q.smoke){q.life-=dt;q.z+=dt*(q.vz||(q.st?15:9));q.x+=q.vx*dt;q.y+=q.vy*dt;const p=P(q.x,q.y),f=Math.max(0,q.life/q.L),r=q.R-(q.R-q.r)*f;b.globalAlpha=Math.min(1,f*1.6)*(q.st?.62:.45);oval(RZ(p[0]),RZ(p[1]-q.z),Math.round(r),q.col);b.globalAlpha=Math.min(1,f*1.6)*.3;oval(RZ(p[0])-1,RZ(p[1]-q.z)-1,Math.round(r*.6),q.st?'#ffffff':'#8a8590');b.globalAlpha=1;continue}
     if(q.chunk){q.life-=dt;q.vz-=220*dt;q.z+=q.vz*dt;if(q.z<0){q.z=0;q.vz=-q.vz*.35;q.vx*=.55;q.vy*=.55}q.x+=q.vx*dt;q.y+=q.vy*dt;const p=P(q.x,q.y);b.globalAlpha=Math.min(1,q.life*3);b.fillStyle='rgba(0,0,0,.35)';b.fillRect(RZ(p[0]),RZ(p[1]),q.sz,1);b.fillStyle=q.col;b.fillRect(RZ(p[0]),RZ(p[1]-q.z)-q.sz,q.sz,q.sz);b.globalAlpha=1;continue}
     if(q.wr){q.life-=dt;q.z+=dt*(q.life>.7?40:10);const p=P(q.x,q.y),x=RZ(p[0])+12,y=RZ(p[1]-q.z)-16;b.globalAlpha=Math.min(1,q.life*3);const px=(cx,cy,c)=>{b.fillStyle=c;b.fillRect(x+cx*2,y+cy*2,2,2)};
       const W=[];WRPIX.forEach((r,j)=>{for(let k=0;k<8;k++)if(r[k]==='#')W.push([k,j])});const PL=[[11,1],[11,2],[11,3],[11,4],[11,5],[9,3],[10,3],[12,3],[13,3]];
@@ -5063,7 +5066,7 @@ function turDraw(c,list){const K=TURK[c.stK],foe=!!c.cmp,p=P(c.x,c.y),hl=Math.ro
    else if(c.hp<MAXHP(c)){const h=Math.max(3,Math.round(2.5*Z)),k=Math.max(0,c.hp/MAXHP(c));b.fillStyle='#0b0a07';b.fillRect(bx-1,by-1,bw+2,h+2);b.fillStyle='#3a1418';b.fillRect(bx,by,bw,h);b.fillStyle=foe?'#ff7a6a':k>.5?'#5be37a':'#ffd23a';b.fillRect(bx,by,Math.round(bw*k),h)}
    b.restore()}})}
 // ---- base props (12/13 Han "기지 안쪽이 좀 휑하네", "아래에서 증기 나오는 오브제 = 부시 역할"): voxel like the tanks, baked once per kind + facing ----
-const PROPR={crate:8,drum:7,lamp:3,flag:2.6,gen:8,vent:0,fob:0},PROPS={};
+const PROPR={crate:8,drum:7,lamp:3,flag:2.6,gen:8,vent:0,kvent:0,fob:0},PROPS={};
 function propM(k){const K=hdMats(1),WD=hdM(['#3a2412','#5a3a1c','#7a5228','#9a6a36','#b98648','#d4a462']),WDD=hdM(['#24160a','#3a2412','#5a3a1c','#6a4626','#7a5228','#8a5e32']);
   // 12/13 Han "각각 전면에 작은 전진기지 하나씩, 레이더·정비소": forward post = pad + repair garage (open bay, key-blue roof, wrench sign) + radar mast; dish spins as prop 'rdr'
   if(k==='fob')return{ex:[-14,14,-14,14,13],f:(x,y,z)=>{const ax=Math.abs(x),ay=Math.abs(y);
@@ -5109,14 +5112,16 @@ function propM(k){const K=hdMats(1),WD=hdM(['#3a2412','#5a3a1c','#7a5228','#9a6a
   if(k==='flag')return{ex:[-2,8,-2,2,26],f:(x,y,z)=>{if(Math.abs(x)<1.2&&Math.abs(y)<1.2&&z<1.2)return K.ST;if(Math.hypot(x,y)<.4&&z<25)return K.WT;if(x>.3&&x<7.4&&Math.abs(y)<.35&&z>19&&z<24.6-x*.12){if(x>6.4&&Math.abs(z-21.6)<.8)return 0;return z<20.2?K.WT:K.CY}return 0}};
   if(k==='gen')return{ex:[-6,6,-5,5,10],f:(x,y,z)=>{const ax=Math.abs(x),ay=Math.abs(y);if(ax<5&&ay<3.2&&z<5.4){if(z<.7)return K.TK;if(z>4.9)return K.ST;if(z>3.6&&z<4.3)return((x+y+z+20)%2)<1?K.HZ:K.TK;if(ay>2.8&&ax<3&&z>1.4&&z<3.2)return((x*2.5+20)%1)<.45?K.TK:K.GN;return K.OL}if(Math.hypot(x+3,y)<.55&&z<8.6)return z>7.8?K.TK:K.GN;if(Math.hypot(x-2.4,y-1)<.5&&z<6.4&&z>5.4)return K.RD;return 0}};
   return{ex:[-8,8,-8,8,1.4],f:(x,y,z)=>{const ax=Math.abs(x),ay=Math.abs(y);if(ax>7.6||ay>7.6||z>1)return 0;if(ax>6.6||ay>6.6)return((x+y+40)%2.4<1.2)?K.HZ:K.TY;if(ax>5.9||ay>5.9)return K.WT;if(z>.75)return 0;return(((x+20)%1.5)<.5||((y+20)%1.5)<.5)?K.ST:K.TY}}}// 12/13 Han "연기 올라오는 곳 바닥에 그릴 표시": bigger floor grill, light bars over dark holes// vent: hazard-framed floor grate
-function propSpr(k,a){const d=((Math.round(a/(2*Math.PI)*DIRS)%DIRS)+DIRS)%DIRS,key=k+':'+d;return PROPS[key]||(PROPS[key]=hdBake(hdScale(propM(k),0),d,k==='rdr'?10*HDK:0,k!=='vent'))}
+function propSpr(k,a){const d=((Math.round(a/(2*Math.PI)*DIRS)%DIRS)+DIRS)%DIRS,key=k+':'+d;return PROPS[key]||(PROPS[key]=hdBake(hdScale(k==='kvent'?kventM():propM(k),0),d,k==='rdr'?10*HDK:0,k!=='vent'&&k!=='kvent'))}
+function kventM(){const m=propM('vent'),f=m.f;return{ex:[-4,4,-4,4,1.4],f:(x,y,z)=>f(x*2,y*2,z),still:1}}// half-size KOTH grill (same look, half footprint)
 function opPropDraw(list){for(const q of FORT.props){const p=P(q.x,q.y);if(p[0]<-40||p[0]>W+40||p[1]<-60||p[1]>H+60)continue;const hl=Math.round(hgtAt(q.x,q.y)*6);
-  list.push({y:p[1]+(q.k==='vent'?(KOTH?-8.9:-30):2),f:()=>{const s=propSpr(q.k,q.a);b.save();b.setTransform(1,0,0,1,0,0);b.drawImage(s.c,Math.round(p[0]*Z)-s.ax,Math.round((p[1]-hl)*Z)-s.ay);
+  list.push({y:p[1]+(q.k==='kvent'?-8.9:q.k==='vent'?-30:2),f:()=>{const s=propSpr(q.k,q.a);b.save();b.setTransform(1,0,0,1,0,0);b.drawImage(s.c,Math.round(p[0]*Z)-s.ax,Math.round((p[1]-hl)*Z)-s.ay);
     if(q.k==='lamp'&&Math.floor(tm*1.3+q.x)%9===0){}b.restore()}});
 }}
 function opPropStep(dt){for(const q of FORT.props){const R=PROPR[q.k];
   if(R)for(const o of[me,...bots]){if(!o||o.dead>0||o.stK)continue;const dx=o.x-q.x,dy=o.y-q.y,d=Math.hypot(dx,dy),m=R+TR*.7;if(d<m&&d>.01){o.x=q.x+dx/d*m;o.y=q.y+dy/d*m}}
-  if(q.k==='vent'){q.sT=(q.sT||0)-dt;if(q.sT<=0){q.sT=.08;const z0=hgtAt(q.x,q.y)*6+6;for(let i=0;i<1;i++)fx.push({smoke:1,st:1,x:q.x+(Math.random()-.5)*12,y:q.y+(Math.random()-.5)*12,z:z0,vx:(Math.random()-.5)*4,vy:(Math.random()-.5)*3,r:2,R:5+Math.random()*3,life:1.1+Math.random()*.5,L:1.6,col:'#eef3f7'})}}
+  if(q.k==='kvent'){q.sT=(q.sT||0)-dt;if(q.sT<=0){q.sT=.05;const z0=hgtAt(q.x,q.y)*6+7;for(let i=0;i<2;i++)fx.push({smoke:1,st:1,vz:24,x:q.x+(Math.random()-.5)*5,y:q.y+(Math.random()-.5)*5,z:z0,vx:(Math.random()-.5)*4,vy:(Math.random()-.5)*3,r:1,R:6+Math.random()*3,life:1.3+Math.random()*.5,L:1.8,col:i?'#e2e8ee':'#f4f7fa'})}}
+  else if(q.k==='vent'){q.sT=(q.sT||0)-dt;if(q.sT<=0){q.sT=.08;const z0=hgtAt(q.x,q.y)*6+6;for(let i=0;i<1;i++)fx.push({smoke:1,st:1,x:q.x+(Math.random()-.5)*12,y:q.y+(Math.random()-.5)*12,z:z0,vx:(Math.random()-.5)*4,vy:(Math.random()-.5)*3,r:2,R:5+Math.random()*3,life:1.1+Math.random()*.5,L:1.6,col:'#eef3f7'})}}
   else if(q.k==='gen'){q.sT=(q.sT||0)-dt;if(q.sT<=0){q.sT=.35;const c=Math.cos(q.a),s2=Math.sin(q.a);fx.push({smoke:1,x:q.x-c*3,y:q.y-s2*3,z:hgtAt(q.x,q.y)*6+9,vx:0,vy:0,r:1,R:3,life:.9,L:.9,col:'#4a4650'})}}}}
 // ---- foe AI: nearest of us within reach (gates/towers included), else our HQ; steer by flow field; shoot on a timer ----
 function opSide(o){return!!o&&o.dead<=0&&!(o.bur>0)&&!(o.ride>0)&&(o===me||!!o.al)}
