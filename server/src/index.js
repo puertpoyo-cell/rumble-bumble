@@ -36,7 +36,7 @@ export default {
 // POST /lb/<board> {pid,n,rn:1}      -> rename only
 // Stores only a random device id (pid), the ranking name, score, ride and play seconds. The name is set at the
 // first registration and can be changed any time (Han 12/12; ren counts the changes).
-const BOARDS = { def: 300000, atk: 300000 };
+const BOARDS = { def: 300000, atk: 300000, mbear: 300000, mhippo: 300000, mworm: 300000 }; // 12/13 Han "괴수도 랭킹시스템": one board per 괴수 사냥 monster
 function cors(req) {
   const o = req.headers.get("Origin") || "";
   return ORIGINS.some((r) => r.test(o)) ? { "Access-Control-Allow-Origin": o, "Access-Control-Allow-Methods": "GET,POST,OPTIONS", "Access-Control-Allow-Headers": "Content-Type", "Vary": "Origin" } : {};
