@@ -557,7 +557,7 @@ body.bi2 #fireBtn.wton em,body.bi2 #fireBtn.lzon em{color:#fffbb0}
         <h2 class="ctr" id="lTitle">대난투 한 판!</h2>
         <p class="ctr" id="lSub">탈것 고르고, 링크로 친구 불러서 쾅!</p>
         <div class="lmenu"><button class="big" id="campGo" type="button" data-nudge data-ng="land"><i>📜</i><b>캠페인</b></button><button class="big" id="soloGo" type="button" data-nudge data-ng="land"><i>🎮</i><b>혼자 하기</b></button><button class="big" id="mpGo" type="button" data-nudge data-ng="land"><i>👥</i><b>같이 하기</b></button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.13-군수공장</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.13-연합UI</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -844,9 +844,10 @@ function genFort(op){const N=op==='def'?72:68,m=Array.from({length:N},()=>Array(
     for(const L of lanes){const e=L[L.length-1];FORT.spawns.push([e[0]*T+8,e[1]*T+8])}
     for(const g of gates){const L=Math.hypot(g.nx,g.ny),nx=g.nx/L,ny=g.ny/L,diag=g.nx&&g.ny,px=diag?1:-ny,py=diag?-1:nx,o=diag?3.5:3;FORT.towers.push([(g.tx-(diag?2:2*nx)+px*o)*T+8,(g.ty-(diag?2:2*ny)+py*o)*T+8,Math.atan2(g.ny,g.nx),'mg'])}
     // Patriot battery = last stand behind the factory; mortar bunkers on tier 2 toward the side lanes
-    for(const[ox,oy,k]of[[-2.6,-2.6,'msl'],[7,1,'mtr'],[1,7,'mtr']])FORT.towers.push([(cx+ox)*T+8,(cy+oy)*T+8,Math.atan2(oy,ox),k]);
+    for(const[ox,oy,k]of[[-3.7,-3.7,'msl'],[7,1,'mtr'],[1,7,'mtr']])FORT.towers.push([(cx+ox)*T+8,(cy+oy)*T+8,Math.atan2(oy,ox),k]);
     for(const k in HPOOL){const i=+k;for(let j=-1;j<=1;j++)for(let q=-1;q<=1;q++)HPNEAR[i+j*N+q]=1}
     FORT.pads.push([(cx+6)*T+8,(cy+6)*T+8]);FORT.gates=gates
+    for(const g of gates){const L=Math.hypot(g.nx,g.ny),nx=g.nx/L,ny=g.ny/L;let best=null;for(const dd of[8,9,10,7,11,12])for(const side of[1,-1]){const fx2=Math.round(g.tx+nx*dd+(-ny)*side*4.5),fy2=Math.round(g.ty+ny*dd+nx*side*4.5);let ok=inside(fx2,fy2);for(let j=-1;j<=1&&ok;j++)for(let q=-1;q<=1&&ok;q++){const c=get(fx2+q,fy2+j);if(!'gu.:'.includes(c))ok=false}if(ok&&!best)best=[fx2,fy2]}if(best)FORT.props.push({k:'fob',x:best[0]*T+8,y:best[1]*T+8,a:0})}// forward posts: radar + repair garage outside each gate
     // 12/13 Han "기지 안쪽이 좀 휑하네 이것저것 넣어줘" + "아래에서 증기 나오는 오브제, 거기는 부시 역할": props on the base floors (voxel, quarter view), kept off lanes/ramps/emplacements
     const pnear=(x,y,r)=>FORT.towers.some(t2=>Math.hypot((t2[0]-8)/T-x,(t2[1]-8)/T-y)<r)||gates.some(g=>Math.hypot(g.tx-x,g.ty-y)<r+1.5)||Math.hypot(x-cx,y-cy)<6.5||FORT.pads.some(q=>Math.hypot((q[0]-8)/T-x,(q[1]-8)/T-y)<3)||FORT.props.some(q=>Math.hypot((q.x-8)/T-x,(q.y-8)/T-y)<(q.k==='vent'?3.5:2.3));
     const pax=(x,y)=>Math.abs(y-cy)<3&&x>cx||Math.abs(x-cx)<3&&y>cy||Math.abs(x-y)<3.5&&x>cx;
@@ -1997,7 +1998,9 @@ const KSP3=!/[?&]ksp=0/.test(location.search),KSPC={};
 function kSpots(team,pd){if(KSPC[team])return KSPC[team];const b0=BASES[team],zb=ZONES[1],D=Math.hypot(pd.x-zb.x,pd.y-zb.y);const side=z=>{const dx=b0.x-z.x,dy=b0.y-z.y,L=Math.hypot(dx,dy)||1;return{x:z.x+dx/L*D,y:z.y+dy/L*D}};return KSPC[team]=[side(ZONES[0]),{x:pd.x,y:pd.y},side(ZONES[2])]}
 function kNear(p0,b0){for(let i=0;i<300;i++){const a=Math.random()*7,r=(i<150?6:14)+Math.random()*(i<150?18:30),tx=Math.floor((p0.x+Math.cos(a)*r)/T),ty=Math.floor((p0.y+Math.sin(a)*r)/T);if(MAP[ty]&&REACH[ty*MW+tx]&&!wall(tx,ty)&&!wall(tx+1,ty)&&!wall(tx,ty+1)&&MAP[ty][tx]!=='u'&&(p0.x-b0.x)*(tx*T+8-p0.x)+(p0.y-b0.y)*(ty*T+8-p0.y)<=40*T)return[tx*T+T/2,ty*T+T/2]}return null}
 function kPick(team,cc){let best=1,bs=-99;const mates=tanks().filter(o=>o!==cc&&o.team===team&&!(o.dead>0)&&!o.dec);const lane=cc&&cc.isBot!==false&&bots.includes(cc)?laneOf(cc):-1;for(let i=0;i<3;i++){const z=ZONES[i];let v=z.o===team?0:z.o==null||z.o<0?1:2;v-=.35*mates.filter(o=>Math.hypot(o.x-z.x,o.y-z.y)<ZR*2.5).length;if(i===lane)v+=.5;if(i===1)v+=.05;v+=Math.random()*.2;if(v>bs){bs=v;best=i}}return best}
-function spawnPt(team,cc){if(ISLE&&lobbyNow()){for(let i=0;i<300;i++){const tx=ISLE.x0+1+Math.floor(Math.random()*(ISLE.S-2)),ty=ISLE.y0+1+Math.floor(Math.random()*(ISLE.S-2));if(REACH[ty*MW+tx]&&!wall(tx,ty)&&TH(MAP[ty][tx])===0&&!wall(tx+1,ty)&&!wall(tx,ty+1))return[tx*T+T/2,ty*T+T/2]}return[ISLE.cx,ISLE.cy]}if(KOTH&&team!=null&&BASES[team]&&PADS.length===2){const b0=BASES[team];let pd=PADS.slice().sort((a,c2)=>Math.hypot(a.x-b0.x,a.y-b0.y)-Math.hypot(c2.x-b0.x,c2.y-b0.y))[0];if(KSP3){const sp=kSpots(team,pd),k=kPick(team,cc);if(cc)cc.spZ=k;if(sp[k]){const q=kNear(sp[k],b0);if(q)return q}}for(let i=0;i<300;i++){const a=Math.random()*7,r=14+Math.random()*26,tx=Math.floor((pd.x+Math.cos(a)*r)/T),ty=Math.floor((pd.y+Math.sin(a)*r)/T);if(MAP[ty]&&REACH[ty*MW+tx]&&!wall(tx,ty)&&!wall(tx+1,ty)&&!wall(tx,ty+1)&&MAP[ty][tx]!=='u'&&(pd.x-b0.x)*(tx*T+8-pd.x)+(pd.y-b0.y)*(ty*T+8-pd.y)<0)return[tx*T+T/2,ty*T+T/2]}}
+function spawnPt(team,cc){if(camp&&camp.op&&OPS_FORT){const ok=(x,y)=>{const tx=Math.floor(x/T),ty=Math.floor(y/T);return MAP[ty]&&REACH[ty*MW+tx]&&!wall(tx,ty)&&!wall(tx+1,ty)&&!wall(tx,ty+1)};// 12/13 Han "부활 위치가 이상함 (대난투 기준인 듯)": 연합 작전 respawns at the factory front (def) or behind the big tank (atk)
+    let c0=null;if(camp.op==='def'&&FORT.base){c0=cc&&cc.home&&cc!==me?cc.home:opRing(FORT.base[0],FORT.base[1],1.9,72)}else if(camp.big&&camp.big.dead<=0){c0=[camp.big.x-34,camp.big.y+20]}else if(FORT.start)c0=FORT.start;
+    if(c0){for(let i=0;i<60;i++){const a=Math.random()*6.283,r=i?6+i*.8:0,x=c0[0]+Math.cos(a)*r,y=c0[1]+Math.sin(a)*r;if(ok(x,y))return[x,y]}}}if(ISLE&&lobbyNow()){for(let i=0;i<300;i++){const tx=ISLE.x0+1+Math.floor(Math.random()*(ISLE.S-2)),ty=ISLE.y0+1+Math.floor(Math.random()*(ISLE.S-2));if(REACH[ty*MW+tx]&&!wall(tx,ty)&&TH(MAP[ty][tx])===0&&!wall(tx+1,ty)&&!wall(tx,ty+1))return[tx*T+T/2,ty*T+T/2]}return[ISLE.cx,ISLE.cy]}if(KOTH&&team!=null&&BASES[team]&&PADS.length===2){const b0=BASES[team];let pd=PADS.slice().sort((a,c2)=>Math.hypot(a.x-b0.x,a.y-b0.y)-Math.hypot(c2.x-b0.x,c2.y-b0.y))[0];if(KSP3){const sp=kSpots(team,pd),k=kPick(team,cc);if(cc)cc.spZ=k;if(sp[k]){const q=kNear(sp[k],b0);if(q)return q}}for(let i=0;i<300;i++){const a=Math.random()*7,r=14+Math.random()*26,tx=Math.floor((pd.x+Math.cos(a)*r)/T),ty=Math.floor((pd.y+Math.sin(a)*r)/T);if(MAP[ty]&&REACH[ty*MW+tx]&&!wall(tx,ty)&&!wall(tx+1,ty)&&!wall(tx,ty+1)&&MAP[ty][tx]!=='u'&&(pd.x-b0.x)*(tx*T+8-pd.x)+(pd.y-b0.y)*(ty*T+8-pd.y)<0)return[tx*T+T/2,ty*T+T/2]}}
   if(CTF&&team!=null&&BASES[team]){const b=BASES[team];for(let i=0;i<300;i++){const a=Math.random()*7,r=20+Math.random()*50,tx=Math.floor((b.x+Math.cos(a)*r)/T),ty=Math.floor((b.y+Math.sin(a)*r)/T);if(MAP[ty]&&REACH[ty*MW+tx]&&!wall(tx,ty)&&MAP[ty][tx]!=='u')return[tx*T+T/2,ty*T+T/2]}}for(let i=0;i<300;i++){const tx=1+Math.floor(Math.random()*(MW-2)),ty=1+Math.floor(Math.random()*(MH-2));if(REACH[ty*MW+tx]&&!isleT(tx,ty)&&!wall(tx,ty)&&!wall(tx+1,ty)&&!wall(tx,ty+1))return[tx*T+T/2,ty*T+T/2]}return[WW/2,T*1.5]}
 function lobbyNow(){return !!ISLE&&mode==='play'&&(!!solo||!!ch)&&roomState.phase!=='play'}
 function newTank(name,ci,id,u,dv,team){const p=spawnPt(team),d=UNITS[u]||UNITS.tank;dv=DRIVERS[dv]?dv:"shield";return{id,name,ci,u:UNITS[u]?u:"tank",dv,abT:0,shield:0,pow:0,slow:0,x:p[0],y:p[1],a:0,t:0,hp:d.hp,ammo:d.ammo,rl:0,cool:0,dead:0,inv:1.5,s:0,isBot:id.startsWith("bot-"),team:team==null?null:team}}
@@ -2598,13 +2601,14 @@ function gotKill(lead,sd){sd=sd||0;const bon=ksKill(me);sfxKill(lead,me.ksN,bon,
 // 12/07 Han "관전 시 시점 다음 플레이어로 부드럽게, 드래그하면 자유시점"
 // 12/09 Han "죽고나서 부활카운트 전까지 관전모드": the short wait between dying and the respawn marker follows the killer (or nearest player); drag = free look
 const waitSpec=()=>mode==='play'&&me&&me.dead>0&&!me.out&&me.mk&&!me.vest&&!(me.spT>0)&&!tut;
-const SPEC={x:0,y:0,id:null,free:0,back:0},SPEC_L=new Map(),SPEC_BACK=1;
+const SPEC={x:0,y:0,id:null,free:0,back:0},SPEC_L=new Map(),SPEC_BACK=.25;
 // 12/10 Han "관전시 자유드래그 끝나고 1초뒤 캐릭터로 복귀, 다음/전 캐릭터 버튼"
-function specList(){return tanks().filter(o=>o!==me&&o.dead<=0&&!o.dec&&!String(o.id).startsWith('ai-dec')).sort((a,b)=>String(a.id)<String(b.id)?-1:1)}
+function specList(){return tanks().filter(o=>o!==me&&o.dead<=0&&!o.dec&&!o.stK&&!String(o.id).startsWith('ai-dec')).sort((a,b)=>String(a.id)<String(b.id)?-1:1)}
 function specStep(d){const L=specList();if(!L.length)return;let i=L.findIndex(o=>o.id===SPEC.id);i=i<0?(d>0?0:L.length-1):(i+d+L.length)%L.length;SPEC.id=L[i].id;SPEC.free=0;SPEC.back=0;SND('tick');specTick(true,0)}
 for(const[k,d]of[['specPrev',-1],['specNext',1]]){const b=document.getElementById(k);if(b)b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();specStep(d)})}
 function specTick(on,dt){const bar=$('specBar');if(!bar)return;if(bar.hidden===on)bar.hidden=!on;if(!on)return;if(SPEC.back>0){SPEC.back-=dt;if(SPEC.back<=0){SPEC.back=0;SPEC.free=0}}const t=SPEC.id!=null?tankById(SPEC.id):null,nm=SPEC.free?(LANG==='en'?'Free view':'자유 시점'):t?'👀 '+t.name:'';const el=$('specName');if(el.textContent!==nm)el.textContent=nm}
-function specFocus(){if(SPEC.free)return SPEC;let t=SPEC.id!=null?tankById(SPEC.id):null;if(!t||t.dead>0||t===me||t.dec){t=tanks().filter(o=>o!==me&&o.dead<=0&&!o.dec&&!String(o.id).startsWith('ai-dec')).sort((a,b)=>Math.hypot(a.x-cam.x,a.y-cam.y)-Math.hypot(b.x-cam.x,b.y-cam.y))[0];SPEC.id=t?t.id:null;if(t)banner={t:1.2,s:'👀 '+t.name}}if(t){SPEC.x=t.x;SPEC.y=t.y;return t}return SPEC}const SPAWN_MV=24,SG_BACK=1.5,VEST_T=3,VEST_SP=56,VEST_R=32,VEST_DMG=3;let ZM=1;
+function specNear(x,y){return tanks().filter(o=>o!==me&&o.dead<=0&&!o.dec&&!o.stK&&!String(o.id).startsWith('ai-dec')).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0]||null}
+function specFocus(){if(SPEC.free)return SPEC;let t=SPEC.id!=null?tankById(SPEC.id):null;if(!t||t.dead>0||t===me||t.dec||t.stK){t=specNear(cam.x,cam.y);SPEC.id=t?t.id:null;if(t)banner={t:1.2,s:'👀 '+t.name}}if(t){SPEC.x=t.x;SPEC.y=t.y;return t}return SPEC}const SPAWN_MV=24,SG_BACK=1.5,VEST_T=3,VEST_SP=56,VEST_R=32,VEST_DMG=3;let ZM=1;
 function startVest(c){c.vest={x:c.x,y:c.y,t:VEST_T,a:c.t,ph:0};c.dead=Math.max(c.dead,VEST_T+.9);c.mk=1;if(c===me)banner={t:1.4,s:'폭탄 조끼! 적에게 붙어요!'};}
 function stepVest(c,dt,mx,my){const v=c.vest;if(!v)return;const n0=Math.ceil(v.t);v.t-=dt;if(Math.ceil(v.t)<n0&&v.t>0)SND('tick',v.x,v.y);
   if(c.isBot){let t=null,bd=1e9;for(const o of tanks()){if(o===c||o.dead>0||ally(o,c))continue;const d=Math.hypot(o.x-v.x,o.y-v.y);if(d<bd){bd=d;t=o}}if(t){const s2=steer(v,t.x,t.y);mx=s2[0];my=s2[1]}}
@@ -3010,7 +3014,8 @@ let fireHeld=false,autoFire=false;// 12/07 Han: auto-fire option removed (always
 let lzOn=false;const lzOnHud=()=>{const b=document.getElementById('fireBtn');if(!b)return;b.classList.toggle('lzon',lzOn);b.classList.toggle('wton',lzOn&&me&&me.u==='buggy');const em=b.querySelector('em');if(em)em.textContent=lzOn?'연사':'발사'};
 const lzOff=()=>{if(lzOn){lzOn=false;lzOnHud()}};
 {const fb=$('fireBtn');const up=e=>{fireHeld=false;fb.classList.remove('dn');if(HA&&HA.k!=='msl'&&e.pointerId===HA.id)haEnd(e.type==='pointerup'&&HA.k!=='tk')};fb.addEventListener('pointermove',e=>{if(HA&&HA.k!=='msl'&&e.pointerId===HA.id){HA.dx=e.clientX-HA.x0;HA.dy=e.clientY-HA.y0}});fb.addEventListener('pointerdown',e=>{e.preventDefault();if(me&&isTankU(me.u)&&!autoFire&&!(me.ride>0)){lzOn=!lzOn;lzOnHud();return}if(me&&mode==='play'&&me.dead<=0&&!(me.ride>0)){if(me.u==='mortar'&&me.ammo>0&&!(me.mag>0)){haStart(e,'mrt',fb);fb.classList.add('dn');return}if(me.u==='shotgun'){haStart(e,'sg',fb);fb.classList.add('dn');return}if(me.u==='van'&&!(me.vdCd>0)){haStart(e,'vd',fb);fb.classList.add('dn');return}if(me.u==='tank')haStart(e,'tk',fb)}fireHeld=true;fb.classList.add('dn');try{fb.setPointerCapture(e.pointerId)}catch(_){}});fb.addEventListener('pointerup',up);fb.addEventListener('pointercancel',up);fb.addEventListener('contextmenu',e=>e.preventDefault())}
-const endT=e=>{if(SPEC_L.delete(e.pointerId)&&SPEC.free&&!SPEC_L.size)SPEC.back=SPEC_BACK;if(e.pointerId===touch.id){touch.on=false;touch.dx=touch.dy=0}};cv.addEventListener('pointerup',endT);cv.addEventListener('pointercancel',endT);
+const endT=e=>{if(SPEC_L.delete(e.pointerId)&&SPEC.free&&!SPEC_L.size){SPEC.back=SPEC_BACK;const n=specNear(SPEC.x,SPEC.y);if(n)SPEC.id=n.id}// 12/13 Han: let go of a free-look drag -> camera glides to the tank nearest to where you looked
+if(e.pointerId===touch.id){touch.on=false;touch.dx=touch.dy=0}};cv.addEventListener('pointerup',endT);cv.addEventListener('pointercancel',endT);
 function nearestEnemy(){if(me.blind>0)return null;let t=null,bd=1e9;for(const o of tanks()){if(o===me||o.dead>0||ally(o,me)||hiddenFrom(o,me))continue;const d=Math.hypot(o.x-me.x,o.y-me.y);if(d<bd){bd=d;t=o}}if(CRM){const q=crNear(me,bd,10);if(q)t=q.t}return t}
 /* 12/11 Han "조준이 직관적이지 못함" -> A+B: aimPick splits targets into hard (in range + clear line: auto-aim as before, now the nearest CLEAR one)
    and soft (nearest enemy a bit out of range, or in range but behind a wall). The turret follows a soft target too (instead of the drive
@@ -3532,7 +3537,7 @@ function render(dt){b.setTransform(Z,0,0,Z,0,0);tm+=dt;shx=shake>0?(Math.random(
     ctx.translate(qx,qy);for(const [cl,lw] of [['#0b0a07',Math.max(3,s*1.4)],[on?'#ff2a1a':'#ff6a5a',Math.max(1.5,s*.7)]]){ctx.strokeStyle=cl;ctx.lineWidth=lw;ctx.beginPath();ctx.moveTo(-r,0);ctx.lineTo(-r*.3,0);ctx.moveTo(r*.3,0);ctx.lineTo(r,0);ctx.moveTo(0,-r);ctx.lineTo(0,-r*.3);ctx.moveTo(0,r*.3);ctx.lineTo(0,r);ctx.stroke()}if(on){ctx.fillStyle='#ff2a1a';ctx.fillRect(-s*.7,-s*.7,s*1.4,s*1.4)}ctx.globalAlpha=1;ctx.restore();
     const p=P(me.x,me.y),x=p[0]*s,y=(p[1]+8)*s;
     if(AIM2){const sg=!tg&&me.aimS&&!me.aimSB;ctx.strokeStyle=sg?'rgba(255,220,120,.6)':'rgba(255,240,200,.36)';ctx.lineWidth=Math.max(2,s*.7);ctx.beginPath();ctx.ellipse(p[0]*s,p[1]*s,rg*s,rg*SQ*s,0,0,7);ctx.stroke()}else{ctx.strokeStyle='rgba(255,240,200,.2)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(p[0]*s,p[1]*s,U(me).range*s,U(me).range*SQ*s,0,0,7);ctx.stroke()}if(me.u==='mortar'){ctx.strokeStyle='rgba(255,93,108,.35)';ctx.setLineDash([3*s,3*s]);ctx.beginPath();ctx.ellipse(p[0]*s,p[1]*s,MORTAR_MIN*s,MORTAR_MIN*SQ*s,0,0,7);ctx.stroke();ctx.setLineDash([])}}
-  if(me&&mode==="play"&&me.dead<=0){edgeArrows(s);supplyArrows(s)}
+  if(me&&mode==="play"&&me.dead<=0){edgeArrows(s);supplyArrows(s);if(camp&&camp.op==='def')opWaveArrows(s)}
   ctx.restore();drawSand(dt);
   if(touch.on){const r=box.getBoundingClientRect(),k=cv.width/r.width,x=(touch.ox-r.left)*k,y=(touch.oy-r.top)*k,cl=v=>Math.max(-45,Math.min(45,v));ctx.strokeStyle='rgba(255,255,255,.5)';ctx.beginPath();ctx.arc(x,y,45*k,0,7);ctx.stroke();ctx.beginPath();ctx.arc(x+cl(touch.dx)*k,y+cl(touch.dy)*k,15*k,0,7);ctx.stroke()}}
 
@@ -3988,12 +3993,22 @@ $('reroll').onclick=async()=>{const b=$('reroll');if(myPlace){$('nick').value=pl
  if(pl){myPlace=pl;try{localStorage.setItem('rb.place',JSON.stringify({n:pl,l:LANG,t:Date.now()}))}catch(e){}$('nick').value=placeName(pl)}else{myPlace='';$('nick').value=suggestName()}};
 let upick=UNITS[store.get('dt.u')]?store.get('dt.u'):'tank';
 // arrows at the screen edge for nearby players who are off-screen (no teams yet, so all are rivals: red rim + their tank colour)
-function supplyArrows(s){const h=heliNow(),tg=[];if(tut&&tut.goal&&!tut.done)tg.push([tut.goal[0],tut.goal[1],'#5ee0a0']);if(camp&&!camp.over&&!camp.hold)for(const b of bots)if(b.cmp&&b.tg&&!b.gone)tg.push([b.x,b.y,b.boss?'#ff3a6a':'#ff8a5a']);CRATES.forEach(q=>{if(q)tg.push([q.x,q.y,PK[q.k].col])});if(h&&h.t>=0&&h.t<HELI_IN+CRATE_FALL)tg.push([h.pad.x,h.pad.y,'#ffd23a']);
+function supplyArrows(s){const h=heliNow(),tg=[];if(tut&&tut.goal&&!tut.done)tg.push([tut.goal[0],tut.goal[1],'#5ee0a0']);if(camp&&!camp.op&&!camp.over&&!camp.hold)for(const b of bots)if(b.cmp&&b.tg&&!b.gone)tg.push([b.x,b.y,b.boss?'#ff3a6a':'#ff8a5a']);CRATES.forEach(q=>{if(q)tg.push([q.x,q.y,PK[q.k].col])});if(h&&h.t>=0&&h.t<HELI_IN+CRATE_FALL)tg.push([h.pad.x,h.pad.y,'#ffd23a']);
   for(const[tx,ty,col]of tg){const p=P(tx,ty);if(p[0]>-4&&p[0]<W+4&&p[1]>-8&&p[1]<H+4)continue;const o=P(me.x,me.y),dx=p[0]-o[0],dy=p[1]-o[1],m=16,k=Math.min(dx>0?(W-m-o[0])/dx:dx<0?(m-o[0])/dx:1e9,dy>0?(H-m-o[1])/dy:dy<0?(m+20-o[1])/dy:1e9),ax=(o[0]+dx*k)*s,ay=(o[1]+dy*k)*s,an=Math.atan2(dy,dx),z=Math.max(9,4.5*s),bl=Math.floor(performance.now()/300)%2;
     ctx.save();ctx.translate(ax,ay);ctx.rotate(an);ctx.fillStyle='#0b0a07';ctx.beginPath();ctx.moveTo(z*1.25,0);ctx.lineTo(-z*.75,-z);ctx.lineTo(-z*.75,z);ctx.closePath();ctx.fill();ctx.fillStyle=bl?'#ffffff':'#ffd23a';ctx.beginPath();ctx.moveTo(z*.95,0);ctx.lineTo(-z*.5,-z*.68);ctx.lineTo(-z*.5,z*.68);ctx.closePath();ctx.fill();ctx.rotate(-an);
     const bx=-Math.cos(an)*z*1.4,by=-Math.sin(an)*z*1.4,q=z*.5;ctx.fillStyle='#0b0a07';ctx.fillRect(bx-q-2,by-q-2,q*2+4,q*2+4);ctx.fillStyle='#a8743a';ctx.fillRect(bx-q,by-q,q*2,q*2);ctx.fillStyle=col;ctx.fillRect(bx-q,by-q*.3,q*2,q*.6);ctx.restore()}}
+// 12/13 Han "웨이브 어디서 오는지 표기": big red arrow + lane name toward each lane the current wave uses, while that wave is still coming or alive
+function opWaveArrows(s){if(camp.hold||camp.over||camp.pi<0)return;const P0=camp.M.ph[camp.pi];if(!P0||!P0.ln)return;const alive=bots.some(b=>b.cmp&&!b.stK&&b.dead<=0&&!b.gone);if(!camp.q.length&&!alive)return;
+  const NM=[CL('4시','4h'),CL('6시','6h'),CL('8시','8h')],bl=Math.floor(performance.now()/350)%2,o=P(me.x,me.y);
+  for(const l of[...new Set(P0.ln)]){const sp=FORT.spawns[l%FORT.spawns.length];if(!sp)continue;const g=FORT.gates[l%FORT.gates.length],tx=g?g.x:sp[0],ty=g?g.y:sp[1],p=P(tx,ty);if(p[0]>20&&p[0]<W-20&&p[1]>40&&p[1]<H-20)continue;
+    const dx=p[0]-o[0],dy=p[1]-o[1],m=30,k=Math.min(dx>0?(W-m-o[0])/dx:dx<0?(m-o[0])/dx:1e9,dy>0?(H-m-60-o[1])/dy:dy<0?(m+70-o[1])/dy:1e9),ax=(o[0]+dx*k)*s,ay=(o[1]+dy*k)*s,an=Math.atan2(dy,dx),z=Math.max(14,7*s);
+    ctx.save();ctx.translate(ax,ay);ctx.rotate(an);ctx.fillStyle='#0b0a07';ctx.beginPath();ctx.moveTo(z*1.4,0);ctx.lineTo(-z*.8,-z*1.05);ctx.lineTo(-z*.4,0);ctx.lineTo(-z*.8,z*1.05);ctx.closePath();ctx.fill();
+    ctx.fillStyle=bl?'#ff4a3a':'#ff8a6a';ctx.beginPath();ctx.moveTo(z*1.05,0);ctx.lineTo(-z*.55,-z*.72);ctx.lineTo(-z*.25,0);ctx.lineTo(-z*.55,z*.72);ctx.closePath();ctx.fill();ctx.rotate(-an);
+    const bx=-Math.cos(an)*z*2,by=-Math.sin(an)*z*2;ctx.font='bold '+Math.round(z*.95)+'px Galmuri11, monospace';ctx.textAlign='center';ctx.textBaseline='middle';const t=NM[l%3];ctx.lineWidth=4;ctx.strokeStyle='#0b0a07';ctx.strokeText(t,bx,by);ctx.fillStyle='#ffd0c8';ctx.fillText(t,bx,by);ctx.restore()}}
 function edgeArrows(s){const m=14,cw=cv.width,chh=cv.height;const top=m*s,bot=H-m,lft=m,rgt=W-m;
-  for(const c of tanks()){if(c===me||c.dead>0||hiddenFrom(c,me))continue;const d=Math.hypot(c.x-me.x,c.y-me.y);if(d>320)continue;const p=P(c.x,c.y);if(p[0]>-4&&p[0]<W+4&&p[1]>-8&&p[1]<H+4)continue;
+  // 12/13 Han "적군 및 아군 방향표기 너무 많아서 헷갈림": in 연합 작전 only the 3 nearest foe vehicles get an arrow (no allies, no structures)
+  let L=tanks();if(camp&&camp.op){L=L.filter(c=>c.cmp&&!c.stK&&c.dead<=0&&!c.gone&&Math.hypot(c.x-me.x,c.y-me.y)<260).sort((a,b)=>Math.hypot(a.x-me.x,a.y-me.y)-Math.hypot(b.x-me.x,b.y-me.y)).filter(c=>{const p=P(c.x,c.y);return!(p[0]>-4&&p[0]<W+4&&p[1]>-8&&p[1]<H+4)}).slice(0,3)}
+  for(const c of L){if(c===me||c.dead>0||hiddenFrom(c,me))continue;const d=Math.hypot(c.x-me.x,c.y-me.y);if(d>320)continue;const p=P(c.x,c.y);if(p[0]>-4&&p[0]<W+4&&p[1]>-8&&p[1]<H+4)continue;
     const o=P(me.x,me.y),dx=p[0]-o[0],dy=p[1]-o[1],k=Math.min(dx>0?(rgt-o[0])/dx:dx<0?(lft-o[0])/dx:1e9,dy>0?(bot-o[1])/dy:dy<0?(top/s+6-o[1])/dy:1e9);const ax=(o[0]+dx*k)*s,ay=(o[1]+dy*k)*s,an=Math.atan2(dy,dx),al=Math.max(.75,1-d/500),z=Math.max(9,4.5*s);
     ctx.save();ctx.globalAlpha=al;ctx.translate(ax,ay);ctx.rotate(an);ctx.fillStyle='#0b0a07';ctx.beginPath();ctx.moveTo(z*1.25,0);ctx.lineTo(-z*.75,-z);ctx.lineTo(-z*.75,z);ctx.closePath();ctx.fill();
     ctx.fillStyle=CTF&&c.team!=null&&TEAMS[c.team]?TEAMS[c.team].col:ally(c,me)?ALLYC:'#ff5d6c';ctx.beginPath();ctx.moveTo(z*.95,0);ctx.lineTo(-z*.5,-z*.68);ctx.lineTo(-z*.5,z*.68);ctx.closePath();ctx.fill();ctx.rotate(-an);ctx.fillStyle=COLORS[c.ci][0];ctx.strokeStyle='#0b0a07';ctx.lineWidth=2;ctx.beginPath();ctx.arc(-Math.cos(an)*z*1.3,-Math.sin(an)*z*1.3,z*.42,0,7);ctx.fill();ctx.stroke();ctx.restore()}}
@@ -4751,47 +4766,67 @@ function lbNameRow(el,j){const d=lbMe(),can=1,nm=j&&j.name||d.n;if(!nm){el.inner
  const bt=el.querySelector('.lbren');if(bt)bt.onclick=()=>{el.innerHTML='<input class="lbin" maxlength="16" value="'+esc(nm)+'"><button type="button" class="ghost lbok">'+CL('확정','OK')+'</button>';const inp=el.querySelector('input');inp.focus();inp.select();
   el.querySelector('.lbok').onclick=async()=>{const v=inp.value.trim().slice(0,16);if(!v||v===nm){lbNameRow(el,j);return}el.innerHTML='<small>…</small>';const r=await lbCall(lbB,{n:v,rn:1});if(!r){el.innerHTML='<small>'+CL('바꾸지 못했어요','Could not rename')+'</small>';return}lbNameRow(el,r);if(!$('opLb').hidden)$('lbList').innerHTML=lbRows(r,1)}}}
 $('lbClose').onclick=()=>{$('opLb').hidden=true};
-const OP_ORDER=['def','atk'],OP_RIDE={shield:['tank',1],heart:['van',5],power:['shotgun',3],sand:['mech',2]},OP_FCI=6;
+const OP_ORDER=['def','atk'],OP_RIDE={shield:['tank',1],heart:['van',5],power:['shotgun',3],sand:['mech',2]},OP_FCI=0;// 12/13 Han "피아식별 더 확실하게, 적은 붉은색으로" (was teal 6, too close to our blue)
 const OP_PTS={tank:100,shotgun:100,buggy:100,van:150,mortar:150,mech:150,boss:2000,hq:1500,gate:300,tower:200,mg:250,msl:300,mtr:250,crew:50};
 // ---- voxel models (quarter-view dot, baked like the rides) ----
-function hdFactory(ci,fr){const K=hdMats(ci),ra=(fr||0)*Math.PI/4,bl=(fr||0)%2,cr=Math.cos(ra),sr=Math.sin(ra);return{ex:[-26,26,-26,26,48],f:(x,y,z)=>{
-  // 12/13 Han "군수공장 형태 더 멋지게": concrete plinth + hazard lip, brick hall with steel pilasters and a key-colour band, sawtooth glass roof,
-  // big striped hangar door (front-left face), loading dock + lit windows (front-right face), twin striped chimneys with beacon, two fuel silos, rotating radar
-  const ax=Math.abs(x),ay=Math.abs(y);
-  // radar: lattice mast on the roof (back-right) + dish that turns with fr
-  {const dx=x-11,dy=y+6;if(z>=16&&z<28&&Math.hypot(dx,dy)<.7)return K.ST;if(z>=16&&z<24&&Math.abs(Math.abs(dx)-1.6+(z-16)*.2)<.35&&Math.abs(Math.abs(dy)-1.6+(z-16)*.2)<.35)return K.GN;
-   const dz=z-29.5,u=dx*cr+dy*sr,v=-dx*sr+dy*cr,d=u*.55+dz*.83;if(Math.abs(d+.0)<.55&&Math.hypot(u-.55*d,v,dz-.83*d)<5)return Math.hypot(u-.55*d,v,dz-.83*d)>4.3?K.TM:K.WT;
-   if(Math.hypot(u-1.9,v,dz-2.6)<.55)return bl?K.LP:K.GN;if(z>=27.5&&z<29.5&&Math.hypot(dx,dy)<1.3)return K.GN}
-  // chimneys (back-left), red/white bands, black cap, blinking beacon
-  for(const[cx,cy]of[[-13,-4],[-8.5,-8]]){const r=Math.hypot(x-cx,y-cy);if(r<2.8&&z<44-(cx>-10?4:0)){const top=44-(cx>-10?4:0);if(r<1.5&&z>top-1)return 0;if(z>top-1.6)return K.GN;if(r>2.4&&z>top-6&&z<top-5)return K.ST;return((z/3.2|0)%2)?K.RD:K.WT}
-   if(r<.6&&z>=44-(cx>-10?4:0)&&z<45.2-(cx>-10?4:0))return bl?K.LP:K.RD}
-  // fuel silos (right end), white with key band + domed top, pipe to the hall
-  for(const[sx,sy]of[[-20,5],[19.5,-7]]){const r=Math.hypot(x-sx,y-sy);if(z<27&&r<3.6){if(z>23){const top=23+Math.sqrt(Math.max(0,3.6*3.6-r*r))*.9;if(z<top)return K.WT;continue}if(z>17&&z<19)return K.TM;if(z<1.6)return K.ST;return((Math.atan2(y-sy,x-sx)*3/Math.PI+9)%1)<.08?K.ST:K.WT}}
-  // main hall
-  if(ax<17&&ay<10&&z<16){
-   const fx=x>16.2,fy=y>9.2,ed=ax>16.2||ay>9.2;
-   if(ed&&z<1.4)return K.TK;
-   if(ed&&z>13.6&&z<15.2)return K.TM;// key-colour band
-   if(ed&&z>=15.2)return K.ST;
-   const pil=(fx?((y+40)%6.5<1.3):fy?((x+40)%6.5<1.3):0)||(ax>15.6&&ay>8.6);
-   if(ed&&pil)return K.ST;
-   // big hangar door on the +y face
-   if(fy&&Math.abs(x+1)<7&&z<12){if(Math.abs(x+1)>5.6||z>10.6)return((x+z+40)%2.6<1.3)?K.HZ:K.TY;return((z*1.1)%1)<.25?K.GN:K.WT}
-   // loading dock door + lit windows on the +x face
-   if(fx&&Math.abs(y-3.5)<3&&z<8){if(Math.abs(y-3.5)>2.3||z>7.3)return K.HZ;return((z*1.6)%1)<.2?K.GN:K.TD}
-   if(ed&&z>8.6&&z<12.6&&!(fy&&Math.abs(x+1)<6.6)&&!(fx&&Math.abs(y-3.5)<3)){if(z<9.2||z>12)return K.ST;return(((fx?y:x)+40)%2.2<.45)?K.ST:K.GL}// ribbon windows
-   if(ed&&z<4)return z>3.4?K.HZ:K.ST;// concrete skirt + hazard line
-   return K.RD}
-  // sawtooth roof: dark steel slopes + glass skylights, parapet edge
-  if(ax<17&&ay<10&&z>=16){const t=((x+17)%6.8)/6.8,top=16+t*6;if(z<top)return t>.84?(z>top-.7||((y+40)%3)<.5?K.ST:K.GL):(ay>9.3||z>top-.6?K.WT:K.ST)}
-  if(x>-16&&x<-12&&y>4&&y<8.5&&z>=16&&z<18.6)return z>18?K.ST:K.WT;// roof AC unit
-  
-  // dock apron + shell crates in front of the dock
-  if(x>17&&x<19.5&&Math.abs(y-3.5)<3.4&&z<2.4)return K.ST;
-  if(x>18&&x<21&&y>8&&y<11&&z<2.6)return z>2.2?K.KIT:K.SB;
+function hdFactory(ci,fr){const K=hdMats(ci),hurt=fr<0,ra=hurt?.6:(fr||0)*Math.PI/4,bl=hurt?(Math.abs(fr)%2):(fr||0)%2,cr=Math.cos(ra),sr=Math.sin(ra);const F0=(x,y,z)=>{
+  // 12/13 Han "군수공장 크기 1.5배, 디자인 아이디어는 제미나이": Gemini idea 1 "요새형 복합 군수공장" rebuilt as voxels
+  // main hall with a pitched corrugated roof + key-colour emblem on the gable, armoured gate with hazard frame and gantry crane facing +x (screen front-right),
+  // sawtooth annex with roller shutter (+y), control tower with radar (back-right), 3 striped chimneys (back-left), twin silos, side annex with flag, hazard plinth
+  const ay=Math.abs(y);
+  // control tower (back-right): shaft, windowed cab with key band, railing, radar + beacon
+  {const tx=x+2,ty=y+15,m=Math.max(Math.abs(tx),Math.abs(ty));
+   if(m<3.4&&z<25){if(((z+.5)%5)<.5)return K.ST;if(m>2.9&&z>4&&z<23&&((Math.abs(tx)>2.9?ty:tx)+9)%3<1.2&&((z%5)>1.6&&(z%5)<3.6))return K.GL;return K.WT}
+   if(m<4.6&&z>=25&&z<30){if(z<25.6||z>29.2)return K.TM;if(m>4.1)return((tx+ty+20)%2.2<.5)?K.ST:K.GL;return K.WT}
+   if(m<5.2&&z>=30&&z<31){return m>4.6?K.TM:K.ST}
+   if(m<5.2&&m>4.8&&z>=31&&z<32.6&&((tx+ty+20)%1.6)<.5)return K.ST;
+   if(m<5.2&&m>4.8&&z>=32.2&&z<32.6)return K.ST;
+   if(Math.hypot(tx-1.5,ty-1.5)<.5&&z>=31&&z<37.5)return K.ST;
+   {const dx=tx+1.2,dy=ty+1.2;if(z>=31&&z<33&&Math.hypot(dx,dy)<.8)return K.GN;const dz=z-35,u=dx*cr+dy*sr,v=-dx*sr+dy*cr,d=u*.55+dz*.83,rr=Math.hypot(u-.55*d,v,dz-.83*d);if(Math.abs(d)<.5&&rr<3.6)return rr>3?K.TM:K.WT;if(Math.hypot(u-1.4,v,dz-1.9)<.45)return K.GN}
+   if(Math.hypot(tx+3.6,ty-3.6)<.55&&z>=31&&z<32.4)return bl?K.LP:K.RD}
+  // chimneys in a row, back-left
+  for(const[cx,cy,top]of[[-11,-11,36],[-14.5,-7,34],[-18,-3,32]]){const r=Math.hypot(x-cx,y-cy);if(r<2&&z<top){if(r<1.1&&z>top-1)return 0;if(z>top-1.4)return K.GN;return((z/3.2|0)%2)?K.RD:K.WT}}
+  // twin silos (left), ladder + pipe
+  for(const[sx,sy]of[[-19,8],[-19,13]]){const r=Math.hypot(x-sx,y-sy);if(z<21&&r<2.7){if(z>17.5){const top=17.5+Math.sqrt(Math.max(0,2.7*2.7-r*r))*.9;if(z<top)return K.WT;continue}if(z>13&&z<14.4)return K.TM;if(z<1.6)return K.ST;return K.WT}
+   if(Math.abs(x-sx-2.75)<.3&&Math.abs(y-sy)<.7&&z<17&&(((z+20)%1.2)<.3||Math.abs(Math.abs(y-sy)-.55)<.15))return K.GN}
+  if(z>18.6&&z<19.6&&Math.abs(y-10.5)<4&&Math.abs(x+19)<.5)return K.GN;
+  if(z>16&&z<17&&y>12&&y<14&&x>-19&&x<-13)return K.GN;
+  // main hall: x -12..10, y -9..7, walls to 15, pitched roof (ridge along x) to 22, gable faces +x
+  if(x>-12&&x<10&&y>-9&&y<7){const yc=y+1,ry=Math.abs(yc),eave=15,roofT=eave+(8-ry)*.9;
+   if(z<eave){const ex2=x>9.2||y>6.2||y<-8.2;if(!ex2&&x>-11.2)return K.ST;
+    if(z<1.6)return K.ST;if(z>13.4)return K.TM;
+    if(x>9.2&&ry<5.6&&z<12.4){if(ry>4.6||z>11.4)return((ry+z+40)%2.4<1.2)?K.HZ:K.TY;return((z*1.1)%1)<.2?K.GN:K.ST}// armoured gate
+    if(z>8.6&&z<11.4&&((x>9.2?y:x)+40)%4<2.4)return z<9.1||z>10.9?K.ST:K.GL;// window row
+    return(((x>9.2?y:x)+40)%8<.7)?K.ST:K.WT}
+   if(z<roofT+.01){if(x>9.2){if(Math.abs(yc)<2&&z>eave+1&&z<eave+5.2)return Math.abs(yc)<1.4&&z>eave+1.6&&z<eave+4.6?(z>eave+3.4?K.WT:K.TM):K.ST;return z>roofT-.8?K.TM:K.WT}// gable + key emblem
+    if(z>roofT-.8){if(ry>7.2)return K.TM;return(((x+40)%1.4)<.45)?K.ST:K.GN}return K.ST}}
+  // gate buttresses + gantry crane + hook
+  for(const by of[-7.6,5.6])if(x>=9.6&&x<12.4&&Math.abs(y-by)<1.4&&z<14.4){if(z>13.6)return K.ST;return(Math.abs(y-by)>1&&((z+40)%3)<1.5)?K.HZ:K.GN}
+  if(x>=10&&x<12&&y>-8&&y<6&&z>12.6&&z<14.2)return((y+40)%2.2<1.1)?K.HZ:K.TY;
+  if(Math.abs(x-11)<.25&&Math.abs(y+1)<.25&&z>9.4&&z<12.6)return K.GN;
+  if(Math.abs(x-11)<.5&&Math.abs(y+1)<.7&&z>8.6&&z<9.6)return K.HZ;
+  // sawtooth annex (+y side, lower), roller shutter on its +y face
+  if(x>-16&&x<5&&y>=7&&y<14){const fy=y>13.2;
+   if(z<9){if(z<1.6)return K.ST;if(z>7.6)return K.TM;if(fy&&x>-8&&x<-1&&z<7){if(Math.abs(x+4.5)>3||z>6.4)return((x+z+40)%2.2<1.1)?K.HZ:K.TY;return((z*1.4)%1)<.25?K.GN:K.ST}if(fy&&z>4&&z<6&&((x+40)%5)>1.2&&((x+40)%5)<3.6)return K.GL;return K.WT}
+   const t=((x+16)%5.25)/5.25,top=9+t*3.6;if(z<top)return t>.84?(((y+40)%2.4)<.5?K.ST:K.GL):K.ST}
+  // side annex (-y, front-right) with railing roof + flag
+  if(x>3&&x<15&&y>-18&&y<-9.2){const ed=x>14.2||y<-17.2;
+   if(z<10){if(z<1.6)return K.ST;if(z>8.8)return K.TM;if(ed&&z>4.6&&z<7&&((x>14.2?y:x)+40)%3.4<2)return K.GL;if(x>14.2&&Math.abs(y+12)<1.2&&z<4.6)return K.TD;return K.WT}
+   if(z<11.4&&(x>14.4||y<-17.4||x<3.6||y>-9.6)&&((x+y+40)%1.6<.5||z>11))return K.ST}
+  if(Math.hypot(x-13,y+16)<.35&&z<19)return K.WH;{const u=(y+16)-(x-13),v=(x-13)+(y+16);if(u>0&&u<5&&Math.abs(v)<.45&&z>15+u*.1&&z<18.6-u*.1)return K.TM}
+  // pipes from silos/annex into the hall
+  if(Math.hypot(y+12.6,z-7.2)<.55&&x>-1&&x<4)return K.GN;
+  // apron props: guidance lines to the gate, lamps, crates, barrels, AC box
+  if(z<1.75&&z>1.4&&x>12&&x<23&&(Math.abs(y+1-4)<.35||Math.abs(y+1+4)<.35))return K.HZ;
+  for(const[lx,ly]of[[22,13],[-22,-19],[16,9]]){if(Math.hypot(x-lx,y-ly)<.4&&z<9)return K.ST;if(Math.abs(x-lx)<.9&&Math.abs(y-ly)<.6&&z>=9&&z<9.8)return K.LP}
+  if(x>16&&x<19&&y>-8&&y<-5.4&&z<2.8)return z>2.4?K.KIT:K.SB;
+  for(const[bx,by]of[[13.5,9.5],[14.8,10.6]])if(Math.hypot(x-bx,y-by)<.75&&z<3)return z>2.6?K.ST:K.RD;
+  if(x>6&&x<9.5&&y>9&&y<13&&z<5){if(z>4.2)return((x+y+40)%1.2<.5)?K.GN:K.ST;return K.WT}
   // plinth with hazard lip
-  if(ax<24&&y>-19.5&&y<14.5&&z<1.4){if(ax>23.2||y>13.7||y<-18.7)return((x+y+60)%3<1.5)?K.HZ:K.TY;return K.ST}
-  return 0}}}
+  if(Math.abs(x)<24&&y>-21&&y<16&&z<1.4){if(Math.abs(x)>23.2||y>15.2||y<-20.2)return((x+y+60)%3<1.5)?K.HZ:K.TY;return K.ST}
+  return 0};
+  // low HP: soot blotches over walls and roofs
+  return{ex:[-25,25,-25,25,40],f:(x,y,z)=>{const m=F0(x,y,z);if(!m||!hurt||z<1.8)return m;const n=Math.sin(x*.9+z*.35)*Math.sin(y*.8-z*.4)+Math.sin((x+y)*.31+z*.2)*.6;return n>1.3?K.TY:n>1.15?K.GN:m}}}
 function hdGateM(ci,open){const K=hdMats(ci);return{ex:[-4,4,-28,28,15],f:(x,y,z)=>{const ay=Math.abs(y);
   if(ay>21&&ay<27&&Math.abs(x)<3.4&&z<14){if(z>12.8)return K.GN;if(((z+ay)%4)<.6)return K.TK;return K.ST}// concrete posts
   // the door slides straight down into the ground (open = sink depth 0..11.5): its pattern moves down with it
@@ -4804,20 +4839,23 @@ function hdTowerM(ci){const K=hdMats(ci);return{ex:[-7,11,-7,7,15],f:(x,y,z)=>{c
   if(Math.hypot(x,y)<3.2&&z>=7&&z<11.4)return z>10.6?K.TL:x>2.2&&z>8&&z<10?K.GL:K.TM;
   if(x>1.6&&x<10.6&&Math.hypot(y,z-9.2)<.95)return x>9.8?K.BO:K.GN;
   return 0}}}
-const STSPR={};function stSpr(kind,ci,a,open){const d=((Math.round(a/(2*Math.PI)*DIRS)%DIRS)+DIRS)%DIRS,k=kind+ci+':'+d+(open?'o'+open:'');if(!STSPR[k]){const M=kind==='hq'?hdFactory(ci,open):kind==='gate'?hdGateM(ci,open):hdTowerM(ci);STSPR[k]=hdBake(hdScale(M,0),kind==='hq'?0:d,0,true)}return STSPR[k]}
+const HQK=1.5;// 12/13 Han "군수공장 크기 1.5배"
+function hqScale(M){const k=HDK*HQK,e=M.ex;return{ex:e.slice(0,4).map(v=>v*k).concat(e[4]*k),f:(x,y,z)=>M.f(x/k,y/k,z/k)}}
+const STSPR={};function stSpr(kind,ci,a,open){const d=((Math.round(a/(2*Math.PI)*DIRS)%DIRS)+DIRS)%DIRS,k=kind+ci+':'+d+(open?'o'+open:'');if(!STSPR[k]){const M=kind==='hq'?hdFactory(ci,open):kind==='gate'?hdGateM(ci,open):hdTowerM(ci);STSPR[k]=hdBake(kind==='hq'?hqScale(M):hdScale(M,0),kind==='hq'?0:d,0,true)}return STSPR[k]}
 const GATE_F=8;// door sink frames
 function stDraw(c,list){if(c.tower){turDraw(c,list);return}const p=P(c.x,c.y),hl=Math.round(hgtAt(c.x,c.y)*6);let open=0;
   if(c.gate){const want=bots.concat([me]).some(o=>o&&o!==c&&o.dead<=0&&!o.stK&&ally(o,c)&&Math.hypot(o.x-c.x,o.y-c.y)<46)?1:0,dt2=Math.min(.1,Math.max(0,tm-(c.gT||tm)));c.gT=tm;
     c.gk=Math.max(0,Math.min(1,(c.gk||0)+(want?1:-1)*dt2/.55));const e=c.gk*c.gk*(3-2*c.gk);open=Math.round(e*GATE_F)/GATE_F*11.5}
-  if(c.hq)open=c.hp>0?Math.floor(tm*3)%8:0;
+  if(c.hq)open=c.hp<=0?0:c.hp<MAXHP(c)*.35?-1-Math.floor(tm*4)%2:Math.floor(tm*3)%8;
   list.push({y:p[1]+(c.hq?10:c.gate?4:2),f:()=>{const s=stSpr(c.hq?'hq':c.gate?'gate':'tower',c.ci,c.sa||0,open),sx=Math.round(p[0]*Z),sy=Math.round((p[1]-hl)*Z);b.save();b.setTransform(1,0,0,1,0,0);
    if(c.hitT>0&&Math.floor(tm*20)%2)b.filter='brightness(1.8)';b.drawImage(s.c,sx-s.ax,sy-s.ay);b.filter='none';
-   const full=c.hp>=MAXHP(c);if(c.hq||!full){const w=Math.round((c.hq?40:18)*Z),h=Math.max(3,Math.round(2.5*Z)),x0=sx-(w>>1),y0=sy-s.ay-Math.round(4*Z),k=Math.max(0,c.hp/MAXHP(c));b.fillStyle='#0b0a07';b.fillRect(x0-1,y0-1,w+2,h+2);b.fillStyle='#3a1418';b.fillRect(x0,y0,w,h);b.fillStyle=c.cmp?'#ff7a6a':k>.5?'#5be37a':k>.25?'#ffd23a':'#ff5d6c';b.fillRect(x0,y0,Math.round(w*k),h);
+   const full=c.hp>=MAXHP(c);if(c.hq||!full){const w=Math.round((c.hq?52:18)*Z),h=Math.max(3,Math.round(2.5*Z)),x0=sx-(w>>1),y0=sy-s.ay-Math.round(4*Z),k=Math.max(0,c.hp/MAXHP(c));b.fillStyle='#0b0a07';b.fillRect(x0-1,y0-1,w+2,h+2);b.fillStyle='#3a1418';b.fillRect(x0,y0,w,h);b.fillStyle=c.cmp?'#ff7a6a':k>.5?'#5be37a':k>.25?'#ffd23a':'#ff5d6c';b.fillRect(x0,y0,Math.round(w*k),h);
     if(c.hq){b.font=Math.round(8*Z)+'px Galmuri11, monospace';b.textAlign='center';b.textBaseline='bottom';b.fillStyle='#0b0a07';b.fillText(c.name,sx+1,y0-2);b.fillStyle=c.cmp?'#ff9a8a':'#bfe8ff';b.fillText(c.name,sx,y0-3)}}
    b.restore()}})}
 // hearts on the ground (one heart each), heal drone
 function opExtraDraw(list){if(!camp||!camp.hearts||camp._dt===tm)return;camp._dt=tm;
   for(const h of camp.hearts){if(h.got||camp.hold)continue;const p=P(h.x,h.y),hl=Math.round(hgtAt(h.x,h.y)*6),bo=Math.round(Math.sin(tm*4+h.x)*1.5);list.push({y:p[1],f:()=>{const x=RZ(p[0]),y=RZ(p[1])-hl;b.globalAlpha=.3;oval(x,y+1,4,'rgba(0,0,0,.5)');b.globalAlpha=1;const Y=y-9+bo,X=x-3,H0=[[1,0],[2,0],[4,0],[5,0],[0,1],[1,1],[2,1],[3,1],[4,1],[5,1],[6,1],[0,2],[1,2],[2,2],[3,2],[4,2],[5,2],[6,2],[1,3],[2,3],[3,3],[4,3],[5,3],[2,4],[3,4],[4,4],[3,5]];b.fillStyle='#0b0a07';for(const[a,c2]of H0)b.fillRect(X+a-1,Y+c2,3,1),b.fillRect(X+a,Y+c2-1,1,3);b.fillStyle='#ff4a5a';for(const[a,c2]of H0)b.fillRect(X+a,Y+c2,1,1);b.fillStyle='#ffd0d6';b.fillRect(X+1,Y+1,1,1)}})}
+  if(camp.op)for(const o of bots){if(!o.cmp||o.stK||o.dead>0||o.gone||o.bur>0)continue;const p=P(o.x,o.y),hl=Math.round(hgtAt(o.x,o.y)*6),R=o.big||o.boss?15:10;list.push({y:p[1]-6,f:()=>{const x=RZ(p[0]),y=RZ(p[1])-hl+2;b.save();b.lineWidth=2;b.strokeStyle='rgba(255,60,45,.85)';b.beginPath();b.ellipse(x,y,R,R*SQ,0,0,6.283);b.stroke();b.globalAlpha=.18;b.fillStyle='#ff3c2d';b.fill();b.restore()}})}// 12/13 Han "피아식별 더 확실하게": red ground ring under every foe vehicle
   const dr=camp.drone;if(dr&&me&&me.dead<=0){const a=tm*1.6,x=me.x+Math.cos(a)*14,y=me.y+Math.sin(a)*10,p=P(x,y);list.push({y:p[1]+30,f:()=>{const X=RZ(p[0]),Y=RZ(p[1])-30+Math.round(Math.sin(tm*6));b.fillStyle='#0b0a07';b.fillRect(X-5,Y-1,11,4);b.fillStyle='#5ee0b0';b.fillRect(X-4,Y,9,2);b.fillStyle='#e8eef5';b.fillRect(X-1,Y-2,3,2);b.fillStyle=Math.floor(tm*8)%2?'#7dff9a':'#2a5a3a';b.fillRect(X,Y+2,1,1);const rr=Math.floor(tm*30)%2;b.fillStyle='#c9d0d8';b.fillRect(X-6-rr,Y-2,4,1);b.fillRect(X+3+rr,Y-2,4,1)}})}}
 // ---- structures (our HQ / gates / towers, or the AI army's) ----
 function opStruct(kind,side,x,y,a,hp,name){const n=++camp.n,foe=side==='foe',b=newTank(name,foe?OP_FCI:1,(foe?'bot-cmp':'bot-st')+n,'tank','heart',null);
@@ -4923,22 +4961,37 @@ function turDraw(c,list){const K=TURK[c.stK],foe=!!c.cmp,p=P(c.x,c.y),hl=Math.ro
    else if(c.hp<MAXHP(c)){const h=Math.max(3,Math.round(2.5*Z)),k=Math.max(0,c.hp/MAXHP(c));b.fillStyle='#0b0a07';b.fillRect(bx-1,by-1,bw+2,h+2);b.fillStyle='#3a1418';b.fillRect(bx,by,bw,h);b.fillStyle=foe?'#ff7a6a':k>.5?'#5be37a':'#ffd23a';b.fillRect(bx,by,Math.round(bw*k),h)}
    b.restore()}})}
 // ---- base props (12/13 Han "기지 안쪽이 좀 휑하네", "아래에서 증기 나오는 오브제 = 부시 역할"): voxel like the tanks, baked once per kind + facing ----
-const PROPR={crate:8,drum:7,lamp:3,flag:2.6,gen:8,vent:0},PROPS={};
+const PROPR={crate:8,drum:7,lamp:3,flag:2.6,gen:8,vent:0,fob:0},PROPS={};
 function propM(k){const K=hdMats(1),WD=hdM(['#3a2412','#5a3a1c','#7a5228','#9a6a36','#b98648','#d4a462']),WDD=hdM(['#24160a','#3a2412','#5a3a1c','#6a4626','#7a5228','#8a5e32']);
+  // 12/13 Han "각각 전면에 작은 전진기지 하나씩, 레이더·정비소": forward post = pad + repair garage (open bay, key-blue roof, wrench sign) + radar mast; dish spins as prop 'rdr'
+  if(k==='fob')return{ex:[-14,14,-14,14,13],f:(x,y,z)=>{const ax=Math.abs(x),ay=Math.abs(y);
+    if(Math.hypot(x-7,y+6)<.45&&z<10)return K.ST;if(z<9&&Math.abs(Math.abs(x-7)-1.1+z*.11)<.3&&Math.abs(Math.abs(y+6)-1.1+z*.11)<.3)return K.GN;
+    if(x>-12&&x<3&&y>-10&&y<-1){const ed=x>2.2||y>-1.8||x<-11.2||y<-9.2,top=8+(Math.abs(y+5.5)<4.5?(4.5-Math.abs(y+5.5))*.35:0);
+      if(z<8){if(z<1.2)return K.ST;if(x>2.2&&y>-8.6&&y<-2.4&&z<6.6){if(y<-8||y>-3||z>6)return((y+z+40)%2<1)?K.HZ:K.TY;return x>2.6?0:K.TY}if(ed&&z>6.8)return K.TM;return ed?K.WT:K.TY}
+      if(z<top+.01)return z>top-.7?K.TM:K.ST}
+    if(x>-4&&x<1&&Math.abs(y+.6)<.4&&z>8&&z<11.6){const u=x+1.5,w=z-9.8;if(Math.abs(u)<.6||Math.abs(w)<.5)return K.WH;return K.KIT}
+    if(z<1.2&&ax<13&&ay<11){if(ax>12.2||ay>10.2)return((x+y+40)%2.4<1.2)?K.HZ:K.TY;const dx=x-7,dy=y-4;if(z>.9&&((Math.abs(dx)<.5&&Math.abs(dy)<2.6)||(Math.abs(dy)<.5&&Math.abs(dx)<2.6)))return K.CY;return K.ST}
+    if(x>8&&x<11&&y>-10&&y<-8&&z<2.6)return K.KIT;
+    return 0}};
+  if(k==='rdr')return{ex:[-4,4,-4,4,5],f:(x,y,z)=>{if(Math.hypot(x,y)<.8&&z<1.2)return K.GN;const dz=z-2.6,d=x*.55+dz*.83,rr=Math.hypot(x-.55*d,y,dz-.83*d);if(Math.abs(d)<.45&&rr<3)return rr>2.4?K.TM:K.WT;if(Math.hypot(x-1.3,y,dz-1.8)<.4)return K.GN;return 0}};
   if(k==='crate')return{ex:[-7,7,-7,7,12],f:(x,y,z)=>{const box=(x0,y0,h,z0,hw)=>{const u=x-x0,v=y-y0;if(Math.abs(u)>hw||Math.abs(v)>hw||z<z0||z>z0+h)return 0;const e=Math.abs(u)>hw-.6||Math.abs(v)>hw-.6||z>z0+h-.5||z<z0+.5;if(e)return WDD;if(Math.abs(u-v)<.45||Math.abs(u+v)<.45)return WDD;return WD};
     return box(-2.4,-1.6,4.6,0,2.5)||box(2.6,1.2,4.6,0,2.5)||box(-.4,-.4,3.8,4.6,2.1)||(Math.abs(x-3.2)<1.6&&Math.abs(y+3.8)<1.1&&z<2.2?K.CY:0)}};
   if(k==='drum')return{ex:[-7,7,-7,7,8],f:(x,y,z)=>{for(const[dx,dy,m]of[[-2.2,-1.4,K.RD],[2.2,-1.6,K.OL],[0,2.2,K.RD],[4.4,2.6,K.OL]]){const r=Math.hypot(x-dx,y-dy),h=m===K.OL?5.2:6;if(r<2&&z<h){if(z>h-.4)return r>1.6?K.ST:r<.5&&Math.abs(x-dx-.6)<.4?K.GN:K.ST;if(Math.abs(z-1.4)<.25||Math.abs(z-h+1.6)<.25)return K.ST;if(m===K.RD&&z>2.4&&z<3.4&&r>1.8)return K.WT;return m}}return 0}};
   if(k==='lamp')return{ex:[-4,5,-4,4,24],f:(x,y,z)=>{if(Math.abs(x)<1.3&&Math.abs(y)<1.3&&z<1.4)return K.ST;if(Math.hypot(x,y)<.45&&z<21)return K.GN;if(z>20&&z<21&&x>-.4&&x<3.2&&Math.abs(y)<.4)return K.GN;if(Math.hypot(x-3,y)<1.1&&z>18.6&&z<20.4)return z<19.2?K.LP:K.ST;return 0}};
   if(k==='flag')return{ex:[-2,8,-2,2,26],f:(x,y,z)=>{if(Math.abs(x)<1.2&&Math.abs(y)<1.2&&z<1.2)return K.ST;if(Math.hypot(x,y)<.4&&z<25)return K.WT;if(x>.3&&x<7.4&&Math.abs(y)<.35&&z>19&&z<24.6-x*.12){if(x>6.4&&Math.abs(z-21.6)<.8)return 0;return z<20.2?K.WT:K.CY}return 0}};
   if(k==='gen')return{ex:[-6,6,-5,5,10],f:(x,y,z)=>{const ax=Math.abs(x),ay=Math.abs(y);if(ax<5&&ay<3.2&&z<5.4){if(z<.7)return K.TK;if(z>4.9)return K.ST;if(z>3.6&&z<4.3)return((x+y+z+20)%2)<1?K.HZ:K.TK;if(ay>2.8&&ax<3&&z>1.4&&z<3.2)return((x*2.5+20)%1)<.45?K.TK:K.GN;return K.OL}if(Math.hypot(x+3,y)<.55&&z<8.6)return z>7.8?K.TK:K.GN;if(Math.hypot(x-2.4,y-1)<.5&&z<6.4&&z>5.4)return K.RD;return 0}};
-  return{ex:[-6,6,-6,6,1.2],f:(x,y,z)=>{const ax=Math.abs(x),ay=Math.abs(y);if(ax>5.4||ay>5.4||z>.8)return 0;if(ax>4.6||ay>4.6)return K.HZ;if(ax>4||ay>4)return K.ST;return((x+20)%1.6)<.7?K.GN:K.TY}}}// vent: hazard-framed floor grate
-function propSpr(k,a){const d=((Math.round(a/(2*Math.PI)*DIRS)%DIRS)+DIRS)%DIRS,key=k+':'+d;return PROPS[key]||(PROPS[key]=hdBake(hdScale(propM(k),0),d,0,k!=='vent'))}
+  return{ex:[-8,8,-8,8,1.4],f:(x,y,z)=>{const ax=Math.abs(x),ay=Math.abs(y);if(ax>7.6||ay>7.6||z>1)return 0;if(ax>6.6||ay>6.6)return((x+y+40)%2.4<1.2)?K.HZ:K.TY;if(ax>5.9||ay>5.9)return K.WT;if(z>.75)return 0;return(((x+20)%1.5)<.5||((y+20)%1.5)<.5)?K.ST:K.TY}}}// 12/13 Han "연기 올라오는 곳 바닥에 그릴 표시": bigger floor grill, light bars over dark holes// vent: hazard-framed floor grate
+function propSpr(k,a){const d=((Math.round(a/(2*Math.PI)*DIRS)%DIRS)+DIRS)%DIRS,key=k+':'+d;return PROPS[key]||(PROPS[key]=hdBake(hdScale(propM(k),0),d,k==='rdr'?10*HDK:0,k!=='vent'))}
 function opPropDraw(list){for(const q of FORT.props){const p=P(q.x,q.y);if(p[0]<-40||p[0]>W+40||p[1]<-60||p[1]>H+60)continue;const hl=Math.round(hgtAt(q.x,q.y)*6);
   list.push({y:p[1]+(q.k==='vent'?-30:2),f:()=>{const s=propSpr(q.k,q.a);b.save();b.setTransform(1,0,0,1,0,0);b.drawImage(s.c,Math.round(p[0]*Z)-s.ax,Math.round((p[1]-hl)*Z)-s.ay);
-    if(q.k==='lamp'&&Math.floor(tm*1.3+q.x)%9===0){}b.restore()}})}}
+    if(q.k==='lamp'&&Math.floor(tm*1.3+q.x)%9===0){}b.restore()}});
+  if(q.k==='fob'){const rx=q.x+7*HDK,ry=q.y-6*HDK,pr=P(rx,ry);list.push({y:pr[1]+3,f:()=>{const s=propSpr('rdr',tm*1.6);b.save();b.setTransform(1,0,0,1,0,0);b.drawImage(s.c,Math.round(pr[0]*Z)-s.ax,Math.round((pr[1]-hl)*Z)-s.ay);b.restore()}})}}}
 function opPropStep(dt){for(const q of FORT.props){const R=PROPR[q.k];
   if(R)for(const o of[me,...bots]){if(!o||o.dead>0||o.stK)continue;const dx=o.x-q.x,dy=o.y-q.y,d=Math.hypot(dx,dy),m=R+TR*.7;if(d<m&&d>.01){o.x=q.x+dx/d*m;o.y=q.y+dy/d*m}}
-  if(q.k==='vent'){q.sT=(q.sT||0)-dt;if(q.sT<=0){q.sT=.05;const z0=hgtAt(q.x,q.y)*6+1;for(let i=0;i<2;i++)fx.push({smoke:1,st:1,x:q.x+(Math.random()-.5)*12,y:q.y+(Math.random()-.5)*12,z:z0,vx:(Math.random()-.5)*4,vy:(Math.random()-.5)*3,r:3,R:8+Math.random()*4,life:1.1+Math.random()*.5,L:1.6,col:'#eef3f7'})}}
+  if(q.k==='fob'){const bx=q.x-4*HDK,by=q.y-5.5*HDK;for(const o of[me,...bots]){if(!o||o.dead>0||o.stK||o.cmp)continue;const dx=o.x-bx,dy=o.y-by;if(Math.abs(dx)<12*HDK&&Math.abs(dy)<9*HDK){const d=Math.hypot(dx,dy);if(d<12*HDK&&d>.01){/* garage walls: push out */}}
+      if(Math.hypot(o.x-(q.x+7*HDK),o.y-(q.y+4*HDK))<40&&o.hp<MAXHP(o)){o.rpT=(o.rpT||0)-dt;if(o.rpT<=0){o.rpT=1.2;o.hp=Math.min(MAXHP(o),Math.round((o.hp+.5)*10)/10);puff(o.x,o.y,'#7fe4ff');if(o===me){fx.push({txt:'+0.5 🔧',x:o.x,y:o.y,z:22,vx:0,vy:-14,life:.9,L:.9,col:'#7fe4ff'});SND('pickup',o.x,o.y,{v:.4})}}}}
+    {const lx=q.x-4*HDK,ly=q.y-5.5*HDK,X=8*HDK,Y=4.6*HDK;for(const o of[me,...bots]){if(!o||o.dead>0||o.stK)continue;const ux=o.x-lx,uy=o.y-ly,r=TR*.6;if(Math.abs(ux)<X+r&&Math.abs(uy)<Y+r){const ex=X+r-Math.abs(ux),ey=Y+r-Math.abs(uy);if(ex<ey)o.x=lx+Math.sign(ux||1)*(X+r);else o.y=ly+Math.sign(uy||1)*(Y+r)}}}}
+  if(q.k==='vent'){q.sT=(q.sT||0)-dt;if(q.sT<=0){q.sT=.08;const z0=hgtAt(q.x,q.y)*6+6;for(let i=0;i<1;i++)fx.push({smoke:1,st:1,x:q.x+(Math.random()-.5)*12,y:q.y+(Math.random()-.5)*12,z:z0,vx:(Math.random()-.5)*4,vy:(Math.random()-.5)*3,r:2,R:5+Math.random()*3,life:1.1+Math.random()*.5,L:1.6,col:'#eef3f7'})}}
   else if(q.k==='gen'){q.sT=(q.sT||0)-dt;if(q.sT<=0){q.sT=.35;const c=Math.cos(q.a),s2=Math.sin(q.a);fx.push({smoke:1,x:q.x-c*3,y:q.y-s2*3,z:hgtAt(q.x,q.y)*6+9,vx:0,vy:0,r:1,R:3,life:.9,L:.9,col:'#4a4650'})}}}}
 // ---- foe AI: nearest of us within reach (gates/towers included), else our HQ; steer by flow field; shoot on a timer ----
 function opSide(o){return!!o&&o.dead<=0&&!(o.bur>0)&&!(o.ride>0)&&(o===me||!!o.al)}
@@ -4975,7 +5028,7 @@ function opReset(){bots=[];VWALLS.length=0;MINES.length=0;PUDDLES.length=0;bulle
     for(let i=0;i<2;i++){const dv=others[i],u=OP_RIDE[dv][0];let l=pref[u]!=null?pref[u]:i;if(used[l])l=[0,1,2].find(k=>!used[k]);used[l]=1;const g=F.gates[l];if(!g){opAlly(dv,i);continue}
       opAlly(dv,i,{home:[g.x-g.nx*52,g.y-g.ny*52],lane:l});say.push(CL(CWHO[dv][0],CWHO[dv][1])+' '+LN[l].split(' ')[0])}
     camp.roles=say.join(' · ');
-    const st=opRing(F.base[0],F.base[1],1.9,52);Object.assign(me,{x:st[0],y:st[1]})}
+    const st=opRing(F.base[0],F.base[1],1.9,72);Object.assign(me,{x:st[0],y:st[1]})}
   else{const st=F.start;Object.assign(me,{x:st[0],y:st[1]});camp.big=opAlly('shield',0,{big:1,name:CL('대형 탱크','Big Tank'),mhp:O.bigHp,sup:1e9,u:'tank',ci:1});camp.big.x=st[0]+24;camp.big.y=st[1]-10;
     for(let i=0;i<2;i++)opAlly(others[i],i+1,i?{flank:1}:{});camp.roles=CL(CWHO[others[0]][0],CWHO[others[0]][1])+CL(' 호위',' escort')+' · '+CL(CWHO[others[1]][0],CWHO[others[1]][1])+CL(' 우회',' flank');
     for(const D of[-36,-12,12,28]){const S=67+Math.round(3*Math.sin(D*.11)),x=Math.round((S+D)/2),y=Math.round((S-D)/2);const p=opRing(x*T+8,y*T+8,D,10);camp.hearts.push({x:p[0],y:p[1]})}}
@@ -4996,11 +5049,11 @@ function opPhase(i){camp.pi=i;const P=camp.M.ph[i],F=FORT;const run=()=>{if(camp
        for(const t of F.towers)opTur(t[3],'foe',t[0],t[1],t[2]);let j=0;for(const[k,r]of P.foes){const p=opRing(F.base[0],F.base[1],j*1.3,30+(j%2)*20);opFoe(k,r,p[0],p[1],i);j++}camp.goal=null}}
    campObj()};
   // no loading wipe between waves (Han 12/12): a big in-game banner, then the next wave just rolls in
-  if(i>0){bots=bots.filter(b=>!b.gone);bigMsg(camp.op==='def'?CL('웨이브 ','Wave ')+(i+1)+'/'+camp.M.ph.length:CL(P.obj[0],P.obj[1]),'',1.4);SND('ping');camp.hold=1;campObj();
+  if(i>0){bots=bots.filter(b=>!b.gone);bigMsg(camp.op==='def'?CL('웨이브 ','Wave ')+(i+1)+'/'+camp.M.ph.length:CL(P.obj[0],P.obj[1]),camp.op==='def'&&P.ln?CL('적 진입: ','Incoming: ')+[...new Set(P.ln)].map(l=>[CL('4시','4h'),CL('6시','6h'),CL('8시','8h')][l%3]).join(' · '):'',1.8);SND('ping');camp.hold=1;campObj();
     setTimeout(()=>{if(!camp||camp.pi!==i)return;camp.hold=0;camp.lt=performance.now()/1000;if(P.talk)campTalk(P.talk,run);else run()},900);return}
   run()}
 function opPts(n,x,y,c){camp.score=Math.max(0,camp.score+n);if(x!=null)fx.push({txt:(n>0?'+':'')+n,x,y,z:26,vx:0,vy:-14,life:1,L:1,col:c||'#ffd23a'})}
-function opStep(){const now=performance.now()/1000,dt=Math.min(.1,now-camp.lt);camp.lt=now;const hq=camp.hq,F=FORT;if(F.props.length)opPropStep(dt);{const h=camp.hq;if(h&&h.hp>0&&OPS_FORT){h.smT=(h.smT||0)-dt;if(h.smT<=0){h.smT=.16;const z0=hgtAt(h.x,h.y)*6,dead=h.hp<MAXHP(h)*.35;for(const[cx,cy,ch]of[[-13,-4,44],[-8.5,-8,40]])fx.push({smoke:1,x:h.x+cx*HDK,y:h.y+cy*HDK,z:z0+ch*HDK+1,vx:3+Math.random()*3,vy:-1+Math.random()*2,r:1.5,R:5+Math.random()*3,life:1.4,L:1.4,col:dead?'#2a2630':'#8a8690'})}}}for(const o of bots)if(o.stK&&o.x0!=null){o.x=o.x0;o.y=o.y0;o.kbx=o.kby=0}/* 12/13 Han "야들이 못 지나감": the big tank's super-ram knocked enemy gates off their posts, so the door ended up in the road out of reach */
+function opStep(){const now=performance.now()/1000,dt=Math.min(.1,now-camp.lt);camp.lt=now;const hq=camp.hq,F=FORT;if(F.props.length)opPropStep(dt);{const h=camp.hq;if(h&&h.hp>0&&OPS_FORT){h.smT=(h.smT||0)-dt;if(h.smT<=0){h.smT=.16;const z0=hgtAt(h.x,h.y)*6,dead=h.hp<MAXHP(h)*.35;for(const[cx,cy,ch]of[[-11,-11,36],[-14.5,-7,34],[-18,-3,32]])fx.push({smoke:1,x:h.x+cx*HDK*HQK,y:h.y+cy*HDK*HQK,z:z0+ch*HDK*HQK+1,vx:3+Math.random()*3,vy:-1+Math.random()*2,r:1.5,R:5+Math.random()*3,life:1.4,L:1.4,col:dead?'#2a2630':'#8a8690'})}}}for(const o of bots)if(o.stK&&o.x0!=null){o.x=o.x0;o.y=o.y0;o.kbx=o.kby=0}{const h=camp.hq;if(h&&OPS_FORT&&camp.op==='def'){const k=HDK*HQK,X0=-21*k,X1=15*k,Y0=-18*k,Y1=14*k;for(const o of[me,...bots]){if(!o||o.dead>0||o.stK)continue;const lx=o.x-h.x,ly=o.y-h.y,r=TR*.6;if(lx>X0-r&&lx<X1+r&&ly>Y0-r&&ly<Y1+r){const dl=[lx-(X0-r),(X1+r)-lx,ly-(Y0-r),(Y1+r)-ly],m=Math.min(...dl),i=dl.indexOf(m);if(i===0)o.x=h.x+X0-r;else if(i===1)o.x=h.x+X1+r;else if(i===2)o.y=h.y+Y0-r;else o.y=h.y+Y1+r}}}}/* 12/13 Han "야들이 못 지나감": the big tank's super-ram knocked enemy gates off their posts, so the door ended up in the road out of reach */
   if(!camp.hold&&!camp.over&&camp.pi>=0){camp.t+=dt;for(let i=camp.q.length-1;i>=0;i--){const q=camp.q[i];if(camp.t<q.at)continue;camp.q.splice(i,1);const sp=F.spawns[q.ln%F.spawns.length],p=opRing(sp[0],sp[1],Math.random()*6.283,8);const f=opFoe(q.k,'raid',p[0],p[1],q.wv,q.big);puff(f.x,f.y,'#ff9a8a');if(q.bt){bigMsg(f.name,CL(q.bt[1],q.bt[2]),2);SND('ping')}}}
   // pinned structures, hit flash, gates block the other side (we pass ours, they pass theirs)
   for(const b of bots){if(b.pin&&b.dead<=0){b.x=b.px;b.y=b.py}if(b.stK){if(b.hitT>0)b.hitT-=dt;if(b._lh!=null&&b.hp<b._lh)b.hitT=.25;b._lh=b.hp}}
