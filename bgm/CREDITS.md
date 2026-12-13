@@ -21,5 +21,7 @@ Instrumental, original prompts (no artist or game names). Trimmed into seamless 
 | lose.m4a | result jingle (lose) | 59dbfe23-21cf-4805-abb4-8ca30b05d162 |
 | tut.m4a | tutorial (boot camp) | 27285fa4-4c07-4eb1-8c9f-893d687b6817 |
 | intro.m4a | intro video sting (hit at 2.32 s = INTRO_HIT in index.html) | Suno 9c639f4f-75cc-4ef7-b652-1f7201341d62 "Rumble Bumble - Intro Sting" (Pro, downloaded 2026-12-10) |
+| opdef.m4a | 연합 작전 기지 방어 (unused "Capture" song) | capture_1 = one of cf5c3443 / dd510f84 (downloaded 2026-12-07, later trashed in Suno) |
+| opatk.m4a | 연합 작전 적진 돌격 (unused 2nd Jungle take) | 5a7ca604-32a3-4636-b9ea-13ebe34f2899 (downloaded 2026-12-13) |
 
 Tools: /mnt/project-files/bgm/tools (loopcut.py finds loop points, build.py cuts + normalises).
