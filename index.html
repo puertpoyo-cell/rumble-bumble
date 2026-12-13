@@ -863,7 +863,7 @@ function genFort(op){const N=op==='def'?72:84,m=Array.from({length:N},()=>Array(
     // concrete barriers + house fronts seals the 2시 city from the meadow, a dense tree belt seals the 8시 forest. We cross between lanes by the base or the warp tunnels.
     for(let x=0;x<=XE;x++)for(const y of[16,17]){if(!inside(x,y)||od(x,y)<=R1+.3||'uUVY/%&'.includes(get(x,y)))continue;set(x,y,y===16&&H(x*7,3)<.45?'B':'w')}
     for(let x=0;x<=XE;x++)for(const y of[54,55]){if(!inside(x,y)||od(x,y)<=R1+.3||'uUVY/%&'.includes(get(x,y)))continue;set(x,y,'T')}
-    FORT.spawns.push([XE*T+8,AVY(XE)*T+8],[XE*T+8,RY(XE)*T+8],[XE*T+8,FY(XE)*T+8]);
+    FORT.spawns.push([(XE-2)*T+8,AVY(XE-2)*T+8],[(XE-2)*T+8,RY(XE-2)*T+8],[(XE-2)*T+8,FY(XE-2)*T+8]);// 2 tiles in from the edge: the spawn ring (r 8) must never land on the shore
     for(const g of gates){const px=-g.ny,py=g.nx;FORT.towers.push([(g.tx-2*g.nx+px*3)*T+8,(g.ty-2*g.ny+py*3)*T+8,Math.atan2(g.ny,g.nx),'mg'])}
     // Patriot battery = last stand behind the factory; mortar bunkers on tier 2 toward the side lanes
     for(const[ox,oy,k]of[[-3.5,-6,'msl'],[5,-6,'mtr'],[5,6,'mtr']])FORT.towers.push([(cx+ox)*T+8,(cy+oy)*T+8,Math.atan2(oy,ox),k]);
