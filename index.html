@@ -859,7 +859,9 @@ function genFort(op){const N=op==='def'?72:68,m=Array.from({length:N},()=>Array(
     // outposts: a small walled plateau beside the road + a barricade line across it with a 3-tile gap (enemy gate in the gap)
     for(const[D0,side]of[[-24,1],[6,-1]]){const[x0,y0]=P(D0);const S0=x0+y0;const[px,py]=XY(S0+side*7,D0);for(let y=py-2;y<=py+2;y++)for(let x=px-2;x<=px+2;x++)if(inside(x,y))set(x,y,'u');
       for(let w=-1;w<=1;w++){const x=px-side*3,y=py+w;if(inside(x,y)){set(x,y,'/');RAMPS[y*N+x]=[side,0]}}
-      for(let dS=-8;dS<=8;dS++){if(Math.abs(dS)<=1)continue;const[x,y]=XY(S0+dS,D0+6);if(inside(x,y)&&'gTh:'.includes(get(x,y)))set(x,y,'w')}
+      for(let dS=-8;dS<=8;dS++){if(Math.abs(dS)<=1)continue;const[x,y]=XY(S0+dS,D0+6);if(inside(x,y)&&'gTh:'.includes(get(x,y)))set(x,y,dS*side>=6?'r':'w')}
+      // 12/13 role split (Gemini review): the far end of the barricade is a shallow ford (flankers / buggy go round), and the plateau gets a rear ramp so the bunker can be taken from behind
+      for(let w=-1;w<=1;w++){const x=px+side*3,y=py+w;if(inside(x,y)&&get(x,y)!=='u'){set(x,y,'/');RAMPS[y*N+x]=[-side,0]}}
       const[gx,gy]=XY(S0,D0+6);FORT.outposts.push({x:gx*T+8,y:gy*T+8,D0,top:[px*T+8,py*T+8]});
       const[hx,hy]=XY(S0,D0-6);FORT.pads.push([hx*T+8,hy*T+8])}
     bldgs(67,-40,6,11);bldgs(67,-10,6,13);bldgs(67,22,6,17);
@@ -2483,7 +2485,7 @@ const muM=(at,c)=>at&&MU_DMG[at.u]&&MU_DMG[at.u][c.u]||1;
 const wetRL=c=>(c.u==='mortar'||c.u==='shotgun')&&c.slow>0&&c.wetN>0?Math.max(.4,1-WET_RL*c.wetN):1;
 function damage(c,by,dmg,pc){if(c.inv>0||c.dead>0||c.jump>0||c.ride>0||c.gulp>0)return;if(c.arm)dmg*=c.arm;if(window.__DS){const o=tankById(by),k=(o?o.u:'?')+':'+(TSRC||'hit');__DS[k]=(__DS[k]||0)+dmg}if(dmg>=.3&&!c.god)lzBreak(c);if(typeof by==="string"&&by.startsWith("bot-tut")){const at=tankById(by);dmg*=at&&at.role==="duel"?.5:.35}if(typeof by==="string"&&by.startsWith("bot-st")){const at=tankById(by);if(at&&at.dmK)dmg*=at.dmK}if(typeof by==="string"&&by.startsWith("bot-cmp")){if(c.cmp)return;const at=tankById(by);dmg*=at&&at.dmK||.45}
   // 쫑 줄행랑 (Han 12/06): the first hit (once per FLEE_CD) sends him off at x2 speed for FLEE_T s
-  if(c.dv==='sand'&&(c===me||c.isBot)&&!(c.fleeCd>0)&&!(c.bur>0)){c.flee=FLEE_T;c.fleeCd=FLEE_CD;puff(c.x,c.y,'#e0c070');SND('dash',c.x,c.y,{v:c===me?1:.5});if(c===me)banner={t:1,s:'줄행랑!'}}if(c.bur>0){c.bur=0;for(let i=0;i<3;i++)puff(c.x,c.y,'#8a6a3a');if(c===me)banner={t:.8,s:'들켰어요! 튀어나옴'}}{const at=by!=null?tankById(by):null;dmg=dmg||1;if(heatOn())dmg*=HEAT_DMG;if(at&&at.sup>0)dmg*=SUP_DMG;dmg*=muM(at,c);if(c.sup>0)dmg*=SUP_TAKE;if(c.slow>0&&c.wetN>0&&c.u!=='van')dmg*=1+WET_DMG*c.wetN;if(c.u==='buggy'&&onWet(c))dmg*=BUG_WDEF;dmg=at&&at.cmp?Math.max(.1,Math.round(dmg*10)/10):Math.max(.2,Math.round(dmg*5)/5)}if(c.god>0){puff(c.x,c.y,'#b98cff');return}c.calm=0;if(c.shield){c.shield=0;c.god=Math.max(c.god||0,.8);puff(c.x,c.y,'#7fd8ff');puff(c.x,c.y,'#ffffff');SND('shield_break',c.x,c.y);if(!pc)return}if(camp&&camp.op&&c!==me&&by!==myId&&by!=null){dmg=(dmg||1)*OP_NPC}if(camp&&camp.op&&!camp.over){const dd=Math.min(Math.max(0,c.hp),dmg||1);if(c===me)camp.dt+=dd;else if(c.cmp&&!c.al){camp.da+=dd;if(by===myId)camp.dd+=dd}}c.hp=Math.round((c.hp-(dmg||1))*10)/10;if(tut&&c.tut)tutHit(c,by,dmg,pc);c.wob=.5;hitFx(c.x,c.y,dmg||1,(dmg||1)>=2);dmgTxt(c.x,c.y,dmg||1,c);if(c.u==='van')c.sp=Math.min(1,(c.sp||0)+.15*(dmg||1));if(c===me){shake=Math.max(shake,Math.min(9,3+2*(dmg||1)));SND('hurt');SFX.hit=SFX_T.hit;const zz=TSRC==='zap'||TSRC==='ezap';if(zz)SFX.zap=Math.max(SFX.zap,TSRC==='zap'?SFX_T.zap:SFX_T.zap*.7);vib(zz?[25,40,25]:(dmg||1)>=2?60:30)}
+  if(c.dv==='sand'&&(c===me||c.isBot)&&!(c.fleeCd>0)&&!(c.bur>0)){c.flee=FLEE_T;c.fleeCd=FLEE_CD;puff(c.x,c.y,'#e0c070');SND('dash',c.x,c.y,{v:c===me?1:.5});if(c===me)banner={t:1,s:'줄행랑!'}}if(c.bur>0){c.bur=0;for(let i=0;i<3;i++)puff(c.x,c.y,'#8a6a3a');if(c===me)banner={t:.8,s:'들켰어요! 튀어나옴'}}{const at=by!=null?tankById(by):null;dmg=dmg||1;if(heatOn())dmg*=HEAT_DMG;if(at&&at.sup>0)dmg*=SUP_DMG;dmg*=muM(at,c);if(c.sup>0)dmg*=SUP_TAKE;if(c.slow>0&&c.wetN>0&&c.u!=='van')dmg*=1+WET_DMG*c.wetN;if(c.u==='buggy'&&onWet(c))dmg*=BUG_WDEF;dmg=at&&at.cmp?Math.max(.1,Math.round(dmg*10)/10):Math.max(.2,Math.round(dmg*5)/5)}if(c.god>0){puff(c.x,c.y,'#b98cff');return}c.calm=0;if(c.shield){c.shield=0;c.god=Math.max(c.god||0,.8);puff(c.x,c.y,'#7fd8ff');puff(c.x,c.y,'#ffffff');SND('shield_break',c.x,c.y);if(!pc)return}if(camp&&camp.op&&c!==me&&by!==myId&&by!=null){dmg=(dmg||1)*(c.cmp&&!c.al?OP_NPC_AL:camp.hq===c||camp.big===c?OP_NPC_HQ:OP_NPC)}if(camp&&camp.op&&!camp.over){const dd=Math.min(Math.max(0,c.hp),dmg||1);if(c===me)camp.dt+=dd;else if(c.cmp&&!c.al){camp.da+=dd;if(by===myId)camp.dd+=dd}}c.hp=Math.round((c.hp-(dmg||1))*10)/10;if(tut&&c.tut)tutHit(c,by,dmg,pc);c.wob=.5;hitFx(c.x,c.y,dmg||1,(dmg||1)>=2);dmgTxt(c.x,c.y,dmg||1,c);if(c.u==='van')c.sp=Math.min(1,(c.sp||0)+.15*(dmg||1));if(c===me){shake=Math.max(shake,Math.min(9,3+2*(dmg||1)));SND('hurt');SFX.hit=SFX_T.hit;const zz=TSRC==='zap'||TSRC==='ezap';if(zz)SFX.zap=Math.max(SFX.zap,TSRC==='zap'?SFX_T.zap:SFX_T.zap*.7);vib(zz?[25,40,25]:(dmg||1)>=2?60:30)}
   if(c.hp<=0){const lead=clutch()&&by!=null&&by!==c.id&&isLeader(c)?(CRM?crBounty():CLUTCH_PTS):0;const sd=by!=null&&by!==c.id?sdPts(c,lead):0;c.ksN=0;c.ksB=0;c.ksT=null;c.dead=c.team!=null&&behindT()===c.team?.8:wsOwn(c)?1:1.5;c.mk=1;if(c===me){SPEC.id=by!=null&&by!==c.id?by:null;SPEC.free=0}if(CTF)dropFlagOf(c);boom(c.x,c.y,c.ci,c.nod?'none':D(c));if(c.dv==='sand'&&(c===me||c.isBot)&&!c.cmp)startVest(c);kothDeath(c,by);if(c===me){banner={t:2,s:KOTH?"격파당했어요! 팀 -"+KDEATH:CTF?"격파당했어요!":"격파당했어요! -1"};ch&&ch.send({type:'broadcast',event:'die',payload:{id:myId,by,lead,sd}})}else if(c.ai&&ch)ch.send({type:'broadcast',event:'die',payload:{id:c.id,by,lead,sd}});
     if(!CTF)c.s=(c.s||0)-1;c.dnn=(c.dnn||0)+1;if(by===myId&&c!==me)gotKill(lead,sd);else{const o=bots.find(x=>x.id===by);if(o){o.s+=(CTF?1:3)+lead+ksKill(o)+sd;if(o.dv==='power')killHeal(o)}}}}
 // 막판뒤집기: in the last 15s of a free-for-all, taking out the current #1 is worth +10 more
@@ -2941,9 +2943,10 @@ function botThink(c,dt){if(c.hq||c.gate||c.tower)return;reload(c,dt);revive(c,dt
   if(c.ride>0){let t=null,bd=1e9;for(const o of tanks()){if(!o||o===c||o.dead>0||ally(o,c)||o.ride>0||o.bur>0)continue;const d=Math.hypot(o.x-c.x,o.y-c.y);if(d<bd){bd=d;t=o}}if(t){const lead=Math.min(1,bd/20);move(c,(t.x-c.x)/bd*lead,(t.y-c.y)/bd*lead,dt);if(bd<14&&!(c.bombCd>0))dropBomb(c,!!c.ai)}return}
   if((c.ai||solo)&&lobbyNow()){c.wt=(c.wt||0)-dt;if(c.wt<=0||hitWall(c.x+(c.wx||0)*8,c.y+(c.wy||0)*8,TR)){c.wt=1+Math.random()*2;const a=Math.random()*Math.PI*2;c.wx=Math.cos(a);c.wy=Math.sin(a)}move(c,c.wx*.35,c.wy*.35,dt);return}
   c.st=(c.st||0)+dt;c.stk=Math.max(0,(c.stk||0)-dt);if(c.st>.6){if(Math.hypot(c.x-(c.lx||0),c.y-(c.ly||0))<4){const a=Math.random()*Math.PI*2;c.wx=Math.cos(a);c.wy=Math.sin(a);c.wt=1;c.stk=.7}c.lx=c.x;c.ly=c.y;c.st=0}
-  let t=null,bd=1e9;for(const o of c.blind>0?[]:tanks()){if(ally(o,c))continue;if(o===c||o.dead>0||hiddenFrom(o,c)&&!(o.bur>0&&Math.hypot(o.x-c.x,o.y-c.y)<55))continue;const d=Math.hypot(o.x-c.x,o.y-c.y);if(d<bd){bd=d;t=o}}if(CRM){const q=crBotTarget(c,t,bd);if(q){t=q.t;bd=q.d}}
+  let t=null,bd=1e9;for(const o of c.blind>0?[]:tanks()){if(ally(o,c))continue;if(o.stK==='mg'&&o.cw&&!o.cw[0]&&!o.cw[1])continue;if(o===c||o.dead>0||hiddenFrom(o,c)&&!(o.bur>0&&Math.hypot(o.x-c.x,o.y-c.y)<55))continue;const d=Math.hypot(o.x-c.x,o.y-c.y);if(d<bd){bd=d;t=o}}if(CRM){const q=crBotTarget(c,t,bd);if(q){t=q.t;bd=q.d}}
   // 12/13 Han "야들이 못 지나감": in 연합 작전 an enemy gate in the way comes first (allies used to pick a foe behind it, could not shoot through, and piled up at the door)
-  if(c.al&&camp&&camp.op&&!c.stK){let g=null,gd=130;for(const o of bots){if(!o.gate||!o.cmp||o.dead>0||o.gone)continue;const d=Math.hypot(o.x-c.x,o.y-c.y);if(d<gd){gd=d;g=o}}if(g&&(!t||bd>gd*.7||!lineClear(c.x,c.y,t.x,t.y))){t=g;bd=gd}}
+  if(c.al&&camp&&camp.op&&!c.stK){let g=null,gd=130;for(const o of bots){if(!o.gate||!o.cmp||o.dead>0||o.gone)continue;const d=Math.hypot(o.x-c.x,o.y-c.y);if(d<gd){gd=d;g=o}}if(g&&(!t||bd>gd*.7||!lineClear(c.x,c.y,t.x,t.y))){t=g;bd=gd}
+    if(c.flank&&camp.op==='atk'){let w=null,wd=240;for(const o of bots){if(!o.tower||!o.cmp||o.dead>0||o.gone)continue;if(o.stK==='mg'&&o.cw&&!o.cw[0]&&!o.cw[1])continue;const d=Math.hypot(o.x-c.x,o.y-c.y);if(d<wd){wd=d;w=o}}if(w){t=w;bd=wd}}}
   c.wt=(c.wt||0)-dt;if(c.wt<=0){c.wt=.8+Math.random()*1.2;const a=Math.random()*Math.PI*2;c.wx=Math.cos(a);c.wy=Math.sin(a)}
   let mx=c.wx,my=c.wy;const cg=crateGoal(c)||(CRM?crGoal(c):null);c.cg=!!cg;if(cg){const v=steer(c,cg.x,cg.y);mx=v[0];my=v[1];if(c.stk>0){mx=mx*.3+c.wx;my=my*.3+c.wy}}else if(t&&bd>60){mx=(t.x-c.x)/bd+c.wx*.5;my=(t.y-c.y)/bd+c.wy*.5}
   if(CTF&&c.team!=null&&!c.cg){const g=KOTH?zoneGoal(c):ctfGoal(c),v=steer(c,g[0],g[1]);mx=v[0];my=v[1];if(c.stk>0){mx=mx*.3+c.wx;my=my*.3+c.wy}}
@@ -4704,15 +4707,15 @@ $('campGo').onclick=()=>campSel('tank');$('csBack').onclick=()=>show('land');
    "적진 돌격도 같은 디테일, 서→동 긴 맵, 중간 보급 선택(회복 드론/대형 탱크 수리/새끼 탱크), 하트 한 개씩 주워 체력 아끼기, 최대 체력↑ 회복↓, SNG·ISAAC 회복 보정")
    Unlocks after every mission of the 6 ride campaigns has a star (?campall=1 opens it). URL ?camp=<ride>&op=def|atk. Maps: genFort (FORT).
    Player side = me + allies (al: drivers, basic tanks, towers, gates, our HQ); foes are cmp bots (AI army colour). Score goes to the Cloudflare worker /lb/<op>. */
-const OP_NPC=.45;// 연합 작전: NPC-vs-NPC fights last ~2x longer so the player has time to drive over and settle them (Han 12/12)
+const OP_NPC=.7;const OP_NPC_AL=.26,OP_NPC_HQ=1;// 12/13 아군·포대 -> 적 피해는 더 약하게: 플레이어 없이 못 버티게 (Han: "클리어 간신히")// 연합 작전: NPC-vs-NPC fights last ~2x longer so the player has time to drive over and settle them (Han 12/12)
 const OP_HP=1.5,OP_SNG_T=10,OP_KILLHEAL=.12;// single-player missions: max HP x1.5, SNG +1 heart every 10 s (was 3), ISAAC kill heal 12% (was 50%)
 const OPS={
- def:{name:['기지 방어','Base Defense'],key:['군수공장을 5웨이브 지키기','Hold the factory for 5 waves'],ico:'🛡️',hqHp:60,gateHp:18,towerHp:9,
+ def:{name:['기지 방어','Base Defense'],key:['군수공장을 5웨이브 지키기','Hold the factory for 5 waves'],ico:'🛡️',hqHp:32,gateHp:14,towerHp:9,
   pre:[['heart','다들 모였네! AI 군단 잔당이 우리 군수공장 언덕으로 몰려온대.',"Everyone's here! What's left of the AI army is coming for our factory hill."],['sand','내, 내가 만든 애들 맞아… 이번엔 같이 막을게!','Y-yes, I built them… this time I help stop them!'],['power','램프 세 곳에 방벽이 있어. 우리 편은 지나가고 적은 못 들어와!','Three ramps, three gates. We pass, they don’t!'],['shield','...하트는 아껴.','...Save your hearts.']],
   post:[['shield','...끝. 냉면 먹으러 간다.','...Done. Naengmyeon time.'],['heart','점수 올라갔어! 랭킹 확인해 봐!','Score is in! Check the ranking!']],
   waves:[{f:[['tank',3],['shotgun',1]],ln:[0,1]},{f:[['shotgun',2],['buggy',2],['tank',2]],ln:[1,2]},{f:[['van',2],['mortar',2],['tank',2]],ln:[0,1,2],boss:'van',bt:['heart','방벽 깨는 보스 도저가 온다! 성문 지켜!','A gate-breaker boss dozer is coming! Hold the gates!']},
    {f:[['mech',2],['shotgun',2],['mortar',2],['tank',2]],ln:[0,2,1]},{f:[['tank',3],['shotgun',2],['mortar',2],['mech',1]],ln:[0,1,2],boss:'mech',bt:['sand','킹 볼트다…! 마지막이야, 다 같이 막아!','King Bolt…! Last one, all together!']}]},
- atk:{name:['적진 돌격','Storm the Base'],key:['대형 탱크와 서쪽 끝에서 동쪽 요새까지','Escort the big tank west to east'],ico:'⚔️',hqHp:40,gateHp:16,towerHp:8,lives:3,bigHp:30,
+ atk:{name:['적진 돌격','Storm the Base'],key:['대형 탱크와 서쪽 끝에서 동쪽 요새까지','Escort the big tank west to east'],ico:'⚔️',hqHp:40,gateHp:16,towerHp:8,lives:2,bigHp:16,
   pre:[['power','AI 군단 요새는 동쪽 끝이야. 길이 길어!','The AI fortress is at the far east. Long road!'],['heart','대형 탱크가 앞장서. 저게 터지면 작전 끝이야!','The big tank leads. If it goes down, we fail!'],['sand','길에 하트가 떨어져 있어. 하나씩 아껴 먹어!','Hearts lie along the road. Pick them up one by one!'],['shield','...가자.',"...Let's go."]],
   post:[['shield','...요새 끝.','...Fortress down.'],['sand','이제 진짜 착하게 살게…',"I'll really be good now…"]],
   ph:[{obj:['서쪽 전초기지 뚫기','Break the west outpost'],tip:['성문과 포탑을 부수고 지나가요','Break the gate and towers'],op:0,foes:[['shotgun','raid'],['tank','raid'],['tank','raid']]},
@@ -4814,8 +4817,8 @@ function mgMats(foe){const K=hdMats(1);return Object.assign({},K,{SK:hdM(['#5a3a
   RING:DESERT?K.SB:SNOW?K.WT:JUNGLE?hdM(['#2e1e10','#4a3018','#6a4626','#8a5e36','#a87a4c','#c89a68']):K.ST})}
 function mgRingM(foe,front){const K=mgMats(foe);return{ex:[-9,9,-9,9,12],f:(x,y,z)=>{const fr=x+y>0;if(fr!==!!front)return 0;const r=Math.hypot(x,y);
   if(r>4.7&&r<6.9&&z<2.5-Math.max(0,r-6.1)*.9){const a=Math.atan2(y,x),row=z<1.25?0:1,sg=((a*6/Math.PI+row*.5)%1+1)%1;if(r>6.2&&(sg<.07||Math.abs(z-1.25)<.13))return 0;return K.RING}
-  if(!front&&Math.hypot(x+3.6,y+5.4)<.26&&z<12)return K.WH;// flag pole + key-colour pennant (screen-right)
-  if(!front){const u=((x+3.6)-(y+5.4))/1.414,v=((x+3.6)+(y+5.4))/1.414;if(u>.2&&u<3.6-(z-9.6)*.0&&Math.abs(v)<.35&&z>9.4&&z<11.6-u*.18&&!(u>3&&Math.abs(z-10.4)<.4))return K.KEY}
+  if(!front&&Math.hypot(x-2.6,y+6.2)<.42&&z<11.6)return K.WH;// flag pole + key-colour pennant (screen-right)
+  if(!front){const u=((y+6.2)-(x-2.6))/1.414,v=((x-2.6)+(y+6.2))/1.414;if(u>.3&&u<5.6&&Math.abs(v)<.5&&z>7.6+u*.12&&z<11.5-u*.12&&!(u>4.8&&Math.abs(z-9.55)<.5))return K.KEY}
   if(front&&Math.abs(x-6.4)<1.25&&Math.abs(y+4.6)<.85&&z<1.7){if(Math.abs(x-6.4)<.25)return K.KEY;return z>1.45?K.KIT:K.KIT}// ammo box with key strap
   return 0}}}
 function mgGunM(foe){const K=mgMats(foe);return{ex:[-3,8,-2.2,2.2,5],f:(x,y,z)=>{
@@ -4834,19 +4837,27 @@ function mgManM(foe,kn){const K=mgMats(foe),k=kn?.9:0;return{ex:[-1.8,2.3,-1.6,1
   if(z>4.82&&z<=4.98&&Math.hypot(x+.06,y)<1.32)return K.OL;
   if(Math.hypot(x,y,hz)<.92)return x>.7&&ay>.22&&ay<.48&&hz>-.15&&hz<.2?K.TK:K.SK;
   return 0}}}
-function mgSpr(k,foe,d,mk){const key=k+(foe?'f':'')+(DESERT?'d':SNOW?'s':JUNGLE?'j':'')+':'+d;return MGV[key]||(MGV[key]=hdBake(mk(),d,0,true))}
+const MGK=1.45,mgScale=M=>({ex:M.ex.map(v=>v*MGK),f:(x,y,z)=>M.f(x/MGK,y/MGK,z/MGK)});// whole nest ~1.45x model units: soldiers ~14px tall (old art 26px; Han wanted ~2/3 and simpler)
+function mgSpr(k,foe,d,mk){const key=k+(foe?'f':'')+(DESERT?'d':SNOW?'s':JUNGLE?'j':'')+':'+d;return MGV[key]||(MGV[key]=hdBake(mgScale(mk()),d,0,true))}
 // draws the nest at the current canvas transform (identity, device px); returns the muzzle point
 function mgDraw(c,foe,p,hl){const t=c.t||c.sa||0,d=dOf(t),ca=Math.cos(t),sa=Math.sin(t),X=Math.round(p[0]*Z),Y=Math.round((p[1]-hl)*Z);
-  const at=(ox,oy,oz)=>{const q=P(c.x+ox*ca-oy*sa,c.y+ox*sa+oy*ca);return[Math.round(q[0]*Z),Math.round((q[1]-hl-(oz||0))*Z),q[1]]};
-  const bk=mgSpr('rb',foe,0,()=>mgRingM(foe,0)),fr=mgSpr('rf',foe,0,()=>mgRingM(foe,1)),gun=mgSpr('gun',foe,d,()=>mgGunM(foe));b.drawImage(bk.c,X-bk.ax,Y-bk.ay);
-  const it=[[p[1],()=>b.drawImage(gun.c,X-gun.ax,Y-gun.ay)]],SL=[[-3,0,0],[-1.5,2.7,1]];
-  for(let sl=0;sl<2;sl++)if(c.cw[sl]){const[ox,oy,kn]=SL[sl],q=at(ox,oy),s=mgSpr('m'+kn,foe,d,()=>mgManM(foe,kn));it.push([q[2],()=>b.drawImage(s.c,q[0]-s.ax,q[1]-s.ay)])}
+  const at=(ox,oy,oz)=>{ox*=MGK;oy*=MGK;oz=(oz||0)*MGK;const q=P(c.x+ox*ca-oy*sa,c.y+ox*sa+oy*ca);return[Math.round(q[0]*Z),Math.round((q[1]-hl-(oz||0))*Z),q[1]]};
+  const bk=mgSpr('rb',foe,0,()=>mgRingM(foe,0)),fr=mgSpr('rf',foe,0,()=>mgRingM(foe,1)),gun=mgSpr('gun',foe,d,()=>mgGunM(foe)),zz=Z,fir=c.mf>0;
+  // 12/13 Han "픽셀코어 특히 포대 참고": things touch (cast + contact shadow away from the upper-left key), the muzzle is a real light that lands on the sandbags and ground, crew act in whole-px held steps
+  b.save();b.globalAlpha=.28;b.fillStyle='#0b0a07';b.beginPath();b.ellipse(X+Math.round(3*zz),Y+Math.round(2*zz),Math.round(11*zz),Math.round(6.4*zz),0,0,6.283);b.fill();b.globalAlpha=.22;b.beginPath();b.ellipse(X+Math.round(1*zz),Y+Math.round(1*zz),Math.round(9.6*zz),Math.round(5.4*zz),0,0,6.283);b.fill();b.restore();
+  b.drawImage(bk.c,X-bk.ax,Y-bk.ay);
+  const rc=fir?Math.round(Math.cos(t+QR)*-1):0,rs=fir?Math.round(Math.sin(t+QR)*-.6):0,hop=Math.floor(tm*2+c.x)%2;
+  const it=[[p[1],()=>b.drawImage(gun.c,X-gun.ax+rc,Y-gun.ay+rs)]],SL=[[-3,0,0],[-1.5,2.7,1]];
+  const shd=(q)=>{b.globalAlpha=.3;b.fillStyle='#0b0a07';b.fillRect(q[0]-Math.round(2*zz),q[1]-1,Math.round(5*zz),2);b.globalAlpha=1};
+  for(let sl=0;sl<2;sl++)if(c.cw[sl]){const[ox,oy,kn]=SL[sl],q=at(ox,oy),s=mgSpr('m'+kn,foe,d,()=>mgManM(foe,kn)),dy=sl===0?0:(hop&&!fir?-1:0),dx=sl===0?rc:0;it.push([q[2],()=>{shd(q);b.drawImage(s.c,q[0]-s.ax+dx,q[1]-s.ay+dy+(sl===0?rs:0))}])}
   if(c.run){const[ox,oy,kn]=SL[c.run.sl],k=Math.min(1,c.run.t/.9),e=1-(1-k)*(1-k),q=at(ox-(1-e)*11,oy+(1-e)*5,Math.abs(Math.sin(k*Math.PI*4))*1.2),s=mgSpr('m0',foe,d,()=>mgManM(foe,0));it.push([q[2],()=>b.drawImage(s.c,q[0]-s.ax,q[1]-s.ay)])}
   for(const dd of c.die){const[ox,oy,kn]=SL[dd.sl],q=at(ox,oy),s=mgSpr('m'+kn,foe,d,()=>mgManM(foe,kn)),k=Math.min(1,dd.t/.5),side=Math.cos(t+QR)>0?-1:1;
     it.push([q[2],()=>{b.globalAlpha=Math.max(0,1-Math.max(0,dd.t-.6)/.5);b.translate(q[0],q[1]);b.rotate(side*k*1.45);b.drawImage(s.c,-s.ax,-s.ay);b.setTransform(1,0,0,1,0,0);b.globalAlpha=1}])}
-  it.sort((a,b2)=>a[0]-b2[0]).forEach(i=>i[1]());b.drawImage(fr.c,X-fr.ax,Y-fr.ay);return at(6.9,0,3)}
+  it.sort((a,b2)=>a[0]-b2[0]).forEach(i=>i[1]());b.drawImage(fr.c,X-fr.ax,Y-fr.ay);const mz=at(6.9,0,3);
+  if(fir){const g0=at(6.9,0,0);b.save();b.globalCompositeOperation='lighter';for(const[r,a]of[[16,.10],[10,.14],[5,.2]]){b.globalAlpha=a;b.fillStyle='#ffb24a';b.beginPath();b.ellipse(g0[0],g0[1],Math.round(r*zz),Math.round(r*zz*.55),0,0,6.283);b.fill()}b.restore()}
+  return mz}
 function opTur(kind,side,x,y,a){const foe=side==='foe',K=TURK[kind]||TURK.mg,nm={mg:CL('기관총 포대','MG nest'),msl:CL('미사일 포대','Missile battery'),mtr:CL('박격포 벙커','Mortar bunker')}[kind],hp=kind==='mg'?99:kind==='msl'?(foe?9:12):(foe?8:10);
-  const b=opStruct(kind,side,x,y,a,hp,nm);Object.assign(b,{tower:1,stK:kind,hitR:K.hitR,role:'hqf',dmK:kind==='mg'?(foe?.5:1):kind==='msl'?.3:(foe?.45:.6),flip:Math.cos(a+QR)>0?1:0,ft:1+Math.random()*2,bn:6,ml:0});
+  const b=opStruct(kind,side,x,y,a,hp,nm);Object.assign(b,{tower:1,stK:kind,hitR:K.hitR,role:'hqf',dmK:(kind==='mg'?(foe?.5:1):kind==='msl'?.3:(foe?.45:.6))*(foe?1.2:1),flip:Math.cos(a+QR)>0?1:0,ft:1+Math.random()*2,bn:6,ml:0});
   if(kind==='mg'){b.cw=[1,1];b.res=foe?2:3;b.dmA=0;b.die=[];b.run=null}return b}
 function turTarget(c){const K=TURK[c.stK],foe=!!c.cmp;let t=null,bd=1e9;for(const o of[me,...bots]){if(!o||o===c||o.dead>0||o.gone)continue;if(foe?!opSide(o):!(o.cmp&&!o.gone))continue;if(o.hq&&foe&&c.stK==='mg')continue;
   const d=Math.hypot(o.x-c.x,o.y-c.y);if(d>K.R||c.stK==='mtr'&&d<MORTAR_MIN)continue;if(c.stK==='mg'&&!lineClear(c.x,c.y,o.x,o.y))continue;const w=d*(o.stK?1.4:1);if(w<bd){bd=w;t=o}}return t}
@@ -4907,15 +4918,15 @@ function opTarget(c){let t=null,bd=1e9;for(const o of[me,...bots]){if(!opSide(o)
 function raidAI(c,dt){c.ft=(c.ft||0)-dt;const[t,d]=opTarget(c);if(!t||t===me&&me.dead>0){move(c,0,0,dt);return}
   if(!c.awake){if(camp.op==='def'&&!c.stK||d<c.agR||c.hp<c.mhp){c.awake=1;if(!c.stK)fx.push({txt:'!',big:1,x:c.x,y:c.y,z:22,vx:0,vy:-8,life:.8,L:.8,col:'#ffd23a'})}else{move(c,0,0,dt);return}}
   const u=U(c),rg=u.range*(c.u==='mortar'?.85:.75),arc=c.u==='mortar'||c.u==='buggy',los=arc||lineClear(c.x,c.y,t.x,t.y);let mx=0,my=0;
-  if(!c.pin){if(d>rg||!los){const v=steer(c,t.x,t.y);mx=v[0];my=v[1]}else if(c.u==='mortar'&&d<MORTAR_MIN+16){mx=(c.x-t.x)/d;my=(c.y-t.y)/d}else{const s=Math.sin(tm*.9+(c.n7||(c.n7=Math.random()*9)));mx=-(t.y-c.y)/d*s*.45;my=(t.x-c.x)/d*s*.45}
+  if(!c.pin){if(d>rg||!los){const v=steer(c,t.x,t.y);mx=v[0];my=v[1]}else if(c.u==='mortar'&&d<MORTAR_MIN+16){mx=(c.x-t.x)/d;my=(c.y-t.y)/d;if(hitWall(c.x+mx*12,c.y+my*12,TR)){const q=mx;mx=-my;my=q}}/* backed against a wall on a small plateau: slide sideways instead of freezing */else{const s=Math.sin(tm*.9+(c.n7||(c.n7=Math.random()*9)));mx=-(t.y-c.y)/d*s*.45;my=(t.x-c.x)/d*s*.45}
     c.stc=(c.stc||0)+dt;if(c.stc>.8){if((mx||my)&&Math.hypot(c.x-(c.lx||0),c.y-(c.ly||0))<3){c.ub=.6;c.ua=Math.random()*6.283}c.lx=c.x;c.ly=c.y;c.stc=0}if(c.ub>0){c.ub-=dt;mx=Math.cos(c.ua);my=Math.sin(c.ua)}}
   move(c,mx*.72,my*.72,dt);const want=Math.atan2(t.y-c.y,t.x-c.x),da=Math.atan2(Math.sin(want-c.t),Math.cos(want-c.t)),ts=(u.aim||3)*.9*dt;c.t+=Math.max(-ts,Math.min(ts,da));c.aimT=t;
   if(c.ft<=0&&d<u.range*(t.stK?1.2:1.02)&&Math.abs(da)<.25&&los&&!(c.u==='mortar'&&d<MORTAR_MIN)){c.ft=(c.tower?2.2:c.u==='shotgun'?2.5:c.u==='mech'?1.5:c.u==='mortar'?3:c.boss?1.3:1.9)+Math.random()*.8;if(c.u==='van'){c.ammo=Math.max(c.ammo,1);c.cool=0;shoot(c,0)}else botShoot(c,0)}}
 // allies: drivers guard the HQ (def) or stay with the player (atk); basic tanks hold a gate; the big tank drives the road
-function opAllyGoal(c,t,bd){if(c.pin)return[0,0];if(c.big){const w=camp.wp[camp.wi];if(t&&bd<U(c).range*.9&&lineClear(c.x,c.y,t.x,t.y))return[0,0];if(!w)return[0,0];return steer(c,w[0],w[1]).map(v=>v*.55)}
+function opAllyGoal(c,t,bd){if(c.pin)return[0,0];if(c.flank&&t&&t.tower&&t.cmp&&bd<240)return bd>U(c).range*.65?steer(c,t.x,t.y):null;if(c.big){const w=camp.wp[camp.wi];if(t&&bd<U(c).range*.9&&lineClear(c.x,c.y,t.x,t.y))return[0,0];if(!w)return[0,0];return steer(c,w[0],w[1]).map(v=>v*.55)}
   const home=c.home?{x:c.home[0],y:c.home[1]}:camp.op==='def'&&camp.hq&&camp.hq.dead<=0?camp.hq:camp.big&&camp.big.dead<=0?camp.big:me&&me.dead<=0?me:null;if(!home)return null;const dh=Math.hypot(home.x-c.x,home.y-c.y);
   // 적진 돌격: with only a few foes left (usually the outpost's nest/bunker) allies go and finish them instead of idling by the big tank
-  const lean=camp.op==='atk'&&!c.home&&campLeft()<=3;if(t&&bd<(lean?260:110)&&dh<(c.home?70:lean?340:150))return bd>U(c).range*.7?steer(c,t.x,t.y):null;if(dh>(c.home?22:50))return steer(c,home.x+Math.cos(c.slot||0)*(c.home?0:26),home.y+Math.sin(c.slot||0)*(c.home?0:26));return null}
+  const lean=camp.op==='atk'&&!c.home&&campLeft()<=3;if(t&&bd<(lean?260:110)&&dh<(c.home?70:lean?340:150))return bd>U(c).range*.7?steer(c,t.x,t.y):null;if(dh>(c.home?22:70))return steer(c,home.x+Math.cos(c.slot||0)*(c.home?0:50),home.y+Math.sin(c.slot||0)*(c.home?0:50));return null}
 // ---- run ----
 function opStart(u,op){requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove('tutL')));const O=OPS[op],C=CAMPS[u];
   WIPE().show(O.ico+' '+CL(O.name[0],O.name[1]));WIPE().hide(900);
@@ -4929,19 +4940,24 @@ function opReset(){bots=[];VWALLS.length=0;MINES.length=0;PUDDLES.length=0;bulle
   if(camp.op==='def'){camp.hq=opStruct('hq','us',F.base[0],F.base[1],0,O.hqHp,CL('군수공장','Factory'));
     for(const g of F.gates)opStruct('gate','us',g.x,g.y,Math.atan2(g.ny,g.nx),O.gateHp,CL('성문','Gate')).gd=g;
     for(const t of F.towers)opTur(t[3],'us',t[0],t[1],t[2]);
-    F.gates.forEach((g,i)=>opAlly('none',i,{home:[g.x-g.nx*34,g.y-g.ny*34]}));for(let i=0;i<2;i++)opAlly(others[i],i);
+    F.gates.forEach((g,i)=>opAlly('none',i,{home:[g.x-g.nx*34,g.y-g.ny*34]}));
+    // 12/13 Han "역할분담이 딱 되게끔": each driver owns a lane that suits the ride (tank/dozer = 4시 straight city road, mech = 6시 water causeway, shotgun = 8시 forest ambush)
+    const LN=[CL('4시 도시','4 o\'clock city'),CL('6시 물길','6 o\'clock river'),CL('8시 숲','8 o\'clock forest')],pref={tank:0,van:0,mech:1,buggy:1,shotgun:2,mortar:2},used={},say=[];
+    for(let i=0;i<2;i++){const dv=others[i],u=OP_RIDE[dv][0];let l=pref[u]!=null?pref[u]:i;if(used[l])l=[0,1,2].find(k=>!used[k]);used[l]=1;const g=F.gates[l];if(!g){opAlly(dv,i);continue}
+      opAlly(dv,i,{home:[g.x-g.nx*52,g.y-g.ny*52],lane:l});say.push(CL(CWHO[dv][0],CWHO[dv][1])+' '+LN[l].split(' ')[0])}
+    camp.roles=say.join(' · ');
     const st=opRing(F.base[0],F.base[1],1.9,52);Object.assign(me,{x:st[0],y:st[1]})}
   else{const st=F.start;Object.assign(me,{x:st[0],y:st[1]});camp.big=opAlly('shield',0,{big:1,name:CL('대형 탱크','Big Tank'),mhp:O.bigHp,sup:1e9,u:'tank',ci:1});camp.big.x=st[0]+24;camp.big.y=st[1]-10;
-    for(let i=0;i<2;i++)opAlly(others[i],i+1);
-    for(const D of[-44,-32,-14,-4,16,26]){const S=67+Math.round(3*Math.sin(D*.11)),x=Math.round((S+D)/2),y=Math.round((S-D)/2);const p=opRing(x*T+8,y*T+8,D,10);camp.hearts.push({x:p[0],y:p[1]})}}
+    for(let i=0;i<2;i++)opAlly(others[i],i+1,i?{flank:1}:{});camp.roles=CL(CWHO[others[0]][0],CWHO[others[0]][1])+CL(' 호위',' escort')+' · '+CL(CWHO[others[1]][0],CWHO[others[1]][1])+CL(' 우회',' flank');
+    for(const D of[-36,-12,12,28]){const S=67+Math.round(3*Math.sin(D*.11)),x=Math.round((S+D)/2),y=Math.round((S-D)/2);const p=opRing(x*T+8,y*T+8,D,10);camp.hearts.push({x:p[0],y:p[1]})}}
   Object.assign(me,{dead:0,mk:0,out:0,hp:MAXHP(me),inv:0,sp:0,rev:0,slow:0,wetN:0,bur:0,shield:0,abs:0,chg:0});me.a=me.t=camp.op==='def'?Math.PI*.5:0;cam={x:me.x,y:me.y};
-  campObj();campTalk(O.pre,()=>{bigMsg(O.ico+' '+CL(O.name[0],O.name[1]),CL(O.key[0],O.key[1]),2.2);SND('start');opPhase(0)})}
+  campObj();campTalk(O.pre,()=>{bigMsg(O.ico+' '+CL(O.name[0],O.name[1]),CL(O.key[0],O.key[1]),2.2);SND('start');opPhase(0);if(camp.roles)setTimeout(()=>{if(camp&&!camp.over)banner={t:3.2,s:camp.roles}},2300)})}
 // 12/13 Han "난이도는 어렵게 가자, 클리어 간신히 하게": every 연합 작전 foe tougher and hits harder
-const OP_HARD={hp:1.25,dm:1.3};
+const OP_HARD={hp:1.45,dm:1.45};// 12/13 Gemini review numbers (Han: "어렵게")
 function opFoe(kind,role,x,y,wv,big){const n=++camp.n,boss=kind==='boss'||!!big,u=kind==='boss'?(camp.op==='def'?'mech':'tank'):kind,nm=boss?(u==='van'?CL('AI 성문파괴 도저','AI Gate Crusher'):CL('AI 킹 볼트','AI King Bolt')):CL(BOTN[n%BOTN.length],tr(BOTN[n%BOTN.length]));
   const b=newTank(nm,OP_FCI,'bot-cmp'+n,u,boss?'power':'heart',null);Object.assign(b,{dv:boss?'power':'none',nod:boss?0:1,cmp:1,tut:1,role,agR:camp.op==='def'?999:150,tg:1,boss:boss?1:0,kind:boss?'boss':kind,x,y,hx:x,hy:y,inv:0,dead:0,s:0});
   const k=1+(wv||0)*.15;if(!boss&&u==='tank')b.decL=1;b.mhp=Math.ceil((boss?(u==='van'?14:18):U(b).hp*k)*OP_HARD.hp*2)/2;b.hp=b.mhp;b.dmK=(boss?.22:.32+(wv||0)*.02)*OP_HARD.dm;if(boss)b.sup=1e9;b.a=b.t=Math.atan2(me.y-b.y,me.x-b.x);b.ft=1+Math.random()*1.5;bots.push(b);return b}
-function opPhase(i){camp.pi=i;const P=camp.M.ph[i],F=FORT;const run=()=>{if(camp.op==='def'){let j=0;const L=P.ln;for(const[k,n0]of P.f)for(let m=0;m<Math.ceil(n0*1.5);m++){camp.q.push({at:camp.t+.6+j*1.1,k,ln:L[j%L.length],wv:i});j++}if(P.boss)camp.q.push({at:camp.t+.6+j*1.1+5,k:P.boss,ln:L[0],wv:i,big:1,bt:P.bt});
+function opPhase(i){camp.pi=i;const P=camp.M.ph[i],F=FORT;const run=()=>{if(camp.op==='def'){let j=0;const L=P.ln;for(const[k,n0]of P.f)for(let m=0;m<Math.ceil(n0*1.5);m++){camp.q.push({at:camp.t+.6+j*.75,k,ln:L[j%L.length],wv:i});j++}if(P.boss)camp.q.push({at:camp.t+.6+j*.75+5,k:P.boss,ln:L[0],wv:i,big:1,bt:P.bt});
      // two hearts appear on the hill each wave
      for(let h=0;h<2;h++){const a=Math.random()*6.283,p=opRing(F.base[0],F.base[1],a,60+Math.random()*50);camp.hearts.push({x:p[0],y:p[1]})}}
    else{if(P.op!=null){const o=F.outposts[P.op],a=Math.atan2(o.y-camp.big.y,o.x-camp.big.x);const g=opStruct('gate','foe',o.x,o.y,Math.PI*.75,camp.O.gateHp,CL('적 성문','Enemy gate'));g.gd={x:o.x,y:o.y,nx:-.7071,ny:.7071,hw:26};
