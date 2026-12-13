@@ -790,7 +790,7 @@ const COLORS=[["#d9442e","#8f2618","#ff9a85"],["#3a78d8","#1f4590","#9cc2ff"],["
 // city map on a diagonal band: in quarter view it reads as a tall portrait city
 // ' ' water  . road  , sidewalk  g grass  B building(1x1)  D building(2x2 anchor)  d (part of D)  T tree
 // freeform map: S=x+y runs top->bottom on screen, D=x-y runs left->right
-const RAMPS={},PLATEPICK=[],BASES=[],BARR={},PADSPOT=[],HPOOL={},HPNEAR={},KSTY={};
+const RAMPS={},PLATEPICK=[],BASES=[],BARR={},PADSPOT=[],HPOOL={},HPNEAR={},KSTY={},NIGHTP={},TRAIL={};
 // 8-direction bridges: decks are drawn and walked from their real diagonal shape (S=x+y / D=x-y bands), not from stair-stepped 'b' tiles
 const BRIDGES=[];let KCITY=null; // 땅따먹기 city plateau street plan {av,cr,pz} in S/D tile coords (set by genCTF)
 // 12/07 Han "땅따먹기 정교화 + 속도감": paved city streets + fast trails. cityRd(S,D): 0 block, 1 sidewalk/curb, 2 road, 3 plaza
@@ -829,7 +829,7 @@ function genFort(op){const N=op==='def'?72:84,m=Array.from({length:N},()=>Array(
     const LN=[[1,-1],[1,0],[1,1]],onLane=(x,y,w)=>{const X=x-cx,Y=y-cy;return LN.some(([dx,dy])=>{const L=Math.hypot(dx,dy);return(X*dx+Y*dy)/L>0&&Math.abs(-X*dy+Y*dx)/L<=w+(L>1?.35:0)})};
     const face=(x,y)=>{const X=x-cx,Y=y-cy,s=X+Y,D=X-Y,d=Math.abs(D),q=(d+Math.abs(s))/K;if(q>=d&&q>=Math.abs(s))return s>=0?(D>=0?[1,0]:[0,1]):(D>=0?[0,-1]:[-1,0]);if(d>=Math.abs(s))return D>0?[1,-1]:[-1,1];return s>0?[1,1]:[-1,-1]};
     const blob=(px,py,r,c,ok)=>{for(let y=Math.floor(py-r);y<=py+r;y++)for(let x=Math.floor(px-r);x<=px+r;x++)if(Math.hypot(x-px,y-py)<=r&&inside(x,y)&&od(x,y)>R1+1&&(ok||'gTh:'.includes(get(x,y))))set(x,y,c)};
-    const CITY=(x,y)=>y<=15,WOOD=(x,y)=>y>=56;
+    const CITY=(x,y)=>y<=15,WOOD=(x,y)=>y>=56,AVY0=x=>9+Math.round(1.5*Math.sin(x*.12));
     // ground: city ground (plain, painted later) north, meadow + river in the middle, deep forest south; forest rim on the far edges
     for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(!inside(x,y))continue;const n=vn(x,y,3,11),h=H(x+7,y),e=Math.min(XE-x,y-1,N-3-y);
       if(e<=1&&!CITY(x,y))m[y][x]=h<.7?'T':'h';
@@ -851,6 +851,15 @@ function genFort(op){const N=op==='def'?72:84,m=Array.from({length:N},()=>Array(
         if(prev===1){const L=Math.hypot(dx,dy),nx=dx/L,ny=dy/L,gx=x-dx,gy=y-dy;gates.push({x:gx*T+8+nx*(dg?11:8),y:gy*T+8+ny*(dg?11:8),nx,ny,tx:gx,ty:gy,hw:dg?46:30,wk:dg?1.55:undefined});
           if(!dg)for(let k=2;k<4;k++)for(let w=-1;w<=1;w++){const X=x+dx*k+px*w,Y=y+dy*k+py*w;if(inside(X,Y)&&get(X,Y)!=='r')set(X,Y,CITY(X,Y)?'.':':')}break}
         prev=t}}
+    // 12/14 Han "1.5시랑 7.5시에도 작은길은 남겨두자 야간 이벤트시 글로 들어오는거지": a narrow 2-wide stair path on the 1.5시 (-y) and 7.5시 (+y) faces, no gate.
+    // Its outer stair is NIGHTP: the normal wave's flow field treats it as closed, only night raiders (c.nite) path through it. A city alley / forest trail leads up to it.
+    FORT.npaths=[];for(const dy of[-1,1]){const tierOf=(x,y)=>({V:3,U:2,Y:2,u:1})[get(x,y)]||0;let prev=3,ey=null;
+      for(let r=1;r<40;r++){const y=cy+dy*r,t=tierOf(cx+2,y);if(t>=prev)continue;const c=prev===3?'&':prev===2?'%':'/';
+        for(let k=0;k<(prev===1?2:1);k++)for(const x of[cx+2,cx+3]){const Y=y+dy*k;if(!inside(x,Y))continue;set(x,Y,c);RAMPS[Y*N+x]=[0,-dy];delete BARR[Y*N+x];delete HPOOL[Y*N+x];if(prev===1)NIGHTP[Y*N+x]=1}
+        if(prev===1){ey=y+dy*2;break}prev=t}
+      if(ey==null)continue;for(let y=cy;y!==ey;y+=dy)for(const x of[cx+2,cx+3]){delete HPOOL[y*N+x];delete BARR[y*N+x];if(get(x,y)==='Y')set(x,y,'U')}
+      const end=dy<0?AVY0(cx+2)+2:N-3;for(let y=ey;dy<0?y>=end:y<=end;y+=dy)for(const x of[cx+2,cx+3])if(inside(x,y)){set(x,y,dy<0?'.':':');TRAIL[y*N+x]=1}
+      FORT.npaths.push([(cx+2.5)*T+8,(dy<0?AVY0(cx+2):N-4)*T+8])}
     const hl={cx,cy,R1,R2,R3,gates,lanes:LN,oct:1};FORT.hill=hl;FORT.base=[(cx-1.6)*T+8,cy*T+8];FORT.face=0;FORT.spA=.35;FORT.rsA=.5;
     FORT.lnName=[['3시','3h'],['4시','4h'],['6시','6h']];FORT.lnFull=[['3시 도시','3 o\'clock city'],['4시 물길','4 o\'clock river'],['6시 숲','6 o\'clock forest']];
     // 2시 city (north strip): an avenue from the gate up to y 9, then east to the edge = the city lane; cross streets, a fountain square, packed house blocks between
@@ -886,8 +895,8 @@ function genFort(op){const N=op==='def'?72:84,m=Array.from({length:N},()=>Array(
     for(const[px,py]of[[22,64],[40,61],[54,57]])for(let y=py-2;y<=py+2;y++)for(let x=px-2;x<=px+2;x++)if(inside(x,y)&&get(x,y)!==':'&&get(x,y)!==' '&&Math.hypot(x-px,y-py)<2.3)set(x,y,'g');
     // 12/13 lanes must stay three separate roads (without walls the whole wave cut across the meadow to the 4시 gate): a city wall of
     // concrete barriers + house fronts seals the 2시 city from the meadow, a dense tree belt seals the 8시 forest. We cross between lanes by the base or the warp tunnels.
-    for(let x=0;x<=XE;x++)for(const y of[16,17]){if(!inside(x,y)||od(x,y)<=R1+.3||'uUVY/%&.:'.includes(get(x,y)))continue;set(x,y,y===16&&H(x*7,3)<.45?'B':'w')}
-    for(let x=0;x<=XE;x++)for(const y of[54,55]){if(!inside(x,y)||od(x,y)<=R1+.3||'uUVY/%&.:w'.includes(get(x,y)))continue;set(x,y,'T')}
+    for(let x=0;x<=XE;x++)for(const y of[16,17]){if(!inside(x,y)||od(x,y)<=R1+.3||TRAIL[y*N+x]||'uUVY/%&.:'.includes(get(x,y)))continue;set(x,y,y===16&&H(x*7,3)<.45?'B':'w')}
+    for(let x=0;x<=XE;x++)for(const y of[54,55]){if(!inside(x,y)||od(x,y)<=R1+.3||TRAIL[y*N+x]||'uUVY/%&.:w'.includes(get(x,y)))continue;set(x,y,'T')}
     FORT.spawns.push([(XE-2)*T+8,AVY(XE-2)*T+8],[(XE-2)*T+8,RY(XE-2)*T+8],[(XE-2)*T+8,FY(XE-2)*T+8]);// 2 tiles in from the edge: the spawn ring (r 8) must never land on the shore
     for(const g of gates){const px=-g.ny,py=g.nx;FORT.towers.push([(g.tx-2*g.nx+px*3)*T+8,(g.ty-2*g.ny+py*3)*T+8,Math.atan2(g.ny,g.nx),'mg'])}
     // Patriot battery = last stand behind the factory; mortar bunkers on tier 2 toward the side lanes
@@ -896,11 +905,11 @@ function genFort(op){const N=op==='def'?72:84,m=Array.from({length:N},()=>Array(
     FORT.pads.push([(cx+7)*T+8,cy*T+8]);FORT.gates=gates;
     for(const g of gates){const L=Math.hypot(g.nx,g.ny),nx=g.nx/L,ny=g.ny/L;let best=null;for(const sw of[4.5,6,7.5])for(const dd of[8,9,10,7,11,12,13,14])for(const side of[1,-1]){const fx2=Math.round(g.tx+nx*dd+(-ny)*side*sw),fy2=Math.round(g.ty+ny*dd+nx*side*sw);let ok=inside(fx2,fy2)&&!onLane(fx2,fy2,1.5);for(let j=-1;j<=1&&ok;j++)for(let q=-1;q<=1&&ok;q++){const c=get(fx2+q,fy2+j);if(!'gu.:,h'.includes(c))ok=false}if(ok&&!best)best=[fx2,fy2]}if(best)FORT.facs.push({k:'garage',x:best[0]*T+8,y:best[1]*T+8})}// forward posts: radar + repair garage outside each gate
     for(const[ox,oy]of[[-1,-7.5],[-1,7.5]])FORT.facs.push({k:'etank',x:(cx+ox)*T+8,y:(cy+oy)*T+8});// 12/13 Han "1. 에너지 탱크 시설"
-    {const tt=[];for(const[x0,y0]of[[cx,cy-17],[cx,cy+17]]){let best=null;for(let r=0;r<7&&!best;r++)for(let j=-r;j<=r&&!best;j++)for(let q=-r;q<=r&&!best;q++){const x=x0+q,y=y0+j,ok=(a,b2)=>get(a,b2)==='u'&&!HPOOL[b2*N+a]&&!BARR[b2*N+a];if(inside(x,y)&&ok(x,y)&&ok(x+1,y)&&ok(x-1,y)&&ok(x,y-1)&&ok(x,y+1)&&!onLane(x,y,3))best=[x*T+8,y*T+8,1,0]}if(best)tt.push(best)}if(tt.length===2)FORT.tunnels=tt}
+    {const tt=[];for(const[x0,y0]of[[cx-3,cy-17],[cx-3,cy+17]]){let best=null;for(let r=0;r<7&&!best;r++)for(let j=-r;j<=r&&!best;j++)for(let q=-r;q<=r&&!best;q++){const x=x0+q,y=y0+j,ok=(a,b2)=>get(a,b2)==='u'&&!HPOOL[b2*N+a]&&!BARR[b2*N+a];if(inside(x,y)&&ok(x,y)&&ok(x+1,y)&&ok(x-1,y)&&ok(x,y-1)&&ok(x,y+1)&&!onLane(x,y,3))best=[x*T+8,y*T+8,1,0]}if(best)tt.push(best)}if(tt.length===2)FORT.tunnels=tt}
     FORT.facs.push({k:'buff',x:(cx+4)*T+8,y:(cy+3.2)*T+8});// 12/13 Han "3. 버프시설": command antenna, our side +25% damage while it stands
     // 12/13 Han "기지 안쪽이 좀 휑하네 이것저것 넣어줘" + "아래에서 증기 나오는 오브제, 거기는 부시 역할": props on the base floors (voxel, quarter view), kept off lanes/ramps/emplacements
     const pnear=(x,y,r)=>FORT.towers.some(t2=>Math.hypot((t2[0]-8)/T-x,(t2[1]-8)/T-y)<r)||gates.some(g=>Math.hypot(g.tx-x,g.ty-y)<r+1.5)||Math.hypot(x-cx+1.6,y-cy)<5.5||FORT.pads.some(q=>Math.hypot((q[0]-8)/T-x,(q[1]-8)/T-y)<3)||FORT.facs.some(q=>Math.hypot((q.x-8)/T-x,(q.y-8)/T-y)<3.5)||(FORT.tunnels||[]).some(q=>Math.hypot((q[0]-8)/T-x,(q[1]-8)/T-y)<3)||FORT.props.some(q=>Math.hypot((q.x-8)/T-x,(q.y-8)/T-y)<(q.k==='vent'?3.5:2.3));
-    const pax=(x,y)=>onLane(x,y,2.5);
+    const pax=(x,y)=>onLane(x,y,2.5)||x>=cx+1&&x<=cx+4&&Math.abs(y-cy)>4;
     const pfl=(x,y)=>{const c=get(x,y);if(!(c==='U'||c==='V'||c==='u'&&od(x,y)<R1-1.5))return false;for(let j=-1;j<=1;j++)for(let q=-1;q<=1;q++)if(get(x+q,y+j)!==c)return false;return true};
     // 12/13 Han "그릴은 길 옆에, 2-3개씩 뭉쳐서": steam grills in clusters of 2-3 right beside the three base roads (tier 2 and tier 1)
     for(const[dx0,dy0]of LN)for(const[r,sd,n]of[[8.5,1,3],[17.5,-1,2]]){const L0=Math.hypot(dx0,dy0),dx=dx0/L0,dy=dy0/L0,px=-dy*sd,py=dx*sd;for(let i=0;i<n;i++){const x=cx+dx*(r+i*.95)+px*2.7,y=cy+dy*(r+i*.95)+py*2.7,tx=Math.round(x),ty=Math.round(y);if('uUV'.includes(get(tx,ty))&&!HPOOL[ty*N+tx]&&!RAMPS[ty*N+tx])FORT.props.push({k:'vent',x:x*T+8,y:y*T+8,a:0})}}
@@ -2234,14 +2243,15 @@ function zoneGoal(c){c.zT=(c.zT||0)-1/60;if(c.zg==null||c.zT<=0){c.zT=2.5+Math.r
   const z=ZONES[c.zg];return[z.x+c.zo[0],z.y+c.zo[1]]}
 // bots find their way with a breadth-first flow field on the tile grid (cached per goal tile)
 const FF=new Map();const passT=(x,y)=>x>=0&&y>=0&&x<MW&&y<MH&&!wall(x,y)&&MAP[y][x]!=='T',upT=(x,y)=>MAP[y][x]==='u';
-function field(gx,gy){const k=gy*MW+gx,now=performance.now();let f=FF.get(k);if(f&&now-f.t<4000)return f.d;const d=new Int16Array(MW*MH).fill(-1);d[k]=0;const q=[k];
+function field(gx,gy,np){const k=gy*MW+gx,fk=k*2+(np?1:0),now=performance.now();let f=FF.get(fk);if(f&&now-f.t<4000)return f.d;const d=new Int16Array(MW*MH).fill(-1);d[k]=0;const q=[k];
   for(let i=0;i<q.length;i++){const c=q[i],cx=c%MW,cy=c/MW|0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const nx=cx+dx,ny=cy+dy;if(!passT(nx,ny))continue;const n=ny*MW+nx;if(d[n]>=0)continue;if(dx&&dy&&(!passT(cx+dx,cy)||!passT(cx,cy+dy)))continue;
     if(!stepOK(MAP[ny][nx],MAP[cy][cx]))continue; // can't climb from n to c without a ramp
     if(OPS_FORT&&BARR[c]&&!barrPass(cx,cy,cx-nx,cy-ny))continue; // 연합 작전: one-way barricades only let you out
+    if(OPS_FORT&&!np&&NIGHTP[n])continue; // 기지 방어 side paths: night raiders only
     d[n]=d[c]+1;q.push(n)}}
-  if(FF.size>60)FF.clear();FF.set(k,{d,t:now});return d}
+  if(FF.size>60)FF.clear();FF.set(fk,{d,t:now});return d}
 function steer(c,gx,gy){let tx=gx>>4,ty=gy>>4;if(!passT(tx,ty)){let best=null,bd=1e9;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)if(passT(tx+dx,ty+dy)&&dx*dx+dy*dy<bd){bd=dx*dx+dy*dy;best=[tx+dx,ty+dy]}if(best)[tx,ty]=best}
-  const d=field(tx,ty),cx=c.x>>4,cy=c.y>>4,cur=d[cy*MW+cx];let vx=gx-c.x,vy=gy-c.y;
+  const d=field(tx,ty,c&&c.nite),cx=c.x>>4,cy=c.y>>4,cur=d[cy*MW+cx];let vx=gx-c.x,vy=gy-c.y;
   if(cur>1){let b=cur,bx=null,by=null,bs=-9;const gm=Math.hypot(vx,vy)||1;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const nx=cx+dx,ny=cy+dy;if(nx<0||ny<0||nx>=MW||ny>=MH)continue;const v=d[ny*MW+nx];if(v<0||v>=cur)continue;const al=(dx*vx+dy*vy)/gm/Math.hypot(dx,dy)-(dx&&dy?.15:0);if(v<b||v===b&&al>bs){b=v;bx=nx;by=ny;bs=al}}if(bx!=null){vx=bx*T+8-c.x;vy=by*T+8-c.y}} // ties go to the step most in line with the goal (orthogonal preferred), so both halves of a mirrored map path the same way
   const m=Math.hypot(vx,vy)||1;return[vx/m,vy/m]}
 function ctfGoal(c){const my=FLAGS[c.team],en=FLAGS[1-c.team],base=BASES[c.team];
@@ -5013,11 +5023,13 @@ function opFacStep(dt){camp.buff=0;camp.bombs=camp.bombs||[];opNightStep(dt);opT
 // 12/13 Han "트리플킬 등 왕관 없어도 됨, 별점 좋은 기록이면 왕관 제한적으로": in 연합 작전 only my tank wears the crown, and only while the live star score beats my best (min 5 stars)
 function opCrown(){if(!camp||!camp.op||camp.op==='mon'||camp.over)return false;if(!(camp._cwT>tm)){camp._cwT=tm+.5;const sc=opStar(false).tot*100,pb=opBest(camp.op);camp._cw=sc>=500&&sc>pb}return camp._cw}
 // 12/13 Han "웨이브 3/5 밤으로, 특수 이벤트" -> "전부 적용": night wave runs 3 events: 공작원 (hidden small foes that only hit facilities), 정전 기습 (our turrets/radar/buff off; short if the power plants stand), 공수 침투 (transport drops raiders inside the base)
-const OP_NE={sab:12,bo:30,air:52,boT:[6,11,16],sabN:2,airN:3};
+const OP_NE={sab:12,bo:30,np:40,air:52,boT:[6,11,16],sabN:2,airN:3,npN:1};
 function opNightStep(dt){if(camp.op!=='def'||camp.pi!==2||camp.over){if(camp.ne)camp.ne.bo=0;return}if(!camp.ne)camp.ne={t:0,bo:0};const e=camp.ne;if(camp.hold)return;e.t+=dt;if(e.bo>0){e.bo-=dt;if(e.bo<=0){bigMsg(CL('⚡ 전력 복구','⚡ Power back'),CL('포대·레이더 다시 가동','Turrets and radar back online'),1.4);SND('ready')}}
   const P0=camp.M.ph[camp.pi],ln=P0&&P0.ln?[...new Set(P0.ln)]:[0,1,2];
-  if(!e.sab&&e.t>=OP_NE.sab){e.sab=1;for(let i=0;i<OP_NE.sabN;i++){const sp=FORT.spawns[ln[i%ln.length]%FORT.spawns.length],p=opRing(sp[0],sp[1],Math.random()*6.283,8),f=opFoe('tank','raid',p[0],p[1],camp.pi);f.sab=1;f.mini=1;f.mhp=3;f.hp=3}bigMsg(CL('🕵 공작원 침투','🕵 Saboteurs'),CL('어둠 속에서 기지 시설을 노려요','Hidden in the dark, they go for facilities'),1.8);SND('ping')}
+  if(!e.sab&&e.t>=OP_NE.sab){e.sab=1;const NPs=FORT.npaths&&FORT.npaths.length?FORT.npaths:null;for(let i=0;i<OP_NE.sabN;i++){const sp=NPs?NPs[i%NPs.length]:FORT.spawns[ln[i%ln.length]%FORT.spawns.length],p=opRing(sp[0],sp[1],Math.random()*6.283,NPs?4:8),f=opFoe('tank','raid',p[0],p[1],camp.pi);f.sab=1;f.mini=1;f.mhp=3;f.hp=3;f.nite=1}bigMsg(CL('🕵 공작원 침투','🕵 Saboteurs'),CL('어둠 속에서 기지 시설을 노려요','Hidden in the dark, they go for facilities'),1.8);SND('ping')}
   if(!e.boD&&e.t>=OP_NE.bo){e.boD=1;const lost=2-bots.filter(o=>o.fac==='etank'&&o.dead<=0&&!o.gone).length;e.bo=OP_NE.boT[Math.max(0,Math.min(2,lost))];bigMsg(CL('⚡ 정전 기습!','⚡ Blackout!'),CL('포대·레이더 정지 · 발전소가 살아 있으면 빨리 복구','Turrets and radar down; faster back with power plants'),1.8);SND('hurt');shake=Math.max(shake,5)}
+  // 12/14 Han "1.5시랑 7.5시 작은길, 야간 이벤트시 그리로 들어오는거지": a night raid squad sneaks in by the two side paths
+  if(!e.np&&e.t>=OP_NE.np&&FORT.npaths&&FORT.npaths.length){e.np=1;for(const sp of FORT.npaths)for(let i=0;i<OP_NE.npN;i++){const p=opRing(sp[0],sp[1],Math.random()*6.283,4),f=opFoe(i%2?'shotgun':'tank','raid',p[0],p[1],camp.pi);f.nite=1;puff(f.x,f.y,'#9aa6d8')}bigMsg(CL('🌙 샛길 기습!','🌙 Side-path raid!'),CL('1.5시·7.5시 샛길로 적이 몰래 들어와요','Raiders sneak in by the 1:30 and 7:30 paths'),1.8);SND('ping')}
   if(!e.air&&e.t>=OP_NE.air){e.air=1;const h=camp.hq,tx=h.x+26*HDK*HQK,ty=h.y+22*HDK*HQK;e.heli={x0:tx+420,y0:ty+260,tx,ty,t:0,dr:0};bigMsg(CL('🚁 공수 침투!','🚁 Airdrop!'),CL('적 수송기가 기지 안에 병력을 내려요','Transport drops raiders inside the base'),1.8);SND('heli_in')}
   if(e.heli){const H=e.heli;H.t+=dt;const dxh=H.tx-H.x0,dyh=H.ty-H.y0;let k;if(H.t<5){const u=H.t/5;k=1-(1-u)*(1-u)}else if(H.t<6.5)k=1;else k=1+(H.t-6.5)/4.5*1.2;H.x=H.x0+dxh*k;H.y=H.y0+dyh*k;H.a=Math.atan2(dyh,dxh);
     if(!H.dr&&H.t>=5.4){H.dr=1;for(let i=0;i<OP_NE.airN;i++){const p=opRing(H.tx,H.ty,i*2.1,14),f=opFoe('tank','raid',p[0],p[1],camp.pi);puff(f.x,f.y,'#ff9a8a');fx.push({ring:1,x:f.x,y:f.y,r:4,R:18,life:.45,col:'#ff9a8a'})}}
