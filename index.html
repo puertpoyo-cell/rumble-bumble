@@ -515,7 +515,15 @@ body.bi2 #fireBtn.wton em,body.bi2 #fireBtn.lzon em{color:#fffbb0}
 .csm.opm{display:flex;align-items:center;gap:10px;text-align:left}.csm.opm>i{font-style:normal;font-size:26px}.csm.opm span{flex:1;min-width:0}.csm.opm b{display:block}.csm.opm small{display:block;opacity:.75}.csm.opm em{font-style:normal;font:15px var(--pxf);color:#ffd23a}
 .oplb{width:100%;margin-top:4px;padding:8px}.csm.opm{padding:5px 8px;margin-bottom:5px}
 #opPerk,#opLb{position:fixed!important;inset:0!important;min-height:0!important;z-index:90;background:rgba(10,14,30,.72)!important}#opLb{background:#121a33!important}
-#campSel .cstabs{grid-template-columns:repeat(7,minmax(0,1fr))}.cst.cops{align-content:center}
+#campSel .cstabs{grid-template-columns:repeat(3,minmax(0,1fr));margin:0}.cst.cops{align-content:center}
+/* 12/13 Han "메인퀘스트 6개 (3*2), 오른쪽에 좀 큰 버튼, 연합 공격 // 연합 수비 (클리어 전 비활성)" */
+.cstop{display:grid;grid-template-columns:minmax(0,1fr) 31%;gap:6px;margin-bottom:8px}.csops{display:grid;grid-template-rows:1fr 1fr;gap:4px}
+.cso2{display:grid;place-items:center;align-content:center;gap:1px;border-radius:7px;border:2px solid #6a4a1a;background:linear-gradient(#3a2a12,#241a0c);color:#ffe7a0;font:12px var(--pxf);cursor:pointer;padding:2px 2px;line-height:1.15}
+.cso2 i{font-style:normal;font-size:20px;line-height:1}.cso2 small{font-size:9.5px;color:#d9c590}.cso2.on{border-color:#ffd23a;box-shadow:0 0 0 1px #0b0a07,0 0 8px #ffd23a88}
+.cso2.lk{filter:grayscale(1) brightness(.6);border-color:#33406b}
+.oprides2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:6px}.oprides2 button{display:grid;justify-items:center;gap:0;padding:3px 0 3px;border-radius:7px;border:2px solid #33406b;background:#16203a;color:var(--ink);font:11px var(--pxf);cursor:pointer}
+.oprides2 button img{width:100%;max-width:46px;aspect-ratio:128/80;object-fit:contain;image-rendering:pixelated}.oprides2 button small{font-size:9.5px;color:#7fd8ff}.oprides2 button.on{border-color:#ffd23a;background:#2a3358;box-shadow:0 0 0 1px #0b0a07}
+.opgo{width:100%;font-size:16px;padding:8px 0;margin-bottom:6px}#campSel .oplb{padding:7px 0}.oplbl{font:12px var(--pxf);color:#ffd23a;margin:0 0 4px}#campSel.opv .cshero{min-height:0;padding:6px 8px}@media(max-height:660px){.oprides2 button img{max-width:38px}.cst img{max-width:42px}}
 .opk{max-width:420px}.pkl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pkl .big{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;min-height:0}.pkl .big i{font-style:normal;font-size:26px}.pkl .big b{font-size:14px}.pkl .big small{font-size:10.5px;opacity:.85;line-height:1.25;font-weight:400}.pkl .big[disabled]{opacity:.4}
 .lbc{max-width:420px;display:flex;flex-direction:column;max-height:calc(100dvh - 24px)}.lbtabs{display:flex;gap:6px;margin:0 0 8px}.lbtabs button{flex:1;padding:7px 4px;border-radius:8px;border:2px solid #33406b;background:#16203a;color:var(--ink);font-size:13px}.lbtabs button.on{border-color:#ffd23a;background:#2a3358;color:#ffd23a}
 .lbbox{flex:1;min-height:140px;overflow:auto;border:2px solid #33406b;border-radius:8px;background:#0f1530}.lbw{position:relative;height:140px}.lbe{padding:18px 12px;text-align:center;color:var(--dim);font-size:13px}
@@ -557,7 +565,7 @@ body.bi2 #fireBtn.wton em,body.bi2 #fireBtn.lzon em{color:#fffbb0}
         <h2 class="ctr" id="lTitle">대난투 한 판!</h2>
         <p class="ctr" id="lSub">탈것 고르고, 링크로 친구 불러서 쾅!</p>
         <div class="lmenu"><button class="big" id="campGo" type="button" data-nudge data-ng="land"><i>📜</i><b>캠페인</b></button><button class="big" id="soloGo" type="button" data-nudge data-ng="land"><i>🎮</i><b>혼자 하기</b></button><button class="big" id="mpGo" type="button" data-nudge data-ng="land"><i>👥</i><b>같이 하기</b></button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.13-시설설명</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.13-연합버튼</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -605,7 +613,7 @@ body.bi2 #fireBtn.wton em,body.bi2 #fireBtn.lzon em{color:#fffbb0}
     <div class="over" id="campSel" hidden>
       <div class="card csc">
         <h2 class="ctr">📜 캠페인</h2>
-        <div class="cstabs" id="csTabs"></div>
+        <div class="cstop"><div class="cstabs" id="csTabs"></div><div class="csops" id="csOps"></div></div>
         <div class="cshero" id="csHero"></div>
         <div class="cslist" id="csList"></div>
         <button class="ghost" id="csBack" type="button">◀ 돌아가기</button>
@@ -4712,11 +4720,11 @@ function campResult(win){if(!camp)return;camp.res=1;$('campObj').hidden=true;con
   $('campRes').hidden=false}
 $('crList').onclick=()=>{WIPE().go(location.pathname+'?cs='+(camp?camp.u:'tank'))};
 // campaign picker (landing 📜 button): ride tabs (only rides with a campaign open; 뚱보 도저 marked next), rider + story line, mission list with stars
-let csU='tank';
+let csU='tank',csOp='def';
 function campSel(u){csU=u||csU;if($('campSel').hidden)show('campSel');const C=CAMPS[csU];
-  $('csTabs').innerHTML=CAMP_ORDER.map(k=>{const src=pvIcon(k,CAMPS[k]?CAMPS[k].ci:0);return'<button type="button" class="cst'+(k===csU?' on':'')+(CAMPS[k]?'':' lk')+'" data-u="'+k+'">'+(src?'<img src="'+src+'" alt="">':'')+'<small>'+(CAMPS[k]?CL(MU_N[k][0],MU_N[k][1]):k===campNextU()?CL('다음','Next'):'🔒')+'</small></button>'}).join('')+'<button type="button" class="cst cops'+(csU==='ops'?' on':'')+'" data-u="ops"><i>🤝</i><small>'+CL('연합','Joint')+'</small></button>';
-  for(const b of $('csTabs').children)b.onclick=()=>campSel(b.dataset.u);
-  if(csU==='ops'){opSel();return}
+  $('csTabs').innerHTML=CAMP_ORDER.map(k=>{const src=pvIcon(k,CAMPS[k]?CAMPS[k].ci:0);return'<button type="button" class="cst'+(k===csU?' on':'')+(CAMPS[k]?'':' lk')+'" data-u="'+k+'">'+(src?'<img src="'+src+'" alt="">':'')+'<small>'+(CAMPS[k]?CL(MU_N[k][0],MU_N[k][1]):k===campNextU()?CL('다음','Next'):'🔒')+'</small></button>'}).join('');{const op=campAllClear();$('csOps').innerHTML=[['atk','⚔️',CL('연합 공격','Joint Attack')],['def','🛡️',CL('연합 수비','Joint Defense')]].map(([o,ic,nm])=>'<button type="button" class="cso2'+(op?'':' lk')+(csU==='ops'&&csOp===o?' on':'')+'" data-o="'+o+'"><i>'+(op?ic:'🔒')+'</i>'+nm+'<small>'+(op?(opBest(o)?'★ '+fmtStar(opBest(o)):CL('랭킹전','Ranked')):CL('6개 클리어','Clear all 6'))+'</small></button>').join('')}
+  for(const b of $('csTabs').children)b.onclick=()=>campSel(b.dataset.u);for(const b of $('csOps').children)b.onclick=()=>{csOp=b.dataset.o;campSel('ops')};
+  $('campSel').classList.remove('opv');if(csU==='ops'){opSel();return}
   if(!C){$('csHero').innerHTML='<p class="cso">'+(csU===campNextU()?CL('🚧 '+UNITS[csU].label+' 캠페인은 다음 차례로 만들고 있어요.','🚧 The '+tr(UNITS[csU].label)+' campaign is up next.'):CL('🔒 '+UNITS[csU].label+' 캠페인은 곧 열려요.','🔒 The '+tr(UNITS[csU].label)+' campaign opens soon.'))+'</p>';$('csList').innerHTML='';return}
   const best=campBest(csU);let nz=0;$('csHero').innerHTML='<img class="csp" src="media/portraits/'+C.drv+'.png?v=7" alt=""><div><b>'+CL(C.title[0],C.title[1])+'</b><small>'+tr(UNITS[csU].label)+' × '+tr(DRIVERS[C.drv].label)+'</small><p>'+CL(C.blurb[0],C.blurb[1])+'</p></div>';
   $('csList').innerHTML=C.ms.map((M,j)=>{const i=j+1,op=campOpen(csU,i),s=best[i]||0;return'<button type="button" class="csm'+(op?'':' lk')+'" data-i="'+i+'"'+(op&&!s&&!nz++?' data-nudge':'')+'><span class="n">'+(op?i:'🔒')+'</span><span class="t"><b>'+CL(M.name[0],M.name[1])+'</b><small>'+CL(M.key[0],M.key[1])+'</small></span><span class="s">'+[0,1,2].map(k=>'<i class="'+(k<s?'on':'')+'">★</i>').join('')+'</span></button>'}).join('');
@@ -4753,15 +4761,15 @@ function opNightStep(dt){if(camp.op!=='def'||camp.pi!==2||camp.over){if(camp.ne)
     if(H.t>11)e.heli=null}}
 // 12/13 Han "우측끝·좌측끝 연결통로" -> warp tunnel: drive into one portal, come out of the other (players + allies; 2 s cooldown)
 function opTunnelStep(dt){const T2=FORT.tunnels;if(!T2||T2.length<2)return;for(const o of[me,...bots]){if(!o||o.dead>0||o.stK||o.cmp)continue;if(o.tpCd>0){o.tpCd-=dt;continue}for(let i=0;i<2;i++){const a=T2[i],q=T2[1-i];if(Math.hypot(o.x-a[0],o.y-a[1])<16){puff(o.x,o.y,'#7fe4ff');o.x=q[0]+q[2]*28;o.y=q[1]+q[3]*28;o.kbx=o.kby=0;o.tpCd=2;puff(o.x,o.y,'#7fe4ff');fx.push({ring:1,x:o.x,y:o.y,r:4,R:22,life:.4,col:'#7fe4ff'});if(o===me){SND('dash');banner={t:1,s:CL('🌀 연결 통로','🌀 Warp tunnel')}}break}}}}
-const OP_NPC=.7;const OP_NPC_AL=.26,OP_NPC_HQ=1;// 12/13 아군·포대 -> 적 피해는 더 약하게: 플레이어 없이 못 버티게 (Han: "클리어 간신히")// 연합 작전: NPC-vs-NPC fights last ~2x longer so the player has time to drive over and settle them (Han 12/12)
+const OP_NPC=.7;const OP_NPC_AL=.26,OP_NPC_HQ=1;// 12/13 아군·포대 -> 적 피해는 더 약하게 (Han 12/13 저녁 "난이도 더 높게": OP_HARD 1.65/1.6, hq 28, big 14): 플레이어 없이 못 버티게 (Han: "클리어 간신히")// 연합 작전: NPC-vs-NPC fights last ~2x longer so the player has time to drive over and settle them (Han 12/12)
 const OP_HP=1.5,OP_SNG_T=10,OP_KILLHEAL=.12;// single-player missions: max HP x1.5, SNG +1 heart every 10 s (was 3), ISAAC kill heal 12% (was 50%)
 const OPS={
- def:{name:['기지 방어','Base Defense'],key:['군수공장을 5웨이브 지키기','Hold the factory for 5 waves'],ico:'🛡️',hqHp:32,gateHp:14,towerHp:9,
+ def:{name:['기지 방어','Base Defense'],key:['군수공장을 5웨이브 지키기','Hold the factory for 5 waves'],ico:'🛡️',hqHp:28,gateHp:14,towerHp:9,
   pre:[['heart','다들 모였네! AI 군단 잔당이 우리 군수공장 언덕으로 몰려온대.',"Everyone's here! What's left of the AI army is coming for our factory hill."],['sand','내, 내가 만든 애들 맞아… 이번엔 같이 막을게!','Y-yes, I built them… this time I help stop them!'],['power','램프 세 곳에 방벽이 있어. 우리 편은 지나가고 적은 못 들어와!','Three ramps, three gates. We pass, they don’t!'],['shield','...하트는 아껴.','...Save your hearts.']],
   post:[['shield','...끝. 냉면 먹으러 간다.','...Done. Naengmyeon time.'],['heart','점수 올라갔어! 랭킹 확인해 봐!','Score is in! Check the ranking!']],
   waves:[{f:[['tank',3],['shotgun',1]],ln:[0,1]},{f:[['shotgun',2],['buggy',2],['tank',2]],ln:[1,2]},{f:[['van',2],['mortar',2],['tank',2]],ln:[0,1,2],boss:'van',bt:['heart','방벽 깨는 보스 도저가 온다! 성문 지켜!','A gate-breaker boss dozer is coming! Hold the gates!']},
    {f:[['mech',2],['shotgun',2],['mortar',2],['tank',2]],ln:[0,2,1]},{f:[['tank',3],['shotgun',2],['mortar',2],['mech',1]],ln:[0,1,2],boss:'mech',bt:['sand','킹 볼트다…! 마지막이야, 다 같이 막아!','King Bolt…! Last one, all together!']}]},
- atk:{name:['적진 돌격','Storm the Base'],key:['대형 탱크와 서쪽 끝에서 동쪽 요새까지','Escort the big tank west to east'],ico:'⚔️',hqHp:40,gateHp:16,towerHp:8,lives:2,bigHp:16,
+ atk:{name:['적진 돌격','Storm the Base'],key:['대형 탱크와 서쪽 끝에서 동쪽 요새까지','Escort the big tank west to east'],ico:'⚔️',hqHp:40,gateHp:16,towerHp:8,lives:2,bigHp:14,
   pre:[['power','AI 군단 요새는 동쪽 끝이야. 길이 길어!','The AI fortress is at the far east. Long road!'],['heart','대형 탱크가 앞장서. 저게 터지면 작전 끝이야!','The big tank leads. If it goes down, we fail!'],['sand','길에 하트가 떨어져 있어. 하나씩 아껴 먹어!','Hearts lie along the road. Pick them up one by one!'],['shield','...가자.',"...Let's go."]],
   post:[['shield','...요새 끝.','...Fortress down.'],['sand','이제 진짜 착하게 살게…',"I'll really be good now…"]],
   ph:[{obj:['서쪽 전초기지 뚫기','Break the west outpost'],tip:['성문과 포탑을 부수고 지나가요','Break the gate and towers'],op:0,foes:[['shotgun','raid'],['tank','raid'],['tank','raid']]},
@@ -5108,7 +5116,7 @@ function opReset(){bots=[];VWALLS.length=0;MINES.length=0;PUDDLES.length=0;bulle
   Object.assign(me,{dead:0,mk:0,out:0,hp:MAXHP(me),inv:0,sp:0,rev:0,slow:0,wetN:0,bur:0,shield:0,abs:0,chg:0});me.a=me.t=camp.op==='def'?Math.PI*.5:0;cam={x:me.x,y:me.y};
   campObj();campTalk(O.pre,()=>{bigMsg(O.ico+' '+CL(O.name[0],O.name[1]),CL(O.key[0],O.key[1]),2.2);SND('start');opPhase(0);if(camp.roles)setTimeout(()=>{if(camp&&!camp.over)banner={t:3.2,s:camp.roles}},2300)})}
 // 12/13 Han "난이도는 어렵게 가자, 클리어 간신히 하게": every 연합 작전 foe tougher and hits harder
-const OP_HARD={hp:1.45,dm:1.45};// 12/13 Gemini review numbers (Han: "어렵게")
+const OP_HARD={hp:1.65,dm:1.6};// 12/13 Gemini review numbers (Han: "어렵게")
 function opFoe(kind,role,x,y,wv,big){const n=++camp.n,boss=kind==='boss'||!!big,u=kind==='boss'?(camp.op==='def'?'mech':'tank'):kind,nm=boss?(u==='van'?CL('AI 성문파괴 도저','AI Gate Crusher'):CL('AI 킹 볼트','AI King Bolt')):CL(BOTN[n%BOTN.length],tr(BOTN[n%BOTN.length]));
   const b=newTank(nm,OP_FCI,'bot-cmp'+n,u,boss?'power':'heart',null);Object.assign(b,{dv:boss?'power':'none',nod:boss?0:1,cmp:1,tut:1,role,agR:camp.op==='def'?999:150,tg:1,boss:boss?1:0,kind:boss?'boss':kind,x,y,hx:x,hy:y,inv:0,dead:0,s:0});
   const k=1+(wv||0)*.15;if(!boss&&u==='tank')b.decL=1;b.mhp=Math.ceil((boss?(u==='van'?14:18):U(b).hp*k)*OP_HARD.hp*2)/2;b.hp=b.mhp;b.dmK=(boss?.22:.32+(wv||0)*.02)*OP_HARD.dm;if(boss)b.sup=1e9;b.a=b.t=Math.atan2(me.y-b.y,me.x-b.x);b.ft=1+Math.random()*1.5;bots.push(b);return b}
@@ -5174,26 +5182,27 @@ async function opResult(win){if(!camp)return;camp.res=1;$('campObj').hidden=true
  $('crS').innerHTML='<b class="opsc">★ '+fmtStar(sc)+'</b><small class="opsl">'+CL('별점','STAR SCORE')+(sc>prev&&prev>0?' · 👑 '+CL('내 최고 기록!','New best!'):'')+'</small>';
  $('crL').innerHTML=[[st.base>=4,CL('작전 ','Mission ')+(op==='def'?CL('웨이브 ','waves ')+(camp.pi+(win?1:0))+'/'+camp.M.ph.length:CL('구간 ','areas ')+(camp.pi+(win?1:0))+'/'+camp.M.ph.length),st.base],[st.time>=1,CL('클리어 시간 ','Clear time ')+campClock(),st.time],[st.hit>=1,CL('받은 피해 ','Damage taken ')+(Math.round(camp.dt*10)/10)+(camp.deaths?' · '+CL('격파당함 ','down ')+camp.deaths:''),st.hit],[st.atk>=1,CL('준 피해 ','Damage dealt ')+Math.round(camp.dd)+' ('+Math.round(st.share*100)+'%) · '+CL('격파 ','kills ')+camp.kills,st.atk],[st.hq>=.5,(op==='def'?CL('군수공장 체력','Factory health'):CL('호위 탱크 체력','Escort health')),st.hq]].concat(camp.facL?[[false,CL('부서진 기지 시설 ','Facilities lost ')+camp.facL,st.fac]]:[]).map(([ok,t2,v])=>'<li class="'+(ok?'ok':'')+'">'+(ok?'★ ':'☆ ')+t2+' <b class="opv">'+(v<0?'':'+')+v.toFixed(2)+'</b></li>').join('');
  $('crNext').hidden=false;$('crNext').textContent='🔁 '+CL('다시 도전','Play again');$('crNext').onclick=()=>{$('campRes').hidden=true;WIPE().show(O.ico+' '+CL(O.name[0],O.name[1]));WIPE().hide(800);opReset()};
- $('crAgain').hidden=false;$('crAgain').textContent='🏆 '+CL('랭킹','Ranking');$('crAgain').onclick=()=>lbShow(op);$('crList').onclick=()=>{WIPE().go(location.pathname+'?cs=ops')};
+ $('crAgain').hidden=false;$('crAgain').textContent='🏆 '+CL('랭킹','Ranking');$('crAgain').onclick=()=>lbShow(op);$('crList').onclick=()=>{WIPE().go(location.pathname+'?cs=ops&o='+op)};
  const E=$('crEnd');E.hidden=false;$('campRes').hidden=false;
  if(sc<=0||t<10){E.innerHTML=CL('별점이 있어야 랭킹에 올라가요','Earn stars to enter the ranking');return}
  E.innerHTML=CL('🏆 랭킹에 올리는 중…','🏆 Posting to the ranking…');const r=await lbCall(op,{n:lbName(),s:sc,u:camp.u,t});
  if(!r){E.innerHTML=CL('랭킹 서버에 연결하지 못했어요. 기록은 이 기기에 남아 있어요.','Could not reach the ranking server. Your best is kept on this device.');return}
  E.innerHTML='<span class="oprk">'+(r.best?CL('🏆 랭킹 등록! ','🏆 Ranked! '):CL('🏆 내 최고 기록 ★','🏆 My best ★')+fmtStar(r.me.s)+' · ')+CL('전체 ','Rank ')+'<b>'+r.me.rank+CL('위','')+'</b> / '+r.total+'</span><div class="lbnm"></div>';lbNameRow(E.querySelector('.lbnm'),r)}
 // picker page for the 연합 작전 tab
-function opSel(){const open=campAllClear();$('csHero').innerHTML='<div><b>🤝 '+CL('연합 작전','Joint Ops')+'</b><small>'+CL('도선생 · SNG · ISAAC · 쫑 팀 플레이','Coach · SNG · ISAAC · JJONG as a team')+'</small><p>'+(open?CL('점수제 미션이에요. 탈것을 고르고, 기록은 전 세계 랭킹에 올라가요.','Scored missions. Pick a ride; your score goes on the global ranking.'):CL('🔒 6개 캠페인을 모두 깨면 열려요.','🔒 Opens after all 6 campaigns are cleared.'))+'</p></div>';
- if(!open){$('csList').innerHTML='<button type="button" class="ghost oplb" id="opLbB">🏆 '+CL('랭킹 보기','See ranking')+'</button>';$('opLbB').onclick=()=>lbShow('def');return}
- let ou=store.get('rb.opU');if(!CAMPS[ou])ou='tank';
- $('csList').innerHTML='<div class="oprides">'+CAMP_ORDER.filter(k=>CAMPS[k]).map(k=>{const src=pvIcon(k,CAMPS[k].ci);return'<button type="button" class="'+(k===ou?'on':'')+'" data-u="'+k+'">'+(src?'<img src="'+src+'" alt="">':'')+'</button>'}).join('')+'</div>'+
-  OP_ORDER.map(o=>{const O=OPS[o],bs=opBest(o);return'<button type="button" class="csm opm" data-o="'+o+'"><i>'+O.ico+'</i><span><b>'+CL(O.name[0],O.name[1])+'</b><small>'+CL(O.key[0],O.key[1])+'</small></span><em>'+(bs?'★ '+fmtStar(bs):'—')+'</em></button>'}).join('')+'<button type="button" class="ghost oplb" id="opLbB">🏆 '+CL('랭킹 보기','See ranking')+'</button>';
- for(const x of $('csList').querySelectorAll('.oprides button'))x.onclick=()=>{store.set('rb.opU',x.dataset.u);opSel()};
- for(const x of $('csList').querySelectorAll('.opm'))x.onclick=()=>{WIPE().go(location.pathname+'?camp='+(store.get('rb.opU')&&CAMPS[store.get('rb.opU')]?store.get('rb.opU'):'tank')+'&op='+x.dataset.o)};
- $('opLbB').onclick=()=>lbShow('def')}
+function opSel(){$('campSel').classList.add('opv');const open=campAllClear(),O=OPS[csOp]||OPS.def;$('csHero').innerHTML='<div><b>'+O.ico+' '+(csOp==='atk'?CL('연합 공격','Joint Attack'):CL('연합 수비','Joint Defense'))+' · '+CL(O.name[0],O.name[1])+'</b><small>'+CL(O.key[0],O.key[1])+'</small>'+(open?'':'<p>'+CL('🔒 메인 퀘스트 6개를 모두 깨면 열려요.','🔒 Opens after all 6 main quests are cleared.')+'</p>')+'</div>';
+ if(!open){$('csList').innerHTML='<button type="button" class="ghost oplb" id="opLbB">🏆 '+CL('랭킹 보기','See ranking')+'</button>';$('opLbB').onclick=()=>lbShow(csOp);return}
+ // 12/13 Han "들어가면 탱크 선정도 잘 되게끔": big 3x2 ride picker with names, then one big launch button
+ let ou=store.get('rb.opU');if(!CAMPS[ou])ou='tank';const bs=opBest(csOp);
+ $('csList').innerHTML='<div class="oprides2">'+CAMP_ORDER.filter(k=>CAMPS[k]).map(k=>{const src=pvIcon(k,CAMPS[k].ci);return'<button type="button" class="'+(k===ou?'on':'')+'" data-u="'+k+'">'+(src?'<img src="'+src+'" alt="">':'')+'<small>'+CL(MU_N[k][0],MU_N[k][1])+'</small></button>'}).join('')+'</div>'+
+  '<button type="button" class="big opgo" id="opGo" data-nudge>'+CL('출격 ▶ '+MU_N[ou][0],'Launch ▶ '+MU_N[ou][1])+'</button><button type="button" class="ghost oplb" id="opLbB">🏆 '+CL('랭킹 보기','See ranking')+(bs?' · '+CL('내 최고 ★','My best ★')+fmtStar(bs):'')+'</button>';
+ for(const x of $('csList').querySelectorAll('.oprides2 button'))x.onclick=()=>{store.set('rb.opU',x.dataset.u);opSel()};
+ $('opGo').onclick=()=>{WIPE().go(location.pathname+'?camp='+ou+'&op='+csOp)};
+ $('opLbB').onclick=()=>lbShow(csOp)}
 
 let h=(location.hash||'').slice(1).toUpperCase();
 {const q=new URLSearchParams(location.search),r=(q.get('r')||'').toUpperCase();if(!h&&validCode(r)){h=r;q.delete('r');const qs=q.toString();history.replaceState(null,'',location.pathname+(qs?'?'+qs:'')+'#'+r)}}
 if(h.startsWith('HOST-')&&validCode(h.slice(5))){const code=h.slice(5);let cfg=null;try{cfg=JSON.parse(store.get('dt.host.'+code))}catch(e){}if(cfg)beginHostPlay(code,cfg);else{location.hash=code;openJoin(code)}}
-else if(validCode(h))openJoin(h);else{const tq=new URLSearchParams(location.search).get('tut');if(UNITS[tq])startTut(tq);else if(CAMP_MAP[CAMP_Q]){if(OPS[OP_Q]&&CAMPS[CAMP_Q])opStart(CAMP_Q,OP_Q);else campStart(CAMP_Q,+(new URLSearchParams(location.search).get('ms'))||1)}else{show('land');const cs=new URLSearchParams(location.search).get('cs');if(cs)campSel(CAMPS[cs]||cs==='ops'?cs:'tank')}}
+else if(validCode(h))openJoin(h);else{const tq=new URLSearchParams(location.search).get('tut');if(UNITS[tq])startTut(tq);else if(CAMP_MAP[CAMP_Q]){if(OPS[OP_Q]&&CAMPS[CAMP_Q])opStart(CAMP_Q,OP_Q);else campStart(CAMP_Q,+(new URLSearchParams(location.search).get('ms'))||1)}else{show('land');const cs=new URLSearchParams(location.search).get('cs');if(OPS[new URLSearchParams(location.search).get('o')])csOp=new URLSearchParams(location.search).get('o');if(cs)campSel(CAMPS[cs]||cs==='ops'?cs:'tank')}}
 {const so=$('soloGo').onclick,mk=$('mkRoom').onclick,jg=$('joinGo').onclick;$('soloGo').onclick=e=>{if(!modeGo('solo'))so(e)};$('mkRoom').onclick=e=>{if(!modeGo('host'))mk(e)};$('joinGo').onclick=e=>{const c=$('joinCode').value.trim().toUpperCase();if(validCode(c)&&modeGo('join',c))return;jg(e)}}
 {let r=null;try{r=JSON.parse(sessionStorage.getItem('rb.resume'))}catch(e){}if(r&&r.auto&&Date.now()-r.t<60000&&r.k==='solo'){sessionStorage.removeItem('rb.resume');NAMED=true;try{sessionStorage.setItem('rb.named','1')}catch(e){}$('soloGo').click();if(r.n)$('botN').value=String(r.n);try{cycLbl()}catch(e){}const n=store.get('dt.n');if(n)$('nick').value=n;let k=0;const step=()=>{if(mode==='play'&&!!me||k++>8)return;$('joinForm').requestSubmit();setTimeout(step,120)};setTimeout(step,60);r=null}
 if(r&&r.auto&&Date.now()-r.t<60000&&(r.k==='room'||r.k==='host')){sessionStorage.removeItem('rb.resume');NAMED=true;try{sessionStorage.setItem('rb.named','1')}catch(e){}mdHold=performance.now()+15000;const hs=+r.hs||0,rk=r.k;if(rk==='host'&&HOST&&hs)hostSince=hs;if(rk==='host'&&!$('invite').hidden)$('invNext').click();const n=store.get('dt.n');if(n)$('nick').value=n;let k=0;const step=()=>{if(mode==='play'&&!!me||k++>8){if(rk==='host'&&HOST&&hs)hostSince=hs;return}$('joinForm').requestSubmit();setTimeout(step,120)};setTimeout(step,60);r=null}sessionStorage.removeItem('rb.resume');if(r&&r.mg&&Date.now()-r.t<30000){if(r.k==='solo')$('soloGo').click();else if(r.k==='host')$('mkRoom').click();else if(r.k==='join'&&r.code){$('joinCode').value=r.code;$('joinGo').click()}r=null}if(r&&Date.now()-r.t<120000){if(r.k==='solo'){$('soloGo').click();if(r.n)$('botN').value=r.n;if(r.lv)$('botLv').value=r.lv;try{cycLbl()}catch(e){}}if(!$('joinForm').hidden){const n=store.get('dt.n');if(n)$('nick').value=n;page(CTF&&solo?'T':1)}}}
