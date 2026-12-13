@@ -569,7 +569,7 @@ body.bi2 #fireBtn.wton em,body.bi2 #fireBtn.lzon em{color:#fffbb0}
         <h2 class="ctr" id="lTitle">대난투 한 판!</h2>
         <p class="ctr" id="lSub">탈것 고르고, 링크로 친구 불러서 쾅!</p>
         <div class="lmenu"><button class="big" id="campGo" type="button" data-nudge data-ng="land"><i>📜</i><b>캠페인</b></button><button class="big" id="soloGo" type="button" data-nudge data-ng="land"><i>🎮</i><b>혼자 하기</b></button><button class="big" id="mpGo" type="button" data-nudge data-ng="land"><i>👥</i><b>같이 하기</b></button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.13-결과화면</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.13-미션킬알림</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -2548,7 +2548,7 @@ function crownSpr(f,k){const key=k+f;if(CRWN[key])return CRWN[key];const P=CRN_P
     const im=g.getImageData(0,0,W,H),D=im.data,O=new Uint8Array(W*H);for(let i=0;i<W*H;i++)O[i]=D[i*4+3]>0?1:0;
     for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(O[i])continue;if((x>0&&O[i-1])||(x<W-1&&O[i+1])||(y>0&&O[i-W])||(y<H-1&&O[i+W])){D[i*4]=k==='g'?34:20;D[i*4+1]=k==='g'?20:22;D[i*4+2]=k==='g'?4:30;D[i*4+3]=255}}g.putImageData(im,0,0)})}
 function crownDraw(x,y,k){const f=Math.floor(tm*12)%CRN_N,c=crownSpr(f,k);b.drawImage(c,x-8,y-7);if(k==='g'&&Math.floor(tm*8)%4===0){const a=tm*5,sx=x+Math.round(Math.cos(a)*9),sy=y-2+Math.round(Math.sin(a)*3);b.fillStyle='#fff6c8';b.fillRect(sx,sy-1,1,3);b.fillRect(sx-1,sy,3,1)}}
-function sfxKill(lead,n,bon,sd){n=Math.min(5,n||1);if(n>=2||lead||sd){SFX.lines=SFX_T.lines*(n>=4?1.4:1);vib(n>=5?[60,30,60,30,120]:n>=3?[40,30,90]:[40,30,70]);if(n>=4)shake=Math.max(shake,4+n)}
+function sfxKill(lead,n,bon,sd){n=Math.min(5,n||1);if(camp){n=1;lead=0;sd=0}/* 12/13 Han "미션때는 펜타킬 트리플킬 의미없음": no streak callouts in campaigns / 연합 작전 */if(n>=2||lead||sd){SFX.lines=SFX_T.lines*(n>=4?1.4:1);vib(n>=5?[60,30,60,30,120]:n>=3?[40,30,90]:[40,30,70]);if(n>=4)shake=Math.max(shake,4+n)}
   if(n>=2){const w=LANG==='en'?KS_EN[n]:KS_KO[n],col=KS_COL[n];if(n<5)fx.push({txt:w+(bon?' +'+bon:''),big:1,x:me.x,y:me.y,z:30,vx:0,vy:-4,life:1.3+.2*n,L:1.3+.2*n,col});if(n>=3)for(let i=0;i<6+4*n;i++){const a=Math.random()*6.283,v=30+Math.random()*40*n/3;fx.push({x:me.x+Math.cos(a)*6,y:me.y+Math.sin(a)*6,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:.5+Math.random()*.3,col:i%2?col:'#fff6c8'})}
     if(n>=5)bigMsg(LANG==='en'?'PENTA KILL!':'펜타 킬!',LANG==='en'?'Unstoppable! +'+bon:'아무도 못 막아! +'+bon,2.2);SND(n>=4?'score_us':'kill')}
   if(sd){fx.push({txt:(LANG==='en'?'SHUTDOWN! +':'연속킬 저지! +')+sd,big:1,x:me.x,y:me.y-8,z:44,vx:0,vy:-3,life:1.8,L:1.8,col:'#7fe0ff'});SND('score_us')}}
@@ -2611,7 +2611,7 @@ function screenFx(dt){if(!SFX.on||mode!=='play'||!me)return;const bw=buf.width,b
   // 집중선: white flash at the edges then manga speed lines from all sides, centre left clear
   if(SFX.lines>0){const k=sfxK(SFX.lines,SFX_T.lines);sfxVig(bw,bh,'255,236,170',.5*k,.6);if((SFX.lcT-=dt)<=0||!SFX.lc){SFX.lc=sfxLines(bw,bh);SFX.lcT=.07}b.globalAlpha=Math.min(1,k*1.4);b.drawImage(SFX.lc,0,0);b.globalAlpha=1}else SFX.lc=null;
   b.restore()}
-function gotKill(lead,sd){sd=sd||0;const bon=ksKill(me);sfxKill(lead,me.ksN,bon,sd);me.s+=(CTF?1:3)+bon+sd;if(lead){me.s+=lead;bigMsg('1등 격파!',(CRM?'1등 사냥 +':'막판뒤집기 +')+lead+'점',2);SND('score_us')}if(me.dv==='power'){killHeal(me);me.hpl=1;for(let i=0;i<10;i++)fx.push({star:1,x:me.x+(Math.random()-.5)*16,y:me.y+(Math.random()-.5)*10,z:6,vz:25,s:3,life:.6,L:.6,col:'#ff7a1a'})}if(!lead)banner={t:1.2,s:"격파! +"+((CTF?1:3)+bon+sd)};SND('kill')}
+function gotKill(lead,sd){sd=sd||0;if(camp){lead=0;sd=0}const bon=ksKill(me);sfxKill(lead,me.ksN,bon,sd);me.s+=(CTF?1:3)+bon+sd;if(lead){me.s+=lead;bigMsg('1등 격파!',(CRM?'1등 사냥 +':'막판뒤집기 +')+lead+'점',2);SND('score_us')}if(me.dv==='power'){killHeal(me);me.hpl=1;for(let i=0;i<10;i++)fx.push({star:1,x:me.x+(Math.random()-.5)*16,y:me.y+(Math.random()-.5)*10,z:6,vz:25,s:3,life:.6,L:.6,col:'#ff7a1a'})}if(!lead)banner={t:1.2,s:"격파! +"+((CTF?1:3)+bon+sd)};SND('kill')}
 // 쫑's last trick: when his vehicle is destroyed he jumps out in a bomb vest and runs at an enemy for up to 2.5s; touching a vehicle = 1 heart, otherwise he just pops
 // 12/07 Han "관전 시 시점 다음 플레이어로 부드럽게, 드래그하면 자유시점"
 // 12/09 Han "죽고나서 부활카운트 전까지 관전모드": the short wait between dying and the respawn marker follows the killer (or nearest player); drag = free look
