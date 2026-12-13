@@ -3430,6 +3430,39 @@ const CDEC=new Map();function cityDec(tx,ty,hm){const key=ty*1000+tx;const mk2=h
     else{const t=Math.hypot(S-q.pz[0],D-q.pz[1])/1.4142,r=t*2.4%1;col=t<.55?'#efe7d6':r<.14?'#b9ad98':((Math.atan2(D-q.pz[1],S-q.pz[0])*8/Math.PI%1+1)%1<.08?'#c8bda8':h<.12?'#d8cdb8':'#e2d8c4')}
     const o=(v*T+u)*4,n=parseInt(col.slice(1),16);d[o]=n>>16;d[o+1]=n>>8&255;d[o+2]=n&255;d[o+3]=255}g.putImageData(im,0,0)});
   const r=any?[cv]:null;CDEC.set(key,r);return r}
+// 12/13 Han "기지 안쪽 바닥 패턴도 조금 다양화 필요": flat decals on the concrete tiers of 연합 bases (slab tones per block, painted lanes to the gates, hazard apron round the factory, parking bays, grates, manholes, oil stains, cracks)
+function inBaseT(tx,ty){const hl=FORT&&FORT.hill;if(!hl)return false;const dx=Math.abs(tx-hl.cx),dy=Math.abs(ty-hl.cy);return(hl.oct?Math.max(dx,dy,(dx+dy)/1.414):Math.max(dx,dy))<=hl.R1}
+const BDEC=new Map(),BDM={};let BDT=0,BDN=0;function baseDec(tx,ty,lv,hm){const key=(ty*1000+tx)*4+lv;if(BDEC.has(key))return BDEC.get(key);const hl=FORT&&FORT.hill;if(!hl){BDEC.set(key,null);return null}
+  const now=performance.now();if(now-BDT>10){BDT=now;BDN=0}if(++BDN>6)return null;// bake a few per frame so entering a base never hitches
+  const mk3=lv+'|'+hm;if(!BDM[mk3]){const top=lv===1?(hm?hillSpr(true,hm):HILL):hillSpr(true,hm,1);BDM[mk3]=top[top.length-1].getContext('2d').getImageData(0,0,T,T).data}const mt=BDM[mk3];
+  const hz=(a,b2)=>{let h=Math.imul(a|0,374761393)^Math.imul(b2|0,668265263);h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296};
+  const bx0=(FORT.base[0]-8)/T,by0=(FORT.base[1]-8)/T,ht=hz(tx,ty),bk=hz(Math.floor(tx/3)+77,Math.floor(ty/3)+31),bk2=hz(Math.floor(tx/3)+5,Math.floor(ty/3)+9);
+  const tint=bk<.3?null:bk<.5?[214,190,140,.16]:bk<.72?[96,116,146,.16]:bk<.88?[34,38,46,.2]:[170,176,186,.14];
+  const bay=bk2<.16&&lv===2,bayX=bk2<.08;
+  const gr=ht<.05,mh=!gr&&ht>.95,oil=ht>.05&&ht<.11,crk=ht>.11&&ht<.15,ou=3+hz(tx,ty+9)*10|0,ov=3+hz(tx+9,ty)*10|0,orr=2.5+hz(tx+3,ty+3)*2.5;
+  let any=false;const cv=mk(T,T,g=>{const im=g.createImageData(T,T),d=im.data;
+    for(let v=0;v<T;v++)for(let u=0;u<T;u++){const o=(v*T+u)*4;if(mt[o+3]<128)continue;
+      // keep the tier's hazard rim
+      if(u>0&&mt[o-4+3]<128||v>0&&mt[o-T*4+3]<128||u<T-1&&mt[o+4+3]<128||v<T-1&&mt[o+T*4+3]<128)continue;
+      const fx=tx+(u+.5)/T-.5,fy=ty+(v+.5)/T-.5,dx=fx-hl.cx,dy=fy-hl.cy,ex=fx-bx0,ey=fy-by0,em=Math.max(Math.abs(ex),Math.abs(ey));let c=null;
+      if(tint)c=tint;
+      if(bay&&!c)c=null;
+      if(bay&&((bayX?fx:fy)%1.25+1.25)%1.25<.09)c=[232,234,238,.75];
+      // painted lanes from the factory apron out to each gate
+      let ln=false;for(const[lx,ly]of hl.lanes){const L=Math.hypot(lx,ly),al=(dx*lx+dy*ly)/L,pp=Math.abs(-dx*ly+dy*lx)/L;if(al<1.5||em<6.4||pp>1.75)continue;ln=true;
+        c=pp>1.45?[255,206,48,.95]:pp>1.3?null:[44,48,56,.5];
+        if(pp<.07&&((al*1.6)%1+1)%1<.5)c=[236,238,242,.9];
+        const ch=((al*.8)%1+1)%1;if(pp<.9&&Math.abs(ch-.5-pp*.35)<.05&&em>7.5)c=[236,238,242,.8]}
+      // hazard apron round the factory
+      if(em>5.55&&em<6.05)c=Math.floor((ex+ey)*2.2)&1?[255,206,48,.95]:[30,32,38,.95];else if(em>6.05&&em<6.2)c=[30,32,38,.6];
+      if(!ln&&em>6.2){
+        if(gr&&u>=3&&u<=12&&v>=3&&v<=12)c=u===3||u===12||v===3||v===12?[70,74,82,1]:(u&1?[20,20,26,1]:[52,56,64,1]);
+        else if(mh){const r=Math.hypot(u-7.5,v-7.5);if(r<4.2)c=r>3.2?[78,82,90,1]:((u+v)&1?[96,100,108,1]:[86,90,98,1])}
+        else if(oil){const r=Math.hypot(u-ou,(v-ov)*1.3)+hz(tx*T+u,ty*T+v)*.9;if(r<orr)c=[24,26,30,r<orr*.6?.42:.26]}
+        else if(crk){const k2=Math.round(4+u*.55+Math.sin(u*.9+ht*30)*1.6);if(v===k2&&u>1&&u<14)c=[60,64,72,.85]}}
+      if(!c)continue;any=true;d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2];d[o+3]=Math.round(c[3]*255)}
+    g.putImageData(im,0,0)});
+  const r=any?[cv]:null;BDEC.set(key,r);return r}
 let SCL=1,JX=0,JY=0;function stack(L,x,y,a,alpha,lift){const p=P(x+JX,y+JY),s=baked(L,a,lift,false);b.globalAlpha=alpha;b.save();b.setTransform(1,0,0,1,0,0);if(SCL!==1)b.drawImage(WHITE?wht(s.c):s.c,Math.round(p[0]*Z-s.ax*SCL),Math.round(p[1]*Z-s.ay*SCL),Math.round(s.c.width*SCL),Math.round(s.c.height*SCL));else b.drawImage(WHITE?wht(s.c):s.c,Math.round(p[0]*Z)-s.ax,Math.round(p[1]*Z)-s.ay);b.restore();b.globalAlpha=1}
 const BLK=new WeakMap();function blk(c){let o=BLK.get(c);if(!o){o=mk(c.width,c.height,g=>{g.drawImage(c,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#14100a';g.fillRect(0,0,c.width,c.height)});BLK.set(c,o)}return o}
 function stackO(L,x,y,a,alpha,lift){const p=P(x+JX,y+JY),s=baked(L,a,lift,!WHITE);b.globalAlpha=alpha;b.save();b.setTransform(1,0,0,1,0,0);if(SCL!==1)b.drawImage(WHITE?wht(s.c):s.c,Math.round(p[0]*Z-s.ax*SCL),Math.round(p[1]*Z-s.ay*SCL),Math.round(s.c.width*SCL),Math.round(s.c.height*SCL));else b.drawImage(WHITE?wht(s.c):s.c,Math.round(p[0]*Z)-s.ax,Math.round(p[1]*Z)-s.ay);b.restore();b.globalAlpha=1}
@@ -3488,15 +3521,15 @@ function render(dt){b.setTransform(Z,0,0,Z,0,0);tm+=dt;shx=shake>0?(Math.random(
   for(let ty=0;ty<MH;ty++)for(let tx=0;tx<MW;tx++){const k=MAP[ty][tx],hm=HMASK[ty*MW+tx];if(hm&&k!=='u'){const cx=tx*T+T/2,cy=ty*T+T/2,p=P(cx,cy);if(p[0]>-40&&p[0]<W+40&&p[1]>-10&&p[1]<H+60)list.push({y:p[1]-9,f:()=>stack(hillSpr(false,hm),cx,cy,0,1,0)})}if(k==='Q'){const cx=tx*T+T/2,cy=ty*T+T/2,p=P(cx,cy);if(p[0]>-40&&p[0]<W+40&&p[1]>-10&&p[1]<H+60)list.push({y:p[1]+2,f:()=>stack(WELL,cx,cy,0,1,0)});continue}if(k==='M'){const cx=tx*T+T/2,cy=ty*T+T/2,p=P(cx,cy);if(p[0]>-40&&p[0]<W+40&&p[1]>-10&&p[1]<H+60)list.push({y:p[1]+3,f:()=>stack(MANGROVE,cx,cy,(tx*7+ty*3)%6*.5,1,0)});continue}
     if(k!=='B'&&k!=='D'&&k!=='T'&&k!=='w'&&k!=='h'&&k!=='u'&&k!=='x'&&k!=='/'&&k!=='K'&&k!=='U'&&k!=='Y'&&k!=='%'&&k!=='V'&&k!=='&')continue;const big=k==='D',cx=tx*T+(big?T:T/2),cy=ty*T+(big?T:T/2),p=P(cx,cy);if(p[0]<-40||p[0]>W+40||p[1]<-10||p[1]>H+60)continue;
     if(k==='K'){list.push({y:p[1]-9,f:()=>stack(hm?hillSpr(true,hm):HILL,cx,cy,0,1,0)});const ks=KSTY[ty*MW+tx];list.push({y:p[1]+4,f:()=>stack(ks?bldg(1,ks[0]%BSTY.length,ks[1]):bldg(1,(tx*3+ty*7+tx*ty)%BSTY.length,bH(tx,ty)-4),cx,cy,0,1,6)});continue}
-    if(k==='V'||k==='&'){const h2=HMASK2[ty*MW+tx],h3=HMASK3[ty*MW+tx];list.push({y:p[1]-9,f:()=>stack(hm?hillSpr(true,hm):HILL,cx,cy,0,1,0)});list.push({y:p[1]-8,f:()=>stack(hillSpr(true,h2,1),cx,cy,0,1,6)});if(k==='&'){const d=RAMPS[ty*MW+tx]||[1,0];list.push({y:p[1]-7,f:()=>stack(rampSpr(d),cx,cy,0,1,12)})}else list.push({y:p[1]-7,f:()=>stack(hillSpr(true,h3,1),cx,cy,0,1,12)});continue}
-    if(k==='U'||k==='Y'||k==='%'){const h2=HMASK2[ty*MW+tx];list.push({y:p[1]-9,f:()=>stack(hm?hillSpr(true,hm):HILL,cx,cy,0,1,0)});if(k==='%'){const d=RAMPS[ty*MW+tx]||[1,0];list.push({y:p[1]-8,f:()=>stack(rampSpr(d),cx,cy,0,1,6)})}else list.push({y:p[1]-8,f:()=>stack(hillSpr(true,h2,1),cx,cy,0,1,6)});
+    if(k==='V'||k==='&'){const h2=HMASK2[ty*MW+tx],h3=HMASK3[ty*MW+tx];list.push({y:p[1]-9,f:()=>stack(hm?hillSpr(true,hm):HILL,cx,cy,0,1,0)});list.push({y:p[1]-8,f:()=>stack(hillSpr(true,h2,1),cx,cy,0,1,6)});if(k==='&'){const d=RAMPS[ty*MW+tx]||[1,0];list.push({y:p[1]-7,f:()=>stack(rampSpr(d),cx,cy,0,1,12)})}else{list.push({y:p[1]-7,f:()=>stack(hillSpr(true,h3,1),cx,cy,0,1,12)});const dc=OPS_FORT?baseDec(tx,ty,3,h3):null;if(dc)list.push({y:p[1]-6.95,f:()=>stack(dc,cx,cy,0,1,17)})}continue}
+    if(k==='U'||k==='Y'||k==='%'){const h2=HMASK2[ty*MW+tx];list.push({y:p[1]-9,f:()=>stack(hm?hillSpr(true,hm):HILL,cx,cy,0,1,0)});if(k==='%'){const d=RAMPS[ty*MW+tx]||[1,0];list.push({y:p[1]-8,f:()=>stack(rampSpr(d),cx,cy,0,1,6)})}else{list.push({y:p[1]-8,f:()=>stack(hillSpr(true,h2,1),cx,cy,0,1,6)});const dc=OPS_FORT&&k==='U'?baseDec(tx,ty,2,h2):null;if(dc)list.push({y:p[1]-7.95,f:()=>stack(dc,cx,cy,0,1,11)})}
       if(k==='U'&&HMASK3[ty*MW+tx]){const h3=HMASK3[ty*MW+tx];list.push({y:p[1]-7,f:()=>stack(hillSpr(false,h3,1),cx,cy,0,1,12)})}
       if(k==='Y'){const d=BARR[ty*MW+tx]||[1,0];list.push({y:p[1]+2,f:()=>stack(BARRSPR,cx,cy,Math.atan2(d[1],d[0]),1,12)})}continue}
     if(k==='u'&&BARR[ty*MW+tx]){const d=BARR[ty*MW+tx];list.push({y:p[1]+2,f:()=>stack(BARRSPR,cx,cy,Math.atan2(d[1],d[0]),1,6)})}
     if(k==='u'&&HMASK2[ty*MW+tx]){const h2=HMASK2[ty*MW+tx];list.push({y:p[1]-8,f:()=>stack(hillSpr(false,h2,1),cx,cy,0,1,6)})}
     if(k==='u'&&DESERT&&ROOFM[ty*MW+tx]){const pk=PLANKM[ty*MW+tx];list.push({y:p[1]-9,f:()=>stack(pk?PLANKSPR[pk-1]:ROOFSPR,cx,cy,0,1,0)});continue}
     if(k==='u'&&!hm&&HPNEAR[ty*MW+tx]){list.push({y:p[1]-9,f:()=>stack(poolSpr(tx,ty),cx,cy,0,1,0)});continue}
-    if(k==='u'){list.push({y:p[1]-9,f:()=>stack(hm?hillSpr(true,hm):HILL,cx,cy,0,1,0)});const dc=KCITY&&tx-ty>8?cityDec(tx,ty,hm):null;if(dc)list.push({y:p[1]-8.95,f:()=>stack(dc,cx,cy,0,1,5)});continue}
+    if(k==='u'){list.push({y:p[1]-9,f:()=>stack(hm?hillSpr(true,hm):HILL,cx,cy,0,1,0)});const dc=KCITY&&tx-ty>8?cityDec(tx,ty,hm):OPS_FORT&&inBaseT(tx,ty)?baseDec(tx,ty,1,hm):null;if(dc)list.push({y:p[1]-8.95,f:()=>stack(dc,cx,cy,0,1,5)});continue}
     if(k==='/'){const d=RAMPS[ty*MW+tx]||[1,0];list.push({y:p[1]-9,f:()=>stack(rampSpr(d),cx,cy,0,1,0)});continue}
     if(k==='x'){list.push({y:p[1]-2,f:()=>stack(RUBBLE,cx,cy,(tx*3+ty)%4*.4,1,0)});continue}
     if(k==='w')list.push({y:p[1]+2,f:()=>stack(barrierAt(tx,ty),cx,cy,0,1,0)});
