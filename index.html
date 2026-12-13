@@ -3742,6 +3742,7 @@ function drawNight(dt){const tg=__nightForce!=null?__nightForce:nightTarget();ni
   // 12/07 Han "보급 헬기·드론이 안 보임": at night they were drawn under the dark overlay; give them their own light
   if(mode==='play'){const hN=heliNow();if(hN&&hN.t>=0&&hN.x!=null){const p=P(hN.x,hN.y);L.push([p[0],p[1]-HELI_ALT,40,1]);L.push([p[0],p[1],26,.5])}CRATES.forEach((q,i)=>{const pd=PADS[i];if(q&&pd){const p=P(pd.x,pd.y);L.push([p[0],p[1]-8,24,.8])}})}
   if(KOTH&&me&&me.team!=null&&mode==='play')for(const z of ZONES)if(z.o===me.team){const p=P(z.x,z.y);L.push([p[0],p[1],ZR*1.8,.95])}
+  if(RBM&&mode==='play'&&RB.port){const p=P(RB_PORT.x,RB_PORT.y);L.push([p[0],p[1]-4,40,.9])}// rebel portal glow
   for(const c of tanks()){if(c.dvis)for(const d of c.dvis){const p=P(d.x,d.y);L.push([p[0],p[1]-(d.z||20),14,.8])}}
   // 12/11 Han "밤이 오면 여러 이펙트들 다 광원효과 은은하게": big, short-lived effects light the night in their own colour (fireballs, muzzle flashes, shotgun blasts,
   // lightning, zapped puddles, lasers, shells, ISAAC's flames). Max NL_MAX lights, drawn as cached glow sprites on the low-res night layer (chunky dots, cheap).
@@ -6367,10 +6368,13 @@ window.__cr={CRST,smear:()=>crSmear(),pitTex:crPitTex,get CR(){return CR},ATK,ge
 // mapEv 'rbla'; every client applies the hits to its own tanks (victim side), same as the creature event.
 // Points: big tank +10 to the killer, repair truck +2, baby tank +1. While the big tank is up, taking out #1 pays the 10/5/3 bounty
 // (creature-map rule) and nobody goes to spectator. ?rbl=0 = old last-15s rule. ?rbt=N = rebels arrive at N s left (test).
-const RB_BSCL=1.75,RB_MSCL=.7,RB_DMK=[1,1.6,.6,1],RB_PTS=[0,10,1,2],RB_NB=4,RB_NM=2,RB_RAMSP=200,RB_HEAL={tick:1,amt:.25,cap:1.6,reg:.08,r:84};
+const RB_BSCL=2.3,RB_MSCL=.8,RB_DMK=[1,1.6,.6,1],RB_PTS=[0,10,1,2],RB_NB=4,RB_NM=2,RB_RAMSP=200,RB_HEAL={tick:1,amt:.25,cap:1.6,reg:.08,r:84};
 const RB_Q=new URLSearchParams(location.search),RB_AT=+(RB_Q.get('rbt')||0);
 const RB_NAME=[null,['반군 대장 탱크','Rebel Boss Tank'],['반군 꼬마 탱크','Rebel Mini Tank'],['반군 정비차','Rebel Repair Truck']];
-const RB={key:null,n:0,ai:0,bossId:null,hitF:0,rage:0,gone:{}};const RBA=[];
+const RB={key:null,n:0,ai:0,bossId:null,hitF:0,rage:0,gone:{},q:[],port:null};const RBA=[];
+// 12/14 Han "반군이벤트시 지하에서 포털하나 나와서 거기로도 나오게끔": a warp portal (the 연합 warp-tunnel model, glowing rebel orange) rises out of the
+// ground on the west side of the map; 2 mini tanks + 1 repair truck drive out of it while the rest wade in from the east beach.
+const RB_PORT={x:19.5*T,y:32.5*T,nx:1,ny:0},RB_PRISE=1.6;
 // entry: the open east field beach (main map tiles), column comes in from the sea to the right of the screen
 const RB_N=[Math.SQRT1_2,-Math.SQRT1_2],RB_P=[Math.SQRT1_2,Math.SQRT1_2],RB_L=[56.2*T,32.8*T];
 const rbBy=id=>typeof id==='string'&&id.startsWith('ai-decR');
@@ -6384,10 +6388,14 @@ function rbNew(kind,s,d,lag){const n=++RB.n,nm=RB_NAME[kind],b=newTank(CL(nm[0],
   const nP=Math.max(2,tanks().filter(c=>!c.rb).length);b.mhp=kind===1?Math.min(40,Math.round((14+2.5*nP)*2)/2):kind===2?3:4;b.hp=b.mhp;
   const x1=RB_L[0]+RB_P[0]*s-RB_N[0]*d,y1=RB_L[1]+RB_P[1]*s-RB_N[1]*d,off=150+lag;b.land={x0:x1+RB_N[0]*off,y0:y1+RB_N[1]*off,x1,y1,t:0,T:off/(kind===1?34:44)};
   b.x=b.land.x0;b.y=b.land.y0;b.a=b.t=Math.atan2(-RB_N[1],-RB_N[0]);b.rbCd=2.5;b.rbI=Math.floor(Math.random()*4);b.rbF=1+Math.random();b.side=s<0?-1:1;b.slot=[s,d];return b}
-function rbSpawn(){if(!decoyOwner())return;bots=bots.filter(b=>!b.rb);const L=[[1,0,0,0],[2,-30,14,10],[2,30,14,10],[2,-56,-4,30],[2,56,-4,30],[3,-18,-30,60],[3,18,-30,60]];
-  for(const[k,s,d,lag]of L)bots.push(rbNew(k,s,d,lag));RB.bossId=bots.find(b=>b.rb===1).id;rbAnnounce();if(ch&&!solo)mapEv({k:'rblw'})}
-function rbAnnounce(){bigMsg(CL('🚨 반군 습격!','🚨 Rebel raid!'),CL('동쪽 해안 상륙 · 대장 탱크 +10점 · 정비차부터!','Landing on the east beach · Boss tank +10 · Hit the repair trucks first!'),2.8);SND('flag_take');RB.ann=performance.now()}
-function rbIn(p){if(p.k==='rblw'){if(!RB.ann||performance.now()-RB.ann>8000)rbAnnounce();return}
+function rbSpawn(){if(!decoyOwner())return;bots=bots.filter(b=>!b.rb);const L=[[1,0,0,0],[2,-30,14,10],[2,30,14,10],[3,0,-30,50]];
+  for(const[k,s,d,lag]of L)bots.push(rbNew(k,s,d,lag));RB.bossId=bots.find(b=>b.rb===1).id;RB.q=[[2,-22],[3,0],[2,22]].map(([k,s],i)=>({k,s,t:RB_PRISE+.3+i*.8}));rbPortOpen();rbAnnounce();if(ch&&!solo)mapEv({k:'rblw'})}
+function rbPortOpen(){RB.port={t:0,sink:0};shake=Math.max(shake,me&&Math.hypot(me.x-RB_PORT.x,me.y-RB_PORT.y)<200?6:0);SND('slam',RB_PORT.x,RB_PORT.y,{R:700})}
+// a queued unit drives up out of the portal mouth and fans out
+function rbPortUnit(k,s){const P0=RB_PORT,b=rbNew(k,0,0,0),x1=P0.x+P0.nx*46-P0.ny*s,y1=P0.y+P0.ny*46+P0.nx*s;b.land={x0:P0.x-P0.nx*6,y0:P0.y-P0.ny*6,x1,y1,t:0,T:1.1};b.x=b.land.x0;b.y=b.land.y0;b.a=b.t=Math.atan2(y1-b.y,x1-b.x);bots.push(b);
+  for(let i=0;i<8;i++)fx.push({x:P0.x,y:P0.y,vx:(Math.random()-.5)*50,vy:(Math.random()-.5)*40,z:4,vz:30+Math.random()*30,life:.5,col:i%2?'#ffb04a':'#fff0c8'})}
+function rbAnnounce(){bigMsg(CL('🚨 반군 습격!','🚨 Rebel raid!'),CL('대장 탱크 +10점 · 정비차부터!','Boss tank +10 · Hit the repair trucks first!'),2.8);SND('flag_take');RB.ann=performance.now()}
+function rbIn(p){if(p.k==='rblw'){if(!RB.ann||performance.now()-RB.ann>8000){rbAnnounce();rbPortOpen()}return}
   if(p.k==='rbla'&&p.o&&typeof p.o.f==='string'&&typeof p.o.fx==='string'){const o=p.o;if(RBA.some(q=>q.i===o.i))return;RBA.push({...o,x:num(o.x,-200,WW+200),y:num(o.y,-200,WH+200),t:num(o.t,0,4),T:num(o.t,0,4),r:num(o.r,0,80),len:num(o.len,0,260),w:num(o.w,0,40),a:num(o.a,-7,7),dmg:num(o.dmg,0,3),dur:num(o.dur,0,2),n:Math.min(16,o.n|0),rg:o.rg?1:0,src:1})}}
 let rbAtkN=0;function rbAtk(o){o.i=myId+':'+(++rbAtkN);o.T=o.t;RBA.push(o);if(ch&&!solo)mapEv({k:'rbla',o})}
 function rbRemote(r,p){r.rb=p.rb|0;r.mhp=num(p.mh,1,80);r.ci=REB_CI;r.mini=r.rb===2?1:0;r.med=r.rb===3?1:0;r.decL=r.rb!==1?1:0;r.nod=1;r.dv='none';r.bmId=typeof p.bm==='string'?p.bm:null;r.rbS=p.rs|0;r.u=r.rb===3?'shotgun':'tank'}
@@ -6454,9 +6462,14 @@ function rbSplash(c,dt){if(!rbSeaAt(c.x,c.y)&&!riverAt(c.x,c.y))return;const k=c
 function rbStep(dt){if(mode!=='play')return;rbStepAtk(dt);const own=decoyOwner(),play=roomState.phase==='play';
   if(own){if(!play){if(bots.some(b=>b.rb))bots=bots.filter(b=>!b.rb);RBA.length=0}
     else{const k=rbKey(),night=RB_AT?(endAt-performance.now())/1000<=RB_AT:nightTarget()>0;if(night&&RB.key!==k&&!lobbyNow()){RB.key=k;rbSpawn()}
-      for(const b of bots)if(b.rb&&b.dead>0)b.rbGone=(b.rbGone||0)+dt;if(bots.some(b=>b.rb&&b.rbGone>1.4))bots=bots.filter(b=>!(b.rb&&b.rbGone>1.4))}}
+      for(const q of RB.q){q.t-=dt;if(q.t<=0&&!q.done){q.done=1;rbPortUnit(q.k,q.s)}}RB.q=RB.q.filter(q=>!q.done);for(const b of bots)if(b.rb&&b.dead>0)b.rbGone=(b.rbGone||0)+dt;if(bots.some(b=>b.rb&&b.rbGone>1.4))bots=bots.filter(b=>!(b.rb&&b.rbGone>1.4))}}
   for(const c of rbList()){rbSplash(c,dt);if(c.rb===1&&c.rbS&&Math.random()<dt*6)smoke(c.x+(Math.random()-.5)*10,c.y+(Math.random()-.5)*8,2,7,1.2,'#3a3640',22)}
-  if(RB.hitF>0)RB.hitF-=dt;rbBar()}
+  rbPortStep(dt,play);if(RB.hitF>0)RB.hitF-=dt;rbBar()}
+function rbPortStep(dt,play){const R=RB.port;if(!R)return;R.t+=dt;const P0=RB_PORT;
+  if(R.t<RB_PRISE){if(Math.random()<dt*30){const a=Math.random()*7,r=Math.random()*26;fx.push({x:P0.x+Math.cos(a)*r,y:P0.y+Math.sin(a)*r,vx:Math.cos(a)*30,vy:Math.sin(a)*20,z:2,vz:40+Math.random()*60,g:1,life:.6,L:.6,col:['#6e6454','#8a7f6c','#c2b69e'][Math.floor(Math.random()*3)]})}if(Math.random()<dt*6)smoke(P0.x+(Math.random()-.5)*30,P0.y+(Math.random()-.5)*20,3,10,1.2,'#8a7f6c',3)}
+  else if(Math.random()<dt*4)fx.push({x:P0.x-P0.nx*4+(Math.random()-.5)*14,y:P0.y-P0.ny*4+(Math.random()-.5)*10,vx:0,vy:0,z:4,vz:22,life:.8,col:Math.random()<.5?'#ffb04a':'#ffe0a0',nl:0});
+  // sinks back once the raid is over (or the round ended)
+  if(!R.sink&&R.t>RB_PRISE+4&&(!play||!RB.q.length&&!rbList().length))R.sink=.001;if(R.sink){R.sink+=dt;if(R.sink>1.4)RB.port=null}}
 // victim side (on the rebel's owner): scoring + broadcast
 function rbPts(rk,by,nm){const p=RB_PTS[rk]||0;if(by===myId&&me){me.s+=p;if(rk===1){bigMsg(CL('반군 대장 격파!','Rebel boss down!'),'+'+p+CL('점','pts'),2.4);SND('score_us')}else banner={t:1.2,s:(rk===3?CL('정비차 격파! +','Repair truck down! +'):CL('꼬마 탱크 격파! +','Mini tank down! +'))+p};SND('kill');return}
   const o=bots.find(x=>x.id===by&&!x.rb);if(o)o.s+=p;if(rk===1)bigMsg(CL('반군 대장 격파!','Rebel boss down!'),(nm||'?')+' +'+p+CL('점','pts'),2.4)}
@@ -6479,7 +6492,19 @@ function rbSpokes(o){const B=tankById(o.by),x0=B?B.x:o.x,y0=B?B.y:o.y,hl=hgtAt(x
   for(let w=0;w<(o.rg?2:1);w++)for(let i=0;i<N;i++){const a=o.a+(i+w*.5)*Math.PI*2/N,ca=Math.cos(a),sa=Math.sin(a),L=40+110*f;b.fillStyle=w?(bl?'#fff3b0':'#ffd23a'):(bl?'#ffffff':'#ff3a2a');for(let u=14;u<L;u+=3){const q=P(x0+ca*u,y0+sa*u);b.fillRect(RZ(q[0]),RZ(q[1]-hl),DD,DD)}const q=P(x0+ca*L,y0+sa*L);b.fillRect(RZ(q[0])-1,RZ(q[1]-hl)-1,3,3)}
   b.globalAlpha=.18+f*.25;oval(RZ(P(x0,y0)[0]),RZ(P(x0,y0)[1]-hl),16,'#ff3a2a');b.globalAlpha=1}
 function rbShellFall(o,list){if(o.t>.5||o.t<0)return;const f=1-o.t/.5,z=120*(1-f*f),p=P(o.x,o.y),hl=hgtAt(o.x,o.y)*6;list.push({y:p[1]+60,f:()=>{const x=RZ(p[0]),y=RZ(p[1]-hl-z);b.fillStyle='#0b0a07';b.fillRect(x-2,y-4,5,8);b.fillStyle='#4a4f45';b.fillRect(x-1,y-3,3,5);b.fillStyle='#ffd23a';b.fillRect(x-1,y+2,3,1);b.globalAlpha=.6;b.fillStyle='#ffb04a';b.fillRect(x,y-9,1,5);b.globalAlpha=.3;b.fillRect(x,y-15,1,6);b.globalAlpha=1}})}
-function rbDraw(list){if(mode!=='play')return;
+// rebel portal: the warp-tunnel model rising out of cracked ground, orange glow (players' tunnels glow blue)
+function rbPortDraw(list){const R=RB.port;if(!R)return;const P0=RB_PORT,p=P(P0.x,P0.y),hl=Math.round(hgtAt(P0.x,P0.y)*6),up=R.sink?Math.max(0,1-R.sink/1.2):Math.max(0,Math.min(1,(R.t-.5)/(RB_PRISE-.5)));
+  list.push({y:-1e6+2,f:()=>{const x=RZ(p[0]),y=RZ(p[1])-hl,k=Math.min(1,R.t/.5)*(R.sink?up:1);b.fillStyle='#1a140e';for(let i=0;i<9;i++){const a=i*.7+.3,L=(10+((i*7)%9)*2)*k;let px0=x,py0=y;for(let j=1;j<=4;j++){const q=[x+Math.cos(a+Math.sin(j*1.7+i)*.4)*L*j/4,y+Math.sin(a+Math.sin(j*1.7+i)*.4)*L*j/4*SQ];const n=Math.max(1,Math.round(Math.hypot(q[0]-px0,q[1]-py0)));for(let s=0;s<=n;s++)b.fillRect(Math.round(px0+(q[0]-px0)*s/n),Math.round(py0+(q[1]-py0)*s/n),1,1);px0=q[0];py0=q[1]}}}});
+  if(up<=0)return;list.push({y:p[1]+2,f:()=>{const s2=tunSpr(P0.nx>0?0:Math.PI),X=Math.round(p[0]*Z),Y=Math.round((p[1]-hl)*Z),off=Math.round((1-up)*28*Z);b.save();b.setTransform(1,0,0,1,0,0);
+    b.beginPath();b.rect(X-400,0,800,Y+Math.round(10*Z));b.clip();b.drawImage(s2.pit.c,X-s2.pit.ax,Y-s2.pit.ay+s2.dz+off);
+    {const k=TUNK*HDK,gp=P(P0.x-P0.nx*6*k,P0.y-P0.ny*6*k),gx=Math.round(gp[0]*Z),gy=Math.round((gp[1]-hl)*Z)+off,pu=(.75+.25*Math.sin(tm*4))*up,R0=Math.round(22*Z);b.globalCompositeOperation='lighter';const gr=b.createRadialGradient(gx,gy,0,gx,gy,R0);gr.addColorStop(0,'rgba(255,150,40,'+(.5*pu).toFixed(3)+')');gr.addColorStop(.5,'rgba(255,100,20,'+(.2*pu).toFixed(3)+')');gr.addColorStop(1,'rgba(255,80,20,0)');b.fillStyle=gr;b.beginPath();b.ellipse(gx,gy,R0,Math.round(R0*.62),0,0,6.283);b.fill();
+      for(let i=0;i<6;i++){const ph=(tm*.6+i/6)%1,sx=gx+Math.round(Math.sin(i*2.4+tm*.7)*9*Z),sy=gy-Math.round(ph*18*Z);b.globalAlpha=(1-ph)*.9*up;b.fillStyle=i%2?'#ffe0a0':'#ff9a2a';b.fillRect(sx,sy,Math.max(1,Math.round(Z)),Math.max(1,Math.round(Z)))}b.globalAlpha=1;b.globalCompositeOperation='source-over'}
+    b.drawImage(s2.top.c,X-s2.top.ax,Y-s2.top.ay+off);b.restore();
+    // Portal-style surface on the ramp floor: orange rim, swirling inner dots
+    const pm=P(P0.x-P0.nx*2,P0.y-P0.ny*2),cx=RZ(pm[0]),cy=RZ(pm[1])-hl+Math.round((1-up)*28),rx=Math.round(11*up),ry=Math.max(1,Math.round(rx*SQ));if(rx>1){b.save();b.globalAlpha=.85;b.fillStyle='#3a1606';b.beginPath();b.ellipse(cx,cy,rx,ry,0,0,6.283);b.fill();
+      for(let i=0;i<18;i++){const a=i/18*6.283+tm*3,r=(.25+((i*5)%7)/9)*rx;b.fillStyle=i%3?'#ff8a1a':'#ffe0a0';b.fillRect(Math.round(cx+Math.cos(a)*r),Math.round(cy+Math.sin(a)*r*SQ),1,1)}
+      b.globalAlpha=1;b.strokeStyle='#0b0a07';b.lineWidth=3;b.beginPath();b.ellipse(cx,cy,rx+1,ry+1,0,0,6.283);b.stroke();b.strokeStyle=Math.floor(tm*6)%2?'#ffb04a':'#ff7a1a';b.lineWidth=2;b.beginPath();b.ellipse(cx,cy,rx,ry,0,0,6.283);b.stroke();b.restore()}}})}
+function rbDraw(list){if(mode!=='play')return;rbPortDraw(list);
   for(const o of RBA){if(o.t<=0&&o.fx!=='ram')continue;if(o.t>0)list.push({y:-1e6+1,f:()=>{if(o.fx==='spin')rbSpokes(o);else crTeleDraw(o);if(o.w||o.w2||o.fx==='ram'||o.fx==='spin'){const cx=o.f==='lane'?o.x+Math.cos(o.a)*Math.min(o.len*.5,60):o.x,cy=o.f==='lane'?o.y+Math.sin(o.a)*Math.min(o.len*.5,60):o.y;crWarn(cx,cy,hgtAt(cx,cy)*6,o.t)}}});if(o.fx==='shell')rbShellFall(o,list)}
   for(const c of rbList()){const p=P(c.x,c.y);if(c.rb===1)list.push({y:p[1]+1.5,f:()=>rbFlag(c)});if(c.rb===3){const t=c.beam||(c.bmId?tankById(c.bmId):null);if(t&&t.rb)medBeam(list,c,t)}}}
 window.__rbl={get RB(){return RB},get RBA(){return RBA},spawn(){RB.key=rbKey();rbSpawn()},list:()=>rbList().map(c=>({id:c.id,rb:c.rb,x:Math.round(c.x),y:Math.round(c.y),hp:c.hp,mhp:c.mhp,land:!!c.land}))};
