@@ -589,7 +589,7 @@ body.bi2 #fireBtn.wton em,body.bi2 #fireBtn.lzon em{color:#fffbb0}
         <h2 class="ctr" id="lTitle">대난투 한 판!</h2>
         <p class="ctr" id="lSub">탈것 고르고, 링크로 친구 불러서 쾅!</p>
         <div class="lmenu"><button class="big" id="campGo" type="button" data-nudge data-ng="land"><i>📜</i><b>캠페인</b></button><button class="big" id="soloGo" type="button" data-nudge data-ng="land"><i>🎮</i><b>혼자 하기</b></button><button class="big" id="mpGo" type="button" data-nudge data-ng="land"><i>👥</i><b>같이 하기</b></button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.14-동굴터널</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.14-괴수랭킹</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -4984,7 +4984,7 @@ const fmtN=n=>Math.round(n).toLocaleString('en-US');
 function lbRows(j,mine){if(!j)return'<p class="lbe">'+CL('랭킹 서버에 연결하지 못했어요. 잠시 뒤 다시 열어 주세요.','Could not reach the ranking server. Try again later.')+'</p>';if(!j.top.length)return'<p class="lbe">'+CL('아직 기록이 없어요. 첫 번째 주인공이 되어 보세요!','No scores yet. Be the first!')+'</p>';
  return'<ol class="lbl">'+j.top.map((r,i)=>{const src=pvIcon(UNITS[r.u]?r.u:'tank',CAMPS[r.u]?CAMPS[r.u].ci:0);const me2=mine&&j.name===r.n&&j.me&&j.me.s===r.s;return'<li class="'+(me2?'me':'')+(i<3?' t'+(i+1):'')+'"><b>'+(i+1)+'</b>'+(src?'<img src="'+src+'" alt="">':'')+'<span>'+esc(r.n)+'</span><em>★ '+fmtStar(r.s)+'</em></li>'}).join('')+'</ol>'}
 let lbB='def';
-async function lbShow(b){lbB=b||lbB;const el=$('opLb');el.hidden=false;$('lbTabs').innerHTML=OP_ORDER.map(k=>'<button type="button" class="'+(k===lbB?'on':'')+'" data-b="'+k+'">'+OPS[k].ico+' '+CL(OPS[k].name[0],OPS[k].name[1])+'</button>').join('');for(const x of $('lbTabs').children)x.onclick=()=>lbShow(x.dataset.b);
+async function lbShow(b){lbB=b||lbB;const el=$('opLb');el.hidden=false;$('lbTabs').innerHTML=(lbB[0]==='m'?MON_K.map(k=>['m'+k,MON[k].ico,MON[k].nm]):OP_ORDER.map(k=>[k,OPS[k].ico,OPS[k].name])).map(([k,ic,nm])=>'<button type="button" class="'+(k===lbB?'on':'')+'" data-b="'+k+'">'+ic+' '+CL(nm[0],nm[1])+'</button>').join('');for(const x of $('lbTabs').children)x.onclick=()=>lbShow(x.dataset.b);
  $('lbList').innerHTML='<div class="lbw"></div>';{const L=LOADER($('lbList').firstChild);L.show()}const j=await lbCall(lbB);if(lbB!==b&&b)return;$('lbList').innerHTML=lbRows(j,1);
  $('lbMe').innerHTML=j&&j.me?CL('내 기록 ★','My best ★')+'<b>'+fmtStar(j.me.s)+'</b> · '+CL('전체 ','rank ')+'<b>'+j.me.rank+CL('위','')+'</b> / '+j.total:'';lbNameRow($('lbName'),j)}
 function lbNameRow(el,j){const d=lbMe(),can=1,nm=j&&j.name||d.n;if(!nm){el.innerHTML='';return}
@@ -5470,7 +5470,12 @@ function monResult(win){if(!camp)return;camp.res=1;$('campObj').hidden=true;cons
   $('crS').innerHTML='<b class="opsc">★ '+fmtStar(sc)+'</b><small class="opsl">'+CL('별점','STAR SCORE')+(sc>prev&&prev>0?' · 👑 '+CL('내 최고 기록!','New best!'):'')+'</small>';
   $('crL').innerHTML=[[win,win?CL(M.nm[0]+' 사냥 성공','Took down the '+M.nm[1]):CL(M.nm[0]+' 체력 ','Monster HP ')+Math.round((CR?CR.hp/Math.max(1,CR.HP):1)*100)+'%',st.base],[st.time>=1,CL('사냥 시간 ','Hunt time ')+campClock(),st.time],[st.hit>=1,CL('받은 피해 ','Damage taken ')+(Math.round((camp.dtk||0)*10)/10),st.hit],[st.life>0,CL('한 번도 안 쓰러지기','Never went down')+(camp.deaths?' · '+camp.deaths:''),st.life]].map(([ok,t2,v])=>'<li class="'+(ok?'ok':'')+'">'+(ok?'★ ':'☆ ')+t2+' <b class="opv">+'+v.toFixed(2)+'</b></li>').join('');
   $('crNext').hidden=false;$('crNext').textContent='🔁 '+CL('다시 도전','Play again');$('crNext').onclick=()=>{$('campRes').hidden=true;WIPE().go(location.pathname+location.search)};
-  $('crAgain').hidden=true;$('crList').onclick=()=>{WIPE().go(location.pathname+'?cs=mon&k='+k)};$('crEnd').hidden=true;$('campRes').hidden=false}
+  $('crAgain').hidden=false;$('crAgain').textContent='🏆 '+CL('랭킹','Ranking');$('crAgain').onclick=()=>lbShow('m'+k);$('crList').onclick=()=>{WIPE().go(location.pathname+'?cs=mon&k='+k)};$('campRes').hidden=false;monPost(k,sc)}
+// 12/13 Han "괴수도 랭킹시스템": one global board per monster (m<bear|hippo|worm>) on the same worker as 연합, same star score x100
+async function monPost(k,sc){const E=$('crEnd'),t=Math.round(camp.t);E.hidden=false;if(sc<=0||t<10){E.innerHTML=CL('별점이 있어야 랭킹에 올라가요','Earn stars to enter the ranking');return}
+ E.innerHTML=CL('🏆 랭킹에 올리는 중…','🏆 Posting to the ranking…');const r=await lbCall('m'+k,{n:lbName(),s:sc,u:camp.u,t});
+ if(!r){E.innerHTML=CL('랭킹 서버에 연결하지 못했어요. 기록은 이 기기에 남아 있어요.','Could not reach the ranking server. Your best is kept on this device.');return}
+ E.innerHTML='<span class="oprk">'+(r.best?CL('🏆 랭킹 등록! ','🏆 Ranked! '):CL('🏆 내 최고 기록 ★','🏆 My best ★')+fmtStar(r.me.s)+' · ')+CL('전체 ','Rank ')+'<b>'+r.me.rank+CL('위','')+'</b> / '+r.total+'</span><div class="lbnm"></div>';lbNameRow(E.querySelector('.lbnm'),r)}
 function opAlly(dv,k,o){const[u,ci]=dv==='none'?['tank',1]:OP_RIDE[dv],n=++camp.al,b=newTank(dv==='none'?(o&&o.name||CL('아군 탱크','Ally tank')):CL(CWHO[dv][0],CWHO[dv][1]),ci,'bot-al'+n,u,dv==='none'?'heart':dv,null);if(dv==='none'){b.dv='none';b.nod=1;b.decL=1}
   b.al=1;b.slot=k*2.1+.6;Object.assign(b,o||{});const h=b.home?{x:b.home[0],y:b.home[1]}:camp.op==='def'?camp.hq:camp.big||me,p=opRing(h.x,h.y,b.slot,b.home?6:30);b.x=p[0];b.y=p[1];b.inv=1.5;if(b.mhp)b.hp=b.mhp;bots.push(b);return b}
 function opReset(){bots=[];VWALLS.length=0;MINES.length=0;PUDDLES.length=0;bullets.length=0;const O=camp.O,F=FORT;Object.assign(camp,{pi:-1,t:0,over:'',hold:0,n:0,res:0,score:0,kills:0,deaths:0,dt:0,dd:0,da:0,q:[],al:0,hq:null,big:null,drone:null,wi:0,hearts:[],md:0});$('campRes').hidden=true;$('opPerk').hidden=true;
@@ -5572,7 +5577,7 @@ async function opResult(win){if(!camp)return;camp.res=1;$('campObj').hidden=true
 function monSel(){$('campSel').classList.add('opv');const open=campAllClear(),M=MON[csMon]||MON.bear,bs=monBest(csMon);$('csHero').innerHTML='<span class="opic m-'+M.map+'">'+M.ico+'</span><div><b>'+CL(M.nm[0]+' 사냥',M.nm[1]+' Hunt')+'</b><small>'+CL(M.mp[0]+' 맵 · 혼자 1:1 결투 · 목숨 3개','On the '+M.mp[1]+' map · solo duel · 3 lives')+'</small>'+(open?'':'<p>'+CL('🔒 메인 퀘스트 6개를 모두 깨면 열려요.','🔒 Opens after all 6 main quests are cleared.')+'</p>')+'</div>';
  if(!open){$('csList').innerHTML='';return}
  let ou=store.get('rb.opU');if(!CAMPS[ou])ou='tank';
- opSimple(M.ico+' '+CL(MON_T[csMon][0],MON_T[csMon][1]),bs,'');
+ opSimple(M.ico+' '+CL(MON_T[csMon][0],MON_T[csMon][1]),bs,'m'+csMon);
  const od=opDrv(ou);$('csList').innerHTML='<p class="oplbl">'+CL('② 캐릭터','② Driver')+'</p>'+'<div class="opdrv">'+['shield','heart','power','sand'].map(k=>'<button type="button" data-d="'+k+'"'+(k===od?' class="on"':'')+'><img src="media/portraits/'+k+'.png?v=7" alt=""><small>'+CL(CWHO[k][0],CWHO[k][1])+'</small></button>').join('')+'</div>'+'<button type="button" class="big opgo" id="opGo" data-nudge>'+CL('출격 ▶ '+MU_N[ou][0]+' · '+CWHO[od][0],'Launch ▶ '+MU_N[ou][1]+' · '+CWHO[od][1])+'</button>';for(const b of $('csList').querySelectorAll('.opdrv button'))b.onclick=()=>{store.set('rb.opD',b.dataset.d);campSel(csU)};
  $('opGo').onclick=()=>{WIPE().go(location.pathname+'?camp='+ou+'&op=mon&mk='+csMon+'&d='+od)}}
 // 12/13 Han (screenshot of the 연합 ride page) "여기ui복잡해 개선해줘": the mode is already picked on the page before, so no hero box: title = picked mode, best score top right (tap = ranking for 연합), labels ① 탈것 ② 캐릭터, then one big 출격
