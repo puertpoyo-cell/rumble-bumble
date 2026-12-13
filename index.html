@@ -784,7 +784,7 @@ const CAMP_Q=new URLSearchParams(location.search).get('camp'),CAMP_MAP={tank:'de
 const TUT_Q=new URLSearchParams(location.search).get('tut'),TUT_MAP={tank:'desert',mortar:'desert',mech:'main',van:'snow',buggy:'main',shotgun:'jungle'},TUT_ISLE={"tank":["ggggggTggggggggg","ggggggggggggTggg","gggggggggggggggg","ggggggggggwgggTg","gggggggggwgggggg","gggggggggggggggg","Tggggggggggggggg","gggggggggggggggg","ggggggggggggggTg","ggggwggggggggggg","gggwgggggggggwgg","gggggggggggggggg","gTgggggggggggggg","ggggggggggwggggg","gggTggggTggggggg","gggggggggggggggg"],"mech":["gggggTgggggggggf","gggggggggTggggff","ggggggghgggggffg","gggggggggwggffgg","ggggggggwggffTgg","Tgggggggggffgggg","gggggggggffggggg","gghgggggffgghggg","ggggwggffggggggg","gTgwggffgggggggg","gggggffggggggggg","ggggffggggggggTg","gggffgghgggggggg","ggffTggggggggggg","gffggggggggTgggg","ffgggggggggggggg"],"buggy":["ggggggTggggggggg","gggggggggggTgggg","ggggggggghgggggg","gggggggggggggggT","gggggggggggggggg","gggggggffggggggg","Tgggggffffggghgg","gggggffffffggggg","gggggffffffggwgg","gghgggffffggwgTg","gggggggffggggggg","gTgggggggggggggg","gggggggggwgggggg","gggggghgwggggggg","gggggggggTgggggg","gggTgggggggggggg"],"shotgun":["ggggggTggggggggg","gggggggggggTgggg","gggggggggggggggg","gggggggggggggggT","gggggghggggggggg","ggggghhgggggghgg","Tggghhhggwgghggg","gggggggggggggggg","gggggggggggggggg","ggggggwgggggggTg","gggggggggggggggg","gTgggggggggggggg","gggggghggggggggg","gggggggggggggggg","gggggggggTgggggg","gggTgggggggggggg"],"van":["gggggggTgghggggg","ggggggggggggTggg","gggggggggggggggg","gggggggggggggggg","gggggggggggggggT","gggggggggggggggg","gggggggggggggggg","Tggggggggggggggg","gggggggggggggggg","gggggggggggggwgg","hggggggggggggggT","gggggggggggggggg","gTgggggggggggggg","gggggggggwgggggg","gggggggggggggggg","ggggTgggggTggggg"],"mortar":["ggggggTggggggggg","gggggggggggTgggg","gggggggggggggggg","gggggggggggggggg","ggggggggwggggggg","gggggggggggggggg","Tggggggggggggggg","gggggggggggKgggg","ggggwgggggKggggg","gggggggggKgggggT","ggggggggKggggggg","gTgggggKgggggggg","gggggggggggggggg","gggggggggggggggg","ggggggggggggggTg","gggggggggTgggggg"]};
 const MAPK=(()=>{if(CTF)return'main';const q=new URLSearchParams(location.search),m=q.get('map');if(TUT_MAP[TUT_Q])return TUT_MAP[TUT_Q];if(CAMP_MAP[CAMP_Q])return OP_MAP[OP_Q]||CAMP_MAP[CAMP_Q];if(MAPS.includes(m)){if(q.get('rr'))MAPR=1;return m}if((location.hash||'').length>1||q.get('r')||q.get('tut'))return'main';MAPR=1;return rollMap()})();try{if(!CTF&&!TUT_MAP[TUT_Q]&&!CAMP_MAP[CAMP_Q])localStorage.setItem('rb.lastMap',MAPK)}catch(e){};const SNOW=MAPK==='snow',JUNGLE=MAPK==='jungle',DESERT=MAPK==='desert';let CAMP=null;
 // in-game dot density: 1.5 dots per world unit (selection previews keep their own scale). ?z=1 shows the old density
-const Z=+(new URLSearchParams(location.search).get('z')||1.5),LIT=new URLSearchParams(location.search).get('lit')!=='0';let W=320,H=200;const T=16,MW=OPS_FORT&&OP_Q==='def'?72:CTF||DESERT?78:68,MH=MW,WW=MW*T,WH=MH*T,TR=6,SEND_HZ=10;
+const Z=+(new URLSearchParams(location.search).get('z')||1.5),LIT=new URLSearchParams(location.search).get('lit')!=='0';let W=320,H=200;const T=16,MW=OPS_FORT?(OP_Q==='def'?72:84):CTF||DESERT?78:68,MH=MW,WW=MW*T,WH=MH*T,TR=6,SEND_HZ=10;
 const COLORS=[["#d9442e","#8f2618","#ff9a85"],["#3a78d8","#1f4590","#9cc2ff"],["#e8b628","#9c7710","#fff0a0"],["#4aa84a","#25672a","#b2e8a8"],["#9a5ad0","#5b2d86","#dcb8ff"],["#e86fa6","#9a3765","#ffd0e4"],["#2bb3b0","#14706d","#a6f0ec"],["#e6e2d6","#8f8a7c","#ffffff"]];
 // map: # wall, . floor  (symmetrical)
 // city map on a diagonal band: in quarter view it reads as a tall portrait city
@@ -800,11 +800,11 @@ function cityRd(S,D){const q=KCITY;if(!q||D<9.5)return 0;const t=Math.hypot(S-q.
 // def: our munitions factory/radar on a 3-tier hill in the north, 3 wide ramp lanes (SE, SW, NE), the rest closed by barricades.
 // atk: a long west->east valley road, two outposts, the AI army fortress (same 3-tier hill) at the east end.
 const FORT={facs:[],props:[],gates:[],towers:[],pads:[],spawns:[],wps:[],hill:null,base:null,start:null,outposts:[]};
-function genFort(op){const N=op==='def'?72:68,m=Array.from({length:N},()=>Array(N).fill(' '));
+function genFort(op){const N=op==='def'?72:84,m=Array.from({length:N},()=>Array(N).fill(' '));
   const H=(a,b)=>{let h=Math.imul(a|0,73856093)^Math.imul(b|0,19349663);h=Math.imul(h^(h>>>13),1274126177);h^=h>>>16;return(h>>>0)/4294967296};
   const vn=(x,y,sc,o)=>{x=x/sc+o*17.3;y=y/sc-o*9.1;const xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy);const a=H(xi,yi),b=H(xi+1,yi),c=H(xi,yi+1),d=H(xi+1,yi+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v};
   const set=(x,y,c)=>{if(m[y]&&m[y][x]!==undefined)m[y][x]=c},get=(x,y)=>m[y]&&m[y][x];
-  const bw=D=>Math.min(21,10+Math.round(2*Math.sin(D*.17))+Math.max(0,D-26)),DEF=op==='def',inside=DEF?(x,y)=>Math.abs(x-y)<=38&&x+y>=20&&x+y<=106&&x>=1&&y>=1&&x<=N-2&&y<=N-2:(x,y)=>{const S=x+y,D=x-y;return Math.abs(S-67)<=bw(D)&&D>=-60&&D<=60};
+  const bw=D=>Math.min(21,10+Math.round(2*Math.sin(D*.17))+Math.max(0,D-26)),DEF=op==='def',ahw=y=>14.5+2*Math.sin(y*.19+1)+(y<24?2:0),inside=DEF?(x,y)=>x>=1&&y>=1&&x<=62&&y<=N-2:(x,y)=>y>=2&&y<=N-3&&x>=1&&x<=N-2&&Math.abs(x-(42+5*Math.sin(y*.085+.6)))<=ahw(y);
   // hill: tiers by Chebyshev radius around (cx,cy); lanes = tile directions that get a 3-wide ramp at every tier
   const hill=(cx,cy,R1,R2,R3,lanes)=>{for(let y=cy-R1;y<=cy+R1;y++)for(let x=cx-R1;x<=cx+R1;x++){if(!inside(x,y))continue;const r=Math.max(Math.abs(x-cx),Math.abs(y-cy));set(x,y,r<=R3?'V':r<=R2?'U':'u')}
     const lane=(x,y,t1)=>lanes.some(([dx,dy,o])=>{const px=-dy,py=dx,a=(x-cx)*dx+(y-cy)*dy,w=(x-cx)*px+(y-cy)*py;return a>0&&Math.abs(w-(t1?o||0:0))<=2});
@@ -818,101 +818,144 @@ function genFort(op){const N=op==='def'?72:68,m=Array.from({length:N},()=>Array(
     for(let y=cy-R1;y<=cy+R1;y++)for(let x=cx-R1;x<=cx+R1;x++){const dx=x-cx,dy=y-cy;if(Math.max(Math.abs(dx),Math.abs(dy))!==R1||!inside(x,y)||lane(x,y,1)||get(x,y)!=='u')continue;BARR[y*N+x]=Math.abs(dx)>=Math.abs(dy)?[Math.sign(dx),0]:[0,Math.sign(dy)]}
     return{cx,cy,R1,R2,R3,gates,lanes}};
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(!inside(x,y))continue;const n=vn(x,y,4,DEF?5:7),h=H(x,y);m[y][x]=n>.64&&h<.75?'T':n>.55&&h<.35?'h':'g'}
-  // keep a forest/rock rim on the band edges of the long map
-  if(!DEF)for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(!inside(x,y))continue;const S=x+y,D=x-y,e=bw(D)-Math.abs(S-67);if(e<=1)m[y][x]=H(x,y)<.75?'T':'h'}
   const road=(pts,wid,c)=>{for(let i=0;i<pts.length-1;i++){const[a,b]=[pts[i],pts[i+1]],L=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])*2);for(let k=0;k<=L;k++){const x=a[0]+(b[0]-a[0])*k/L,y=a[1]+(b[1]-a[1])*k/L;for(let j=-wid;j<=wid;j++)for(let i2=-wid;i2<=wid;i2++){const X=Math.round(x+i2),Y=Math.round(y+j);if(inside(X,Y)&&'gTh'.includes(get(X,Y)))set(X,Y,c||':')}}}};
   const XY=(S,D)=>[Math.round((S+D)/2),Math.round((S-D)/2)];
   const bldgs=(S0,D0,n,seed)=>{for(let i=0;i<n;i++){const[x,y]=XY(S0+Math.round((H(seed,i)-.5)*8),D0+Math.round((H(i,seed)-.5)*8));if(inside(x,y)&&'gTh'.includes(get(x,y)))set(x,y,'B')}};
-  if(DEF){// Han 12/12 v3: octagon fortress whose top half runs off the map edge, short approaches, an elevated moat ring on tier 1 (buggy lane),
-    // three gates: 4 o'clock (+x face, city), 6 o'clock (bottom face, river meadow), 8 o'clock (+y face, forest)
-    const cx=14,cy=14,S0=cx+cy,R1=28,R2=17,R3=8,K=1.414;
-    const od=(x,y)=>{const s=x+y-S0,d=Math.abs(x-y);return Math.max(d,Math.abs(s),(d+Math.abs(s))/K)};
-    const LN=[[1,0],[1,1],[0,1]],onLane=(x,y,w)=>{const dx=x-cx,dy=y-cy;return dx>0&&Math.abs(dy)<=w||dy>0&&Math.abs(dx)<=w||dx+dy>0&&Math.abs(dx-dy)<=w+1};
-    const face=(x,y)=>{const s=x+y-S0,D=x-y,d=Math.abs(D),q=(d+Math.abs(s))/K;if(q>=d&&q>=Math.abs(s))return s>=0?(D>=0?[1,0]:[0,1]):(D>=0?[0,-1]:[-1,0]);if(d>=Math.abs(s))return D>0?[1,-1]:[-1,1];return s>0?[1,1]:[-1,-1]};
-    // ground dressing first: meadow, forest west, city east
-    for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(!inside(x,y))continue;const S=x+y,D=x-y,n=vn(x,y,3,11),h=H(x+7,y);
-      if(D<-10||D<-4&&S<60)m[y][x]=n>.36&&h<.85?(h<.55?'T':'h'):'g';
-      else if(D>10)m[y][x]=h<.06?'h':'g';
+  if(DEF){// 12/13 Han "연합방어맵도 좌상단 수비, 우하단에서 공격, 사선 형태": the octagon fortress sits on the top-left screen edge (x = 0, half of it runs off the map),
+    // the AI comes from the bottom-right edge (x = 62). Three gates on the octagon's tile-axis faces: 2시 (-y, city), 4시 (+x, river), 8시 (+y, forest).
+    const cx=8,cy=36,R1=28,R2=17,R3=8,K=1.414,XE=62;
+    const od=(x,y)=>{const X=x-cx,Y=y-cy,s=X+Y,d=Math.abs(X-Y);return Math.max(d,Math.abs(s),(d+Math.abs(s))/K)};
+    // 12/14 Han "측면입구를 6시3시로": gates on the screen-right (3시, tile (1,-1)), 4시 (+x) and screen-down (6시, tile (1,1)) faces, all facing the attack from the bottom-right
+    const LN=[[1,-1],[1,0],[1,1]],onLane=(x,y,w)=>{const X=x-cx,Y=y-cy;return LN.some(([dx,dy])=>{const L=Math.hypot(dx,dy);return(X*dx+Y*dy)/L>0&&Math.abs(-X*dy+Y*dx)/L<=w+(L>1?.35:0)})};
+    const face=(x,y)=>{const X=x-cx,Y=y-cy,s=X+Y,D=X-Y,d=Math.abs(D),q=(d+Math.abs(s))/K;if(q>=d&&q>=Math.abs(s))return s>=0?(D>=0?[1,0]:[0,1]):(D>=0?[0,-1]:[-1,0]);if(d>=Math.abs(s))return D>0?[1,-1]:[-1,1];return s>0?[1,1]:[-1,-1]};
+    const blob=(px,py,r,c,ok)=>{for(let y=Math.floor(py-r);y<=py+r;y++)for(let x=Math.floor(px-r);x<=px+r;x++)if(Math.hypot(x-px,y-py)<=r&&inside(x,y)&&od(x,y)>R1+1&&(ok||'gTh:'.includes(get(x,y))))set(x,y,c)};
+    const CITY=(x,y)=>y<=15,WOOD=(x,y)=>y>=56;
+    // ground: city ground (plain, painted later) north, meadow + river in the middle, deep forest south; forest rim on the far edges
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(!inside(x,y))continue;const n=vn(x,y,3,11),h=H(x+7,y),e=Math.min(XE-x,y-1,N-3-y);
+      if(e<=1&&!CITY(x,y))m[y][x]=h<.7?'T':'h';
+      else if(WOOD(x,y)||y>=50&&x>40)m[y][x]=n>.36&&h<.85?(h<.55?'T':'h'):'g';
+      else if(CITY(x,y))m[y][x]=',';
       else m[y][x]=n>.7&&h<.6?'T':n>.62&&h<.4?'h':'g'}
     // tiers
     for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(!inside(x,y))continue;const r=od(x,y);if(r<=R1)set(x,y,r<=R3?'V':r<=R2?'U':'u')}
-    const CITY=(x,y)=>inside(x,y)&&od(x,y)>R1&&(x>=36&&y<=40||x>=34&&y<=22);
-    for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(CITY(x,y))set(x,y,'u');
     // elevated moat ring on tier 1, bridged where the three roads cross
     for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(get(x,y)!=='u')continue;const r=od(x,y);if(r>=R2+2.2&&r<=R2+5&&!onLane(x,y,2))HPOOL[y*N+x]=1}
     // barricades: tier-2 rim 'Y', tier-1 rim one-way plates
-    for(let y=0;y<N;y++)for(let x=0;x<N;x++){const c=get(x,y);if(c!=='U'&&c!=='u'||od(x,y)>R1)continue;const r=od(x,y),nb=[[1,0],[0,1],[-1,0],[0,-1]].some(([a,b2])=>{const r2=od(x+a,y+b2);return c==='U'?r2>R2:r2>R1&&inside(x+a,y+b2)});
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++){const c=get(x,y);if(c!=='U'&&c!=='u')continue;const nb=[[1,0],[0,1],[-1,0],[0,-1]].some(([a,b2])=>{const r2=od(x+a,y+b2);return c==='U'?r2>R2:r2>R1&&inside(x+a,y+b2)});
       if(!nb||onLane(x,y,c==='U'?2:1))continue;if(c==='U')set(x,y,'Y');BARR[y*N+x]=face(x,y)}
-    // ramps: march out from the centre along each lane, a ramp tile band where the tier steps down
-    const gates=[];for(const[dx,dy]of[[1,0],[0,1]]){const tierOf=(x,y)=>({V:3,U:2,Y:2,u:1})[get(x,y)]||0;let prev=3;
-      for(let r=1;r<40;r++){const x=cx+dx*r,y=cy+dy*r,t=tierOf(x,y);if(prev===1&&t===1&&od(x,y)>R1){gates.push({x:(x-dx)*T+8+dx*8,y:(y-dy)*T+8+dy*8,nx:dx,ny:dy,tx:x-dx,ty:y-dy,hw:30});break}if(t>=prev)continue;const c=prev===3?'&':prev===2?'%':'/',px=dx&&dy?1:-dy,py=dx&&dy?-1:dx,W=dx&&dy?1:1;
-        for(let k=0;k<(prev===1?2:1);k++)for(let w=-W;w<=W;w++)for(let e=0;e<=(dx&&dy?1:0);e++){const X=x+dx*k+px*w-e,Y=y+dy*k+py*w;if(!inside(X,Y))continue;set(X,Y,c);RAMPS[Y*N+X]=[-dx,-dy];delete BARR[Y*N+X];delete HPOOL[Y*N+X]}
-        if(prev===1){const L=Math.hypot(dx,dy),nx=dx/L,ny=dy/L,gx=x-dx,gy=y-dy;gates.push({x:gx*T+8+nx*(dx&&dy?11:8),y:gy*T+8+ny*(dx&&dy?11:8),nx,ny,tx:gx,ty:gy,hw:30});break}
+    // ramps: march out from the centre along each lane; 3-wide stairs where the tier steps down, the gate sits on the tier-1 rim
+    const gates=[];for(const[dx,dy]of LN){const tierOf=(x,y)=>({V:3,U:2,Y:2,u:1})[get(x,y)]||0;let prev=3;
+      for(let r=1;r<40;r++){const x=cx+dx*r,y=cy+dy*r,t=tierOf(x,y);if(t>=prev)continue;const c=prev===3?'&':prev===2?'%':'/',dg=dx&&dy,px=dg?1:-dy,py=dg?(dx===dy?-1:1):dx;
+        // diagonal faces: the perpendicular steps by whole tiles, so each band tile gets a neighbour toward the centre to close the staircase gaps
+        for(let k=0;k<(prev===1?2:1);k++)for(let w=-1;w<=1;w++)for(let e=0;e<=(dg?1:0);e++){const X=x+dx*k+px*w-e,Y=y+dy*k+py*w;if(!inside(X,Y))continue;set(X,Y,c);RAMPS[Y*N+X]=[-dx,-dy];delete BARR[Y*N+X];delete HPOOL[Y*N+X]}
+        if(prev===1){const L=Math.hypot(dx,dy),nx=dx/L,ny=dy/L,gx=x-dx,gy=y-dy;gates.push({x:gx*T+8+nx*(dg?11:8),y:gy*T+8+ny*(dg?11:8),nx,ny,tx:gx,ty:gy,hw:dg?46:30,wk:dg?1.55:undefined});
+          if(!dg)for(let k=2;k<4;k++)for(let w=-1;w<=1;w++){const X=x+dx*k+px*w,Y=y+dy*k+py*w;if(inside(X,Y)&&get(X,Y)!=='r')set(X,Y,CITY(X,Y)?'.':':')}break}
         prev=t}}
-    // where the base rim meets the city plateau at the same height, the rim becomes a raised wall (barricade on top), so the 4 o'clock gate is the only way in
-    for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(get(x,y)!=='u'||!BARR[y*N+x])continue;if([[1,0],[0,1],[-1,0],[0,-1],[1,1],[1,-1],[-1,1]].some(([a1,b1])=>CITY(x+a1,y+b1)))set(x,y,'Y')}
-    // 6 o'clock: causeway under the bottom face, gate across its top, ramp at its foot facing south-west (axis-aligned, so the stairs read clean)
-    for(let y=29;y<=37;y++)for(let x=28;x<=31;x++)if(inside(x,y)&&od(x,y)>R1){set(x,y,'u');delete BARR[y*N+x]}
-    for(let y=38;y<=39;y++)for(let x=28;x<=31;x++){set(x,y,'/');RAMPS[y*N+x]=[0,-1]}
-    for(let y=27;y<=30;y++)for(let x=26;x<=33;x++)if(BARR[y*N+x]&&Math.abs(x-29.5)<=3)delete BARR[y*N+x];
-    gates.splice(1,0,{x:29.5*T+8,y:30*T+12,nx:.7071,ny:.7071,tx:29.5,ty:30,hw:46,wk:1.55});// 12/13 Han "6시 방향 성문은 가로 방향 1자로": gate set along the octagon's bottom face = flat on screen, wider door
-    const hl={cx,cy,R1,R2,R3,gates,lanes:LN,oct:1};FORT.hill=hl;FORT.base=[(cx-2.2)*T+8,(cy-2.2)*T+8];// 12/13 Han "메인기지는 맵 맨 위에 떡 붙어 있어도 됨": factory pushed back to the top edge, more room in front
-    // approach roads (short: Han "기지밖은 좀 더 줄여도됨")
-    const SD=(S,D)=>[Math.round((S+D)/2),Math.round((S-D)/2)];
-    const lanes=[[[36,14],[42,16],SD(70,22),SD(86,28),SD(100,30)],[[30,40],SD(76,-2),SD(86,1),SD(96,-1),SD(104,0)],[[14,36],[16,42],SD(70,-22),SD(86,-28),SD(100,-30)]];
-    road(lanes[0],1,'.');road(lanes[1],1);road(lanes[2],1);
-    // 4 o'clock: 땅따먹기-style city on the raised plateau: avenue = the lane, cross streets, plaza, kerbs and crossings painted by cityDec, K blocks between
-    const AV=[[40,20],[70,22],[86,28],[108,30]],avf=S=>{if(S<44)return 99;for(let i=0;i<AV.length-1;i++){const[a1,d1]=AV[i],[a2,d2]=AV[i+1];if(S<=a2)return d1+(d2-d1)*(S-a1)/(a2-a1)}return 30};
-    const PARK=(S,D)=>[[58,32],[90,18],[100,36],[70,34]].some(([a,b])=>Math.hypot((S-a)*.7,D-b)<3.3);KCITY={inn:(S,D)=>PARK(S,D)?1:0,avf,cr:[62,94],pz:[78,avf(78)]};
-    // city blocks like 대난투: buildings packed edge to edge in 2-3 tile blocks (one facade style per block, taller towards the middle), alleys and open squares between
-    const okK=(x,y)=>{if(get(x,y)!=='u'||!CITY(x,y))return false;const S=x+y,D=x-y;if([[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]].some(([a1,b1])=>get(x+a1,y+b1)!=='u'&&get(x+a1,y+b1)!=='K'))return false;
-      let near=0;for(const[a1,b1]of[[0,0],[.5,.5],[-.5,-.5],[.5,-.5],[-.5,.5],[1,0],[-1,0]])near=Math.max(near,cityRd(S+a1+b1,D+a1-b1));if(near)return false;
-      return!(Math.abs(D-avf(S))<3.2||Math.hypot(S-78,D-avf(78))<5||PARK(S,D))};
-    let bid=0;for(let by=0;by<N;by+=4)for(let bx=0;bx<N;bx+=4){const h=H(bx*7+3,by*11+5);if(h<.22)continue;bid++;const w=h>.7?3:2,hh=h>.5?3:2,ox=bx+(h*10|0)%2,oy=by+(h*100|0)%2,st=bid*5+bx;
-      for(let y=oy;y<oy+hh;y++)for(let x=ox;x<ox+w;x++)if(okK(x,y)){set(x,y,'K');const mid=(x>ox&&x<ox+w-1)||(y>oy&&y<oy+hh-1);KSTY[y*N+x]=[st,14+(mid?6:0)+((x*7+y*13)%5)+(h>.85?10:0)]}}
-    // ramps from the plateau down to the river meadow (west face) and the south edge
-    const pr=(x,y,ddx,ddy)=>{if(!inside(x,y))return;set(x,y,'/');RAMPS[y*N+x]=[ddx,ddy]};
-    for(const x0 of[45,57])for(let w=-1;w<=1;w++){pr(x0+w,41,0,-1);pr(x0+w,42,0,-1);if(get(x0+w,40)==='K')set(x0+w,40,'u');if(get(x0+w,39)==='K')set(x0+w,39,'u')}
-    for(let w=-1;w<=1;w++){pr(35,31+w,1,0);pr(34,31+w,1,0);for(const xx of[36,37])if(get(xx,31+w)==='K')set(xx,31+w,'u')}
-    // 6 o'clock: a winding river from the south edge to a pond at the hill foot, round brush so the banks read smooth
-    const blob=(px,py,r)=>{for(let y=Math.floor(py-r);y<=py+r;y++)for(let x=Math.floor(px-r);x<=px+r;x++)if(Math.hypot(x-px,y-py)<=r&&inside(x,y)&&'gTh:'.includes(get(x,y)))set(x,y,'r')};
-    for(let k=0;k<=96;k++){const S=108-k*.45,D=-13+Math.sin(k*.09)*2.6;blob((S+D)/2,(S-D)/2,1.35+.35*Math.sin(k*.13))}
-    blob(...SD(64,-17),3.1);
-    // 8 o'clock: forest pond + clearings
-    blob(...SD(82,-36),3);blob(...SD(92,-26),1.8);
-    for(const[S,D]of[[76,14],[88,-15],[70,-13]]){const[px,py]=SD(S,D);for(let y=py-2;y<=py+2;y++)for(let x=px-2;x<=px+2;x++)if(inside(x,y)&&get(x,y)==='g'&&Math.hypot(x-px,y-py)<2.4)set(x,y,H(x,y*3)<.5?'h':'T')}
-    for(const L of lanes){const e=L[L.length-1];FORT.spawns.push([e[0]*T+8,e[1]*T+8])}
-    for(const g of gates){const L=Math.hypot(g.nx,g.ny),nx=g.nx/L,ny=g.ny/L,diag=g.nx&&g.ny,px=diag?1:-ny,py=diag?-1:nx,o=diag?3.5:3;FORT.towers.push([(g.tx-(diag?2:2*nx)+px*o)*T+8,(g.ty-(diag?2:2*ny)+py*o)*T+8,Math.atan2(g.ny,g.nx),'mg'])}
+    const hl={cx,cy,R1,R2,R3,gates,lanes:LN,oct:1};FORT.hill=hl;FORT.base=[(cx-1.6)*T+8,cy*T+8];FORT.face=0;FORT.spA=.35;FORT.rsA=.5;
+    FORT.lnName=[['3시','3h'],['4시','4h'],['6시','6h']];FORT.lnFull=[['3시 도시','3 o\'clock city'],['4시 물길','4 o\'clock river'],['6시 숲','6 o\'clock forest']];
+    // 2시 city (north strip): an avenue from the gate up to y 9, then east to the edge = the city lane; cross streets, a fountain square, packed house blocks between
+    const AVY=x=>9+Math.round(1.5*Math.sin(x*.12)),st=(x,y,c)=>{if(inside(x,y)&&CITY(x,y)&&od(x,y)>R1)set(x,y,c)};
+    for(let x=cx-1;x<=XE;x++)for(let w=-1;w<=1;w++)st(x,AVY(x)+w,'.');
+    // diagonal boulevard from the 3시 gate up through the city wall to the avenue (reads as a level road going screen-right); city wall on its meadow side
+    const G3=gates[0],G6=gates[2],dgr=(g,sy,ey,c,wl)=>{for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(!inside(x,y)||od(x,y)<=R1+.2)continue;const X=x-g.tx,Y=y-g.ty,al=X+sy*Y,q=(-sy*X+Y)*-sy;if(al<1||(sy<0?y<ey(x):y>ey(x)))continue;// al: distance out in front of the gate, q>0 = meadow side
+        if(Math.abs(q)<=1.5&&'gTh,BwfDd'.includes(get(x,y)))set(x,y,c);else if(wl&&q>1.5&&q<=2.6&&(sy<0?y>=16:y<=55)&&'gTh,'.includes(get(x,y)))set(x,y,wl)}};
+    dgr(G3,-1,x=>AVY(x)+1,'.','w');
+    for(const sx of[20,33,46,57])for(let y=1;y<=15;y++)st(sx,y,'.');
+    for(let x=1;x<=XE;x++){st(x,2,get(x,2)===','?'.':get(x,2))}
+    const PZ=[27,AVY(27)];for(let y=PZ[1]-3;y<=PZ[1]+3;y++)for(let x=PZ[0]-3;x<=PZ[0]+3;x++)if(Math.hypot(x-PZ[0],(y-PZ[1])*1.2)<3.6)st(x,y,',');blob(PZ[0],PZ[1],1.6,'f',1);
+    // blocks: fill the ',' between streets with 2x2..3x3 buildings, one sidewalk ring kept round each block; a few tall 2x2 landmarks
+    for(let by=1;by<=15;by++)for(let bx=1;bx<=XE;bx++){const c=get(bx,by);if(c!==','||!CITY(bx,by)||od(bx,by)<=R1+1)continue;let near=0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const q=get(bx+i,by+j);if(q==='.'||q==='f'||q==='u'||q==='/'||q===undefined||q===' ')near=1}
+      if(near||Math.hypot(bx-PZ[0],(by-PZ[1])*1.2)<4.6)continue;const sb=H((bx/5|0)*7+1,(by/4|0)*13+5);if(bx%5===0||by%4===0&&sb<.75)continue;if(sb<.2){set(bx,by,H(bx,by*3)<.3?'T':'g');continue}if(sb<.28)continue;set(bx,by,'B')}
+    for(const[x,y]of[[39,5],[14,4],[51,12]])if(get(x,y)==='B'&&get(x+1,y)==='B'&&get(x,y+1)==='B'&&get(x+1,y+1)==='B'){set(x,y,'D');set(x+1,y,'d');set(x,y+1,'d');set(x+1,y+1,'d')}
+    // 4시 river meadow: dirt road from the gate to the edge, a river beside it ending in a pond under the base, two rock mesas
+    const RY=x=>cy+Math.round(2*Math.sin(x*.15)),VY=x=>cy+6+2.2*Math.sin(x*.11+1);
+    for(let x=30;x<=XE;x++)for(let w=-1;w<=1;w++){const y=RY(x)+w;if(inside(x,y)&&od(x,y)>R1&&'gTh'.includes(get(x,y)))set(x,y,':')}
+    for(let k=0;k<=(XE-30)*3;k++){const x=XE+1-k/3;blob(x,VY(x),1.35+.3*Math.sin(k*.17),'r',0)}
+    blob(34,VY(34)+.5,2.8,' ',1);
+    for(const[mx,my,r]of[[44,cy-6,2.3],[55,cy+14,2.2]]){for(let y=my-3;y<=my+3;y++)for(let x=mx-3;x<=mx+3;x++)if(inside(x,y)&&Math.hypot(x-mx,y-my)<=r+.4&&'gTh'.includes(get(x,y)))set(x,y,'u');
+      for(const[dx,dy]of[[1,0],[0,1],[-1,0]]){let x=mx,y=my;while(get(x,y)==='u'){x+=dx;y+=dy}if('gh:'.includes(get(x,y))){set(x,y,'/');RAMPS[y*N+x]=[-dx,-dy]}}
+      for(const[k,ox,oy,a2]of[['crate',-1,0,.6],['drum',1,-1,0],['lamp',0,1,0]])FORT.props.push({k,x:(mx+ox)*T+8,y:(my+oy)*T+8,a:a2})}// supply depot on each rock pad
+    // farmsteads on the meadow: a few houses round a yard, hedge rows beside them (cover between the lanes)
+    for(const[fx,fy]of[[50,25],[38,27],[56,45]]){for(let y=fy-2;y<=fy+2;y++)for(let x=fx-3;x<=fx+3;x++){if(!inside(x,y)||!'gTh'.includes(get(x,y)))continue;const e=Math.abs(x-fx)<=1&&Math.abs(y-fy)<=1;set(x,y,e?',':(H(x*5,y*3)<.55?'B':','))}
+      for(let k=-4;k<=4;k++){const x=fx+k,y=fy+4;if(inside(x,y)&&'gT'.includes(get(x,y))&&k%3)set(x,y,'h')}FORT.props.push({k:'crate',x:fx*T+8,y:fy*T+8,a:.4})}
+    // 8시 forest: the road leaves the south gate, bends east through the woods; a forest pond and two clearings
+    const FY=x=>63+Math.round(2*Math.sin(x*.14+2));
+    dgr(G6,1,x=>FY(x),':','w');const FX0=G6.tx+(FY(G6.tx+12)-G6.ty)-1;
+    for(let x=FX0;x<=XE;x++)for(let w=-1;w<=1;w++){const y=FY(x)+w;if(inside(x,y)&&od(x,y)>R1&&'gTh'.includes(get(x,y)))set(x,y,':')}
+    blob(14,61,2.6,' ',1);
+    for(const[px,py]of[[22,64],[40,61],[54,57]])for(let y=py-2;y<=py+2;y++)for(let x=px-2;x<=px+2;x++)if(inside(x,y)&&get(x,y)!==':'&&get(x,y)!==' '&&Math.hypot(x-px,y-py)<2.3)set(x,y,'g');
+    // 12/13 lanes must stay three separate roads (without walls the whole wave cut across the meadow to the 4시 gate): a city wall of
+    // concrete barriers + house fronts seals the 2시 city from the meadow, a dense tree belt seals the 8시 forest. We cross between lanes by the base or the warp tunnels.
+    for(let x=0;x<=XE;x++)for(const y of[16,17]){if(!inside(x,y)||od(x,y)<=R1+.3||'uUVY/%&.:'.includes(get(x,y)))continue;set(x,y,y===16&&H(x*7,3)<.45?'B':'w')}
+    for(let x=0;x<=XE;x++)for(const y of[54,55]){if(!inside(x,y)||od(x,y)<=R1+.3||'uUVY/%&.:w'.includes(get(x,y)))continue;set(x,y,'T')}
+    FORT.spawns.push([(XE-2)*T+8,AVY(XE-2)*T+8],[(XE-2)*T+8,RY(XE-2)*T+8],[(XE-2)*T+8,FY(XE-2)*T+8]);// 2 tiles in from the edge: the spawn ring (r 8) must never land on the shore
+    for(const g of gates){const px=-g.ny,py=g.nx;FORT.towers.push([(g.tx-2*g.nx+px*3)*T+8,(g.ty-2*g.ny+py*3)*T+8,Math.atan2(g.ny,g.nx),'mg'])}
     // Patriot battery = last stand behind the factory; mortar bunkers on tier 2 toward the side lanes
-    for(const[ox,oy,k]of[[-.4,-5.4,'msl'],[7,1,'mtr'],[1,7,'mtr']])FORT.towers.push([(cx+ox)*T+8,(cy+oy)*T+8,Math.atan2(oy,ox),k]);
+    for(const[ox,oy,k]of[[-3.5,-6,'msl'],[8,-3.5,'mtr'],[8,3.5,'mtr']])FORT.towers.push([(cx+ox)*T+8,(cy+oy)*T+8,Math.atan2(oy,ox),k]);
     for(const k in HPOOL){const i=+k;for(let j=-1;j<=1;j++)for(let q=-1;q<=1;q++)HPNEAR[i+j*N+q]=1}
-    FORT.pads.push([(cx+6)*T+8,(cy+6)*T+8]);FORT.gates=gates
-    for(const g of gates){const L=Math.hypot(g.nx,g.ny),nx=g.nx/L,ny=g.ny/L;let best=null;for(const dd of[8,9,10,7,11,12])for(const side of[1,-1]){const fx2=Math.round(g.tx+nx*dd+(-ny)*side*4.5),fy2=Math.round(g.ty+ny*dd+nx*side*4.5);let ok=inside(fx2,fy2);for(let j=-1;j<=1&&ok;j++)for(let q=-1;q<=1&&ok;q++){const c=get(fx2+q,fy2+j);if(!'gu.:'.includes(c))ok=false}if(ok&&!best)best=[fx2,fy2]}if(best)FORT.facs.push({k:'garage',x:best[0]*T+8,y:best[1]*T+8})}// forward posts: radar + repair garage outside each gate
-    for(const[ox,oy]of[[3.8,-4.2],[-4.2,3.8]])FORT.facs.push({k:'etank',x:(cx+ox)*T+8,y:(cy+oy)*T+8});// 12/13 Han "1. 에너지 탱크 시설"
-    {const tt=[];for(const[x0,y0,dx]of[[6,30,1],[63,32,-1]]){let best=null;for(let r=0;r<6&&!best;r++)for(let j=-r;j<=r&&!best;j++)for(let q=-r;q<=r&&!best;q++){const x=x0+q,y=y0+j;if(inside(x,y)&&get(x,y)==='u'&&get(x+dx,y)==='u'&&get(x-dx,y)==='u'&&get(x,y-1)==='u'&&get(x,y+1)==='u')best=[x*T+8,y*T+8,dx,0]}if(best)tt.push(best)}if(tt.length===2)FORT.tunnels=tt}
-    FORT.facs.push({k:'buff',x:(cx+3.2)*T+8,y:(cy+2.6)*T+8});// 12/13 Han "3. 버프시설": command antenna, our side +25% damage while it stands
+    FORT.pads.push([(cx+7)*T+8,cy*T+8]);FORT.gates=gates;
+    for(const g of gates){const L=Math.hypot(g.nx,g.ny),nx=g.nx/L,ny=g.ny/L;let best=null;for(const sw of[4.5,6,7.5])for(const dd of[8,9,10,7,11,12,13,14])for(const side of[1,-1]){const fx2=Math.round(g.tx+nx*dd+(-ny)*side*sw),fy2=Math.round(g.ty+ny*dd+nx*side*sw);let ok=inside(fx2,fy2)&&!onLane(fx2,fy2,1.5);for(let j=-1;j<=1&&ok;j++)for(let q=-1;q<=1&&ok;q++){const c=get(fx2+q,fy2+j);if(!'gu.:,h'.includes(c))ok=false}if(ok&&!best)best=[fx2,fy2]}if(best)FORT.facs.push({k:'garage',x:best[0]*T+8,y:best[1]*T+8})}// forward posts: radar + repair garage outside each gate
+    for(const[ox,oy]of[[-1,-7.5],[-1,7.5]])FORT.facs.push({k:'etank',x:(cx+ox)*T+8,y:(cy+oy)*T+8});// 12/13 Han "1. 에너지 탱크 시설"
+    {const tt=[];for(const[x0,y0]of[[cx,cy-17],[cx,cy+17]]){let best=null;for(let r=0;r<7&&!best;r++)for(let j=-r;j<=r&&!best;j++)for(let q=-r;q<=r&&!best;q++){const x=x0+q,y=y0+j,ok=(a,b2)=>get(a,b2)==='u'&&!HPOOL[b2*N+a]&&!BARR[b2*N+a];if(inside(x,y)&&ok(x,y)&&ok(x+1,y)&&ok(x-1,y)&&ok(x,y-1)&&ok(x,y+1)&&!onLane(x,y,3))best=[x*T+8,y*T+8,1,0]}if(best)tt.push(best)}if(tt.length===2)FORT.tunnels=tt}
+    FORT.facs.push({k:'buff',x:(cx+4)*T+8,y:(cy+3.2)*T+8});// 12/13 Han "3. 버프시설": command antenna, our side +25% damage while it stands
     // 12/13 Han "기지 안쪽이 좀 휑하네 이것저것 넣어줘" + "아래에서 증기 나오는 오브제, 거기는 부시 역할": props on the base floors (voxel, quarter view), kept off lanes/ramps/emplacements
-    const pnear=(x,y,r)=>FORT.towers.some(t2=>Math.hypot((t2[0]-8)/T-x,(t2[1]-8)/T-y)<r)||gates.some(g=>Math.hypot(g.tx-x,g.ty-y)<r+1.5)||Math.hypot(x-cx,y-cy)<6.5||FORT.pads.some(q=>Math.hypot((q[0]-8)/T-x,(q[1]-8)/T-y)<3)||FORT.facs.some(q=>Math.hypot((q.x-8)/T-x,(q.y-8)/T-y)<3.5)||FORT.props.some(q=>Math.hypot((q.x-8)/T-x,(q.y-8)/T-y)<(q.k==='vent'?3.5:2.3));
-    const pax=(x,y)=>Math.abs(y-cy)<3&&x>cx||Math.abs(x-cx)<3&&y>cy||Math.abs(x-y)<3.5&&x>cx;
+    const pnear=(x,y,r)=>FORT.towers.some(t2=>Math.hypot((t2[0]-8)/T-x,(t2[1]-8)/T-y)<r)||gates.some(g=>Math.hypot(g.tx-x,g.ty-y)<r+1.5)||Math.hypot(x-cx+1.6,y-cy)<5.5||FORT.pads.some(q=>Math.hypot((q[0]-8)/T-x,(q[1]-8)/T-y)<3)||FORT.facs.some(q=>Math.hypot((q.x-8)/T-x,(q.y-8)/T-y)<3.5)||(FORT.tunnels||[]).some(q=>Math.hypot((q[0]-8)/T-x,(q[1]-8)/T-y)<3)||FORT.props.some(q=>Math.hypot((q.x-8)/T-x,(q.y-8)/T-y)<(q.k==='vent'?3.5:2.3));
+    const pax=(x,y)=>onLane(x,y,2.5);
     const pfl=(x,y)=>{const c=get(x,y);if(!(c==='U'||c==='V'||c==='u'&&od(x,y)<R1-1.5))return false;for(let j=-1;j<=1;j++)for(let q=-1;q<=1;q++)if(get(x+q,y+j)!==c)return false;return true};
-    for(const[k,n]of[['flag',3],['gen',3],['vent',7],['lamp',6],['crate',7],['drum',6]]){let m=0;for(let i=0;i<900&&m<n;i++){const x=2+Math.floor(H(i*13+k.length*31,i*7+k.charCodeAt(0))*32),y=2+Math.floor(H(i*5+k.length*17,i*11+3)*32);
-      if(!inside(x,y)||!pfl(x,y)||pax(x,y)||pnear(x,y,2.8))continue;FORT.props.push({k,x:x*T+8,y:y*T+8,a:Math.floor(H(x*3,y*5)*8)*Math.PI/4});m++}}}
-  else{// west -> east: S stays ~67, D runs -56 .. +56
-    const P=D=>{const S=67+Math.round(3*Math.sin(D*.11));return XY(S,D)};const pts=[];for(let D=-56;D<=36;D+=4)pts.push(P(D));road(pts,1);
-    FORT.start=(()=>{const[x,y]=P(-54);return[x*T+8,y*T+8]})();for(let D=-48;D<=36;D+=8){const[x,y]=P(D);FORT.wps.push([x*T+8,y*T+8])}
-    // outposts: a small walled plateau beside the road + a barricade line across it with a 3-tile gap (enemy gate in the gap)
-    for(const[D0,side]of[[-24,1],[6,-1]]){const[x0,y0]=P(D0);const S0=x0+y0;const[px,py]=XY(S0+side*7,D0);for(let y=py-2;y<=py+2;y++)for(let x=px-2;x<=px+2;x++)if(inside(x,y))set(x,y,'u');
-      for(let w=-1;w<=1;w++){const x=px-side*3,y=py+w;if(inside(x,y)){set(x,y,'/');RAMPS[y*N+x]=[side,0]}}
-      for(let dS=-8;dS<=8;dS++){if(Math.abs(dS)<=1)continue;const[x,y]=XY(S0+dS,D0+6);if(inside(x,y)&&'gTh:'.includes(get(x,y)))set(x,y,dS*side>=6?'r':'w')}
-      // 12/13 role split (Gemini review): the far end of the barricade is a shallow ford (flankers / buggy go round), and the plateau gets a rear ramp so the bunker can be taken from behind
-      for(let w=-1;w<=1;w++){const x=px+side*3,y=py+w;if(inside(x,y)&&get(x,y)!=='u'){set(x,y,'/');RAMPS[y*N+x]=[-side,0]}}
-      const[gx,gy]=XY(S0,D0+6);FORT.outposts.push({x:gx*T+8,y:gy*T+8,D0,top:[px*T+8,py*T+8]});
-      const[hx,hy]=XY(S0,D0-6);FORT.pads.push([hx*T+8,hy*T+8])}
-    bldgs(67,-40,6,11);bldgs(67,-10,6,13);bldgs(67,22,6,17);
-    const[ex,ey]=XY(67,46);const hl=hill(ex,ey,9,6,3,[[-1,0],[0,1]]);FORT.hill=hl;FORT.base=[ex*T+8,ey*T+8];FORT.gates=hl.gates;{const g=hl.gates[0];FORT.wps.push([g.x+g.nx*40,g.y+g.ny*40],[g.x-g.nx*20,g.y-g.ny*20],[g.x-g.nx*70,g.y-g.ny*70],[FORT.base[0]-g.nx*30,FORT.base[1]-g.ny*30])}for(const[dx,dy]of hl.lanes)road([P(34),[ex+dx*13,ey+dy*13],[ex+dx*12,ey+dy*12]],1);
+    // 12/13 Han "그릴은 길 옆에, 2-3개씩 뭉쳐서": steam grills in clusters of 2-3 right beside the three base roads (tier 2 and tier 1)
+    for(const[dx0,dy0]of LN)for(const[r,sd,n]of[[8.5,1,3],[17.5,-1,2]]){const L0=Math.hypot(dx0,dy0),dx=dx0/L0,dy=dy0/L0,px=-dy*sd,py=dx*sd;for(let i=0;i<n;i++){const x=cx+dx*(r+i*.95)+px*2.7,y=cy+dy*(r+i*.95)+py*2.7,tx=Math.round(x),ty=Math.round(y);if('uUV'.includes(get(tx,ty))&&!HPOOL[ty*N+tx]&&!RAMPS[ty*N+tx])FORT.props.push({k:'vent',x:x*T+8,y:y*T+8,a:0})}}
+    for(const[k,n]of[['flag',3],['gen',3],['lamp',6],['crate',7],['drum',6]]){let m=0;for(let i=0;i<900&&m<n;i++){const x=1+Math.floor(H(i*13+k.length*31,i*7+k.charCodeAt(0))*28),y=8+Math.floor(H(i*5+k.length*17,i*11+3)*56);
+      if(!inside(x,y)||!pfl(x,y)||pax(x,y)||pnear(x,y,2.8))continue;FORT.props.push({k,x:x*T+8,y:y*T+8,a:Math.floor(H(x*3,y*5)*8)*Math.PI/4});m++}}
+    // city street props: lamps along the avenue, crates and drums by the blocks
+    for(let x=14;x<XE-2;x+=7){const y=AVY(x)+2;if(get(x,y)===','&&!FORT.props.some(q=>Math.hypot((q.x-8)/T-x,(q.y-8)/T-y)<2))FORT.props.push({k:'lamp',x:x*T+8,y:y*T+8,a:0})}}
+  else{// 12/13 Han "연합공격맵 대각선으로 플레이": start at the bottom-left screen edge (y = N), the AI fortress at the top-right edge (y = 0).
+    // travel runs along -y, which reads as a clean up-right diagonal in quarter view. Valley twice as wide as before, a river on the right bank for the buggy.
+    const ax=y=>42+5*Math.sin(y*.085+.6),rd=y=>Math.round(ax(y)-2.5+1.5*Math.sin(y*.2)),rv=y=>ax(y)+8.5+2.2*Math.sin(y*.13+2);
+    const blob=(px,py,r,c,ok)=>{for(let y=Math.floor(py-r);y<=py+r;y++)for(let x=Math.floor(px-r);x<=px+r;x++)if(Math.hypot(x-px,y-py)<=r&&inside(x,y)&&(ok||'gTh:,'.includes(get(x,y))))set(x,y,c)};
+    const rim=(x,y)=>ahw(y)-Math.abs(x-ax(y));
+    // ground: forest bank on the left (upper-left on screen), open meadow towards the river, tree line on both rims
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(!inside(x,y))continue;const e=rim(x,y),L=x<ax(y),n=vn(x,y,3.2,7),h=H(x+3,y*7);
+      if(e<=1.3)m[y][x]=h<.72?'T':'h';else if(L&&e<4.5)m[y][x]=n>.38?(h<.6?'T':'h'):'g';else m[y][x]=n>.68&&h<.55?'T':n>.6&&h<.35?'h':'g'}
+    // river on the right bank from our camp to the fortress moat, round brush so the banks read smooth; two ponds (buggy-only water) on its course
+    for(let k=0;k<=(N-4-14)*3;k++){const y=N-2-k/3;blob(rv(y),y,1.45+.3*Math.sin(k*.21),'r',0)}
+    blob(rv(68)-1.2,68,2.5,' ',1);blob(rv(44)-1,44,2.7,' ',1);blob(rv(22)-1.2,22,2.2,' ',1);
+    const RD=[];for(let y=N-3;y>=24;y-=2)RD.push([rd(y),y]);
+    const hy=12,hx=Math.round(ax(hy)),hl=hill(hx,hy,10,7,3,[[0,1],[1,0]]);FORT.hill=hl;FORT.base=[hx*T+8,hy*T+8];FORT.gates=hl.gates;
+    RD.push([hx,hy+14],[hx,hy+12]);road(RD,1);road([[rd(27),27],[hx+8,hy+11],[hx+14,hy],[hx+12,hy]],1);
+    // moat: the river wraps the fortress' right face (buggy can ride up to the side gate)
+    for(let k=0;k<=40;k++){const t=k/40,x=hx+12.5+Math.sin(t*3.1)*1.2,y=hy+13-t*13;blob(x,y,1.35,'r',0)}
+    // our camp: a paved yard at the start with sandbag crates and drums
+    const sy=N-6,sx=rd(sy);FORT.start=[sx*T+8,sy*T+8];for(let y=sy-3;y<=sy+3;y++)for(let x=sx-5;x<=sx+5;x++)if(inside(x,y)&&Math.abs(x-sx)+Math.abs(y-sy)*1.2<7&&get(x,y)!=='r')set(x,y,',');
+    // outposts: a barricade line straight across the valley with a 7-tile gate gap on the road (the river passes through = the flank route), a bunker plateau in front
+    const OPY=[60,32];FORT.dir=[0,-1];
+    for(const yb of OPY){const gx=rd(yb);for(let x=0;x<N;x++){if(!inside(x,yb)||Math.abs(x-gx)<=3)continue;const c=get(x,yb);if(c==='r'||c===' ')continue;set(x,yb,'w');if(get(x,yb-1)==='T')set(x,yb-1,'g');if(get(x,yb+1)==='T')set(x,yb+1,'g')}
+      const px=gx-8,py=yb+5;for(let y=py-3;y<=py+3;y++)for(let x=px-3;x<=px+3;x++)if(inside(x,y))set(x,y,'u');
+      for(let w=-1;w<=1;w++){let x=px+w,y=py+4;set(x,y,'/');RAMPS[y*N+x]=[0,-1];x=px+4;y=py+w;set(x,y,'/');RAMPS[y*N+x]=[-1,0];x=px+w;y=py-4;if(get(x,y)!=='w'){set(x,y,'/');RAMPS[y*N+x]=[0,1]}}
+      for(let y=py-6;y<=py+6;y++)for(let x=px-6;x<=px+6;x++){const c=get(x,y);if(c==='T'&&Math.max(Math.abs(x-px),Math.abs(y-py))<=4)set(x,y,'g')}
+      const g={x:gx*T+8,y:yb*T+8,nx:0,ny:1,hw:56,wk:2,top:[px*T+8,py*T+8],mg:[(gx+5)*T+8,(yb-2)*T+8],fz:[gx*T+8,(yb-4)*T+8],goal:[gx*T+8,(yb+3)*T+8]};FORT.outposts.push(g)}
+    // village between the outposts: house blocks with yards, a square with a fountain on the road, a stone landmark tower
+    const VY=46,vx=rd(VY);for(let y=VY-3;y<=VY+3;y++)for(let x=vx-6;x<=vx+3;x++)if(inside(x,y)&&'gTh'.includes(get(x,y))&&Math.hypot((x-vx+1.5)*.8,y-VY)<4.6)set(x,y,',');
+    blob(vx-4,VY,1.6,'f',1);
+    const hb=(x0,y0,w,h)=>{for(let y=y0-1;y<=y0+h;y++)for(let x=x0-1;x<=x0+w;x++){if(!inside(x,y)||rim(x,y)<2.5)continue;const c=get(x,y);if(!'gTh'.includes(c))continue;set(x,y,x>=x0&&x<x0+w&&y>=y0&&y<y0+h?'B':',')}};
+    for(const[dx,dy,w,h]of[[-12,-6,2,3],[-9,-7,2,2],[-12,-1,3,2],[-11,3,2,2],[-8,4,2,3],[6,-6,2,2],[6,-2,2,3],[5,4,3,2],[-13,8,2,2],[-9,9,2,2],[4,9,2,2],[7,8,2,3],[-14,-10,2,2],[5,-10,3,2],[-10,-11,2,2]])hb(vx+dx,VY+dy,w,h);
+    {const x=vx+3,y=VY-6;if(inside(x+1,y+1))for(const[a,b2,c]of[[0,0,'D'],[1,0,'d'],[0,1,'d'],[1,1,'d']])set(x+a,y+b2,c)}
+    // farm fields + a rock mesa near our camp, a second mesa between outpost 2 and the fortress (fire support spots)
+    for(const[mx,my,r]of[[rv(73)-6,73,2.2],[rd(25)-9,25,2.4],[rv(52)-5,52,1.8],[rd(68)-10,68,2]]){const cx2=Math.round(mx),cy2=my;for(let y=cy2-3;y<=cy2+3;y++)for(let x=cx2-3;x<=cx2+3;x++)if(inside(x,y)&&Math.hypot(x-cx2,y-cy2)<=r+.4&&'gTh'.includes(get(x,y)))set(x,y,'u');
+      for(const[dx,dy]of[[0,1],[1,0]]){let x=cx2,y=cy2;while(get(x,y)==='u'){x+=dx;y+=dy}if('gh:'.includes(get(x,y))){set(x,y,'/');RAMPS[y*N+x]=[-dx,-dy]}}
+      for(const[k,ox,oy,a2]of[['crate',-1,0,.6],['drum',1,-1,0],['lamp',0,1,0]])FORT.props.push({k,x:(cx2+ox)*T+8,y:(cy2+oy)*T+8,a:a2})}
+    for(let y=66;y<=78;y++)for(let x=0;x<N;x++){if(!inside(x,y))continue;const d=x-(rd(y)-6);if(d<0&&d>-9&&get(x,y)==='g'&&y%3!==0)set(x,y,'h')}
+    // waypoints for the big tank: follow the road, stop in front of each gate (camp.goal), then into the fortress
+    {const W2=[];for(let y=sy-4;y>=hy+16;y-=5)if(!OPY.some(yb=>y>yb-6&&y<yb+9))W2.push(y);for(const yb of OPY)W2.push(yb+3,yb-3);W2.sort((a,b2)=>b2-a);for(const y of W2)FORT.wps.push([rd(y)*T+8,y*T+8])}// in front of a gate the big tank waits at exactly one point (camp.goal), the next one is past the gate
+    {const g=hl.gates[0];FORT.wps.push([g.x+g.nx*40,g.y+g.ny*40],[g.x-g.nx*20,g.y-g.ny*20],[g.x-g.nx*70,g.y-g.ny*70],[FORT.base[0]-g.nx*30,FORT.base[1]-g.ny*30])}
     for(const g of hl.gates){const px=-g.ny,py=g.nx;FORT.towers.push([(g.tx-g.nx*2-px*3)*T+8,(g.ty-g.ny*2-py*3)*T+8,Math.atan2(g.ny,g.nx),'mg'])}
-    for(const[ox,oy,k]of[[-4.5,4.5,'msl'],[-4.5,-4.5,'mtr']])FORT.towers.push([(ex+ox)*T+8,(ey+oy)*T+8,Math.atan2(oy,ox),k]);
-    {const[x,y]=P(30);FORT.pads.push([x*T+8,y*T+8])}}
+    for(const[ox,oy,k]of[[4.5,4.5,'msl'],[-4.5,4.5,'mtr']])FORT.towers.push([(hx+ox)*T+8,(hy+oy)*T+8,Math.atan2(oy,ox),k]);
+    FORT.hearts=[70,52,38,22].map(y=>[(rd(y)+3)*T+8,y*T+8]);
+    // props: camp crates/drums/flags, sandbag crates by the gates, lamps along the village square
+    const PP=(k,x,y,a)=>{if(inside(x,y)&&'g,:'.includes(get(x,y)))FORT.props.push({k,x:x*T+8,y:y*T+8,a:a||0})};
+    PP('flag',sx-4,sy-1);PP('crate',sx+4,sy+1,.8);PP('drum',sx+4,sy-2);PP('gen',sx-4,sy+2,Math.PI/2);PP('lamp',sx-3,sy-3);PP('crate',sx-5,sy+1,2.4);
+    for(const yb of OPY){const gx=rd(yb);PP('crate',gx-5,yb-2,.4);PP('drum',gx+5,yb-3);PP('crate',gx+7,yb-2,1.6);PP('lamp',gx-4,yb+2);PP('drum',gx+4,yb+3)}
+    for(const[y0,sd]of[[VY+5,1],[OPY[1]+8,-1],[OPY[0]+9,1]])for(let i=0;i<3-(y0===OPY[1]+8?1:0);i++){const y=y0-i*.95,x=rd(Math.round(y))+sd*2.8;if('g,:'.includes(get(Math.round(x),Math.round(y))))FORT.props.push({k:'vent',x:x*T+8,y:y*T+8,a:0})}
+    PP('lamp',vx-2,VY-4);PP('lamp',vx-2,VY+4);PP('crate',vx+2,VY+3,1);PP('drum',vx-6,VY+3);PP('flag',hx-3,hy+3);PP('gen',hx+3,hy-3)}
   return m}
 
 const MAP=OPS_FORT?genFort(OP_Q):CTF?genCTF():JUNGLE?genJungle():DESERT?genDesert():(()=>{const N=68,m=Array.from({length:N},()=>Array(N).fill(' '));
@@ -1162,7 +1205,7 @@ for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const c=MAP[y][x];if(!TRAMP(c))contin
   if(d&&(d[0]&&d[1]||up(d[0],d[1])))continue;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]])if(up(dx,dy)){RAMPS[y*MW+x]=[dx,dy];break}}
 const RAM_FRONT=.9,RAM_RECOIL=220,POW_M=1.5,CLIMB_M=.18,VAN_WDMG=[.6,1];const canStep=(x0,y0,x1,y1)=>{const h0=hgtAt(x0,y0),h1=hgtAt(x1,y1);if(h1<=h0+.01)return true;const r0=h0%1===.5,r1=h1%1===.5;return r1&&h1-h0<=1.01||r0&&h1-h0<=.51};const BHP={},RUINS=[];const bushW={};
 const cellAt=(x,y)=>{const r=MAP[y>>4|0];return r?r[x>>4|0]:" "};
-const inBush=c=>cellAt(c.x,c.y)==='h'||DESERT&&twNear(c.x,c.y)||(OPS_FORT||KOTH||KV_FFA)&&FORT.props.length&&FORT.props.some(q=>{const r=q.k==='kvent'?8:q.k==='vent'?10:0;return r&&Math.abs(q.x-c.x)<r&&Math.abs(q.y-c.y)<r});
+const inBush=c=>cellAt(c.x,c.y)==='h'||DESERT&&twNear(c.x,c.y)||(OPS_FORT||KOTH||KV_FFA)&&FORT.props.length&&FORT.props.some(q=>{const r=q.k==='kvent'?8:q.k==='vent'?8:0;return r&&Math.abs(q.x-c.x)<r&&Math.abs(q.y-c.y)<r});
 // hidden in a bush unless close or just fired
 const ally=(a,b)=>!!a&&!!b&&(!!a.afk||!!b.afk||!!a.cmp&&!!b.cmp||!!camp&&(!!camp.op||!!a.med||!!b.med)&&(a===me||!!a.al)&&(b===me||!!b.al)||CTF&&a.team!=null&&a.team===b.team);// campaign: 쫑's gang are all on one side
 // 12/09 Han "거점 점령하면 거점 시야 생김": a zone your team holds lights up at night and shows enemies in bushes around it (KOTH)
@@ -1847,12 +1890,12 @@ const BSTY=[{body:'#c8693e',dark:'#8f4426',win:'#3f6fb8',roof:'#a89a8a',top:'#7a
 const BARRIER0=DESERT?BARRIER_DESERT():SNOW?BARRIER_SNOW():JUNGLE?gloom(BARRIER_JUNGLE()):shade([...Array(5)].map((_,i)=>mk(14,14,g=>{px(g,1,1,12,12,i<4?'#b8bec7':'#e8e8ea');if(i===4){for(let k=1;k<13;k+=4){px(g,k,1,2,12,'#f2c230')}}px(g,1,1,12,1,'#8d939c')})),.35);const VXB=new URLSearchParams(location.search).get('vxb')!=='0',BARRIER=BARRIER0;
 const BUSH=DESERT?BUSH_DESERT():SNOW?BUSH_SNOW():JUNGLE?gloom(BUSH_JUNGLE()):shade([...Array(5)].map((_,i)=>mk(16,16,g=>{const r=7.2-i*.8,lobes=[[5,6],[10,5],[11,10],[6,11],[8,8]];g.fillStyle=['#5e9a2e','#6fae34','#82c23c','#94d046','#a6dc55'][i];for(const[a,b2]of lobes){g.beginPath();g.arc(a,b2,Math.max(1.6,r-3.2),0,7);g.fill()}
   if(i>=3){g.fillStyle='#c4ec72';for(const[a,b2]of lobes)g.fillRect(a-2,b2-2,2,1)}if(i===4){g.fillStyle='#ff8fb0';g.fillRect(5,5,1,1);g.fillRect(11,9,1,1);g.fillStyle='#fff6a8';g.fillRect(9,4,1,1);g.fillRect(6,10,1,1)}})),.35);
-const HILL=DESERT?HILL_DESERT():SNOW?HILL_SNOW():JUNGLE?gloom(HILL_JUNGLE()):KOTH||OPDEF?HILL_MAIN():shade([...Array(6)].map((_,i)=>mk(T,T,g=>{if(i>=4&&CTF){px(g,0,0,T,T,i===5?'#cfd4da':'#9aa1aa');if(i===5){px(g,0,0,T,1,'#aab1ba');px(g,0,8,T,1,'#aab1ba');px(g,0,0,1,T,'#aab1ba');px(g,8,0,1,T,'#aab1ba');px(g,1,1,7,7,'#d7dbe0');px(g,9,9,7,7,'#c6ccd3')}return}if(i>=4){px(g,0,0,T,T,i===5?'#68bf57':'#5aa94a');if(i===5){for(let k=0;k<22;k++){const x=(k*7+3)%16,y=(k*11+5)%16;px(g,x,y,1,1,k%3?'#5cb04d':'#7cc964')}px(g,3,5,2,1,'#4f9a42');px(g,10,9,2,1,'#4f9a42');px(g,12,3,1,1,'#9ade7a');px(g,5,12,1,1,'#9ade7a')}return}
+const HILL=DESERT?HILL_DESERT():SNOW?HILL_SNOW():JUNGLE?gloom(HILL_JUNGLE()):KOTH||OPS_FORT?HILL_MAIN():shade([...Array(6)].map((_,i)=>mk(T,T,g=>{if(i>=4&&CTF){px(g,0,0,T,T,i===5?'#cfd4da':'#9aa1aa');if(i===5){px(g,0,0,T,1,'#aab1ba');px(g,0,8,T,1,'#aab1ba');px(g,0,0,1,T,'#aab1ba');px(g,8,0,1,T,'#aab1ba');px(g,1,1,7,7,'#d7dbe0');px(g,9,9,7,7,'#c6ccd3')}return}if(i>=4){px(g,0,0,T,T,i===5?'#68bf57':'#5aa94a');if(i===5){for(let k=0;k<22;k++){const x=(k*7+3)%16,y=(k*11+5)%16;px(g,x,y,1,1,k%3?'#5cb04d':'#7cc964')}px(g,3,5,2,1,'#4f9a42');px(g,10,9,2,1,'#4f9a42');px(g,12,3,1,1,'#9ade7a');px(g,5,12,1,1,'#9ade7a')}return}
   px(g,0,0,T,T,['#5e4026','#7a5531','#8a6239','#6e4b2b'][i]);for(let k=0;k<5;k++){const x=(k*7+i*5)%15,y=(k*11+i*3)%15;px(g,x,y,1,1,i%2?'#a07848':'#4a321c')}px(g,0,0,T,1,'#4a321c')})),.45);
 // 12/07 Han main-map art pass: plateau blocks with a seamless dithered top (grass on 대난투, worn stone slabs with moss on 땅따먹기), soil strata with stones and roots, grass lip hanging over the cliff
 function HILL_MAIN(){const hs=(x,y,k)=>{let h=Math.imul(x+k*31|0,374761393)^Math.imul(y+k*17|0,668265263);h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296};
   return shade([...Array(6)].map((_,i)=>mk(T,T,g=>{
-    if(i>=4&&(CTF||OPDEF)){for(let y=0;y<T;y++)for(let x=0;x<T;x++){const sx=x>>3,sy=y>>3,lx=x&7,ly=y&7,t=hs(sx,sy,3),n=hs(x,y,5);let c=t<.33?'#cfd4da':t<.66?'#c6ccd3':'#d6dade';if(lx===0||ly===0)c=n<.35?'#8fa07a':'#a9b0b8';else if(lx===1||ly===1)c='#dfe3e7';else if(lx===7||ly===7)c='#b8bec6';if(n>.965)c='#9aa1aa';if((sx+sy)%2===0&&lx===4+((ly>>1)&1)&&ly>2&&ly<6&&t<.25)c='#a3aab2';if(i===4)c=lx===0||ly===0?'#8e959e':'#9aa1aa';px(g,x,y,1,1,c)}return}
+    if(i>=4&&(CTF||OPS_FORT)){for(let y=0;y<T;y++)for(let x=0;x<T;x++){const sx=x>>3,sy=y>>3,lx=x&7,ly=y&7,t=hs(sx,sy,3),n=hs(x,y,5);let c=t<.33?'#cfd4da':t<.66?'#c6ccd3':'#d6dade';if(lx===0||ly===0)c=n<.35?'#8fa07a':'#a9b0b8';else if(lx===1||ly===1)c='#dfe3e7';else if(lx===7||ly===7)c='#b8bec6';if(n>.965)c='#9aa1aa';if((sx+sy)%2===0&&lx===4+((ly>>1)&1)&&ly>2&&ly<6&&t<.25)c='#a3aab2';if(i===4)c=lx===0||ly===0?'#8e959e':'#9aa1aa';px(g,x,y,1,1,c)}return}
     if(i>=4){const G=['#4f9a42','#5cae4c','#68bf57','#74c962'];for(let y=0;y<T;y++)for(let x=0;x<T;x++){const n=hs(x,y,i),v=(Math.sin(x*.7+y*.4)+Math.sin(x*.3-y*.9))*.25+.5;let k=v<.33?1:v<.66?2:1;if(n<.18)k--;else if(n>.86)k++;let c=G[Math.max(0,Math.min(3,k))];if(i===4)c='#5aa94a';px(g,x,y,1,1,c)}
       if(i===5){for(const[x,y]of[[3,4],[11,9],[7,13],[13,2]]){px(g,x,y,1,1,'#3f7a34');px(g,x,y-1,1,1,'#8ad66f');px(g,x+1,y-1,1,1,'#74c962')}px(g,6,6,1,1,'#ffe07a');px(g,12,12,1,1,'#ffffff')}return}
     const SO=['#5e4026','#7a5531','#8a6239','#6e4b2b'];for(let y=0;y<T;y++)for(let x=0;x<T;x++){const n=hs(x,y,i+9);let c=SO[i];if(((y+(i*3))%6)===0&&n<.7)c=i%2?'#6a4628':'#94693d';if(n<.05)c='#4a321c';else if(n>.96)c='#b08558';px(g,x,y,1,1,c)}
@@ -1869,7 +1912,7 @@ const HSPR={};function hillSpr(full,m,t2){const k=(full?16:0)+m+(t2?64:0);if(HSP
   const keep=(u,v)=>{let c=false;for(let i=0;i<4;i++)if(m&1<<i&&inC(u,v,i))c=true;return full?!c:c};
   return HSPR[k]=HILL.map((L,li)=>mk(T,T,g=>{g.drawImage(L,0,0);const d=g.getImageData(0,0,T,T);for(let v=0;v<T;v++)for(let u=0;u<T;u++)if(!keep(u,v))d.data[(v*T+u)*4+3]=0;
     if(li===HILL.length-1)for(let v=0;v<T;v++)for(let u=0;u<T;u++){if(!keep(u,v))continue;const e=[[u,v-1],[u-1,v]].some(([a,b2])=>a>=0&&b2>=0&&!keep(a,b2));const o=(v*T+u)*4;if(e){d.data[o]=SNOW?0xfb:DESERT?0xfb:0x8a;d.data[o+1]=SNOW?0xfd:DESERT?0xe6:0xd4;d.data[o+2]=SNOW?0xff:DESERT?0xb0:0x6f}else if(LIT){if(t2&&CTF){d.data[o]=d.data[o]*.6+214*.4;d.data[o+1]=d.data[o+1]*.6+188*.4;d.data[o+2]=d.data[o+2]*.6+140*.4}const f=t2?(CTF?1.05:1.18):1.1,a=t2?(CTF?4:18):(CTF?2:10);d.data[o]=Math.min(255,d.data[o]*f+a);d.data[o+1]=Math.min(255,d.data[o+1]*(f-.02)+a*.8);d.data[o+2]=Math.min(255,d.data[o+2]*1.02+2)}}
-    if(t2&&OPS_FORT&&OP_Q==='def'&&li===HILL.length-1)for(let v=0;v<T;v++)for(let u=0;u<T;u++){if(!keep(u,v))continue;const e=[[u,v-1],[u-1,v]].some(([a,b2])=>a>=0&&b2>=0&&!keep(a,b2)),o=(v*T+u)*4;// 기지 방어: concrete slabs from tier 2 up
+    if(t2&&OPS_FORT&&li===HILL.length-1)for(let v=0;v<T;v++)for(let u=0;u<T;u++){if(!keep(u,v))continue;const e=[[u,v-1],[u-1,v]].some(([a,b2])=>a>=0&&b2>=0&&!keep(a,b2)),o=(v*T+u)*4;// 기지 방어: concrete slabs from tier 2 up
       const c=e?(((u+v)>>2)&1?[255,210,58]:[42,46,54]):u===0||v===0?[94,100,108]:u===8||v===8?[118,124,132]:((u*7+v*13)%37===0)?[104,110,118]:((u*5+v*3)%41===0)?[150,156,164]:[132,138,146];d.data[o]=c[0];d.data[o+1]=c[1];d.data[o+2]=c[2]}
     if(t2&&li<HILL.length-2)for(let i=0;i<T*T;i++){const o=i*4;if(d.data[o+3]){d.data[o]=d.data[o]*.8+30;d.data[o+1]=d.data[o+1]*.8+26;d.data[o+2]=d.data[o+2]*.8+22}}
     g.putImageData(d,0,0)}))}
@@ -1893,7 +1936,7 @@ const RUBBLE=DESERT?RUBBLE_DESERT():SNOW?RUBBLE_SNOW():shade([...Array(3)].map((
 const RAMPSPR={};function rampSpr(d){const k=d.join();if(RAMPSPR[k])return RAMPSPR[k];
   // dot ramp: each slice is shorter toward the high side (+d); the exposed lip of every slice is the walkable surface:
   // grass shoulders, a worn dirt (stone in CTF) path in the middle with a dark step edge, soil strata underneath
-    const G=DESERT?['#e6c27e','#eccb8a']:SNOW?['#dbe4ee','#e7eef6']:['#5cae4c','#68bf57'],GL=DESERT?'#f8e2ae':SNOW?'#f7fafd':'#8ad66f',P=DESERT?['#c99a5e','#d6aa6c']:SNOW?['#bccadb','#c9d5e3']:JUNGLE?['#8f978a','#a3ab9c']:CTF||OPDEF?['#b9c0c8','#cfd4da']:['#b88f58','#d0a86e'],PS=DESERT?'#a87c44':SNOW?'#a2b3c7':JUNGLE?'#6e7668':CTF||OPDEF?'#8e959e':'#8a6239',SO=DESERT?['#b4864a','#c29456','#cfa262','#bb8c50','#c29456','#cfa262']:JUNGLE?['#5f665a','#6e7568','#7d8476','#666d60','#6e7568','#7d8476']:SNOW?['#7d8fa8','#90a2b9','#a2b3c8','#8698b0','#90a2b9','#a2b3c8']:['#5e4026','#7a5531','#8a6239','#6e4b2b','#7a5531','#8a6239'];
+    const G=DESERT?['#e6c27e','#eccb8a']:SNOW?['#dbe4ee','#e7eef6']:['#5cae4c','#68bf57'],GL=DESERT?'#f8e2ae':SNOW?'#f7fafd':'#8ad66f',P=DESERT?['#c99a5e','#d6aa6c']:SNOW?['#bccadb','#c9d5e3']:JUNGLE?['#8f978a','#a3ab9c']:CTF||OPS_FORT?['#b9c0c8','#cfd4da']:['#b88f58','#d0a86e'],PS=DESERT?'#a87c44':SNOW?'#a2b3c7':JUNGLE?'#6e7668':CTF||OPS_FORT?'#8e959e':'#8a6239',SO=DESERT?['#b4864a','#c29456','#cfa262','#bb8c50','#c29456','#cfa262']:JUNGLE?['#5f665a','#6e7568','#7d8476','#666d60','#6e7568','#7d8476']:SNOW?['#7d8fa8','#90a2b9','#a2b3c8','#8698b0','#90a2b9','#a2b3c8']:['#5e4026','#7a5531','#8a6239','#6e4b2b','#7a5531','#8a6239'];
   // colour of one dot: a = distance from the low edge (0..T), v = position across the slope (0..T), e = depth into this slice's lip
   const col=(i,a,v,e,lip,side)=>{let c;if(e<lip){const mid=v>=4&&v<=11;c=e===0?(mid?PS:(DESERT?'#d4ad6c':SNOW?'#c9d5e3':'#4f9a42')):mid?P[(a+v+i)%5?1:0]:(e===1&&i<5?GL:G[(a*3+v)%4?1:0]);if(side)c=DESERT?'#c99e60':SNOW?'#b3c2d4':'#3f7a34';if(mid&&e===lip-1&&lip>2&&(v===5||v===10))c=P[0]}
     else{c=SO[i];if(((a*7+v*5+i*3)%13)===0)c=DESERT?'#e0bc7c':SNOW?'#c6d3e2':'#a07848';else if(((a*5+v*11+i)%17)===0)c=DESERT?'#94683a':SNOW?'#6a7c95':'#4a321c';if(side)c=DESERT?'#94683a':SNOW?'#6a7c95':'#4a321c'}return c};
@@ -2074,7 +2117,7 @@ function kSpots(team,pd){if(KSPC[team])return KSPC[team];const b0=BASES[team],zb
 function kNear(p0,b0){for(let i=0;i<300;i++){const a=Math.random()*7,r=(i<150?6:14)+Math.random()*(i<150?18:30),tx=Math.floor((p0.x+Math.cos(a)*r)/T),ty=Math.floor((p0.y+Math.sin(a)*r)/T);if(MAP[ty]&&REACH[ty*MW+tx]&&!wall(tx,ty)&&!wall(tx+1,ty)&&!wall(tx,ty+1)&&MAP[ty][tx]!=='u'&&(p0.x-b0.x)*(tx*T+8-p0.x)+(p0.y-b0.y)*(ty*T+8-p0.y)<=40*T)return[tx*T+T/2,ty*T+T/2]}return null}
 function kPick(team,cc){let best=1,bs=-99;const mates=tanks().filter(o=>o!==cc&&o.team===team&&!(o.dead>0)&&!o.dec);const lane=cc&&cc.isBot!==false&&bots.includes(cc)?laneOf(cc):-1;for(let i=0;i<3;i++){const z=ZONES[i];let v=z.o===team?0:z.o==null||z.o<0?1:2;v-=.35*mates.filter(o=>Math.hypot(o.x-z.x,o.y-z.y)<ZR*2.5).length;if(i===lane)v+=.5;if(i===1)v+=.05;v+=Math.random()*.2;if(v>bs){bs=v;best=i}}return best}
 function spawnPt(team,cc){if(camp&&MONQ)return monSpot();/* 12/13 Han "부활위치 안맞는버그": the spawn marker used a 대난투 spawn while 괴수 사냥 then dropped you at monSpot */if(camp&&camp.op&&OPS_FORT&&cc&&cc===me)return opRsp();if(camp&&camp.op&&OPS_FORT){const ok=(x,y)=>{const tx=Math.floor(x/T),ty=Math.floor(y/T);return MAP[ty]&&REACH[ty*MW+tx]&&!wall(tx,ty)&&!wall(tx+1,ty)&&!wall(tx,ty+1)};// 12/13 Han "부활 위치가 이상함 (대난투 기준인 듯)": 연합 작전 respawns at the factory front (def) or behind the big tank (atk)
-    let c0=null;if(camp.op==='def'&&FORT.base){c0=cc&&cc.home&&cc!==me?cc.home:opRing(FORT.base[0],FORT.base[1],1.9,72)}else if(camp.big&&camp.big.dead<=0){c0=[camp.big.x-34,camp.big.y+20]}else if(FORT.start)c0=FORT.start;
+    let c0=null;if(camp.op==='def'&&FORT.base){c0=cc&&cc.home&&cc!==me?cc.home:opRing(FORT.base[0],FORT.base[1],FORT.spA!=null?FORT.spA:1.9,72)}else if(camp.big&&camp.big.dead<=0){const dr=FORT.dir||[1,0];c0=[camp.big.x-dr[0]*34-dr[1]*12,camp.big.y-dr[1]*34+dr[0]*20]}else if(FORT.start)c0=FORT.start;
     if(c0){for(let i=0;i<60;i++){const a=Math.random()*6.283,r=i?6+i*.8:0,x=c0[0]+Math.cos(a)*r,y=c0[1]+Math.sin(a)*r;if(ok(x,y))return[x,y]}}}if(ISLE&&lobbyNow()){for(let i=0;i<300;i++){const tx=ISLE.x0+1+Math.floor(Math.random()*(ISLE.S-2)),ty=ISLE.y0+1+Math.floor(Math.random()*(ISLE.S-2));if(REACH[ty*MW+tx]&&!wall(tx,ty)&&TH(MAP[ty][tx])===0&&!wall(tx+1,ty)&&!wall(tx,ty+1))return[tx*T+T/2,ty*T+T/2]}return[ISLE.cx,ISLE.cy]}if(KOTH&&team!=null&&BASES[team]&&PADS.length===2){const b0=BASES[team];let pd=PADS.slice().sort((a,c2)=>Math.hypot(a.x-b0.x,a.y-b0.y)-Math.hypot(c2.x-b0.x,c2.y-b0.y))[0];if(KSP3){const sp=kSpots(team,pd),k=kPick(team,cc);if(cc)cc.spZ=k;if(sp[k]){const q=kNear(sp[k],b0);if(q)return q}}for(let i=0;i<300;i++){const a=Math.random()*7,r=14+Math.random()*26,tx=Math.floor((pd.x+Math.cos(a)*r)/T),ty=Math.floor((pd.y+Math.sin(a)*r)/T);if(MAP[ty]&&REACH[ty*MW+tx]&&!wall(tx,ty)&&!wall(tx+1,ty)&&!wall(tx,ty+1)&&MAP[ty][tx]!=='u'&&(pd.x-b0.x)*(tx*T+8-pd.x)+(pd.y-b0.y)*(ty*T+8-pd.y)<0)return[tx*T+T/2,ty*T+T/2]}}
   if(CTF&&team!=null&&BASES[team]){const b=BASES[team];for(let i=0;i<300;i++){const a=Math.random()*7,r=20+Math.random()*50,tx=Math.floor((b.x+Math.cos(a)*r)/T),ty=Math.floor((b.y+Math.sin(a)*r)/T);if(MAP[ty]&&REACH[ty*MW+tx]&&!wall(tx,ty)&&MAP[ty][tx]!=='u')return[tx*T+T/2,ty*T+T/2]}}for(let i=0;i<300;i++){const tx=1+Math.floor(Math.random()*(MW-2)),ty=1+Math.floor(Math.random()*(MH-2));if(REACH[ty*MW+tx]&&!isleT(tx,ty)&&!wall(tx,ty)&&!wall(tx+1,ty)&&!wall(tx,ty+1))return[tx*T+T/2,ty*T+T/2]}return[WW/2,T*1.5]}
 function lobbyNow(){return !!ISLE&&mode==='play'&&(!!solo||!!ch)&&roomState.phase!=='play'}
@@ -3431,6 +3474,39 @@ const CDEC=new Map();function cityDec(tx,ty,hm){const key=ty*1000+tx;const mk2=h
     else{const t=Math.hypot(S-q.pz[0],D-q.pz[1])/1.4142,r=t*2.4%1;col=t<.55?'#efe7d6':r<.14?'#b9ad98':((Math.atan2(D-q.pz[1],S-q.pz[0])*8/Math.PI%1+1)%1<.08?'#c8bda8':h<.12?'#d8cdb8':'#e2d8c4')}
     const o=(v*T+u)*4,n=parseInt(col.slice(1),16);d[o]=n>>16;d[o+1]=n>>8&255;d[o+2]=n&255;d[o+3]=255}g.putImageData(im,0,0)});
   const r=any?[cv]:null;CDEC.set(key,r);return r}
+// 12/13 Han "기지 안쪽 바닥 패턴도 조금 다양화 필요": flat decals on the concrete tiers of 연합 bases (slab tones per block, painted lanes to the gates, hazard apron round the factory, parking bays, grates, manholes, oil stains, cracks)
+function inBaseT(tx,ty){const hl=FORT&&FORT.hill;if(!hl)return false;const dx=Math.abs(tx-hl.cx),dy=Math.abs(ty-hl.cy);return(hl.oct?Math.max(dx,dy,(dx+dy)/1.414):Math.max(dx,dy))<=hl.R1}
+const BDEC=new Map(),BDM={};let BDT=0,BDN=0;function baseDec(tx,ty,lv,hm){const key=(ty*1000+tx)*4+lv;if(BDEC.has(key))return BDEC.get(key);const hl=FORT&&FORT.hill;if(!hl){BDEC.set(key,null);return null}
+  const now=performance.now();if(now-BDT>10){BDT=now;BDN=0}if(++BDN>6)return null;// bake a few per frame so entering a base never hitches
+  const mk3=lv+'|'+hm;if(!BDM[mk3]){const top=lv===1?(hm?hillSpr(true,hm):HILL):hillSpr(true,hm,1);BDM[mk3]=top[top.length-1].getContext('2d').getImageData(0,0,T,T).data}const mt=BDM[mk3];
+  const hz=(a,b2)=>{let h=Math.imul(a|0,374761393)^Math.imul(b2|0,668265263);h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296};
+  const bx0=(FORT.base[0]-8)/T,by0=(FORT.base[1]-8)/T,ht=hz(tx,ty),bk=hz(Math.floor(tx/3)+77,Math.floor(ty/3)+31),bk2=hz(Math.floor(tx/3)+5,Math.floor(ty/3)+9);
+  const tint=bk<.3?null:bk<.5?[214,190,140,.16]:bk<.72?[96,116,146,.16]:bk<.88?[34,38,46,.2]:[170,176,186,.14];
+  const bay=bk2<.16&&lv===2,bayX=bk2<.08;
+  const gr=ht<.05,mh=!gr&&ht>.95,oil=ht>.05&&ht<.11,crk=ht>.11&&ht<.15,ou=3+hz(tx,ty+9)*10|0,ov=3+hz(tx+9,ty)*10|0,orr=2.5+hz(tx+3,ty+3)*2.5;
+  let any=false;const cv=mk(T,T,g=>{const im=g.createImageData(T,T),d=im.data;
+    for(let v=0;v<T;v++)for(let u=0;u<T;u++){const o=(v*T+u)*4;if(mt[o+3]<128)continue;
+      // keep the tier's hazard rim
+      if(u>0&&mt[o-4+3]<128||v>0&&mt[o-T*4+3]<128||u<T-1&&mt[o+4+3]<128||v<T-1&&mt[o+T*4+3]<128)continue;
+      const fx=tx+(u+.5)/T-.5,fy=ty+(v+.5)/T-.5,dx=fx-hl.cx,dy=fy-hl.cy,ex=fx-bx0,ey=fy-by0,em=Math.max(Math.abs(ex),Math.abs(ey));let c=null;
+      if(tint)c=tint;
+      if(bay&&!c)c=null;
+      if(bay&&((bayX?fx:fy)%1.25+1.25)%1.25<.09)c=[232,234,238,.75];
+      // painted lanes from the factory apron out to each gate
+      let ln=false;for(const[lx,ly]of hl.lanes){const L=Math.hypot(lx,ly),al=(dx*lx+dy*ly)/L,pp=Math.abs(-dx*ly+dy*lx)/L;if(al<1.5||em<6.4||pp>1.75)continue;ln=true;
+        c=pp>1.45?[255,206,48,.95]:pp>1.3?null:[44,48,56,.5];
+        if(pp<.07&&((al*1.6)%1+1)%1<.5)c=[236,238,242,.9];
+        const ch=((al*.8)%1+1)%1;if(pp<.9&&Math.abs(ch-.5-pp*.35)<.05&&em>7.5)c=[236,238,242,.8]}
+      // hazard apron round the factory
+      if(em>5.55&&em<6.05)c=Math.floor((ex+ey)*2.2)&1?[255,206,48,.95]:[30,32,38,.95];else if(em>6.05&&em<6.2)c=[30,32,38,.6];
+      if(!ln&&em>6.2){
+        if(gr&&u>=3&&u<=12&&v>=3&&v<=12)c=u===3||u===12||v===3||v===12?[70,74,82,1]:(u&1?[20,20,26,1]:[52,56,64,1]);
+        else if(mh){const r=Math.hypot(u-7.5,v-7.5);if(r<4.2)c=r>3.2?[78,82,90,1]:((u+v)&1?[96,100,108,1]:[86,90,98,1])}
+        else if(oil){const r=Math.hypot(u-ou,(v-ov)*1.3)+hz(tx*T+u,ty*T+v)*.9;if(r<orr)c=[24,26,30,r<orr*.6?.42:.26]}
+        else if(crk){const k2=Math.round(4+u*.55+Math.sin(u*.9+ht*30)*1.6);if(v===k2&&u>1&&u<14)c=[60,64,72,.85]}}
+      if(!c)continue;any=true;d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2];d[o+3]=Math.round(c[3]*255)}
+    g.putImageData(im,0,0)});
+  const r=any?[cv]:null;BDEC.set(key,r);return r}
 let SCL=1,JX=0,JY=0;function stack(L,x,y,a,alpha,lift){const p=P(x+JX,y+JY),s=baked(L,a,lift,false);b.globalAlpha=alpha;b.save();b.setTransform(1,0,0,1,0,0);if(SCL!==1)b.drawImage(WHITE?wht(s.c):s.c,Math.round(p[0]*Z-s.ax*SCL),Math.round(p[1]*Z-s.ay*SCL),Math.round(s.c.width*SCL),Math.round(s.c.height*SCL));else b.drawImage(WHITE?wht(s.c):s.c,Math.round(p[0]*Z)-s.ax,Math.round(p[1]*Z)-s.ay);b.restore();b.globalAlpha=1}
 const BLK=new WeakMap();function blk(c){let o=BLK.get(c);if(!o){o=mk(c.width,c.height,g=>{g.drawImage(c,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#14100a';g.fillRect(0,0,c.width,c.height)});BLK.set(c,o)}return o}
 function stackO(L,x,y,a,alpha,lift){const p=P(x+JX,y+JY),s=baked(L,a,lift,!WHITE);b.globalAlpha=alpha;b.save();b.setTransform(1,0,0,1,0,0);if(SCL!==1)b.drawImage(WHITE?wht(s.c):s.c,Math.round(p[0]*Z-s.ax*SCL),Math.round(p[1]*Z-s.ay*SCL),Math.round(s.c.width*SCL),Math.round(s.c.height*SCL));else b.drawImage(WHITE?wht(s.c):s.c,Math.round(p[0]*Z)-s.ax,Math.round(p[1]*Z)-s.ay);b.restore();b.globalAlpha=1}
@@ -3489,15 +3565,15 @@ function render(dt){b.setTransform(Z,0,0,Z,0,0);tm+=dt;shx=shake>0?(Math.random(
   for(let ty=0;ty<MH;ty++)for(let tx=0;tx<MW;tx++){const k=MAP[ty][tx],hm=HMASK[ty*MW+tx];if(hm&&k!=='u'){const cx=tx*T+T/2,cy=ty*T+T/2,p=P(cx,cy);if(p[0]>-40&&p[0]<W+40&&p[1]>-10&&p[1]<H+60)list.push({y:p[1]-9,f:()=>stack(hillSpr(false,hm),cx,cy,0,1,0)})}if(k==='Q'){const cx=tx*T+T/2,cy=ty*T+T/2,p=P(cx,cy);if(p[0]>-40&&p[0]<W+40&&p[1]>-10&&p[1]<H+60)list.push({y:p[1]+2,f:()=>stack(WELL,cx,cy,0,1,0)});continue}if(k==='M'){const cx=tx*T+T/2,cy=ty*T+T/2,p=P(cx,cy);if(p[0]>-40&&p[0]<W+40&&p[1]>-10&&p[1]<H+60)list.push({y:p[1]+3,f:()=>stack(MANGROVE,cx,cy,(tx*7+ty*3)%6*.5,1,0)});continue}
     if(k!=='B'&&k!=='D'&&k!=='T'&&k!=='w'&&k!=='h'&&k!=='u'&&k!=='x'&&k!=='/'&&k!=='K'&&k!=='U'&&k!=='Y'&&k!=='%'&&k!=='V'&&k!=='&')continue;const big=k==='D',cx=tx*T+(big?T:T/2),cy=ty*T+(big?T:T/2),p=P(cx,cy);if(p[0]<-40||p[0]>W+40||p[1]<-10||p[1]>H+60)continue;
     if(k==='K'){list.push({y:p[1]-9,f:()=>stack(hm?hillSpr(true,hm):HILL,cx,cy,0,1,0)});const ks=KSTY[ty*MW+tx];list.push({y:p[1]+4,f:()=>stack(ks?bldg(1,ks[0]%BSTY.length,ks[1]):bldg(1,(tx*3+ty*7+tx*ty)%BSTY.length,bH(tx,ty)-4),cx,cy,0,1,6)});continue}
-    if(k==='V'||k==='&'){const h2=HMASK2[ty*MW+tx],h3=HMASK3[ty*MW+tx];list.push({y:p[1]-9,f:()=>stack(hm?hillSpr(true,hm):HILL,cx,cy,0,1,0)});list.push({y:p[1]-8,f:()=>stack(hillSpr(true,h2,1),cx,cy,0,1,6)});if(k==='&'){const d=RAMPS[ty*MW+tx]||[1,0];list.push({y:p[1]-7,f:()=>stack(rampSpr(d),cx,cy,0,1,12)})}else list.push({y:p[1]-7,f:()=>stack(hillSpr(true,h3,1),cx,cy,0,1,12)});continue}
-    if(k==='U'||k==='Y'||k==='%'){const h2=HMASK2[ty*MW+tx];list.push({y:p[1]-9,f:()=>stack(hm?hillSpr(true,hm):HILL,cx,cy,0,1,0)});if(k==='%'){const d=RAMPS[ty*MW+tx]||[1,0];list.push({y:p[1]-8,f:()=>stack(rampSpr(d),cx,cy,0,1,6)})}else list.push({y:p[1]-8,f:()=>stack(hillSpr(true,h2,1),cx,cy,0,1,6)});
+    if(k==='V'||k==='&'){const h2=HMASK2[ty*MW+tx],h3=HMASK3[ty*MW+tx];list.push({y:p[1]-9,f:()=>stack(hm?hillSpr(true,hm):HILL,cx,cy,0,1,0)});list.push({y:p[1]-8,f:()=>stack(hillSpr(true,h2,1),cx,cy,0,1,6)});if(k==='&'){const d=RAMPS[ty*MW+tx]||[1,0];list.push({y:p[1]-7,f:()=>stack(rampSpr(d),cx,cy,0,1,12)})}else{list.push({y:p[1]-7,f:()=>stack(hillSpr(true,h3,1),cx,cy,0,1,12)});const dc=OPS_FORT?baseDec(tx,ty,3,h3):null;if(dc)list.push({y:p[1]-6.95,f:()=>stack(dc,cx,cy,0,1,17)})}continue}
+    if(k==='U'||k==='Y'||k==='%'){const h2=HMASK2[ty*MW+tx];list.push({y:p[1]-9,f:()=>stack(hm?hillSpr(true,hm):HILL,cx,cy,0,1,0)});if(k==='%'){const d=RAMPS[ty*MW+tx]||[1,0];list.push({y:p[1]-8,f:()=>stack(rampSpr(d),cx,cy,0,1,6)})}else{list.push({y:p[1]-8,f:()=>stack(hillSpr(true,h2,1),cx,cy,0,1,6)});const dc=OPS_FORT&&k==='U'?baseDec(tx,ty,2,h2):null;if(dc)list.push({y:p[1]-7.95,f:()=>stack(dc,cx,cy,0,1,11)})}
       if(k==='U'&&HMASK3[ty*MW+tx]){const h3=HMASK3[ty*MW+tx];list.push({y:p[1]-7,f:()=>stack(hillSpr(false,h3,1),cx,cy,0,1,12)})}
       if(k==='Y'){const d=BARR[ty*MW+tx]||[1,0];list.push({y:p[1]+2,f:()=>stack(BARRSPR,cx,cy,Math.atan2(d[1],d[0]),1,12)})}continue}
     if(k==='u'&&BARR[ty*MW+tx]){const d=BARR[ty*MW+tx];list.push({y:p[1]+2,f:()=>stack(BARRSPR,cx,cy,Math.atan2(d[1],d[0]),1,6)})}
     if(k==='u'&&HMASK2[ty*MW+tx]){const h2=HMASK2[ty*MW+tx];list.push({y:p[1]-8,f:()=>stack(hillSpr(false,h2,1),cx,cy,0,1,6)})}
     if(k==='u'&&DESERT&&ROOFM[ty*MW+tx]){const pk=PLANKM[ty*MW+tx];list.push({y:p[1]-9,f:()=>stack(pk?PLANKSPR[pk-1]:ROOFSPR,cx,cy,0,1,0)});continue}
     if(k==='u'&&!hm&&HPNEAR[ty*MW+tx]){list.push({y:p[1]-9,f:()=>stack(poolSpr(tx,ty),cx,cy,0,1,0)});continue}
-    if(k==='u'){list.push({y:p[1]-9,f:()=>stack(hm?hillSpr(true,hm):HILL,cx,cy,0,1,0)});const dc=KCITY&&tx-ty>8?cityDec(tx,ty,hm):null;if(dc)list.push({y:p[1]-8.95,f:()=>stack(dc,cx,cy,0,1,5)});continue}
+    if(k==='u'){list.push({y:p[1]-9,f:()=>stack(hm?hillSpr(true,hm):HILL,cx,cy,0,1,0)});const dc=KCITY&&tx-ty>8?cityDec(tx,ty,hm):OPS_FORT&&inBaseT(tx,ty)?baseDec(tx,ty,1,hm):null;if(dc)list.push({y:p[1]-8.95,f:()=>stack(dc,cx,cy,0,1,5)});continue}
     if(k==='/'){const d=RAMPS[ty*MW+tx]||[1,0];list.push({y:p[1]-9,f:()=>stack(rampSpr(d),cx,cy,0,1,0)});continue}
     if(k==='x'){list.push({y:p[1]-2,f:()=>stack(RUBBLE,cx,cy,(tx*3+ty)%4*.4,1,0)});continue}
     if(k==='w')list.push({y:p[1]+2,f:()=>stack(barrierAt(tx,ty),cx,cy,0,1,0)});
@@ -4144,7 +4220,7 @@ function supplyArrows(s){const h=heliNow(),tg=[];if(tut&&tut.goal&&!tut.done)tg.
     const bx=-Math.cos(an)*z*1.4,by=-Math.sin(an)*z*1.4,q=z*.5;ctx.fillStyle='#0b0a07';ctx.fillRect(bx-q-2,by-q-2,q*2+4,q*2+4);ctx.fillStyle='#a8743a';ctx.fillRect(bx-q,by-q,q*2,q*2);ctx.fillStyle=col;ctx.fillRect(bx-q,by-q*.3,q*2,q*.6);ctx.restore()}}
 // 12/13 Han "웨이브 어디서 오는지 표기": big red arrow + lane name toward each lane the current wave uses, while that wave is still coming or alive
 function opWaveArrows(s){if(camp.hold||camp.over||camp.pi<0)return;const P0=camp.M.ph[camp.pi];if(!P0||!P0.ln)return;const alive=bots.some(b=>b.cmp&&!b.stK&&b.dead<=0&&!b.gone);if(!camp.q.length&&!alive)return;
-  const NM=[CL('4시','4h'),CL('6시','6h'),CL('8시','8h')],bl=Math.floor(performance.now()/350)%2,o=P(me.x,me.y);
+  const NM=(FORT.lnName?FORT.lnName.map(q=>CL(q[0],q[1])):[CL('4시','4h'),CL('6시','6h'),CL('8시','8h')]),bl=Math.floor(performance.now()/350)%2,o=P(me.x,me.y);
   for(const l of[...new Set(P0.ln)]){const sp=FORT.spawns[l%FORT.spawns.length];if(!sp)continue;const g=FORT.gates[l%FORT.gates.length],tx=g?g.x:sp[0],ty=g?g.y:sp[1],p=P(tx,ty);if(p[0]>20&&p[0]<W-20&&p[1]>40&&p[1]<H-20)continue;
     const dx=p[0]-o[0],dy=p[1]-o[1],an=Math.atan2(dy,dx),cw=cv.width,chh=cv.height,ax=cw/2+Math.cos(an)*cw*.43,ay=Math.min(chh*.86,Math.max(chh*.24,chh*.52+Math.sin(an)*chh*.36)),z=Math.max(6,3.2*s);// 12/13 Han "화살표 더 작게": half size, on a ring near the screen edge, never over the player
     ctx.save();ctx.translate(ax,ay);ctx.rotate(an);ctx.fillStyle='#0b0a07';ctx.beginPath();ctx.moveTo(z*1.4,0);ctx.lineTo(-z*.8,-z*1.05);ctx.lineTo(-z*.4,0);ctx.lineTo(-z*.8,z*1.05);ctx.closePath();ctx.fill();
@@ -5359,7 +5435,7 @@ function propM(k){const K=hdMats(1),WD=hdM(['#3a2412','#5a3a1c','#7a5228','#9a6a
   if(k==='lamp')return{ex:[-4,5,-4,4,24],f:(x,y,z)=>{if(Math.abs(x)<1.3&&Math.abs(y)<1.3&&z<1.4)return K.ST;if(Math.hypot(x,y)<.62&&z>7.6&&z<9)return z>8.75||z<7.85?K.ST:K.CY;if(Math.hypot(x,y)<.45&&z<21)return K.GN;if(z>20&&z<21&&x>-.4&&x<3.2&&Math.abs(y)<.4)return K.GN;if(Math.hypot(x-3,y)<1.1&&z>18.6&&z<20.4)return z<19.2?K.LP:K.ST;return 0}};
   if(k==='flag')return{ex:[-2,8,-2,2,26],f:(x,y,z)=>{if(Math.abs(x)<1.2&&Math.abs(y)<1.2&&z<1.2)return K.ST;if(Math.hypot(x,y)<.4&&z<25)return K.WT;if(x>.3&&x<7.4&&Math.abs(y)<.35&&z>19&&z<24.6-x*.12){if(x>6.4&&Math.abs(z-21.6)<.8)return 0;if(Math.hypot(x-3.4,z-22)<1.25)return Math.hypot(x-3.4,z-22)<.6?K.CY:K.WT;return z<20.2?K.WT:K.CY}return 0}};
   if(k==='gen')return{ex:[-6,6,-5,5,10],f:(x,y,z)=>{const ax=Math.abs(x),ay=Math.abs(y);if(ax<5&&ay<3.2&&z<5.4){if(z<.7)return K.TK;if(z>4.9)return K.ST;if(z>3.6&&z<4.3)return((x+y+z+20)%2)<1?K.HZ:K.TK;if(ay>2.8&&ax<3&&z>1.4&&z<3.2)return((x*2.5+20)%1)<.45?K.TK:K.GN;return K.OL}if(Math.hypot(x+3,y)<.55&&z<8.6)return z>7.8?K.TK:K.GN;if(Math.hypot(x-2.4,y-1)<.5&&z<6.4&&z>5.4)return K.RD;return 0}};
-  return{ex:[-8,8,-8,8,1.4],f:(x,y,z)=>{const ax=Math.abs(x),ay=Math.abs(y);if(ax>7.6||ay>7.6||z>1)return 0;if(ax>6.6||ay>6.6)return((x+y+40)%2.4<1.2)?K.HZ:K.TY;if(ax>5.9||ay>5.9)return K.WT;if(z>.75)return 0;return(((x+20)%1.5)<.5||((y+20)%1.5)<.5)?K.ST:K.TY}}}// 12/13 Han "연기 올라오는 곳 바닥에 그릴 표시": bigger floor grill, light bars over dark holes// vent: hazard-framed floor grate
+  {const GR=hdM(['#0b0a0e','#121218','#1a1a22','#22222c','#2a2a34','#33333e']);return{ex:[-5.4,5.4,-5.4,5.4,1.6],f:(x,y,z)=>{x*=1.5;y*=1.5;const ax=Math.abs(x),ay=Math.abs(y),m=Math.max(ax,ay);if(m>7.6||z>1.5)return 0;if(m>6.4)return((x+y+40)%3<1.5)?K.HZ:GR;if(m>5.2)return z>1.1?K.WT:K.ST;if(z>.7)return 0;return((x+20)%1.8<.8)?K.ST:GR}}}}// 12/13 Han "연기 올라오는 곳 바닥에 그릴 표시": bigger floor grill, light bars over dark holes// vent: hazard-framed floor grate
 // 12/13 Han "발전소 등 시설물 퀄리티 올리고 크기도 키워줘(군수공장보다는 작게)", "샘플이미지 제미나이출력", "스케일 맞게": rebuilt from the Gemini concept
 // (tank-arena/ops_def/v8/facilities_gemini_concept.png) in the factory's palette, drawn FACK x bigger than before (still well under the 1.5x factory). +x = screen front-right, +y = screen front-left.
 const FACK={etank:1.45,fob:1.45,buff:1.35},TUNK=1.3;
@@ -5418,13 +5494,13 @@ function propSpr(k,a){const d=((Math.round(a/(2*Math.PI)*DIRS)%DIRS)+DIRS)%DIRS,
 function hqScaleK(M,k){const e=M.ex;return{ex:e.slice(0,4).map(v=>v*k).concat(e[4]*k),f:(x,y,z)=>M.f(x/k,y/k,z/k)}}
 function kventM(){const K=hdMats(1);return{ex:[-5,5,-5,5,1.2],f:(x,y,z)=>{const ax=Math.abs(x),ay=Math.abs(y),m=Math.max(ax,ay);if(m>4.8||z>1.1)return 0;if(m>4.2)return K.TY;if(m>3.2)return K.HZ;if(z>.8)return 0;return((x+20)%1.4)<.7?K.ST:K.TY},still:1}}// 12/13 Han "그릴 잘 안 보임": small KOTH/FFA grill = black outline, solid yellow frame, steel slats over black slots (diagonal)
 function opPropDraw(list){for(const q of FORT.props){const p=P(q.x,q.y);if(p[0]<-40||p[0]>W+40||p[1]<-60||p[1]>H+60)continue;const hl=Math.round(hgtAt(q.x,q.y)*6);
-  list.push({y:p[1]+(q.k==='kvent'?(KOTH?-.5:-1):q.k==='vent'?-30:2),f:()=>{const s=propSpr(q.k,q.a);b.save();b.setTransform(1,0,0,1,0,0);b.drawImage(s.c,Math.round(p[0]*Z)-s.ax,Math.round((p[1]-hl)*Z)-s.ay);
+  list.push({y:p[1]+(q.k==='kvent'?(KOTH?-.5:-1):q.k==='vent'?-7:2),f:()=>{const s=propSpr(q.k,q.a);b.save();b.setTransform(1,0,0,1,0,0);b.drawImage(s.c,Math.round(p[0]*Z)-s.ax,Math.round((p[1]-hl)*Z)-s.ay);
     if(q.k==='lamp'&&Math.floor(tm*1.3+q.x)%9===0){}b.restore()}});
 }}
 function opPropStep(dt){for(const q of FORT.props){const R=PROPR[q.k];
   if(R)for(const o of[me,...bots]){if(!o||o.dead>0||o.stK)continue;const dx=o.x-q.x,dy=o.y-q.y,d=Math.hypot(dx,dy),m=R+TR*.7;if(d<m&&d>.01){o.x=q.x+dx/d*m;o.y=q.y+dy/d*m}}
   if(q.k==='kvent'){q.sT=(q.sT||0)-dt;if(q.sT<=0){q.sT=q.ns?.09:.05;const z0=hgtAt(q.x,q.y)*6+1;for(let i=0;i<(q.ns?1:q.big?3:2);i++)fx.push({smoke:1,st:1,vz:26,x:q.x+(Math.random()-.5)*4,y:q.y+(Math.random()-.5)*4,z:z0,vx:(Math.random()-.5)*3,vy:(Math.random()-.5)*2,r:.5,R:6+Math.random()*3,life:1.3+Math.random()*.5,L:1.8,col:i?'#e2e8ee':'#f4f7fa'})}}
-  else if(q.k==='vent'){q.sT=(q.sT||0)-dt;if(q.sT<=0){q.sT=.08;const z0=hgtAt(q.x,q.y)*6+6;for(let i=0;i<1;i++)fx.push({smoke:1,st:1,x:q.x+(Math.random()-.5)*12,y:q.y+(Math.random()-.5)*12,z:z0,vx:(Math.random()-.5)*4,vy:(Math.random()-.5)*3,r:2,R:5+Math.random()*3,life:1.1+Math.random()*.5,L:1.6,col:'#eef3f7'})}}
+  else if(q.k==='vent'){q.sT=(q.sT||0)-dt;if(q.sT<=0){q.sT=.13;const z0=hgtAt(q.x,q.y)*6+6;for(let i=0;i<1;i++)fx.push({smoke:1,st:1,x:q.x+(Math.random()-.5)*6,y:q.y+(Math.random()-.5)*6,z:z0+2,vx:(Math.random()-.5)*4,vy:(Math.random()-.5)*3,r:1.5,R:4+Math.random()*2.5,life:1.1+Math.random()*.5,L:1.6,col:'#eef3f7'})}}
   else if(q.k==='gen'){q.sT=(q.sT||0)-dt;if(q.sT<=0){q.sT=.35;const c=Math.cos(q.a),s2=Math.sin(q.a);fx.push({smoke:1,x:q.x-c*3,y:q.y-s2*3,z:hgtAt(q.x,q.y)*6+9,vx:0,vy:0,r:1,R:3,life:.9,L:.9,col:'#4a4650'})}}}}
 // ---- foe AI: nearest of us within reach (gates/towers included), else our HQ; steer by flow field; shoot on a timer ----
 function opSide(o){return!!o&&o.dead<=0&&!(o.bur>0)&&!(o.ride>0)&&(o===me||!!o.al)}
@@ -5486,15 +5562,16 @@ function opReset(){bots=[];VWALLS.length=0;MINES.length=0;PUDDLES.length=0;bulle
     for(const f of F.facs){const b=opStruct('fac','us',f.x,f.y,0,{etank:9,garage:14,buff:11}[f.k],{etank:CL('발전소','Power plant'),garage:CL('전진기지','Forward post'),buff:CL('지휘 안테나','Command antenna')}[f.k]);b.fac=f.k;b.hitR={etank:9,garage:9,buff:6}[f.k];b.bmT=6+Math.random()*4}
     F.gates.forEach((g,i)=>opAlly('none',i,{home:[g.x-g.nx*34,g.y-g.ny*34]}));
     // 12/13 Han "역할분담이 딱 되게끔": each driver owns a lane that suits the ride (tank/dozer = 4시 straight city road, mech = 6시 water causeway, shotgun = 8시 forest ambush)
-    const LN=[CL('4시 도시','4 o\'clock city'),CL('6시 물길','6 o\'clock river'),CL('8시 숲','8 o\'clock forest')],pref={tank:0,van:0,mech:1,buggy:1,shotgun:2,mortar:2},used={},say=[];
+    const LN=F.lnFull?F.lnFull.map(q=>CL(q[0],q[1])):[CL('4시 도시','4 o\'clock city'),CL('6시 물길','6 o\'clock river'),CL('8시 숲','8 o\'clock forest')],pref={tank:0,van:0,mech:1,buggy:1,shotgun:2,mortar:2},used={},say=[];
     for(let i=0;i<2;i++){const dv=others[i],u=OP_RIDE[dv][0];let l=pref[u]!=null?pref[u]:i;if(used[l])l=[0,1,2].find(k=>!used[k]);used[l]=1;const g=F.gates[l];if(!g){opAlly(dv,i);continue}
       opAlly(dv,i,{home:[g.x-g.nx*52,g.y-g.ny*52],lane:l});say.push(CL(CWHO[dv][0],CWHO[dv][1])+' '+LN[l].split(' ')[0])}
     camp.roles=say.join(' · ');
-    const st=opRing(F.base[0],F.base[1],1.9,72);Object.assign(me,{x:st[0],y:st[1]})}
-  else{const st=F.start;Object.assign(me,{x:st[0],y:st[1]});camp.big=opAlly('shield',0,{big:1,name:CL('대형 탱크','Big Tank'),mhp:O.bigHp,sup:1e9,u:'tank',ci:1});camp.big.x=st[0]+24;camp.big.y=st[1]-10;
+    const st=opRing(F.base[0],F.base[1],F.spA!=null?F.spA:1.9,72);Object.assign(me,{x:st[0],y:st[1]})}
+  else{const st=F.start;Object.assign(me,{x:st[0],y:st[1]});camp.big=opAlly('shield',0,{big:1,name:CL('대형 탱크','Big Tank'),mhp:O.bigHp,sup:1e9,u:'tank',ci:1});camp.big.x=st[0]+20;camp.big.y=st[1]-20;
     for(let i=0;i<2;i++)opAlly(others[i],i+1,i?{flank:1}:{});camp.roles=CL(CWHO[others[0]][0],CWHO[others[0]][1])+CL(' 호위',' escort')+' · '+CL(CWHO[others[1]][0],CWHO[others[1]][1])+CL(' 우회',' flank');
-    for(const D of[-36,-12,12,28]){const S=67+Math.round(3*Math.sin(D*.11)),x=Math.round((S+D)/2),y=Math.round((S-D)/2);const p=opRing(x*T+8,y*T+8,D,10);camp.hearts.push({x:p[0],y:p[1]})}}
-  Object.assign(me,{dead:0,mk:0,out:0,hp:MAXHP(me),inv:0,sp:0,rev:0,slow:0,wetN:0,bur:0,shield:0,abs:0,chg:0});me.a=me.t=camp.op==='def'?Math.PI*.5:0;cam={x:me.x,y:me.y};
+    for(const h of F.hearts||[])camp.hearts.push({x:h[0],y:h[1]})}
+  Object.assign(me,{dead:0,mk:0,out:0,hp:MAXHP(me),inv:0,sp:0,rev:0,slow:0,wetN:0,bur:0,shield:0,abs:0,chg:0});me.a=me.t=camp.op==='def'?(F.face!=null?F.face:Math.PI*.5):Math.atan2((F.dir||[1,0])[1],(F.dir||[1,0])[0]);cam={x:me.x,y:me.y};
+  OPWQ=null;if(camp.op==='atk')opWarm();
   campObj();campTalk(null,()=>{bigMsg(O.ico+' '+CL(O.name[0],O.name[1]),CL(O.key[0],O.key[1]),2.2);SND('start');opPhase(0);if(camp.roles)setTimeout(()=>{if(camp&&!camp.over)banner={t:3.2,s:camp.roles}},2300)})}
 // 12/13 Han "난이도는 어렵게 가자, 클리어 간신히 하게": every 연합 작전 foe tougher and hits harder
 const OP_HARD={hp:1.65,dm:1.6};// 12/13 Gemini review numbers (Han: "어렵게")
@@ -5504,24 +5581,24 @@ function opFoe(kind,role,x,y,wv,big){const n=++camp.n,boss=kind==='boss'||!!big,
 function opPhase(i){camp.pi=i;const P=camp.M.ph[i],F=FORT;const run=()=>{if(camp.op==='def'){let j=0;const L=P.ln;for(const[k,n0]of P.f)for(let m=0;m<Math.ceil(n0*1.5);m++){camp.q.push({at:camp.t+.6+j*.75,k,ln:L[j%L.length],wv:i});j++}if(P.boss)camp.q.push({at:camp.t+.6+j*.75+5,k:P.boss,ln:L[0],wv:i,big:1,bt:P.bt});
      // 12/13 Han "하트가 아니고 정비소를 2-3군데": no heart pickups in 기지 방어, healing = the forward-post garages
      for(let h=0;h<(OPS_FORT?0:2);h++){const a=Math.random()*6.283,p=opRing(F.base[0],F.base[1],a,60+Math.random()*50);camp.hearts.push({x:p[0],y:p[1]})}}
-   else{if(P.op!=null){const o=F.outposts[P.op],a=Math.atan2(o.y-camp.big.y,o.x-camp.big.x);const g=opStruct('gate','foe',o.x,o.y,Math.PI*.75,camp.O.gateHp,CL('적 성문','Enemy gate'));g.gd={x:o.x,y:o.y,nx:-.7071,ny:.7071,hw:26};
-       opTur('mg','foe',o.x+28,o.y-6,Math.PI*.75);opTur('mtr','foe',o.top[0],o.top[1],Math.PI*.75);
-       let j=0;for(const[k,r]of P.foes){const p=opRing(o.x+40,o.y-40,j*1.3,20+(j%3)*12);opFoe(k,r,p[0],p[1],i);j++}camp.goal=[o.x-30,o.y+30]}
+   else{if(P.op!=null){const o=F.outposts[P.op],a=Math.atan2(o.y-camp.big.y,o.x-camp.big.x);const ga=Math.atan2(o.ny,o.nx),g=opStruct('gate','foe',o.x,o.y,ga,camp.O.gateHp,CL('적 성문','Enemy gate'));g.gd={x:o.x,y:o.y,nx:o.nx,ny:o.ny,hw:o.hw,wk:o.wk};
+       opTur('mg','foe',o.mg[0],o.mg[1],ga);opTur('mtr','foe',o.top[0],o.top[1],ga);
+       let j=0;for(const[k,r]of P.foes){const p=opRing(o.fz[0],o.fz[1],j*1.3,20+(j%3)*12);opFoe(k,r,p[0],p[1],i);j++}camp.goal=o.goal}
      else{const hq=opStruct('hq','foe',F.base[0],F.base[1],0,camp.O.hqHp,CL('AI 요새','AI Fortress'));hq.kind='hq';for(const g of F.gates)opStruct('gate','foe',g.x,g.y,Math.atan2(g.ny,g.nx),camp.O.gateHp,CL('적 성문','Enemy gate')).gd=g;
        for(const t of F.towers)opTur(t[3],'foe',t[0],t[1],t[2]);let j=0;for(const[k,r]of P.foes){const p=opRing(F.base[0],F.base[1],j*1.3,30+(j%2)*20);opFoe(k,r,p[0],p[1],i);j++}camp.goal=null}}
    campObj()};
   // no loading wipe between waves (Han 12/12): a big in-game banner, then the next wave just rolls in
-  if(i>0){bots=bots.filter(b=>!b.gone||b.rubble);bigMsg(camp.op==='def'?CL('웨이브 ','Wave ')+(i+1)+'/'+camp.M.ph.length:CL(P.obj[0],P.obj[1]),camp.op==='def'&&P.ln?(i===2?CL('🌙 밤 · ','🌙 Night · '):'')+CL('적 진입: ','Incoming: ')+[...new Set(P.ln)].map(l=>[CL('4시','4h'),CL('6시','6h'),CL('8시','8h')][l%3]).join(' · '):'',1.8);SND('ping');camp.hold=1;campObj();
-    setTimeout(()=>{if(!camp||camp.pi!==i)return;camp.hold=0;camp.lt=performance.now()/1000;if(P.talk)campTalk(P.talk,run);else run()},900);return}
+  if(i>0){bots=bots.filter(b=>!b.gone||b.rubble);bigMsg(camp.op==='def'?CL('웨이브 ','Wave ')+(i+1)+'/'+camp.M.ph.length:CL(P.obj[0],P.obj[1]),camp.op==='def'&&P.ln?(i===2?CL('🌙 밤 · ','🌙 Night · '):'')+CL('적 진입: ','Incoming: ')+[...new Set(P.ln)].map(l=>(FORT.lnName?FORT.lnName.map(q=>CL(q[0],q[1])):[CL('4시','4h'),CL('6시','6h'),CL('8시','8h')])[l%3]).join(' · '):'',1.8);SND('ping');camp.hold=1;campObj();
+    const go=()=>{if(!camp||camp.pi!==i)return;const Q=camp.op==='atk'?opWarmQ():[];if(Q.length&&Q[0].must&&i+1>=camp.M.ph.length){Q.shift()();setTimeout(go,16);return}camp.hold=0;camp.lt=performance.now()/1000;if(P.talk)campTalk(P.talk,run);else run()};setTimeout(go,900);return}
   run()}
 function opPts(n,x,y,c){camp.score=Math.max(0,camp.score+n);if(x!=null)fx.push({txt:(n>0?'+':'')+n,x,y,z:26,vx:0,vy:-14,life:1,L:1,col:c||'#ffd23a'})}
 // one respawn spot for 연합: factory front (def) / right behind the big tank (atk); the spawn marker tracks it while you wait (12/13 Han "부활위치 안맞는버그")
-function opRsp(){const F=FORT,hq=camp.hq,h=camp.op==='def'&&hq?hq:camp.big&&camp.big.dead<=0?camp.big:{x:F.start[0],y:F.start[1],a:0};return camp.op==='def'?opRing(h.x,h.y,Math.PI*.25,34):opRing(h.x,h.y,(h.a||0)+Math.PI,30)}
+function opRsp(){const F=FORT,hq=camp.hq,h=camp.op==='def'&&hq?hq:camp.big&&camp.big.dead<=0?camp.big:{x:F.start[0],y:F.start[1],a:0};return camp.op==='def'?opRing(h.x,h.y,F.rsA!=null?F.rsA:Math.PI*.25,F.rsA!=null?46:34):opRing(h.x,h.y,(h.a||0)+Math.PI,30)}
 function opStep(){const now=performance.now()/1000,dt=Math.min(.1,now-camp.lt);camp.lt=now;const hq=camp.hq,F=FORT;medStep(dt);if(F.props.length)opPropStep(dt);{const h=camp.hq;if(h&&h.hp>0&&OPS_FORT){h.smT=(h.smT||0)-dt;if(h.smT<=0){h.smT=.16;const z0=hgtAt(h.x,h.y)*6,dead=h.hp<MAXHP(h)*.35;for(const[cx,cy,ch]of[[-11,-11,36],[-14.5,-7,34],[-18,-3,32]])fx.push({smoke:1,x:h.x+cx*HDK*HQK,y:h.y+cy*HDK*HQK,z:z0+ch*HDK*HQK+1,vx:3+Math.random()*3,vy:-1+Math.random()*2,r:1.5,R:5+Math.random()*3,life:1.4,L:1.4,col:dead?'#2a2630':'#8a8690'})}}}for(const o of bots)if(o.stK&&o.x0!=null){o.x=o.x0;o.y=o.y0;o.kbx=o.kby=0}for(const o of bots){if(!o.stK)continue;if(o.hq&&o.dead<=0){const sg=hqStage(o);if(sg>(o.sgL||0)){o.sgL=sg;hqBreak(o,sg)}}if(o.rubble&&o.dead>0){o.rsT=(o.rsT||Math.random())-dt;if(o.rsT<=0){o.rsT=o.hq?.12:.5+Math.random()*.5;const z0=hgtAt(o.x,o.y)*6,k=o.hq?HDK*HQK:0;for(let n=0;n<(o.hq?2:1);n++)fx.push({smoke:1,x:o.x+(o.hq?(Math.random()-.6)*26*k:(Math.random()-.5)*8),y:o.y+(o.hq?(Math.random()-.6)*24*k:(Math.random()-.5)*6),z:z0+(o.hq?6:2),vx:2+Math.random()*3,vy:-1+Math.random()*2,r:o.hq?2:1,R:o.hq?7+Math.random()*4:3+Math.random()*2,life:o.hq?2:1.4,L:o.hq?2:1.4,col:Math.random()<.5?'#2a2630':'#4a4650'})}}}for(const g of bots){if(g.fac!=='garage'||g.dead>0||g.gone)continue;const fk=FACK.fob*HDK,gx=g.x+9*fk,gy=g.y-1*fk;for(const o of[me,...bots]){if(!o||o.dead>0||o.stK||o.cmp)continue;if(Math.abs(o.x-gx)<6*fk&&Math.abs(o.y-gy)<5*fk&&o.hp<MAXHP(o)){o.rpT=(o.rpT||0)-dt;if(o.rpT<=0){o.rpT=1;o.hp=Math.min(MAXHP(o),Math.round((o.hp+.3)*10)/10);puff(o.x,o.y,'#7fe4ff');if(o===me){fx.push({txt:'🔧+0.3',x:o.x,y:o.y,z:22,vx:0,vy:-12,life:.8,L:.8,col:'#7fe4ff'});SND('pickup',o.x,o.y,{v:.3})}}}}}// 12/13 Han "2. 정비소 (들어가면 천천히 수리)"{const h=camp.hq;if(h&&OPS_FORT&&camp.op==='def'){const k=HDK*HQK,X0=-21*k,X1=15*k,Y0=-18*k,Y1=14*k;for(const o of[me,...bots]){if(!o||o.dead>0||o.stK)continue;const lx=o.x-h.x,ly=o.y-h.y,r=TR*.6;if(lx>X0-r&&lx<X1+r&&ly>Y0-r&&ly<Y1+r){const dl=[lx-(X0-r),(X1+r)-lx,ly-(Y0-r),(Y1+r)-ly],m=Math.min(...dl),i=dl.indexOf(m);if(i===0)o.x=h.x+X0-r;else if(i===1)o.x=h.x+X1+r;else if(i===2)o.y=h.y+Y0-r;else o.y=h.y+Y1+r}}}}/* 12/13 Han "야들이 못 지나감": the big tank's super-ram knocked enemy gates off their posts, so the door ended up in the road out of reach */
   if(OPS_FORT)opFacStep(dt);
   if(!camp.hold&&!camp.over&&camp.pi>=0){camp.t+=dt;for(let i=camp.q.length-1;i>=0;i--){const q=camp.q[i];if(camp.t<q.at)continue;camp.q.splice(i,1);const sp=F.spawns[q.ln%F.spawns.length],p=opRing(sp[0],sp[1],Math.random()*6.283,8);const f=opFoe(q.k,'raid',p[0],p[1],q.wv,q.big);puff(f.x,f.y,'#ff9a8a');if(q.bt){bigMsg(f.name,CL(q.bt[1],q.bt[2]),2);SND('ping')}}}
   // pinned structures, hit flash, gates block the other side (we pass ours, they pass theirs)
-  for(const b of bots){if(b.pin&&b.dead<=0){b.x=b.px;b.y=b.py}if(b.stK){if(b.hitT>0)b.hitT-=dt;if(b._lh!=null&&b.hp<b._lh)b.hitT=.25;b._lh=b.hp}}
+  for(const b of bots){if(b.pin&&b.dead<=0){if(b.x0!=null){b.px=b.x0;b.py=b.y0}b.x=b.px;b.y=b.py}if(b.stK){if(b.hitT>0)b.hitT-=dt;if(b._lh!=null&&b.hp<b._lh)b.hitT=.25;b._lh=b.hp}}
   for(const b of bots)if(b.tower&&b.dead<=0)turStep(b,dt);
   // 12/13 Han "대형탱크 제대로 전진안함+관문 안지나가짐": the big tank is never held up by our own rides; anyone in its way is shoved to the side
   {const g=camp.big;if(g&&g.dead<=0&&camp.op==='atk'){const ha=Math.hypot(g.vx||0,g.vy||0)>1?Math.atan2(g.vy,g.vx):g.a,hx=Math.cos(ha),hy=Math.sin(ha);for(const o of[me,...bots]){if(!o||o===g||o.stK||o.dead>0||!ally(o,g))continue;const rx=o.x-g.x,ry=o.y-g.y,d=Math.hypot(rx,ry);if(d>=BODY_R+2)continue;const f=rx*hx+ry*hy,sd=rx*-hy+ry*hx,sg=sd>=0?1:-1,k=Math.min(BODY_R+2-d,70*dt)+(f>0?40*dt:0);for(const[ax,ay]of[[-hy*sg,hx*sg],[hy*sg,-hx*sg],[hx,hy]]){const nx=o.x+ax*k,ny=o.y+ay*k;if(!hitWall(nx,ny,TR)&&canStep(o.x,o.y,nx,ny)){o.x=nx;o.y=ny;break}}}}}
@@ -5543,8 +5620,12 @@ function opStep(){const now=performance.now()/1000,dt=Math.min(.1,now-camp.lt);c
     if(camp.op==='def')opPts(500*(camp.pi+1)+Math.round(hq.hp/MAXHP(hq)*500),hq.x,hq.y-10,'#7fe4ff');else opPts(800,me.x,me.y,'#7fe4ff');
     if(!last){SND("ping");bots=bots.filter(b=>!b.gone||b.rubble);opPerk()}
     else{camp.over='win';for(const b of bots)if(b.cmp&&!b.gone){b.dead=1e9;b.gone=1;boom(b.x,b.y,b.ci,'none')}VWALLS.length=0;const tb=Math.max(0,Math.round(((camp.op==='def'?900:720)-camp.t)*(camp.op==='def'?3:10)));camp.tb=tb;opPts(3000+tb+(camp.op==='def'?Math.round(hq.hp*80):Math.round(camp.big.hp*60))+Math.round(me.hp*150));campObj();bigMsg(CL('작전 성공!','Mission clear!'),'',1.6);SND('start');setTimeout(()=>campTalk(camp.M.post,()=>opResult(true)),1500)}}}
+// 12/13 Han "연합 공격 마지막 3단계시 오브제 생성되며 좀 끊기는 현상": the AI fortress' factory frames (each one a full voxel bake) were baked the moment
+// they first showed up in area 3. Now they are baked ahead, one per tick, only while the game is paused (story talk, supply pick, the area banner)
+let OPWQ=null;function opWarmQ(){if(OPWQ)return OPWQ;OPWQ=[];if(!camp||camp.op!=='atk'||!OPS_FORT)return OPWQ;const W=f=>{const q=()=>stSpr('hq',OP_FCI,0,f);q.must=f<100;OPWQ.push(q)};for(let f=0;f<8;f++)W(f);for(const g of FORT.gates){const q=()=>stSpr('gate',OP_FCI,Math.atan2(g.ny,g.nx),0,g.wk);q.must=1;OPWQ.push(q)}for(let f=100;f<108;f++)W(f);for(const f of[200,201,300,301,400,401,500])W(f);return OPWQ}// damage-stage frames (hqStage) after the intact ones
+function opWarm(){const Q=opWarmQ();if(!Q.length||opWarm.on)return;opWarm.on=1;const step=()=>{if(!camp||!Q.length){opWarm.on=0;return}if(camp.hold&&!camp.over)Q.shift()();setTimeout(step,camp.hold?30:250)};setTimeout(step,60)}
 // supply pick between waves / areas (8 s; first one if none)
-function opPerk(){camp.hold=1;const el=$('opPerk'),D=camp.op==='def',hq=camp.hq;let left=8;
+function opPerk(){camp.hold=1;opWarm();const el=$('opPerk'),D=camp.op==='def',hq=camp.hq;let left=8;
   const P=D?[['fix','🔧',CL('기지 수리','Repair'),CL('공장 +15, 성문 +6','Factory +15, gates +6')],['ally','🤝',CL('지원군','Reinforcement'),CL('아군 탱크 1대 더','One more ally tank')],['tur','🪖',CL('기관총 포대','MG nest'),CL('제일 약한 성문 뒤에 기관총','An MG nest behind the weakest gate')]]
     :[['drone','🚁',CL('회복 드론','Heal drone'),CL('12초마다 하트 +1 (4번)','+1 heart every 12 s (4x)')],['big','🔧',CL('탱크 수리','Tank repair'),CL('대형 탱크 +12','Big tank +12')],['mini','🐣',CL('새끼 탱크','Baby tanks'),CL('작은 아군 탱크 2대','Two small ally tanks')]];
   $('pkT').textContent=D?CL('웨이브 ','Wave ')+(camp.pi+1)+' '+CL('막았어요! 보급 하나 고르기','held! Pick a supply'):CL('돌파! 보급 하나 고르기','Through! Pick a supply');$('pkL').innerHTML=P.map(([k,i,n,d])=>'<button type="button" class="big" data-k="'+k+'"><i>'+i+'</i><b>'+n+'</b><small>'+d+'</small></button>').join('');el.hidden=false;
