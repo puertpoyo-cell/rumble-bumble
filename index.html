@@ -5464,7 +5464,7 @@ else if(validCode(h))openJoin(h);else{const tq=new URLSearchParams(location.sear
  let mpK='solo';
  window.mdPick=k=>{mpK=k;pickPage({ttl:k==='mp'?CL('👥 같이 하기','👥 Together'):CL('🎮 혼자 하기','🎮 Solo'),sub:k==='mp'?CL('모드를 고르세요 · 방을 만들 때 이 모드로 열려요','Pick a mode · new rooms open in this mode'):CL('모드를 고르고 플레이를 누르세요','Pick a mode, then press Play'),
   items:[{k:'ffa',cls:'md-f',nm:CL('⚔ 대난투','⚔ Free-for-all'),tag:CL('모두가 적! 개인전','Everyone for themselves'),rul:CL('• 나 빼고 모두 적\n• 부수면 점수, 1등이 승리\n• 쓰러져도 바로 다시 출격','• Everyone is an enemy\n• Score by wrecking, top score wins\n• Respawn right away'),clips:['ffa1','ffa2','ffa3','ffa_snow','ffa_desert','ffa_jungle']},
-   {k:'ctf',cls:'md-k',nm:CL('🚩 땅따먹기','🚩 King of the Hill'),tag:CL('거점 3곳을 뺏는 팀전','Two teams fight over 3 zones'),rul:CL('• 두 팀으로 나눠 싸워요\n• 거점 위에 머물면 점령\n• 160점 먼저 내면 승리','• Two teams\n• Stay on a zone to capture it\n• First to 160 wins'),clips:['ctf1','ctf2','ctf3']}],
+   {k:'ctf',cls:'md-m',nm:CL('🚩 땅따먹기','🚩 King of the Hill'),tag:CL('거점 3곳을 뺏는 팀전','Two teams fight over 3 zones'),rul:CL('• 두 팀으로 나눠 싸워요\n• 거점 위에 머물면 점령\n• 160점 먼저 내면 승리','• Two teams\n• Stay on a zone to capture it\n• First to 160 wins'),clips:['ctf1','ctf2','ctf3']}],
   go:(m,e)=>{landMode(m);if(mpK==='mp'){show('rooms');const h=document.querySelector('#rooms h2');if(h)h.textContent=CL('👥 같이 하기','👥 Together')+' · '+(m==='ctf'?CL('🚩 땅따먹기','🚩 KOTH'):CL('⚔ 대난투','⚔ FFA'))}else window.__mdGo.solo(e)},back:()=>show('land')})};
  }
 {const so=$('soloGo').onclick,mk=$('mkRoom').onclick,jg=$('joinGo').onclick;$('soloGo').onclick=e=>{if(!modeGo('solo'))so(e)};$('mkRoom').onclick=e=>{if(!modeGo('host'))mk(e)};$('joinGo').onclick=e=>{const c=$('joinCode').value.trim().toUpperCase();if(validCode(c)&&modeGo('join',c))return;jg(e)}}
