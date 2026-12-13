@@ -557,7 +557,7 @@ body.bi2 #fireBtn.wton em,body.bi2 #fireBtn.lzon em{color:#fffbb0}
         <h2 class="ctr" id="lTitle">대난투 한 판!</h2>
         <p class="ctr" id="lSub">탈것 고르고, 링크로 친구 불러서 쾅!</p>
         <div class="lmenu"><button class="big" id="campGo" type="button" data-nudge data-ng="land"><i>📜</i><b>캠페인</b></button><button class="big" id="soloGo" type="button" data-nudge data-ng="land"><i>🎮</i><b>혼자 하기</b></button><button class="big" id="mpGo" type="button" data-nudge data-ng="land"><i>👥</i><b>같이 하기</b></button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.13-기지시설</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.13-밤웨이브</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -849,6 +849,7 @@ function genFort(op){const N=op==='def'?72:68,m=Array.from({length:N},()=>Array(
     FORT.pads.push([(cx+6)*T+8,(cy+6)*T+8]);FORT.gates=gates
     for(const g of gates){const L=Math.hypot(g.nx,g.ny),nx=g.nx/L,ny=g.ny/L;let best=null;for(const dd of[8,9,10,7,11,12])for(const side of[1,-1]){const fx2=Math.round(g.tx+nx*dd+(-ny)*side*4.5),fy2=Math.round(g.ty+ny*dd+nx*side*4.5);let ok=inside(fx2,fy2);for(let j=-1;j<=1&&ok;j++)for(let q=-1;q<=1&&ok;q++){const c=get(fx2+q,fy2+j);if(!'gu.:'.includes(c))ok=false}if(ok&&!best)best=[fx2,fy2]}if(best)FORT.facs.push({k:'garage',x:best[0]*T+8,y:best[1]*T+8})}// forward posts: radar + repair garage outside each gate
     for(const[ox,oy]of[[3.8,-4.2],[-4.2,3.8]])FORT.facs.push({k:'etank',x:(cx+ox)*T+8,y:(cy+oy)*T+8});// 12/13 Han "1. 에너지 탱크 시설"
+    {const tt=[];for(const[x0,y0,dx]of[[6,30,1],[63,32,-1]]){let best=null;for(let r=0;r<6&&!best;r++)for(let j=-r;j<=r&&!best;j++)for(let q=-r;q<=r&&!best;q++){const x=x0+q,y=y0+j;if(inside(x,y)&&get(x,y)==='u'&&get(x+dx,y)==='u'&&get(x-dx,y)==='u'&&get(x,y-1)==='u'&&get(x,y+1)==='u')best=[x*T+8,y*T+8,dx,0]}if(best)tt.push(best)}if(tt.length===2)FORT.tunnels=tt}
     FORT.facs.push({k:'buff',x:(cx+3.2)*T+8,y:(cy+2.6)*T+8});// 12/13 Han "3. 버프시설": command antenna, our side +25% damage while it stands
     // 12/13 Han "기지 안쪽이 좀 휑하네 이것저것 넣어줘" + "아래에서 증기 나오는 오브제, 거기는 부시 역할": props on the base floors (voxel, quarter view), kept off lanes/ramps/emplacements
     const pnear=(x,y,r)=>FORT.towers.some(t2=>Math.hypot((t2[0]-8)/T-x,(t2[1]-8)/T-y)<r)||gates.some(g=>Math.hypot(g.tx-x,g.ty-y)<r+1.5)||Math.hypot(x-cx,y-cy)<6.5||FORT.pads.some(q=>Math.hypot((q[0]-8)/T-x,(q[1]-8)/T-y)<3)||FORT.facs.some(q=>Math.hypot((q.x-8)/T-x,(q.y-8)/T-y)<3.5)||FORT.props.some(q=>Math.hypot((q.x-8)/T-x,(q.y-8)/T-y)<(q.k==='vent'?3.5:2.3));
@@ -1126,7 +1127,7 @@ const inBush=c=>cellAt(c.x,c.y)==='h'||DESERT&&twNear(c.x,c.y)||OPS_FORT&&FORT.p
 const ally=(a,b)=>!!a&&!!b&&(!!a.cmp&&!!b.cmp||!!camp&&!!camp.op&&(a===me||!!a.al)&&(b===me||!!b.al)||CTF&&a.team!=null&&a.team===b.team);// campaign: 쫑's gang are all on one side
 // 12/09 Han "거점 점령하면 거점 시야 생김": a zone your team holds lights up at night and shows enemies in bushes around it (KOTH)
 const zoneSees=(o,v)=>KOTH&&v&&v.team!=null&&ZONES.some(z=>z.o===v.team&&Math.hypot(o.x-z.x,o.y-z.y)<ZR*1.8);
-const hiddenFrom=(o,v)=>o!==v&&!ally(o,v)&&(o.bur>0||o.ride>0||(inBush(o)&&!((o.reveal||0)>0)&&Math.hypot(o.x-v.x,o.y-v.y)>32||SNOW&&BLIZ>.5&&Math.hypot(o.x-v.x,o.y-v.y)>BLIZ_R)&&!zoneSees(o,v));
+const hiddenFrom=(o,v)=>o!==v&&!ally(o,v)&&(o.bur>0||o.ride>0||o.sab>0&&Math.hypot(o.x-v.x,o.y-v.y)>70||(inBush(o)&&!((o.reveal||0)>0)&&Math.hypot(o.x-v.x,o.y-v.y)>32||SNOW&&BLIZ>.5&&Math.hypot(o.x-v.x,o.y-v.y)>BLIZ_R)&&!zoneSees(o,v));
 const PICKS=[];
 const ZBK=Math.max(1,Math.min(2,+(new URLSearchParams(location.search).get('zbs')||1.5))),ZBHW=7*ZBK+.5;const ZBT=new Set(KOTH&&new URLSearchParams(location.search).get('zb')!=='0'?ZSPOT.map(([x,y])=>y*MW+x):[]); // zone buildings (solid, block shots)
 const wall=(tx,ty)=>tx<0||ty<0||tx>=MW||ty>=MH||WALLS.includes(MAP[ty][tx])||ZBT.has(ty*MW+tx);
@@ -3539,13 +3540,14 @@ function render(dt){b.setTransform(Z,0,0,Z,0,0);tm+=dt;shx=shake>0?(Math.random(
     ctx.translate(qx,qy);for(const [cl,lw] of [['#0b0a07',Math.max(3,s*1.4)],[on?'#ff2a1a':'#ff6a5a',Math.max(1.5,s*.7)]]){ctx.strokeStyle=cl;ctx.lineWidth=lw;ctx.beginPath();ctx.moveTo(-r,0);ctx.lineTo(-r*.3,0);ctx.moveTo(r*.3,0);ctx.lineTo(r,0);ctx.moveTo(0,-r);ctx.lineTo(0,-r*.3);ctx.moveTo(0,r*.3);ctx.lineTo(0,r);ctx.stroke()}if(on){ctx.fillStyle='#ff2a1a';ctx.fillRect(-s*.7,-s*.7,s*1.4,s*1.4)}ctx.globalAlpha=1;ctx.restore();
     const p=P(me.x,me.y),x=p[0]*s,y=(p[1]+8)*s;
     if(AIM2){const sg=!tg&&me.aimS&&!me.aimSB;ctx.strokeStyle=sg?'rgba(255,220,120,.6)':'rgba(255,240,200,.36)';ctx.lineWidth=Math.max(2,s*.7);ctx.beginPath();ctx.ellipse(p[0]*s,p[1]*s,rg*s,rg*SQ*s,0,0,7);ctx.stroke()}else{ctx.strokeStyle='rgba(255,240,200,.2)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(p[0]*s,p[1]*s,U(me).range*s,U(me).range*SQ*s,0,0,7);ctx.stroke()}if(me.u==='mortar'){ctx.strokeStyle='rgba(255,93,108,.35)';ctx.setLineDash([3*s,3*s]);ctx.beginPath();ctx.ellipse(p[0]*s,p[1]*s,MORTAR_MIN*s,MORTAR_MIN*SQ*s,0,0,7);ctx.stroke();ctx.setLineDash([])}}
-  if(me&&mode==="play"&&me.dead<=0){edgeArrows(s);supplyArrows(s);if(camp&&camp.op==='def')opWaveArrows(s)}
+  if(camp&&camp.ne&&camp.ne.bo>0)opBlackout(s);if(me&&mode==="play"&&me.dead<=0){edgeArrows(s);supplyArrows(s);if(camp&&camp.op==='def')opWaveArrows(s)}
   ctx.restore();drawSand(dt);
   if(touch.on){const r=box.getBoundingClientRect(),k=cv.width/r.width,x=(touch.ox-r.left)*k,y=(touch.oy-r.top)*k,cl=v=>Math.max(-45,Math.min(45,v));ctx.strokeStyle='rgba(255,255,255,.5)';ctx.beginPath();ctx.arc(x,y,45*k,0,7);ctx.stroke();ctx.beginPath();ctx.arc(x+cl(touch.dx)*k,y+cl(touch.dy)*k,15*k,0,7);ctx.stroke()}}
 
 // night: the last third of a match fades to dark navy; warm lamps glow around every tank (and shells / blasts)
 let nightA=0,nightRound=-1,__nightForce=null;const NC=document.createElement('canvas'),ng=NC.getContext('2d'),NQ=2;
-function nightTarget(){if(MAPK!=='main'||roomState.phase!=='play'||new URLSearchParams(location.search).get('night')==='0')return 0;const len=roomState.len||FIXLEN||120,rem=(endAt-performance.now())/1000;return rem<=len/3||kothLate()?1:0}
+function nightTarget(){if(camp&&camp.op==='def'&&OPS_FORT)return camp.pi===2&&!camp.over&&new URLSearchParams(location.search).get('night')!=='0'?1:0;// 12/13 Han "웨이브 3/5 밤으로"
+  if(MAPK!=='main'||roomState.phase!=='play'||new URLSearchParams(location.search).get('night')==='0')return 0;const len=roomState.len||FIXLEN||120,rem=(endAt-performance.now())/1000;return rem<=len/3||kothLate()?1:0}
 function drawNight(dt){const tg=__nightForce!=null?__nightForce:nightTarget();nightA+=Math.max(-dt/6,Math.min(dt/6,tg-nightA));
   if(tg>0&&__nightForce==null&&nightRound!==roomState.round&&mode==='play'&&roomState.phase==='play'){nightRound=roomState.round;banner={t:2.2,s:'🌙 밤이 찾아왔어요'}}
   if(nightA<=.01)return;const bw=buf.width,bh=buf.height,k=Z*NQ,nw=Math.ceil(bw/k),nh=Math.ceil(bh/k);if(NC.width!==nw||NC.height!==nh){NC.width=nw;NC.height=nh}
@@ -4007,6 +4009,7 @@ function opWaveArrows(s){if(camp.hold||camp.over||camp.pi<0)return;const P0=camp
     ctx.save();ctx.translate(ax,ay);ctx.rotate(an);ctx.fillStyle='#0b0a07';ctx.beginPath();ctx.moveTo(z*1.4,0);ctx.lineTo(-z*.8,-z*1.05);ctx.lineTo(-z*.4,0);ctx.lineTo(-z*.8,z*1.05);ctx.closePath();ctx.fill();
     ctx.fillStyle=bl?'#ff4a3a':'#ff8a6a';ctx.beginPath();ctx.moveTo(z*1.05,0);ctx.lineTo(-z*.55,-z*.72);ctx.lineTo(-z*.25,0);ctx.lineTo(-z*.55,z*.72);ctx.closePath();ctx.fill();ctx.rotate(-an);
     const bx=-Math.cos(an)*z*2.6,by=-Math.sin(an)*z*2.2;ctx.font='bold '+Math.round(Math.max(10,z*1.2))+'px Galmuri11, monospace';ctx.textAlign='center';ctx.textBaseline='middle';const t=NM[l%3];ctx.lineWidth=3;ctx.strokeStyle='#0b0a07';ctx.strokeText(t,bx,by);ctx.fillStyle='#ffd0c8';ctx.fillText(t,bx,by);ctx.restore()}}
+function opBlackout(s){const p=P(me.x,me.y),x=p[0]*s,y=p[1]*s,cw=cv.width,chh=cv.height,fl=Math.random()<.06?.15:0,k=Math.min(1,camp.ne.bo*2),g=ctx.createRadialGradient(x,y,40*s,x,y,120*s);g.addColorStop(0,'rgba(4,6,14,0)');g.addColorStop(1,'rgba(4,6,14,'+((.78-fl)*k)+')');ctx.save();ctx.fillStyle=g;ctx.fillRect(0,0,cw,chh);ctx.restore()}
 function edgeArrows(s){const m=14,cw=cv.width,chh=cv.height;const top=m*s,bot=H-m,lft=m,rgt=W-m;
   // 12/13 Han "적군 및 아군 방향표기 너무 많아서 헷갈림": in 연합 작전 only the 3 nearest foe vehicles get an arrow (no allies, no structures)
   let L=tanks();if(camp&&camp.op){L=L.filter(c=>c.cmp&&!c.stK&&c.dead<=0&&!c.gone&&Math.hypot(c.x-me.x,c.y-me.y)<260).sort((a,b)=>Math.hypot(a.x-me.x,a.y-me.y)-Math.hypot(b.x-me.x,b.y-me.y)).filter(c=>{const p=P(c.x,c.y);return!(p[0]>-4&&p[0]<W+4&&p[1]>-8&&p[1]<H+4)}).slice(0,3)}
@@ -4726,11 +4729,11 @@ $('campGo').onclick=()=>campSel('tank');$('csBack').onclick=()=>show('land');
    Player side = me + allies (al: drivers, basic tanks, towers, gates, our HQ); foes are cmp bots (AI army colour). Score goes to the Cloudflare worker /lb/<op>. */
 const OP_BABY_T=24,OP_BUFF=1.25,OP_BOMB={cd:14,r:230,blast:26,dmg:1.6,n:3,warn:1.5};// 12/13 Han "3. 버프시설" / "레이더는 폭격, 아군은 공격 안 받게"
 // base facilities: forward-post radar calls a marked shell strike on the thickest foe group in its lane (foes only), command antenna keeps the damage buff on
-function opFacStep(dt){camp.buff=0;camp.bombs=camp.bombs||[];
+function opFacStep(dt){camp.buff=0;camp.bombs=camp.bombs||[];opNightStep(dt);opTunnelStep(dt);
   // 12/13 Han "군수공장에서 하나씩 새끼탱크 생성": the factory rolls out one baby tank at a time (max 2 alive) from its gate; a knocked-out baby is scrapped, not respawned
   for(let i=bots.length-1;i>=0;i--){const o=bots[i];if(o.fb&&o.dead>0){boom(o.x,o.y,null);bots.splice(i,1)}}
   {const h=camp.hq;if(camp.op==='def'&&h&&h.hp>0&&!camp.hold&&!camp.over&&camp.pi>=0){camp.bbT=(camp.bbT==null?8:camp.bbT)-dt;if(camp.bbT<=0){camp.bbT=OP_BABY_T;if(bots.filter(o=>o.fb&&o.dead<=0).length<2){const o=opAlly('none',camp.al,{mini:1,name:CL('새끼 탱크','Baby tank'),mhp:3}),k=HDK*HQK,p=opRing(h.x+19*k,h.y-1*k,0,4);o.fb=1;o.x=p[0];o.y=p[1];o.a=0;puff(o.x,o.y,'#7fe4ff');fx.push({txt:CL('🏭 새끼 탱크 출격','🏭 Baby tank out'),x:o.x,y:o.y,z:24,vx:0,vy:-10,life:1.2,L:1.2,col:'#bfe8ff'})}}}}
-  for(const g of bots){if(!g.fac||g.dead>0||g.gone)continue;if(g.fac==='buff'){camp.buff=1;continue}if(g.fac!=='garage'||camp.hold||camp.over)continue;g.bmT=(g.bmT||OP_BOMB.cd)-dt;if(g.bmT>0)continue;
+  for(const g of bots){if(!g.fac||g.dead>0||g.gone)continue;const bo=camp.ne&&camp.ne.bo>0;if(g.fac==='buff'){if(!bo)camp.buff=1;continue}if(g.fac!=='garage'||camp.hold||camp.over||bo)continue;g.bmT=(g.bmT||OP_BOMB.cd)-dt;if(g.bmT>0)continue;
     let best=null,bn=0;for(const o of bots){if(!o.cmp||o.al||o.stK||o.dead>0||o.gone||o.bur>0)continue;if(Math.hypot(o.x-g.x,o.y-g.y)>OP_BOMB.r)continue;let n=0;for(const q of bots)if(q.cmp&&!q.al&&!q.stK&&q.dead<=0&&Math.hypot(q.x-o.x,q.y-o.y)<40)n++;if(n>bn){bn=n;best=o}}
     if(!best){g.bmT=2;continue}g.bmT=OP_BOMB.cd;for(let i=0;i<OP_BOMB.n;i++){const a=Math.random()*6.283,r=i?10+Math.random()*12:0;camp.bombs.push({x:best.x+Math.cos(a)*r+(best.vx||0)*.4,y:best.y+Math.sin(a)*r,t:OP_BOMB.warn+i*.28,L:OP_BOMB.warn+i*.28})}
     SND('ping',g.x,g.y,{v:.5});fx.push({txt:CL('📡 폭격 요청','📡 Strike called'),x:g.x,y:g.y,z:30,vx:0,vy:-10,life:1.2,L:1.2,col:'#7fe4ff'})}
@@ -4738,6 +4741,18 @@ function opFacStep(dt){camp.buff=0;camp.bombs=camp.bombs||[];
     for(const o of bots)if(o.cmp&&!o.al&&o.dead<=0&&Math.hypot(o.x-m.x,o.y-m.y)<OP_BOMB.blast)damage(o,null,OP_BOMB.dmg*(o.stK?.5:1))}}
 // 12/13 Han "트리플킬 등 왕관 없어도 됨, 별점 좋은 기록이면 왕관 제한적으로": in 연합 작전 only my tank wears the crown, and only while the live star score beats my best (min 5 stars)
 function opCrown(){if(!camp||!camp.op||camp.over)return false;if(!(camp._cwT>tm)){camp._cwT=tm+.5;const sc=opStar(false).tot*100,pb=opBest(camp.op);camp._cw=sc>=500&&sc>pb}return camp._cw}
+// 12/13 Han "웨이브 3/5 밤으로, 특수 이벤트" -> "전부 적용": night wave runs 3 events: 공작원 (hidden small foes that only hit facilities), 정전 기습 (our turrets/radar/buff off; short if the power plants stand), 공수 침투 (transport drops raiders inside the base)
+const OP_NE={sab:12,bo:30,air:52,boT:[6,11,16],sabN:2,airN:3};
+function opNightStep(dt){if(camp.op!=='def'||camp.pi!==2||camp.over){if(camp.ne)camp.ne.bo=0;return}if(!camp.ne)camp.ne={t:0,bo:0};const e=camp.ne;if(camp.hold)return;e.t+=dt;if(e.bo>0){e.bo-=dt;if(e.bo<=0){bigMsg(CL('⚡ 전력 복구','⚡ Power back'),CL('포대·레이더 다시 가동','Turrets and radar back online'),1.4);SND('ready')}}
+  const P0=camp.M.ph[camp.pi],ln=P0&&P0.ln?[...new Set(P0.ln)]:[0,1,2];
+  if(!e.sab&&e.t>=OP_NE.sab){e.sab=1;for(let i=0;i<OP_NE.sabN;i++){const sp=FORT.spawns[ln[i%ln.length]%FORT.spawns.length],p=opRing(sp[0],sp[1],Math.random()*6.283,8),f=opFoe('tank','raid',p[0],p[1],camp.pi);f.sab=1;f.mini=1;f.mhp=3;f.hp=3}bigMsg(CL('🕵 공작원 침투','🕵 Saboteurs'),CL('어둠 속에서 기지 시설을 노려요','Hidden in the dark, they go for facilities'),1.8);SND('ping')}
+  if(!e.boD&&e.t>=OP_NE.bo){e.boD=1;const lost=2-bots.filter(o=>o.fac==='etank'&&o.dead<=0&&!o.gone).length;e.bo=OP_NE.boT[Math.max(0,Math.min(2,lost))];bigMsg(CL('⚡ 정전 기습!','⚡ Blackout!'),CL('포대·레이더 정지 · 발전소가 살아 있으면 빨리 복구','Turrets and radar down; faster back with power plants'),1.8);SND('hurt');shake=Math.max(shake,5)}
+  if(!e.air&&e.t>=OP_NE.air){e.air=1;const h=camp.hq,tx=h.x+26*HDK*HQK,ty=h.y+22*HDK*HQK;e.heli={x0:tx+420,y0:ty+260,tx,ty,t:0,dr:0};bigMsg(CL('🚁 공수 침투!','🚁 Airdrop!'),CL('적 수송기가 기지 안에 병력을 내려요','Transport drops raiders inside the base'),1.8);SND('heli_in')}
+  if(e.heli){const H=e.heli;H.t+=dt;const dxh=H.tx-H.x0,dyh=H.ty-H.y0;let k;if(H.t<5){const u=H.t/5;k=1-(1-u)*(1-u)}else if(H.t<6.5)k=1;else k=1+(H.t-6.5)/4.5*1.2;H.x=H.x0+dxh*k;H.y=H.y0+dyh*k;H.a=Math.atan2(dyh,dxh);
+    if(!H.dr&&H.t>=5.4){H.dr=1;for(let i=0;i<OP_NE.airN;i++){const p=opRing(H.tx,H.ty,i*2.1,14),f=opFoe('tank','raid',p[0],p[1],camp.pi);puff(f.x,f.y,'#ff9a8a');fx.push({ring:1,x:f.x,y:f.y,r:4,R:18,life:.45,col:'#ff9a8a'})}}
+    if(H.t>11)e.heli=null}}
+// 12/13 Han "우측끝·좌측끝 연결통로" -> warp tunnel: drive into one portal, come out of the other (players + allies; 2 s cooldown)
+function opTunnelStep(dt){const T2=FORT.tunnels;if(!T2||T2.length<2)return;for(const o of[me,...bots]){if(!o||o.dead>0||o.stK||o.cmp)continue;if(o.tpCd>0){o.tpCd-=dt;continue}for(let i=0;i<2;i++){const a=T2[i],q=T2[1-i];if(Math.hypot(o.x-a[0],o.y-a[1])<16){puff(o.x,o.y,'#7fe4ff');o.x=q[0]+q[2]*28;o.y=q[1]+q[3]*28;o.kbx=o.kby=0;o.tpCd=2;puff(o.x,o.y,'#7fe4ff');fx.push({ring:1,x:o.x,y:o.y,r:4,R:22,life:.4,col:'#7fe4ff'});if(o===me){SND('dash');banner={t:1,s:CL('🌀 연결 통로','🌀 Warp tunnel')}}break}}}}
 const OP_NPC=.7;const OP_NPC_AL=.26,OP_NPC_HQ=1;// 12/13 아군·포대 -> 적 피해는 더 약하게: 플레이어 없이 못 버티게 (Han: "클리어 간신히")// 연합 작전: NPC-vs-NPC fights last ~2x longer so the player has time to drive over and settle them (Han 12/12)
 const OP_HP=1.5,OP_SNG_T=10,OP_KILLHEAL=.12;// single-player missions: max HP x1.5, SNG +1 heart every 10 s (was 3), ISAAC kill heal 12% (was 50%)
 const OPS={
@@ -4879,6 +4894,9 @@ function stDraw(c,list){if(c.tower){turDraw(c,list);return}if(c.fac){facDraw(c,l
 // hearts on the ground (one heart each), heal drone
 function opExtraDraw(list){if(!camp||!camp.hearts||camp._dt===tm)return;camp._dt=tm;
   for(const h of camp.hearts){if(h.got||camp.hold)continue;const p=P(h.x,h.y),hl=Math.round(hgtAt(h.x,h.y)*6),bo=Math.round(Math.sin(tm*4+h.x)*1.5);list.push({y:p[1],f:()=>{const x=RZ(p[0]),y=RZ(p[1])-hl;b.globalAlpha=.3;oval(x,y+1,4,'rgba(0,0,0,.5)');b.globalAlpha=1;const Y=y-9+bo,X=x-3,H0=[[1,0],[2,0],[4,0],[5,0],[0,1],[1,1],[2,1],[3,1],[4,1],[5,1],[6,1],[0,2],[1,2],[2,2],[3,2],[4,2],[5,2],[6,2],[1,3],[2,3],[3,3],[4,3],[5,3],[2,4],[3,4],[4,4],[3,5]];b.fillStyle='#0b0a07';for(const[a,c2]of H0)b.fillRect(X+a-1,Y+c2,3,1),b.fillRect(X+a,Y+c2-1,1,3);b.fillStyle='#ff4a5a';for(const[a,c2]of H0)b.fillRect(X+a,Y+c2,1,1);b.fillStyle='#ffd0d6';b.fillRect(X+1,Y+1,1,1)}})}
+  if(camp.op&&FORT.tunnels)for(const t2 of FORT.tunnels){const p=P(t2[0],t2[1]),hl=Math.round(hgtAt(t2[0],t2[1])*6);list.push({y:p[1]+2,f:()=>{const s2=propSpr('tunnel',t2[2]>0?0:Math.PI);b.save();b.setTransform(1,0,0,1,0,0);b.drawImage(s2.c,Math.round(p[0]*Z)-s2.ax,Math.round((p[1]-hl)*Z)-s2.ay);b.restore();const x=RZ(p[0]),y=RZ(p[1])-hl;b.save();b.globalAlpha=.35+.25*Math.sin(tm*4);b.strokeStyle='#7fe4ff';b.lineWidth=2;b.beginPath();b.ellipse(x,y,10,10*SQ,0,0,6.283);b.stroke();b.restore()}})}
+  if(camp.ne&&camp.ne.heli){const H=camp.ne.heli,p=P(H.x,H.y),f2=P(H.x+Math.cos(H.a)*10,H.y+Math.sin(H.a)*10),sa=Math.atan2(f2[1]-p[1],f2[0]-p[0]);list.push({y:1e6,f:()=>{const gx=RZ(p[0]),gy=RZ(p[1]);b.globalAlpha=.28;b.fillStyle='#000';b.beginPath();b.ellipse(gx,gy,15,6,sa,0,7);b.fill();b.globalAlpha=1;stackH(HELISPR,H.x,H.y,H.a,HELI_ALT);b.globalAlpha=.8;stackH(ROTOR,H.x+Math.cos(H.a)*2,H.y+Math.sin(H.a)*2,heliRot*23,HELI_ALT+HELISPR.length);b.globalAlpha=1;
+    if(H.t>4.6&&H.t<6){b.strokeStyle='rgba(255,60,45,.8)';b.lineWidth=2;b.beginPath();b.ellipse(RZ(P(H.tx,H.ty)[0]),RZ(P(H.tx,H.ty)[1]),22,22*SQ,0,0,6.283);b.stroke()}}})}
   if(camp.op&&camp.bombs)for(const m of camp.bombs){const p=P(m.x,m.y),hl=Math.round(hgtAt(m.x,m.y)*6),k=1-m.t/m.L;list.push({y:p[1]-8,f:()=>{const x=RZ(p[0]),y=RZ(p[1])-hl,R=OP_BOMB.blast;b.save();b.lineWidth=2;b.strokeStyle=Math.floor(tm*8)%2?'#ffd23a':'#ff5a3a';b.beginPath();b.ellipse(x,y,R,R*SQ,0,0,6.283);b.stroke();b.globalAlpha=.25;b.fillStyle='#ff5a3a';b.beginPath();b.ellipse(x,y,R*k,R*k*SQ,0,0,6.283);b.fill();b.globalAlpha=1;b.fillStyle='#ffd23a';b.fillRect(x-5,y,11,1);b.fillRect(x,y-3,1,7);
     if(m.t<.5){const sy=y-m.t*220;b.fillStyle='#2a2630';b.fillRect(x-1,sy-6,3,7);b.fillStyle='#ffe27a';b.fillRect(x,sy-12,1,6)}b.restore()}})}
   if(camp.op)for(const o of bots){if(!o.cmp||o.stK||o.dead>0||o.gone||o.bur>0)continue;const p=P(o.x,o.y),hl=Math.round(hgtAt(o.x,o.y)*6),R=o.big||o.boss?15:10;list.push({y:p[1]-6,f:()=>{const x=RZ(p[0]),y=RZ(p[1])-hl+2;b.save();b.lineWidth=2;b.strokeStyle='rgba(255,60,45,.85)';b.beginPath();b.ellipse(x,y,R,R*SQ,0,0,6.283);b.stroke();b.globalAlpha=.18;b.fillStyle='#ff3c2d';b.fill();b.restore()}})}// 12/13 Han "피아식별 더 확실하게": red ground ring under every foe vehicle
@@ -4954,7 +4972,7 @@ function opTur(kind,side,x,y,a){const foe=side==='foe',K=TURK[kind]||TURK.mg,nm=
   if(kind==='mg'){b.cw=[1,1];b.res=foe?2:3;b.dmA=0;b.die=[];b.run=null}return b}
 function turTarget(c){const K=TURK[c.stK],foe=!!c.cmp;let t=null,bd=1e9;for(const o of[me,...bots]){if(!o||o===c||o.dead>0||o.gone)continue;if(foe?!opSide(o):!(o.cmp&&!o.gone))continue;if(o.hq&&foe&&c.stK==='mg')continue;
   const d=Math.hypot(o.x-c.x,o.y-c.y);if(d>K.R||c.stK==='mtr'&&d<MORTAR_MIN)continue;if(c.stK==='mg'&&!lineClear(c.x,c.y,o.x,o.y))continue;const w=d*(o.stK?1.4:1);if(w<bd){bd=w;t=o}}return t}
-function turStep(c,dt){const K=TURK[c.stK];if(c.mf>0)c.mf-=dt;
+function turStep(c,dt){const K=TURK[c.stK];if(c.mf>0)c.mf-=dt;if(!c.cmp&&camp&&camp.ne&&camp.ne.bo>0)return;
   if(c.stK==='mg'){// crew: damage is soaked by the soldiers, the sandbags never break
     if(c._h2!=null&&c.hp<c._h2)c.dmA+=c._h2-c.hp;c.hp=MAXHP(c);c._h2=c.hp;
     while(c.dmA>=OP_CREWHP&&(c.cw[0]||c.cw[1])){c.dmA-=OP_CREWHP;const sl=c.cw[1]?1:0;c.cw[sl]=0;c.die.push({sl,t:0});SND('hit',c.x,c.y);if(c.cmp&&!camp.over){camp.kills++;opPts(OP_PTS.crew,c.x,c.y-8)}
@@ -5000,12 +5018,17 @@ function propM(k){const K=hdMats(1),WD=hdM(['#3a2412','#5a3a1c','#7a5228','#9a6a
     if(x>8&&x<11&&y>-10&&y<-8&&z<2.6)return K.KIT;
     return 0}};
   // 12/13 Han "1. 에너지 탱크 시설": two capsule tanks with glowing key-blue energy bands on a hazard pad, pipe bridge; blows up when destroyed
-  if(k==='etank')return{ex:[-10,10,-10,10,14],f:(x,y,z)=>{const ax=Math.abs(x),ay=Math.abs(y);
-    for(const cy of[-3.6,3.6]){const r=Math.hypot(x,y-cy);if(r<3.2&&z>1&&z<12.5){const zt=z>10?10+Math.sqrt(Math.max(0,3.2*3.2-r*r))*.8:0;if(z>10&&z>zt)continue;if((z>4&&z<5)||(z>7.4&&z<8.4))return K.CY;if(r>2.9&&((Math.atan2(y-cy,x)*4/Math.PI+9)%1)<.12)return K.ST;return K.WT}
+  const tm0=0;
+  // 12/13 Han "에너지탱크+발전소": power plant = generator hall (cooling fan, stack, glowing coil window) + two capsule energy tanks on one hazard pad
+  if(k==='etank')return{ex:[-12,12,-11,11,16],f:(x,y,z)=>{const ax=Math.abs(x),ay=Math.abs(y);
+    for(const cy of[-3.6,3.6]){const r=Math.hypot(x-4,y-cy);if(r<3.2&&z>1&&z<12.5){const zt=z>10?10+Math.sqrt(Math.max(0,3.2*3.2-r*r))*.8:0;if(z>10&&z>zt)continue;if((z>4&&z<5)||(z>7.4&&z<8.4))return K.CY;if(r>2.9&&((Math.atan2(y-cy,x-4)*4/Math.PI+9)%1)<.12)return K.ST;return K.WT}
       if(r<3.6&&z<1.8)return K.ST}
-    if(Math.abs(y)<3.6&&Math.abs(x)<.5&&z>9.4&&z<10.4)return K.GN;
-    if(x>3.2&&x<5.6&&ay<1.6&&z<4){if(z>3.4)return K.ST;return Math.abs(y)<.5&&z>1.2&&z<2.6?K.LP:K.GN}
-    if(ax<8&&ay<8.5&&z<1){if(ax>7.2||ay>7.7)return((x+y+40)%2.2<1.1)?K.HZ:K.TY;return K.ST}
+    if(Math.abs(y)<3.6&&Math.abs(x-4)<.5&&z>9.4&&z<10.4)return K.GN;
+    if(x>-10&&x<-.5&&y>-7&&y<7&&z<8){if(z<1.2)return K.ST;if(z>7.2)return K.TM;const fx=x>-1.3,fy=y>6.2;if((fx||fy)&&z>3&&z<6&&((fx?y:x)+40)%3.4<2)return(fx&&Math.abs(y)<1.6)?K.CY:K.GL;if(fx&&Math.abs(y-4.5)<1&&z<4.4)return K.TD;return K.WT}
+    {const r=Math.hypot(x+5,y+2);if(r<2.4&&z>=8&&z<9.2)return r<.6?K.GN:(((Math.atan2(y+2,x+5)+tm0)*3/Math.PI+12)%2<1?K.GN:K.ST)}
+    {const r=Math.hypot(x+8,y-4.5);if(r<1.2&&z<15){if(r<.6&&z>14.4)return 0;return z>13.6?K.GN:((z/2.4|0)%2?K.RD:K.WT)}}
+    if(x>-.5&&x<1.2&&Math.abs(y)<.4&&z>4&&z<5)return K.GN;
+    if(ax<11&&ay<9&&z<1){if(ax>10.2||ay>8.2)return((x+y+40)%2.2<1.1)?K.HZ:K.TY;return K.ST}
     return 0}};
   // 12/13 Han "3. 버프시설": command antenna = concrete hut + lattice mast with a glowing beacon; amber stripes; while it stands our side hits +25%
   if(k==='buff')return{ex:[-9,9,-9,9,26],f:(x,y,z)=>{const ax=Math.abs(x),ay=Math.abs(y);
@@ -5014,6 +5037,11 @@ function propM(k){const K=hdMats(1),WD=hdM(['#3a2412','#5a3a1c','#7a5228','#9a6a
      if(Math.hypot(u,v,z-24.6)<1.2)return K.LP;if(z>17&&z<17.6&&Math.hypot(u,v)<2.8&&Math.hypot(u,v)>2.2)return K.CY}
     if(z<1&&ax<8&&ay<8){if(ax>7.2||ay>7.2)return((x+y+40)%2.2<1.1)?K.HZ:K.TY;return K.ST}
     if(Math.hypot(x+3,y-6)<1.2&&z<3)return z>2.5?K.ST:K.HZ;
+    return 0}};
+  // 12/13 Han "우측끝·좌측끝 연결통로" (warp tunnel): concrete portal arch half sunk in the plateau, dark mouth, key-blue light strip, hazard sill
+  if(k==='tunnel')return{ex:[-8,8,-9,9,13],f:(x,y,z)=>{const ay=Math.abs(y),r=Math.hypot(y,z-1);
+    if(x>-6&&x<5&&ay<8.6&&z<11.6){if(r<5.4){if(x>3.4&&r>4.5)return K.CY;if(x<-4.4)return K.TY;if(z<1.2)return K.TY;return 0}if(x>3.4&&r<6.6)return K.ST;if(z>10.4)return K.TM;return(((z+40)%2.6)<.35||((y+40)%3.2)<.35)?K.ST:K.GM||K.WT}
+    if(x>=5&&x<8&&ay<5.6&&z<.8){const v=(x-5)-Math.abs(y)*.5;return((v+40)%1.6<.6)?K.CY:K.TY}
     return 0}};
   if(k==='rdr')return{ex:[-4,4,-4,4,5],f:(x,y,z)=>{if(Math.hypot(x,y)<.8&&z<1.2)return K.GN;const dz=z-2.6,d=x*.55+dz*.83,rr=Math.hypot(x-.55*d,y,dz-.83*d);if(Math.abs(d)<.45&&rr<3)return rr>2.4?K.TM:K.WT;if(Math.hypot(x-1.3,y,dz-1.8)<.4)return K.GN;return 0}};
   if(k==='crate')return{ex:[-7,7,-7,7,12],f:(x,y,z)=>{const box=(x0,y0,h,z0,hw)=>{const u=x-x0,v=y-y0;if(Math.abs(u)>hw||Math.abs(v)>hw||z<z0||z>z0+h)return 0;const e=Math.abs(u)>hw-.6||Math.abs(v)>hw-.6||z>z0+h-.5||z<z0+.5;if(e)return WDD;if(Math.abs(u-v)<.45||Math.abs(u+v)<.45)return WDD;return WD};
@@ -5034,7 +5062,7 @@ function opPropStep(dt){for(const q of FORT.props){const R=PROPR[q.k];
   else if(q.k==='gen'){q.sT=(q.sT||0)-dt;if(q.sT<=0){q.sT=.35;const c=Math.cos(q.a),s2=Math.sin(q.a);fx.push({smoke:1,x:q.x-c*3,y:q.y-s2*3,z:hgtAt(q.x,q.y)*6+9,vx:0,vy:0,r:1,R:3,life:.9,L:.9,col:'#4a4650'})}}}}
 // ---- foe AI: nearest of us within reach (gates/towers included), else our HQ; steer by flow field; shoot on a timer ----
 function opSide(o){return!!o&&o.dead<=0&&!(o.bur>0)&&!(o.ride>0)&&(o===me||!!o.al)}
-function opTarget(c){let t=null,bd=1e9;for(const o of[me,...bots]){if(!opSide(o)||o.hq)continue;if(hiddenFrom(o,c))continue;const d=Math.hypot(o.x-c.x,o.y-c.y)*(o.gate?.8:o.fac?1.6:1);if(d<bd){bd=d;t=o}}
+function opTarget(c){if(c.sab){let f=null,fd=1e9;for(const o of bots)if(o.fac&&o.dead<=0&&!o.gone){const d=Math.hypot(o.x-c.x,o.y-c.y);if(d<fd){fd=d;f=o}}if(f)return[f,fd]}let t=null,bd=1e9;for(const o of[me,...bots]){if(!opSide(o)||o.hq)continue;if(hiddenFrom(o,c))continue;const d=Math.hypot(o.x-c.x,o.y-c.y)*(o.gate?.8:o.fac?1.6:1);if(d<bd){bd=d;t=o}}
   const hq=camp.op==='def'?camp.hq:camp.big;if(hq&&hq.dead<=0){const dh=Math.hypot(hq.x-c.x,hq.y-c.y);if(!t||bd>(c.u==='mortar'?150:90)||dh<bd)return[hq,dh]}return[t,t?Math.hypot(t.x-c.x,t.y-c.y):1e9]}
 function raidAI(c,dt){c.ft=(c.ft||0)-dt;const[t,d]=opTarget(c);if(!t||t===me&&me.dead>0){move(c,0,0,dt);return}
   if(!c.awake){if(camp.op==='def'&&!c.stK||d<c.agR||c.hp<c.mhp){c.awake=1;if(!c.stK)fx.push({txt:'!',big:1,x:c.x,y:c.y,z:22,vx:0,vy:-8,life:.8,L:.8,col:'#ffd23a'})}else{move(c,0,0,dt);return}}
@@ -5061,7 +5089,7 @@ function opReset(){bots=[];VWALLS.length=0;MINES.length=0;PUDDLES.length=0;bulle
   if(camp.op==='def'){camp.hq=opStruct('hq','us',F.base[0],F.base[1],0,O.hqHp,CL('군수공장','Factory'));
     for(const g of F.gates)opStruct('gate','us',g.x,g.y,Math.atan2(g.ny,g.nx),O.gateHp,CL('성문','Gate')).gd=g;
     for(const t of F.towers)opTur(t[3],'us',t[0],t[1],t[2]);
-    for(const f of F.facs){const b=opStruct('fac','us',f.x,f.y,0,{etank:9,garage:14,buff:11}[f.k],{etank:CL('에너지 탱크','Energy tank'),garage:CL('전진기지','Forward post'),buff:CL('지휘 안테나','Command antenna')}[f.k]);b.fac=f.k;b.bmT=6+Math.random()*4}
+    for(const f of F.facs){const b=opStruct('fac','us',f.x,f.y,0,{etank:9,garage:14,buff:11}[f.k],{etank:CL('발전소','Power plant'),garage:CL('전진기지','Forward post'),buff:CL('지휘 안테나','Command antenna')}[f.k]);b.fac=f.k;b.bmT=6+Math.random()*4}
     F.gates.forEach((g,i)=>opAlly('none',i,{home:[g.x-g.nx*34,g.y-g.ny*34]}));
     // 12/13 Han "역할분담이 딱 되게끔": each driver owns a lane that suits the ride (tank/dozer = 4시 straight city road, mech = 6시 water causeway, shotgun = 8시 forest ambush)
     const LN=[CL('4시 도시','4 o\'clock city'),CL('6시 물길','6 o\'clock river'),CL('8시 숲','8 o\'clock forest')],pref={tank:0,van:0,mech:1,buggy:1,shotgun:2,mortar:2},used={},say=[];
@@ -5080,8 +5108,8 @@ function opFoe(kind,role,x,y,wv,big){const n=++camp.n,boss=kind==='boss'||!!big,
   const b=newTank(nm,OP_FCI,'bot-cmp'+n,u,boss?'power':'heart',null);Object.assign(b,{dv:boss?'power':'none',nod:boss?0:1,cmp:1,tut:1,role,agR:camp.op==='def'?999:150,tg:1,boss:boss?1:0,kind:boss?'boss':kind,x,y,hx:x,hy:y,inv:0,dead:0,s:0});
   const k=1+(wv||0)*.15;if(!boss&&u==='tank')b.decL=1;b.mhp=Math.ceil((boss?(u==='van'?14:18):U(b).hp*k)*OP_HARD.hp*2)/2;b.hp=b.mhp;b.dmK=(boss?.22:.32+(wv||0)*.02)*OP_HARD.dm;if(boss)b.sup=1e9;b.a=b.t=Math.atan2(me.y-b.y,me.x-b.x);b.ft=1+Math.random()*1.5;bots.push(b);return b}
 function opPhase(i){camp.pi=i;const P=camp.M.ph[i],F=FORT;const run=()=>{if(camp.op==='def'){let j=0;const L=P.ln;for(const[k,n0]of P.f)for(let m=0;m<Math.ceil(n0*1.5);m++){camp.q.push({at:camp.t+.6+j*.75,k,ln:L[j%L.length],wv:i});j++}if(P.boss)camp.q.push({at:camp.t+.6+j*.75+5,k:P.boss,ln:L[0],wv:i,big:1,bt:P.bt});
-     // two hearts appear on the hill each wave
-     for(let h=0;h<2;h++){const a=Math.random()*6.283,p=opRing(F.base[0],F.base[1],a,60+Math.random()*50);camp.hearts.push({x:p[0],y:p[1]})}}
+     // 12/13 Han "하트가 아니고 정비소를 2-3군데": no heart pickups in 기지 방어, healing = the forward-post garages
+     for(let h=0;h<(OPS_FORT?0:2);h++){const a=Math.random()*6.283,p=opRing(F.base[0],F.base[1],a,60+Math.random()*50);camp.hearts.push({x:p[0],y:p[1]})}}
    else{if(P.op!=null){const o=F.outposts[P.op],a=Math.atan2(o.y-camp.big.y,o.x-camp.big.x);const g=opStruct('gate','foe',o.x,o.y,Math.PI*.75,camp.O.gateHp,CL('적 성문','Enemy gate'));g.gd={x:o.x,y:o.y,nx:-.7071,ny:.7071,hw:26};
        opTur('mg','foe',o.x+28,o.y-6,Math.PI*.75);opTur('mtr','foe',o.top[0],o.top[1],Math.PI*.75);
        let j=0;for(const[k,r]of P.foes){const p=opRing(o.x+40,o.y-40,j*1.3,20+(j%3)*12);opFoe(k,r,p[0],p[1],i);j++}camp.goal=[o.x-30,o.y+30]}
@@ -5089,7 +5117,7 @@ function opPhase(i){camp.pi=i;const P=camp.M.ph[i],F=FORT;const run=()=>{if(camp
        for(const t of F.towers)opTur(t[3],'foe',t[0],t[1],t[2]);let j=0;for(const[k,r]of P.foes){const p=opRing(F.base[0],F.base[1],j*1.3,30+(j%2)*20);opFoe(k,r,p[0],p[1],i);j++}camp.goal=null}}
    campObj()};
   // no loading wipe between waves (Han 12/12): a big in-game banner, then the next wave just rolls in
-  if(i>0){bots=bots.filter(b=>!b.gone);bigMsg(camp.op==='def'?CL('웨이브 ','Wave ')+(i+1)+'/'+camp.M.ph.length:CL(P.obj[0],P.obj[1]),camp.op==='def'&&P.ln?CL('적 진입: ','Incoming: ')+[...new Set(P.ln)].map(l=>[CL('4시','4h'),CL('6시','6h'),CL('8시','8h')][l%3]).join(' · '):'',1.8);SND('ping');camp.hold=1;campObj();
+  if(i>0){bots=bots.filter(b=>!b.gone);bigMsg(camp.op==='def'?CL('웨이브 ','Wave ')+(i+1)+'/'+camp.M.ph.length:CL(P.obj[0],P.obj[1]),camp.op==='def'&&P.ln?(i===2?CL('🌙 밤 · ','🌙 Night · '):'')+CL('적 진입: ','Incoming: ')+[...new Set(P.ln)].map(l=>[CL('4시','4h'),CL('6시','6h'),CL('8시','8h')][l%3]).join(' · '):'',1.8);SND('ping');camp.hold=1;campObj();
     setTimeout(()=>{if(!camp||camp.pi!==i)return;camp.hold=0;camp.lt=performance.now()/1000;if(P.talk)campTalk(P.talk,run);else run()},900);return}
   run()}
 function opPts(n,x,y,c){camp.score=Math.max(0,camp.score+n);if(x!=null)fx.push({txt:(n>0?'+':'')+n,x,y,z:26,vx:0,vy:-14,life:1,L:1,col:c||'#ffd23a'})}
@@ -5099,7 +5127,7 @@ function opStep(){const now=performance.now()/1000,dt=Math.min(.1,now-camp.lt);c
   // pinned structures, hit flash, gates block the other side (we pass ours, they pass theirs)
   for(const b of bots){if(b.pin&&b.dead<=0){b.x=b.px;b.y=b.py}if(b.stK){if(b.hitT>0)b.hitT-=dt;if(b._lh!=null&&b.hp<b._lh)b.hitT=.25;b._lh=b.hp}}
   for(const b of bots)if(b.tower&&b.dead<=0)turStep(b,dt);
-  for(const g of bots){if(!g.gate||g.dead>0||!g.gd)continue;const d=g.gd,nx=d.nx,ny=d.ny,tx=-ny,ty=nx,hw=d.hw||26;for(const o of[me,...bots]){if(!o||o===g||o.stK||o.dead>0||ally(o,g))continue;const rx=o.x-g.x,ry=o.y-g.y,a=rx*tx+ry*ty,bb=rx*nx+ry*ny;if(Math.abs(a)<hw&&bb<TR+2&&bb>-16){o.x=g.x+tx*a+nx*(TR+2);o.y=g.y+ty*a+ny*(TR+2)}}}
+  for(const g of bots){if(!g.gate||g.dead>0||!g.gd)continue;const d=g.gd,nx=d.nx,ny=d.ny,tx=-ny,ty=nx,hw=d.hw||26;for(const o of[me,...bots]){if(!o||o===g||o.stK||o.dead>0||o.sab||ally(o,g))continue;const rx=o.x-g.x,ry=o.y-g.y,a=rx*tx+ry*ty,bb=rx*nx+ry*ny;if(Math.abs(a)<hw&&bb<TR+2&&bb>-16){o.x=g.x+tx*a+nx*(TR+2);o.y=g.y+ty*a+ny*(TR+2)}}}
   // allies back from a knock-out reappear next to their post; the big tank walks its waypoints
   for(const b of bots){if(b.al&&!b.stK){if(b.dead>0)b._dd=1;else if(b._dd){b._dd=0;const h=b.home?{x:b.home[0],y:b.home[1]}:camp.op==='def'&&hq?hq:camp.big&&camp.big.dead<=0&&b!==camp.big?camp.big:me,p=opRing(h.x,h.y,b.slot||0,b.home?6:30);b.x=p[0];b.y=p[1];b.inv=1.5}}}
   if(camp.big&&camp.big.dead<=0){const w=camp.wp[camp.wi];if(w&&Math.hypot(w[0]-camp.big.x,w[1]-camp.big.y)<26){const g=camp.goal;if(!g||Math.hypot(g[0]-w[0],g[1]-w[1])>60||campLeft()===0)camp.wi=Math.min(camp.wp.length-1,camp.wi+1)}}
@@ -5107,7 +5135,7 @@ function opStep(){const now=performance.now()/1000,dt=Math.min(.1,now-camp.lt);c
   campHearts();
   if(camp.drone&&me.dead<=0){camp.drone.t-=dt;if(camp.drone.t<=0){camp.drone.t=12;if(me.hp<MAXHP(me)){me.hp=Math.min(MAXHP(me),Math.round((me.hp+1)*10)/10);camp.drone.n--;fx.push({txt:'+♥',x:me.x,y:me.y,z:30,vx:0,vy:-14,life:1,L:1,col:'#7dff9a'})}if(camp.drone.n<=0)camp.drone=null}}
   let ch2=0;for(const b of bots)if(b.cmp&&b.dead>0&&!b.gone){b.gone=1;b.dead=1e9;ch2=1;for(let i=VWALLS.length-1;i>=0;i--)if(VWALLS[i].owner===b.id)VWALLS.splice(i,1);if(!camp.over){camp.kills++;opPts(OP_PTS[b.boss?'boss':b.stK||b.kind]||100,b.x,b.y)}}
-  for(const b of bots)if(b.al&&b.stK&&b.dead>0&&!b.gone){b.gone=1;b.dead=1e9;ch2=1;if(b.gate)banner={t:1.6,s:CL('성문이 부서졌어요!','A gate fell!')};if(b.fac&&!camp.over){camp.facL=(camp.facL||0)+1;opPts(-1000,b.x,b.y,'#ff5a4a');bigMsg(CL(b.fac==='etank'?'에너지 탱크 폭발!':b.fac==='buff'?'지휘 안테나 파괴! 공격력 버프 끝':'전진기지 파괴! 레이더 폭격 끝',b.fac==='etank'?'Energy tank blown!':b.fac==='buff'?'Antenna down! Damage buff gone':'Forward post lost! No more air strikes'),CL('점수 -1000 · 별점 -0.5','-1000 pts · -0.5 stars'),1.6);shake=Math.max(shake,8);for(let k=0;k<4;k++)boom(b.x+(Math.random()-.5)*20,b.y+(Math.random()-.5)*20,b.ci,'none');if(b.fac==='etank'){for(const o of[me,...bots])if(o&&o.dead<=0&&!o.stK&&Math.hypot(o.x-b.x,o.y-b.y)<40)damage(o,null,1.5)}}}// 12/13 Han "오브제 터트리면 점수 떨어지게"
+  for(const b of bots)if(b.al&&b.stK&&b.dead>0&&!b.gone){b.gone=1;b.dead=1e9;ch2=1;if(b.gate)banner={t:1.6,s:CL('성문이 부서졌어요!','A gate fell!')};if(b.fac&&!camp.over){camp.facL=(camp.facL||0)+1;opPts(-1000,b.x,b.y,'#ff5a4a');bigMsg(CL(b.fac==='etank'?'발전소 폭발!':b.fac==='buff'?'지휘 안테나 파괴! 공격력 버프 끝':'전진기지 파괴! 레이더 폭격 끝',b.fac==='etank'?'Power plant blown!':b.fac==='buff'?'Antenna down! Damage buff gone':'Forward post lost! No more air strikes'),CL('점수 -1000 · 별점 -0.5','-1000 pts · -0.5 stars'),1.6);shake=Math.max(shake,8);for(let k=0;k<4;k++)boom(b.x+(Math.random()-.5)*20,b.y+(Math.random()-.5)*20,b.ci,'none');if(b.fac==='etank'){for(const o of[me,...bots])if(o&&o.dead<=0&&!o.stK&&Math.hypot(o.x-b.x,o.y-b.y)<40)damage(o,null,1.5)}}}// 12/13 Han "오브제 터트리면 점수 떨어지게"
   if(ch2||Math.floor(camp.t*2)!==camp._ot){camp._ot=Math.floor(camp.t*2);campObj()}
   if(camp.over)return;
   if(me.dead>0&&!camp.md){camp.md=1;camp.deaths++;opPts(camp.op==='def'?-300:-400,me.x,me.y,'#ff5d6c');if(camp.O.lives&&camp.deaths>=camp.O.lives){camp.over='fail';me.dead=1e9;me.mk=0;campObj();setTimeout(()=>opResult(false),1600);return}banner={t:2,s:CL('잠시 뒤 '+(camp.op==='def'?'공장':'대형 탱크')+' 옆에서 다시 나와요','Back in a moment next to '+(camp.op==='def'?'the factory':'the big tank'))}}
