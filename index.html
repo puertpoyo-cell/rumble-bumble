@@ -586,7 +586,7 @@ body.bi2 #fireBtn.wton em,body.bi2 #fireBtn.lzon em{color:#fffbb0}
         <h2 class="ctr" id="lTitle">대난투 한 판!</h2>
         <p class="ctr" id="lSub">탈것 고르고, 링크로 친구 불러서 쾅!</p>
         <div class="lmenu"><button class="big" id="campGo" type="button" data-nudge data-ng="land"><i>📜</i><b>캠페인</b></button><button class="big" id="soloGo" type="button" data-nudge data-ng="land"><i>🎮</i><b>혼자 하기</b></button><button class="big" id="mpGo" type="button" data-nudge data-ng="land"><i>👥</i><b>같이 하기</b></button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.13-증기그릴</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.13-괴수이름</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -4878,7 +4878,7 @@ function campResult(win){if(!camp)return;camp.res=1;$('campObj').hidden=true;con
 $('crList').onclick=()=>{WIPE().go(location.pathname+'?cs='+(camp?camp.u:'tank'))};
 // campaign picker (landing 📜 button): ride tabs (only rides with a campaign open; 뚱보 도저 marked next), rider + story line, mission list with stars
 let csU='tank',csOp='def',csHard=false,csMon='bear';
-const MON_K=['bear','hippo','worm'],MON={bear:{ico:'🐻‍❄️',nm:['북극곰','Polar Bear'],map:'snow',mp:['설원','Snow']},hippo:{ico:'🦛',nm:['하마','Hippo'],map:'jungle',mp:['정글','Jungle']},worm:{ico:'🪱',nm:['모래벌레','Sandworm'],map:'desert',mp:['사막','Desert']}};
+const MON_K=['bear','hippo','worm'],MON={bear:{ico:'🐻‍❄️',nm:['엄마 북극곰','Mama Polar Bear'],map:'snow',mp:['설원','Snow']},hippo:{ico:'🦛',nm:['거대 하마','Giant Hippo'],map:'jungle',mp:['정글','Jungle']},worm:{ico:'🪱',nm:['모래벌레','Sandworm'],map:'desert',mp:['사막','Desert']}};
 function csStarsDraw(){let n=0,T=0;for(const k of CAMP_ORDER)if(CAMPS[k]){n+=campStarN(k);T+=CAMPS[k].ms.length*5}$('csStars').innerHTML='<b>★ '+n+'<small>/'+T+'</small></b><i><s style="width:'+Math.round(n/Math.max(1,T)*100)+'%"></s></i>';return [n,T]}
 // 12/13 Han "켐페인 연합작전 괴수사냥 선택이후에 다음페이지에서 탱크랑 캐릭 고를까? 큼직큼직하게": page 1 = 3 big mode buttons, page 2 = ride (+driver) picker
 function campHome(){if($('campSel').hidden)show('campSel');const [n,T]=csStarsDraw(),op=campAllClear(),dn=campDoneN();$('campSel').classList.add('pg0');$('campSel').classList.remove('opv');$('csTtl').textContent=CL('🎮 모드 선택','🎮 Pick a mode');
@@ -4894,8 +4894,8 @@ function campPick(m){const sf=v=>v?'★ '+fmtStar(v):'',bst=v=>sf(v)?'  · '+CL(
    {k:'def',cls:'md-f',nm:CL('🛡️ 기지 방어','🛡️ Defense'),tag:CL('언덕 위 기지를 지켜라','Hold the hill base')+bst(opBest('def')),rul:CL('• 3방향에서 적 5웨이브\n• 시설을 끝까지 지키기\n• 전진기지에서 수리','• 5 waves from 3 lanes\n• Keep the facilities standing\n• Repair at forward posts, star ranking'),clips:['op_def']}],
   go:k=>{csOp=k;campSel('ops')},back:()=>campHome()});
  else pickPage({ttl:CL('🐾 괴수 사냥','🐾 Monster Hunt'),sub:CL('괴수를 고르고 다음을 누르세요','Pick a monster, then Next'),play:CL('다음 ▶','Next ▶'),sel:'',
-  items:[['bear','md-i',CL('설원 · 아기곰과 함께 나와요','Snow · comes with cubs'),CL('• 거대 북극곰과 1:1 결투\n• 땅에 빨간 표시가 뜨면 피하기\n• 목숨 3개, 빨리 잡을수록 별↑','• 1-on-1 with a giant bear\n• Dodge the red ground marks\n• 3 lives, faster = more stars')],
-   ['hippo','md-m',CL('정글 · 물속에서 튀어나와요','Jungle · bursts out of water'),CL('• 거대 하마와 1:1 결투\n• 물에서 나오는 돌진 조심\n• 목숨 3개, 빨리 잡을수록 별↑','• 1-on-1 with a giant hippo\n• Watch the charge from the water\n• 3 lives, faster = more stars')],
+  items:[['bear','md-i',CL('설원 · 아기곰과 함께 나와요','Snow · comes with cubs'),CL('• 엄마 북극곰과 1:1 결투\n• 땅에 빨간 표시가 뜨면 피하기\n• 목숨 3개, 빨리 잡을수록 별↑','• 1-on-1 with Mama Polar Bear\n• Dodge the red ground marks\n• 3 lives, faster = more stars')],
+   ['hippo','md-m',CL('정글 · 물속에서 튀어나와요','Jungle · bursts out of water'),CL('• 거대 하마와 1:1 결투\n• 물에서 나오는 돌진 조심\n• 목숨 3개, 빨리 잡을수록 별↑','• 1-on-1 with the Giant Hippo\n• Watch the charge from the water\n• 3 lives, faster = more stars')],
    ['worm','md-s',CL('사막 · 모래 속에서 덮쳐요','Desert · strikes from the sand'),CL('• 거대 모래벌레와 1:1 결투\n• 촉수 공격 피하기\n• 목숨 3개, 빨리 잡을수록 별↑','• 1-on-1 with a giant sandworm\n• Dodge tremors and tentacles\n• 3 lives, faster = more stars')]]
    .map(([k,c,tg,ru])=>({k,cls:c,nm:MON[k].ico+' '+CL(MON[k].nm[0],MON[k].nm[1]),tag:tg+bst(monBest(k)),rul:ru,clips:['mon_'+k]})),
   go:k=>{csMon=k;campSel('mon')},back:()=>campHome()})}
@@ -5556,7 +5556,7 @@ if(r&&r.auto&&Date.now()-r.t<60000&&(r.k==='room'||r.k==='host')){sessionStorage
 window.__rb={remotesDbg(){return[...remotes.values()].map(r=>({id:String(r.id).slice(0,6),afk:r.afk||0,x:Math.round(r.x||0),y:Math.round(r.y||0)}))},dims(){return{bw:buf.width,bh:buf.height,cw:cv.width,ch:cv.height,SC,W,H,Z}},nfx(v){NIGHT_FX=v},crownSheet(){const S=mk(16*18,30,g=>{for(let f=0;f<16;f++){g.drawImage(crownSpr(f,'g'),f*18,0);g.drawImage(crownSpr(f,'s'),f*18,15)}});return S.toDataURL()},sfxTest(k){if(k==='hit'){SFX.hit=SFX_T.hit}else if(k==='zap'){SFX.hit=SFX_T.hit;SFX.zap=SFX_T.zap;me.frz=.9}else if(k==='low'){me.hp=Math.max(.2,Math.round(MAXHP(me)*.2*5)/5)}else if(k==='glitch'){SFX.glT=0}else if(k==='full'){me.hp=MAXHP(me)}else if(k==='kill'){me.ksT=tm;me.ksN=(me.ksN||1);const bon=ksKill(me);sfxKill(0,me.ksN,bon,0)}else if(k==='sd'){sfxKill(0,1,0,3)}else if(k==='ks0'){me.ksN=0;me.ksT=null;me.ksB=0}},get camp(){return camp},campResult:w=>campResult(w),get VWALLS(){return VWALLS},setCam(x,y){cam.x=x;cam.y=y},move:(c,mx,my,dt)=>move(c,mx,my,dt),camPos:()=>[cam.x,cam.y],hostDbg:()=>({HOST,myId,roomCode,room:roomState,hids:hostIds(),banner:banner&&banner.s}),amphHit:(x,y,r)=>{AMPH=true;try{return hitWall(x,y,r)}finally{AMPH=false}},get TR(){return TR},get T(){return T},isLake:(x,y)=>isLake(x,y),hgt:(x,y)=>hgtAt(x,y),get net(){return NET},get tut(){return tut},tutNext:()=>tutNext(),tutCourse:u=>tutCourse(u),tw,BRIDGES,extra:{SBALLS,QSAND,VINES,vineHit,caraPts,get CARAL(){return CARAL},ROOFM},desert:{wwPos,twPos,TWROWS,WELLS,BIRDA},jungle:{FRUIT,SWAMPT,get SQUALL(){return SQUALL}},snow:{ICEB,ICEC,PACK,MOUNDS,breakIce,collapseMound,camp:()=>CAMP,bliz(v){__blizF=v},get BLIZ(){return BLIZ}},resetK(){resetFlags();bots=bots.filter(b=>!b.dec);for(const c of[me,...bots])if(c){respawn(c);c.inv=0}},get decN(){return decN},get strikeN(){return radarStrike.n||0},get radC(){return radC},callStrike:(t,x,y)=>callStrike(t,x,y),strike:(t,x,y,n)=>radarStrike(t,x,y,n),ISLE,onIsle,get PUD(){return PUDDLES},get TRACKS(){return TRACKS},night(v){__nightForce=v},get nightA(){return nightA},get room(){return roomState},get MINES(){return MINES},sndTest(){const bad=[];for(const k in SD){try{SD[k](SFXB,ac.currentTime+.01)}catch(e){bad.push(k+":"+e.message)}}return [Object.keys(SD).length,bad,ac.state,musOn]},baked,HELISPR,PADS,get CRATES(){return CRATES},takeCrate:(c,i)=>takeCrate(c,i),heliNow,setHeli(v){heliEl=v},get buf(){return buf},sandScreen:()=>sandScreen(),blast:(...a)=>blast(...a),useSkill:c=>useSkill(c),onWet:c=>onWet(c),get map(){return MAP},get me(){return me},get bots(){return bots},get bullets(){return bullets},addBullet:(...a)=>addBullet(...a),MAXHP,shoot:(c,g)=>shoot(c,g),groundAt,elevAt,GC,HMASK,canStep,hitWall,wall,PICKS,get puddles(){return PUDDLES.length},RAMPS,BASES,get flags(){return FLAGS},get zones(){return ZONES},lakeN(){let n=0;for(const v of LAKE)n+=v;return n},get ts(){return TS},endNow(){endAt=performance.now()-1},endIn(t){endAt=performance.now()+t*1000},more(){endAt=performance.now()+1e9},view(){return[W,H,SC,cv.width,cv.height]}};
 /* 12/11 Han "설원·정글·사막 후반 1등 +10 이벤트를 대형 크리처로 전면 변경".
  On the 3 extra 대난투 maps the last-15s "take out #1 for +10" is replaced by a big creature that wakes up CR_AT s before the end:
- 설원 = 엄마 북극곰 (+ 아기곰 2마리 방패, 계속 리젠), 정글 = 대형 하마 (물에서 들락날락, 가속 돌진, 벽꽝 3초 기절, 똥 뿌리기),
+ 설원 = 엄마 북극곰 (+ 아기곰 2마리 방패, 계속 리젠), 정글 = 거대 하마 (물에서 들락날락, 가속 돌진, 벽꽝 3초 기절, 똥 뿌리기),
  사막 = 모래벌레 (거대 유사에서 등장, 머리 = 원거리 폭격, 촉수 5개 = 근접, 촉수를 끊으면 본체 체력도 깎임).
  The tank that lands the killing blow gets +10. From the moment it wakes, anyone knocked out stays out (spectator) until the end.
  Big hits are drawn on the ground first and land later (arcade style).
@@ -5570,13 +5570,13 @@ const CR_HPB=+(CRQ.get('crhp')||27),CR_HPN=4.5;
 const CRK=!CRM?null:SNOW?'bear':JUNGLE?'hippo':'worm';
 const L2=(k,e)=>LANG==='en'?e:k;
 const CRN={bear:[L2('엄마 북극곰','Mama Polar Bear'),L2('등 뒤가 약점 · 아기곰은 방패 · 내려찍기는 도저 빼고 한방','Hit her back · cubs shield her · the slam one-shots all but the Dozer')],
-  hippo:[L2('대형 하마','Giant Hippo'),L2('벽 앞으로 유인! 돌진하다 벽에 박으면 3초 기절','Bait it into a wall: a charge into a wall stuns it 3s')],
+  hippo:[L2('거대 하마','Giant Hippo'),L2('벽 앞으로 유인! 돌진하다 벽에 박으면 3초 기절','Bait it into a wall: a charge into a wall stuns it 3s')],
   worm:[L2('거대 모래벌레','Giant Sandworm'),L2('촉수를 끊으면 본체도 -'+CR_TK+' · 머리는 폭격','Cut a tentacle = body -'+CR_TK+' · the head shells you')]};
 const CRW={bear:[L2('🐻‍❄️ 쿨… 쿨…','🐻‍❄️ Zzz… Zzz…'),L2('큰 이글루에서 코 고는 소리 · 곧 엄마 북극곰이 깨어나요','Snoring in the big igloo · Mama Polar Bear wakes up soon')],
-  hippo:[L2('🦛 부글부글…','🦛 Blub… blub…'),L2('강물이 끓어올라요 · 곧 대형 하마가 올라와요','The river is bubbling · a giant hippo is coming up')],
+  hippo:[L2('🦛 부글부글…','🦛 Blub… blub…'),L2('강물이 끓어올라요 · 곧 거대 하마가 올라와요','The river is bubbling · the Giant Hippo is coming up')],
   worm:[L2('🪱 꿈틀꿈틀…','🪱 Rumble…'),L2('모래가 빨려 들어가요 · 곧 모래벌레가 나와요','The sand is sinking · a giant sandworm is coming')]};
 const CRE={bear:[L2('엄마 북극곰 등장!','Mama Polar Bear!'),L2('크아앙! 잡으면 +10점 · 1등 잡기 10/5/3점','ROAR! Kill her for +10 · topple #1 for 10/5/3')],
-  hippo:[L2('대형 하마 등장!','Giant Hippo!'),L2('푸하아! 잡으면 +10점 · 1등 잡기 10/5/3점','SPLASH! Kill it for +10 · topple #1 for 10/5/3')],
+  hippo:[L2('거대 하마 등장!','Giant Hippo!'),L2('푸하아! 잡으면 +10점 · 1등 잡기 10/5/3점','SPLASH! Kill it for +10 · topple #1 for 10/5/3')],
   worm:[L2('모래벌레 출현!','Giant Sandworm!'),L2('쿠구궁! 잡으면 +10점 · 1등 잡기 10/5/3점','RUMBLE! Kill it for +10 · topple #1 for 10/5/3')]};
 
 /* ---------- where it lives ---------- */
@@ -5854,7 +5854,7 @@ function crHippoBrain(dt){const o=CR,cd=o.cd;for(const k in cd)cd[k]-=dt;o.t-=dt
   if(o.st==='poop'){if(o.t<=0)o.st='walk';else{if(o.t>1.2)crArc(o,o.pa,4.2,16,dt,13,CRWALKH);else crDungSpray(o,dt)}return}// swing the rump round, then blast from the rear (Han "엉덩이서 나와야")
   if(o.st==='dive'){let best=null,bd=1e9;for(const w of W){const dd=Math.hypot(w[0]-o.x,w[1]-o.y);if(dd<bd){bd=dd;best=w}}if(inW(o.x,o.y)||!best||bd<10){o.st='sink';o.t=.9;mapEv({k:'crx',e:'sink'});crSplash(o.x,o.y,1);return}if(!crGo(o,best[0],best[1],40,dt,12,CRWALKH)){o.x+=(best[0]-o.x)*.05;o.y+=(best[1]-o.y)*.05}return}
   if(crHippoMoves(o,t,d,dt))return;
-  o.st='walk';o.landT+=dt;if(o.landT>14&&!(cd.chg>3)){o.st='dive';crSay(L2('하마가 물속으로…','Back into the water…'),'#9fd8ff');return}
+  o.st='walk';o.landT+=dt;if(o.landT>14&&!(cd.chg>3)){o.st='dive';crSay(L2('거대 하마가 물속으로…','Back into the water…'),'#9fd8ff');return}
   if(!t){if(!crGo(o,o.x+Math.cos(o.a+.6)*60,o.y+Math.sin(o.a+.6)*60,20,dt,13,CRWALKH))crArc(o,o.a+1,.8,8,dt,13,CRWALKH);return}
   if(d<=48)crArc(o,Math.atan2(t.y-o.y,t.x-o.x),1.3,12,dt,13,CRWALKH);const da=Math.abs(Math.atan2(Math.sin(Math.atan2(t.y-o.y,t.x-o.x)-o.a),Math.cos(Math.atan2(t.y-o.y,t.x-o.x)-o.a)));
   let L=0;if(!(cd.chg>0)&&d>40&&d<185&&da<.25){for(L=6;L<250;L+=6)if(!crFree(o.x+Math.cos(o.a)*L,o.y+Math.sin(o.a)*L,13,CRWALKH))break}if(L>=Math.min(d,90)){o.st='aim';o.t=1.25;crAtk({f:'lane',x:o.x,y:o.y,a:o.a,len:Math.min(L+14,250),w:15,t:1.25,fx:'lane',vis:1});crSay(L2('돌진 준비!','CHARGE!'),'#ff8a3a');SND('roar',o.x,o.y,{R:560});return}
@@ -5982,7 +5982,7 @@ function crSplash(x,y,big){if(big){for(let i=0;i<26;i++){const a=Math.random()*7
 function crSurfFx(){crSplash(CR.x,CR.y,1);SND('roar',CR.x,CR.y,{R:560})}
 function crStunFx(){const o=CR;shake=Math.max(shake,me&&Math.hypot(me.x-o.x,me.y-o.y)<200?8:2);SND('brk',o.x,o.y,{R:560});SND('wallhit',o.x,o.y);const fx0=o.x+Math.cos(o.a)*20,fy0=o.y+Math.sin(o.a)*20;fx.push({ring:1,x:fx0,y:fy0,r:4,R:34,life:.4,col:'#ffd23a'});crImpact(fx0,fy0,22,{n:18,dn:8,a:o.a+Math.PI,spr:2.4,fc:'#fff3b0',cols:['#8a6a3a','#c8c2b0','#6a5a4a','#4a7a2e']});fx.push({txt:L2('벽꽝!','BONK!'),big:1,x:fx0,y:fy0,z:28,vx:0,vy:-8,life:1,L:1,col:'#ffd23a'});
   for(let i=0;i<20;i++){const a=o.a+Math.PI+(Math.random()-.5)*2.4;fx.push({x:fx0,y:fy0,vx:Math.cos(a)*90,vy:Math.sin(a)*70,z:8,vz:50+Math.random()*50,g:1,life:.6,L:.6,col:i%2?'#8a6a3a':'#c8c2b0',pc:i%3?0:2})}
-  bigMsg(L2('하마 벽꽝! 3초 기절','Hippo bonked a wall! Stunned 3s'),L2('지금이 기회! 피해 1.5배','Now! Damage x1.5'),1.6)}
+  bigMsg(L2('거대 하마 벽꽝! 3초 기절','Giant Hippo bonked a wall! Stunned 3s'),L2('지금이 기회! 피해 1.5배','Now! Damage x1.5'),1.6)}
 function crSandBurst(x,y,n){if(n>=8){crChunks(x,y,n+4,70+n*4);crDust(x,y,10+n,Math.min(16,n),2);if(n>=14)fx.push({flash:1,x,y,z:4,r:12,life:.14,L:.14,col:'#fff3b0'})}for(let i=0;i<n*2;i++){const a=Math.random()*7,sp=30+Math.random()*70;fx.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*.7,z:2,vz:50+Math.random()*60,g:1,life:.6,L:.6,col:i%2?'#d6ac6a':'#946a34',pc:i%3?0:2})}smoke(x,y,3,14,.8,'#c8a874',2);SND('burpop',x,y)}
 
 /* ---------- sync ---------- */
@@ -6029,8 +6029,8 @@ function crBurst(x,y){crImpact(x,y,34,{n:26,dn:16,cols:['#ffffff','#cfe3f2','#9f
 function crContact(dt){const o=CR;for(const v of[me,...bots]){if(v&&v.gulp>0){v.gulp-=dt;v.x=v.gx;v.y=v.gy;if(v.gulp<=0||v.dead>0)crSpitOut(v);continue}if(!v||v.dead>0||v.ride>0||v.jump>0)continue;v.crCd=Math.max(0,(v.crCd||0)-dt);
     for(const p of o.parts){if(p.dead||p.off||p.fly)continue;const R=p.r+TR,dx=v.x-p.x,dy=v.y-p.y,d=Math.hypot(dx,dy);if(d>=R)continue;const a=d>.5?Math.atan2(dy,dx):Math.random()*7,push=(R-d)*.6;const nx=v.x+Math.cos(a)*push,ny=v.y+Math.sin(a)*push;if(!hitWall(nx,ny,TR)){v.x=nx;v.y=ny}
       if(p.cub&&!(v.crCd>0)&&!(p.dz>0)){v.crCd=1.2;damage(v,null,.4);puff(v.x,v.y,'#ffffff');if(v===me)banner={t:.8,s:L2('아기곰이 물었어요!','A cub bit you!')}}
-      if(p.main&&CRK==='hippo'&&o.st==='charge'&&!(v.crCd>0)){v.crCd=1;const ka=o.a+(Math.sin(a-o.a)>=0?.6:-.6);damage(v,null,3);v.kbx=Math.cos(ka)*260;v.kby=Math.sin(ka)*260;v.kbz=.4;v.stun=Math.max(v.stun||0,.5);fx.push({txt:L2('쿵!','THUD!'),big:1,x:v.x,y:v.y,z:14,vx:0,vy:-6,life:.8,L:.8,col:'#ff8a3a'});SND('slam',v.x,v.y);if(v===me){shake=Math.max(shake,7);banner={t:1,s:L2('하마에게 치였어요!','Rammed by the hippo!')}}}
-      if(p.main&&CRK==='bear'&&o.st==='slide'&&!(v.crCd>0)){v.crCd=1;const ka=o.a+(Math.sin(a-o.a)>=0?.9:-.9);damage(v,null,SLIDE_DMG);v.kbx=Math.cos(ka)*250;v.kby=Math.sin(ka)*250;v.kbz=.45;v.stun=Math.max(v.stun||0,.4);fx.push({txt:L2('쿵!','THUD!'),big:1,x:v.x,y:v.y,z:14,vx:0,vy:-6,life:.8,L:.8,col:'#9fd8ff'});SND('slam',v.x,v.y);crImpact(v.x,v.y,14,{n:10,dn:6});if(v===me){shake=Math.max(shake,7);banner={t:1,s:L2('북극곰 썰매에 치였어요!','Hit by the belly slide!')}}}
+      if(p.main&&CRK==='hippo'&&o.st==='charge'&&!(v.crCd>0)){v.crCd=1;const ka=o.a+(Math.sin(a-o.a)>=0?.6:-.6);damage(v,null,3);v.kbx=Math.cos(ka)*260;v.kby=Math.sin(ka)*260;v.kbz=.4;v.stun=Math.max(v.stun||0,.5);fx.push({txt:L2('쿵!','THUD!'),big:1,x:v.x,y:v.y,z:14,vx:0,vy:-6,life:.8,L:.8,col:'#ff8a3a'});SND('slam',v.x,v.y);if(v===me){shake=Math.max(shake,7);banner={t:1,s:L2('거대 하마에게 치였어요!','Rammed by the Giant Hippo!')}}}
+      if(p.main&&CRK==='bear'&&o.st==='slide'&&!(v.crCd>0)){v.crCd=1;const ka=o.a+(Math.sin(a-o.a)>=0?.9:-.9);damage(v,null,SLIDE_DMG);v.kbx=Math.cos(ka)*250;v.kby=Math.sin(ka)*250;v.kbz=.45;v.stun=Math.max(v.stun||0,.4);fx.push({txt:L2('쿵!','THUD!'),big:1,x:v.x,y:v.y,z:14,vx:0,vy:-6,life:.8,L:.8,col:'#9fd8ff'});SND('slam',v.x,v.y);crImpact(v.x,v.y,14,{n:10,dn:6});if(v===me){shake=Math.max(shake,7);banner={t:1,s:L2('엄마 북극곰 썰매에 치였어요!','Hit by the belly slide!')}}}
       if(p.main&&v.u==='van'&&((v.rev||0)>.85||v.vch>0)&&!(v.crRam>0)){const da=Math.abs(Math.atan2(Math.sin(Math.atan2(p.y-v.y,p.x-v.x)-v.a),Math.cos(Math.atan2(p.y-v.y,p.x-v.x)-v.a)));if(da<RAM_FRONT){v.crRam=1;const dm=ACCEL.van.dmg*(v.vch>0?VD_DMG:1);if(v.vch>0)v.vch=0;v.rev=0;crHurt(p,dm*crMul(p,v.x,v.y,false),v.id,p.x,p.y,'');fx.push({txt:L2('쾅!','BAM!'),big:1,x:p.x,y:p.y,z:20,vx:0,vy:-6,life:.8,L:.8,col:'#ff8a3a'})}}}
     v.crRam=Math.max(0,(v.crRam||0)-dt);
     if(CRK==='worm'&&!o.dead&&!crGulpSt(o)){const d=Math.hypot(v.x-o.x,v.y-o.y);if(d<52&&d>1){v.slow=Math.max(v.slow||0,.3);const k=Math.min(1,(52-d)/30)*24*dt,nx=v.x-(v.x-o.x)/d*k,ny=v.y-(v.y-o.y)/d*k;if(!hitWall(nx,ny,TR)){v.x=nx;v.y=ny}if(v===me&&!(me.crQs>0)){me.crQs=3;banner={t:1.2,s:L2('유사에 빨려들어가요!','The pit is pulling you in!')}}}if(me.crQs>0&&v===me)me.crQs-=dt}
