@@ -849,7 +849,10 @@ function genFort(op){const N=op==='def'?72:84,m=Array.from({length:N},()=>Array(
     for(let x=cx-1;x<=XE;x++)for(let w=-1;w<=1;w++){const y=FY(x)+w;if(inside(x,y)&&od(x,y)>R1&&'gTh'.includes(get(x,y)))set(x,y,':')}
     blob(30,58,2.8,' ',1);
     for(const[px,py]of[[22,64],[40,61],[54,57]])for(let y=py-2;y<=py+2;y++)for(let x=px-2;x<=px+2;x++)if(inside(x,y)&&get(x,y)!==':'&&get(x,y)!==' '&&Math.hypot(x-px,y-py)<2.3)set(x,y,'g');
-    // tier-1 rim next to the city streets stays a wall (only the gate lets you in)
+    // 12/13 lanes must stay three separate roads (without walls the whole wave cut across the meadow to the 4시 gate): a city wall of
+    // concrete barriers + house fronts seals the 2시 city from the meadow, a dense tree belt seals the 8시 forest. We cross between lanes by the base or the warp tunnels.
+    for(let x=0;x<=XE;x++)for(const y of[16,17]){if(!inside(x,y)||od(x,y)<=R1+.3||'uUVY/%&'.includes(get(x,y)))continue;set(x,y,y===16&&H(x*7,3)<.45?'B':'w')}
+    for(let x=0;x<=XE;x++)for(const y of[54,55]){if(!inside(x,y)||od(x,y)<=R1+.3||'uUVY/%&'.includes(get(x,y)))continue;set(x,y,'T')}
     FORT.spawns.push([XE*T+8,AVY(XE)*T+8],[XE*T+8,RY(XE)*T+8],[XE*T+8,FY(XE)*T+8]);
     for(const g of gates){const px=-g.ny,py=g.nx;FORT.towers.push([(g.tx-2*g.nx+px*3)*T+8,(g.ty-2*g.ny+py*3)*T+8,Math.atan2(g.ny,g.nx),'mg'])}
     // Patriot battery = last stand behind the factory; mortar bunkers on tier 2 toward the side lanes
@@ -864,7 +867,9 @@ function genFort(op){const N=op==='def'?72:84,m=Array.from({length:N},()=>Array(
     const pnear=(x,y,r)=>FORT.towers.some(t2=>Math.hypot((t2[0]-8)/T-x,(t2[1]-8)/T-y)<r)||gates.some(g=>Math.hypot(g.tx-x,g.ty-y)<r+1.5)||Math.hypot(x-cx+1.6,y-cy)<5.5||FORT.pads.some(q=>Math.hypot((q[0]-8)/T-x,(q[1]-8)/T-y)<3)||FORT.facs.some(q=>Math.hypot((q.x-8)/T-x,(q.y-8)/T-y)<3.5)||(FORT.tunnels||[]).some(q=>Math.hypot((q[0]-8)/T-x,(q[1]-8)/T-y)<3)||FORT.props.some(q=>Math.hypot((q.x-8)/T-x,(q.y-8)/T-y)<(q.k==='vent'?3.5:2.3));
     const pax=(x,y)=>onLane(x,y,2.5);
     const pfl=(x,y)=>{const c=get(x,y);if(!(c==='U'||c==='V'||c==='u'&&od(x,y)<R1-1.5))return false;for(let j=-1;j<=1;j++)for(let q=-1;q<=1;q++)if(get(x+q,y+j)!==c)return false;return true};
-    for(const[k,n]of[['flag',3],['gen',3],['vent',7],['lamp',6],['crate',7],['drum',6]]){let m=0;for(let i=0;i<900&&m<n;i++){const x=1+Math.floor(H(i*13+k.length*31,i*7+k.charCodeAt(0))*28),y=8+Math.floor(H(i*5+k.length*17,i*11+3)*56);
+    // 12/13 Han "그릴은 길 옆에, 2-3개씩 뭉쳐서": steam grills in clusters of 2-3 right beside the three base roads (tier 2 and tier 1)
+    for(const[dx,dy]of LN)for(const[r,sd,n]of[[8.5,1,3],[17.5,-1,2]]){const px=-dy*sd,py=dx*sd;for(let i=0;i<n;i++){const x=cx+dx*(r+i*.95)+px*2.7,y=cy+dy*(r+i*.95)+py*2.7,tx=Math.round(x),ty=Math.round(y);if('uUV'.includes(get(tx,ty))&&!HPOOL[ty*N+tx]&&!RAMPS[ty*N+tx])FORT.props.push({k:'vent',x:x*T+8,y:y*T+8,a:0})}}
+    for(const[k,n]of[['flag',3],['gen',3],['lamp',6],['crate',7],['drum',6]]){let m=0;for(let i=0;i<900&&m<n;i++){const x=1+Math.floor(H(i*13+k.length*31,i*7+k.charCodeAt(0))*28),y=8+Math.floor(H(i*5+k.length*17,i*11+3)*56);
       if(!inside(x,y)||!pfl(x,y)||pax(x,y)||pnear(x,y,2.8))continue;FORT.props.push({k,x:x*T+8,y:y*T+8,a:Math.floor(H(x*3,y*5)*8)*Math.PI/4});m++}}
     // city street props: lamps along the avenue, crates and drums by the blocks
     for(let x=14;x<XE-2;x+=7){const y=AVY(x)+2;if(get(x,y)===','&&!FORT.props.some(q=>Math.hypot((q.x-8)/T-x,(q.y-8)/T-y)<2))FORT.props.push({k:'lamp',x:x*T+8,y:y*T+8,a:0})}}
@@ -914,6 +919,7 @@ function genFort(op){const N=op==='def'?72:84,m=Array.from({length:N},()=>Array(
     const PP=(k,x,y,a)=>{if(inside(x,y)&&'g,:'.includes(get(x,y)))FORT.props.push({k,x:x*T+8,y:y*T+8,a:a||0})};
     PP('flag',sx-4,sy-1);PP('crate',sx+4,sy+1,.8);PP('drum',sx+4,sy-2);PP('gen',sx-4,sy+2,Math.PI/2);PP('lamp',sx-3,sy-3);PP('crate',sx-5,sy+1,2.4);
     for(const yb of OPY){const gx=rd(yb);PP('crate',gx-5,yb-2,.4);PP('drum',gx+5,yb-3);PP('crate',gx+7,yb-2,1.6);PP('lamp',gx-4,yb+2);PP('drum',gx+4,yb+3)}
+    for(const[y0,sd]of[[VY+5,1],[OPY[1]+8,-1],[OPY[0]+9,1]])for(let i=0;i<3-(y0===OPY[1]+8?1:0);i++){const y=y0-i*.95,x=rd(Math.round(y))+sd*2.8;if('g,:'.includes(get(Math.round(x),Math.round(y))))FORT.props.push({k:'vent',x:x*T+8,y:y*T+8,a:0})}
     PP('lamp',vx-2,VY-4);PP('lamp',vx-2,VY+4);PP('crate',vx+2,VY+3,1);PP('drum',vx-6,VY+3);PP('flag',hx-3,hy+3);PP('gen',hx+3,hy-3)}
   return m}
 
@@ -1164,7 +1170,7 @@ for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const c=MAP[y][x];if(!TRAMP(c))contin
   if(d&&(d[0]&&d[1]||up(d[0],d[1])))continue;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]])if(up(dx,dy)){RAMPS[y*MW+x]=[dx,dy];break}}
 const RAM_FRONT=.9,RAM_RECOIL=220,POW_M=1.5,CLIMB_M=.18,VAN_WDMG=[.6,1];const canStep=(x0,y0,x1,y1)=>{const h0=hgtAt(x0,y0),h1=hgtAt(x1,y1);if(h1<=h0+.01)return true;const r0=h0%1===.5,r1=h1%1===.5;return r1&&h1-h0<=1.01||r0&&h1-h0<=.51};const BHP={},RUINS=[];const bushW={};
 const cellAt=(x,y)=>{const r=MAP[y>>4|0];return r?r[x>>4|0]:" "};
-const inBush=c=>cellAt(c.x,c.y)==='h'||DESERT&&twNear(c.x,c.y)||OPS_FORT&&FORT.props.length&&FORT.props.some(q=>q.k==='vent'&&Math.abs(q.x-c.x)<10&&Math.abs(q.y-c.y)<10);
+const inBush=c=>cellAt(c.x,c.y)==='h'||DESERT&&twNear(c.x,c.y)||OPS_FORT&&FORT.props.length&&FORT.props.some(q=>q.k==='vent'&&Math.abs(q.x-c.x)<8&&Math.abs(q.y-c.y)<8);
 // hidden in a bush unless close or just fired
 const ally=(a,b)=>!!a&&!!b&&(!!a.afk||!!b.afk||!!a.cmp&&!!b.cmp||!!camp&&!!camp.op&&(a===me||!!a.al)&&(b===me||!!b.al)||CTF&&a.team!=null&&a.team===b.team);// campaign: 쫑's gang are all on one side
 // 12/09 Han "거점 점령하면 거점 시야 생김": a zone your team holds lights up at night and shows enemies in bushes around it (KOTH)
@@ -5123,15 +5129,15 @@ function propM(k){const K=hdMats(1),WD=hdM(['#3a2412','#5a3a1c','#7a5228','#9a6a
   if(k==='lamp')return{ex:[-4,5,-4,4,24],f:(x,y,z)=>{if(Math.abs(x)<1.3&&Math.abs(y)<1.3&&z<1.4)return K.ST;if(Math.hypot(x,y)<.45&&z<21)return K.GN;if(z>20&&z<21&&x>-.4&&x<3.2&&Math.abs(y)<.4)return K.GN;if(Math.hypot(x-3,y)<1.1&&z>18.6&&z<20.4)return z<19.2?K.LP:K.ST;return 0}};
   if(k==='flag')return{ex:[-2,8,-2,2,26],f:(x,y,z)=>{if(Math.abs(x)<1.2&&Math.abs(y)<1.2&&z<1.2)return K.ST;if(Math.hypot(x,y)<.4&&z<25)return K.WT;if(x>.3&&x<7.4&&Math.abs(y)<.35&&z>19&&z<24.6-x*.12){if(x>6.4&&Math.abs(z-21.6)<.8)return 0;return z<20.2?K.WT:K.CY}return 0}};
   if(k==='gen')return{ex:[-6,6,-5,5,10],f:(x,y,z)=>{const ax=Math.abs(x),ay=Math.abs(y);if(ax<5&&ay<3.2&&z<5.4){if(z<.7)return K.TK;if(z>4.9)return K.ST;if(z>3.6&&z<4.3)return((x+y+z+20)%2)<1?K.HZ:K.TK;if(ay>2.8&&ax<3&&z>1.4&&z<3.2)return((x*2.5+20)%1)<.45?K.TK:K.GN;return K.OL}if(Math.hypot(x+3,y)<.55&&z<8.6)return z>7.8?K.TK:K.GN;if(Math.hypot(x-2.4,y-1)<.5&&z<6.4&&z>5.4)return K.RD;return 0}};
-  return{ex:[-8,8,-8,8,1.4],f:(x,y,z)=>{const ax=Math.abs(x),ay=Math.abs(y);if(ax>7.6||ay>7.6||z>1)return 0;if(ax>6.6||ay>6.6)return((x+y+40)%2.4<1.2)?K.HZ:K.TY;if(ax>5.9||ay>5.9)return K.WT;if(z>.75)return 0;return(((x+20)%1.5)<.5||((y+20)%1.5)<.5)?K.ST:K.TY}}}// 12/13 Han "연기 올라오는 곳 바닥에 그릴 표시": bigger floor grill, light bars over dark holes// vent: hazard-framed floor grate
+  {const GR=hdM(['#0b0a0e','#121218','#1a1a22','#22222c','#2a2a34','#33333e']);return{ex:[-5.4,5.4,-5.4,5.4,1.6],f:(x,y,z)=>{x*=1.5;y*=1.5;const ax=Math.abs(x),ay=Math.abs(y),m=Math.max(ax,ay);if(m>7.6||z>1.5)return 0;if(m>6.4)return((x+y+40)%3<1.5)?K.HZ:GR;if(m>5.2)return z>1.1?K.WT:K.ST;if(z>.7)return 0;return((x+20)%1.8<.8)?K.ST:GR}}}}// 12/13 Han "연기 올라오는 곳 바닥에 그릴 표시": bigger floor grill, light bars over dark holes// vent: hazard-framed floor grate
 function propSpr(k,a){const d=((Math.round(a/(2*Math.PI)*DIRS)%DIRS)+DIRS)%DIRS,key=k+':'+d;return PROPS[key]||(PROPS[key]=hdBake(hdScale(propM(k),0),d,k==='rdr'?10*HDK:0,k!=='vent'))}
 function opPropDraw(list){for(const q of FORT.props){const p=P(q.x,q.y);if(p[0]<-40||p[0]>W+40||p[1]<-60||p[1]>H+60)continue;const hl=Math.round(hgtAt(q.x,q.y)*6);
-  list.push({y:p[1]+(q.k==='vent'?-30:2),f:()=>{const s=propSpr(q.k,q.a);b.save();b.setTransform(1,0,0,1,0,0);b.drawImage(s.c,Math.round(p[0]*Z)-s.ax,Math.round((p[1]-hl)*Z)-s.ay);
+  list.push({y:p[1]+(q.k==='vent'?-7:2),f:()=>{const s=propSpr(q.k,q.a);b.save();b.setTransform(1,0,0,1,0,0);b.drawImage(s.c,Math.round(p[0]*Z)-s.ax,Math.round((p[1]-hl)*Z)-s.ay);
     if(q.k==='lamp'&&Math.floor(tm*1.3+q.x)%9===0){}b.restore()}});
 }}
 function opPropStep(dt){for(const q of FORT.props){const R=PROPR[q.k];
   if(R)for(const o of[me,...bots]){if(!o||o.dead>0||o.stK)continue;const dx=o.x-q.x,dy=o.y-q.y,d=Math.hypot(dx,dy),m=R+TR*.7;if(d<m&&d>.01){o.x=q.x+dx/d*m;o.y=q.y+dy/d*m}}
-  if(q.k==='vent'){q.sT=(q.sT||0)-dt;if(q.sT<=0){q.sT=.08;const z0=hgtAt(q.x,q.y)*6+6;for(let i=0;i<1;i++)fx.push({smoke:1,st:1,x:q.x+(Math.random()-.5)*12,y:q.y+(Math.random()-.5)*12,z:z0,vx:(Math.random()-.5)*4,vy:(Math.random()-.5)*3,r:2,R:5+Math.random()*3,life:1.1+Math.random()*.5,L:1.6,col:'#eef3f7'})}}
+  if(q.k==='vent'){q.sT=(q.sT||0)-dt;if(q.sT<=0){q.sT=.13;const z0=hgtAt(q.x,q.y)*6+6;for(let i=0;i<1;i++)fx.push({smoke:1,st:1,x:q.x+(Math.random()-.5)*6,y:q.y+(Math.random()-.5)*6,z:z0+2,vx:(Math.random()-.5)*4,vy:(Math.random()-.5)*3,r:1.5,R:4+Math.random()*2.5,life:1.1+Math.random()*.5,L:1.6,col:'#eef3f7'})}}
   else if(q.k==='gen'){q.sT=(q.sT||0)-dt;if(q.sT<=0){q.sT=.35;const c=Math.cos(q.a),s2=Math.sin(q.a);fx.push({smoke:1,x:q.x-c*3,y:q.y-s2*3,z:hgtAt(q.x,q.y)*6+9,vx:0,vy:0,r:1,R:3,life:.9,L:.9,col:'#4a4650'})}}}}
 // ---- foe AI: nearest of us within reach (gates/towers included), else our HQ; steer by flow field; shoot on a timer ----
 function opSide(o){return!!o&&o.dead<=0&&!(o.bur>0)&&!(o.ride>0)&&(o===me||!!o.al)}
