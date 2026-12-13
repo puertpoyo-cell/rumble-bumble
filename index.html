@@ -453,7 +453,7 @@ body.introOn header{display:none}
 
 /* 12/10 campaign (Han "탈것별 캠페인"): picker, objective pill, talk box with portrait, result with 3 stars */
 #land .lrow2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lmenu{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}#land .lmenu .big{margin:0!important;min-height:0;padding:7px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:17px;white-space:nowrap}#land .lmenu .big i{font-style:normal;font-size:24px;line-height:1}#land .lmenu .big b{font-weight:inherit;line-height:1.1}#land .lrow2 .ghost{margin-top:8px;width:100%;padding-left:6px;padding-right:6px;white-space:nowrap}
-#campSel,#campRes{background:#121a33!important}#campSel .csc{padding:14px 14px 12px}#campSel h2{margin:0 0 8px}
+#campSel,#campRes{background:#121a33!important}/* 12/13 Han (capture): the play HUD covered the result title -> hide it under result/ranking screens; tall cards start at the top instead of being cut */body:has(#campRes:not([hidden])) #topbar,body:has(#campRes:not([hidden])) #campObj,body:has(#opLb:not([hidden])) #topbar{display:none!important}#campRes,#opLb{place-items:start center}#campRes>.card,#opLb>.card{margin:auto 0}@media(max-height:680px){#campRes .cres{padding:10px 12px}#campRes h2{font-size:19px;margin:2px 0 4px}#campRes .congr{margin:0}.opsc{font-size:32px}.crs{margin:0 0 4px}.crs i{font-size:32px}.crl{gap:2px;margin:0 0 6px;font-size:12px}.crl li{padding:3px 8px}#campRes button.big{padding-top:8px;padding-bottom:8px}}#campSel .csc{padding:14px 14px 12px}#campSel h2{margin:0 0 8px}
 .cstabs{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-bottom:8px}
 .cst{display:grid;justify-items:center;gap:1px;padding:3px 0 2px;border-radius:6px;border:2px solid #33406b;background:#16203a;color:var(--ink);font:11px var(--pxf);cursor:pointer}
 .cst img{width:100%;max-width:52px;aspect-ratio:128/80;object-fit:contain;image-rendering:pixelated}.cst small{font-size:10px;line-height:1.1}
@@ -569,7 +569,7 @@ body.bi2 #fireBtn.wton em,body.bi2 #fireBtn.lzon em{color:#fffbb0}
         <h2 class="ctr" id="lTitle">대난투 한 판!</h2>
         <p class="ctr" id="lSub">탈것 고르고, 링크로 친구 불러서 쾅!</p>
         <div class="lmenu"><button class="big" id="campGo" type="button" data-nudge data-ng="land"><i>📜</i><b>캠페인</b></button><button class="big" id="soloGo" type="button" data-nudge data-ng="land"><i>🎮</i><b>혼자 하기</b></button><button class="big" id="mpGo" type="button" data-nudge data-ng="land"><i>👥</i><b>같이 하기</b></button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.13-하드모드</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.13-결과화면</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
