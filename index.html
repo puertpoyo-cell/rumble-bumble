@@ -3637,9 +3637,17 @@ const BDEC=new Map(),BDM={};let BDT=0,BDN=0;function baseDec(tx,ty,lv,hm){const 
 // lifts double, and a 2-tile stair is one continuous flight: the lower tile carries the bottom half, the upper tile a pedestal + the top half.
 const TALLC=new WeakMap(),RHIC=new WeakMap();function tall(L){if(!OPS_FORT)return L;let t=TALLC.get(L);if(!t){t=[];for(const l of L)t.push(l,l);TALLC.set(L,t)}return t}
 const TLZ=n=>OPS_FORT?n*2:n,TLD=n=>OPS_FORT?n*2+1:n;
-const DRC={};function rampDiag(tx,ty){const g=RAMPG[ty*MW+tx];const sc=(tx-g.cx)*g.nx+(ty-g.cy)*g.ny,key=[g.nx.toFixed(2),g.ny.toFixed(2),(sc-g.top).toFixed(2),(g.bot-g.top).toFixed(2)].join();if(DRC[key])return DRC[key];
-  const P2=['#b9c0c8','#cfd4da'],PS='#8e959e',SD=['#6a7079','#757b84'],NS=4,Hh=HPX,hq=(u,v)=>{const ox=(u+.5)/T-.5,oy=(v+.5)/T-.5,s2=sc+ox*g.nx+oy*g.ny,h=Math.max(0,Math.min(1,(g.bot-s2)/(g.bot-g.top)));return Math.max(1,Math.ceil(h*NS))/NS};
-  const Lr=[];for(let li=0;li<Hh;li++)Lr.push(mk(T,T,q=>{for(let v=0;v<T;v++)for(let u=0;u<T;u++){const h=hq(u,v),top=Math.round(h*Hh)-1;if(li>top)continue;let c;if(li===top){const hn=hq(Math.min(T-1,u+Math.round(g.nx*2)),Math.min(T-1,Math.max(0,v+Math.round(g.ny*2))));c=hn<h?PS:P2[(u+v+li)%5?1:0]}else c=SD[(u*3+v+li)%4?1:0];q.fillStyle=c;q.fillRect(u,v,1,1)}}));
+const DRC={};function rampDiag(tx,ty){const g=RAMPG[ty*MW+tx];const sc=(tx-g.cx)*g.nx+(ty-g.cy)*g.ny,ph=(((-tx*g.ny+ty*g.nx)*T)%T+T)%T,key=[g.nx.toFixed(2),g.ny.toFixed(2),(sc-g.top).toFixed(2),(g.bot-g.top).toFixed(2),ph.toFixed(1)].join();if(DRC[key])return DRC[key];
+  // same look as rampSpr (4시 stairs): grass shoulders + stone path stripe per tile, dark step lips, soil strata under each step
+  const P2=['#b9c0c8','#cfd4da'],PS='#8e959e',G=['#5cae4c','#68bf57'],GL='#8ad66f',GE='#4f9a42',SO=['#5e4026','#7a5531','#8a6239','#6e4b2b','#7a5531','#8a6239'],Hh=HPX,NS=Hh,
+    hq=(u,v)=>{const ox=(u+.5)/T-.5,oy=(v+.5)/T-.5,s2=sc+ox*g.nx+oy*g.ny,h=Math.max(0,Math.min(1,(g.bot-s2)/(g.bot-g.top)));return Math.max(1,Math.ceil(h*NS))/NS},
+    vv=(u,v)=>{const w=((u+.5)*-g.ny+(v+.5)*g.nx)+ph+T*4;return ((Math.floor(w)%T)+T)%T};
+  const Lr=[];for(let li=0;li<Hh;li++)Lr.push(mk(T,T,q=>{for(let v=0;v<T;v++)for(let u=0;u<T;u++){const h=hq(u,v),top=Math.round(h*Hh)-1;if(li>top)continue;const w=vv(u,v),mid=w>=4&&w<=11;let c;
+    if(li===top){const st=(x,y)=>hq(Math.max(0,Math.min(T-1,x)),Math.max(0,Math.min(T-1,y)));const e0=st(u+Math.sign(g.nx),v+Math.sign(g.ny))<h,e1=!e0&&st(u+2*Math.sign(g.nx),v+2*Math.sign(g.ny))<h,e2=!e0&&!e1&&st(u-Math.round(g.nx*1.5),v-Math.round(g.ny*1.5))>h;
+      c=e0?(mid?PS:GE):mid?((e2&&(w===5||w===10))?P2[0]:P2[(u+v+li)%5?1:0]):(e1?GL:G[(u*3+v)%4?1:0])}
+    else if(li===top-1)c=mid?'#5d636b':'#3f7a34';else{const i=Math.min(5,Math.floor(li*6/Hh));c=SO[i];if(((u*7+v*5+li*3)%13)===0)c='#a07848';else if(((u*5+v*11+li)%17)===0)c='#4a321c'}
+    q.fillStyle=c;q.fillRect(u,v,1,1)}}));
+  shade(Lr,.45);
   return DRC[key]=Lr}
 function rampT(d,tx,ty){if(OPS_FORT&&RAMPG[ty*MW+tx])return rampDiag(tx,ty);const R=rampSpr(d);if(!OPS_FORT)return R;const h=RH[ty*MW+tx];if(h==null)return tall(R);if(h<.5)return R;let t=RHIC.get(R);if(!t){t=[...Array(R.length).fill(R[0]),...R];RHIC.set(R,t)}return t}
 let SCL=1,JX=0,JY=0;function stack(L,x,y,a,alpha,lift){const p=P(x+JX,y+JY),s=baked(L,a,lift,false);b.globalAlpha=alpha;b.save();b.setTransform(1,0,0,1,0,0);if(SCL!==1)b.drawImage(WHITE?wht(s.c):s.c,Math.round(p[0]*Z-s.ax*SCL),Math.round(p[1]*Z-s.ay*SCL),Math.round(s.c.width*SCL),Math.round(s.c.height*SCL));else b.drawImage(WHITE?wht(s.c):s.c,Math.round(p[0]*Z)-s.ax,Math.round(p[1]*Z)-s.ay);b.restore();b.globalAlpha=1}
