@@ -557,7 +557,7 @@ body.bi2 #fireBtn.wton em,body.bi2 #fireBtn.lzon em{color:#fffbb0}
         <h2 class="ctr" id="lTitle">대난투 한 판!</h2>
         <p class="ctr" id="lSub">탈것 고르고, 링크로 친구 불러서 쾅!</p>
         <div class="lmenu"><button class="big" id="campGo" type="button" data-nudge data-ng="land"><i>📜</i><b>캠페인</b></button><button class="big" id="soloGo" type="button" data-nudge data-ng="land"><i>🎮</i><b>혼자 하기</b></button><button class="big" id="mpGo" type="button" data-nudge data-ng="land"><i>👥</i><b>같이 하기</b></button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.13-기지맵2</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.13-군수공장</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -4754,15 +4754,43 @@ $('lbClose').onclick=()=>{$('opLb').hidden=true};
 const OP_ORDER=['def','atk'],OP_RIDE={shield:['tank',1],heart:['van',5],power:['shotgun',3],sand:['mech',2]},OP_FCI=6;
 const OP_PTS={tank:100,shotgun:100,buggy:100,van:150,mortar:150,mech:150,boss:2000,hq:1500,gate:300,tower:200,mg:250,msl:300,mtr:250,crew:50};
 // ---- voxel models (quarter-view dot, baked like the rides) ----
-function hdFactory(ci){const K=hdMats(ci);return{ex:[-24,24,-24,24,34],f:(x,y,z)=>{
-  // munitions hall: brick-red walls, sawtooth roof, rolling door; radar mast + dish on the east corner; striped chimney
-  if(Math.hypot(x-15,y+13)<1.2&&z<26)return K.WH;
-  {const dx=x-15,dy=y+13,dz=z-27,nx=.5,nz=.86,d=dx*nx+dz*nz;if(Math.abs(d)<.5&&Math.hypot(dx-nx*d,dy,dz-nz*d)<5.2)return K.WT;if(z>25&&z<27.5&&Math.hypot(dx,dy)<1.5)return K.GN}
-  for(const[lx,ly]of[[12,-10],[18,-10],[12,-16],[18,-16]])if(z<22&&sdSeg(x,y,z,[lx,ly,0],[15,-13,22],.45)<=0)return K.ST;
-  if(Math.hypot(x+15,y-12)<2.6&&z<30){if(z>27)return K.GN;return((z/3|0)%2)?K.RD:K.WT}
-  if(Math.abs(x)<19&&Math.abs(y)<11&&z<13){const ex=Math.abs(x)>18.2||Math.abs(y)>10.2;if(z<1.2)return K.TK;if(ex&&x>0&&Math.abs(y)<4&&z<8)return((z*1.6)%1)<.2?K.GN:K.ST;if(ex&&z>9&&z<10.4)return K.HZ;if(ex&&((x+40)%6)<.6)return K.TD;if(ex&&z>4&&z<6&&((x+41)%6)>2&&((x+41)%6)<4)return K.GL;return K.RD}
-  if(Math.abs(y)<11&&Math.abs(x)<19&&z>=13){const t=((x+19)%7.6)/7.6,top=13+t*6;if(z<top)return t>.88?K.GL:K.ST}
-  if(Math.abs(x)<22&&Math.abs(y)<14&&z<.8)return K.TK;
+function hdFactory(ci,fr){const K=hdMats(ci),ra=(fr||0)*Math.PI/4,bl=(fr||0)%2,cr=Math.cos(ra),sr=Math.sin(ra);return{ex:[-26,26,-26,26,48],f:(x,y,z)=>{
+  // 12/13 Han "군수공장 형태 더 멋지게": concrete plinth + hazard lip, brick hall with steel pilasters and a key-colour band, sawtooth glass roof,
+  // big striped hangar door (front-left face), loading dock + lit windows (front-right face), twin striped chimneys with beacon, two fuel silos, rotating radar
+  const ax=Math.abs(x),ay=Math.abs(y);
+  // radar: lattice mast on the roof (back-right) + dish that turns with fr
+  {const dx=x-11,dy=y+6;if(z>=16&&z<28&&Math.hypot(dx,dy)<.7)return K.ST;if(z>=16&&z<24&&Math.abs(Math.abs(dx)-1.6+(z-16)*.2)<.35&&Math.abs(Math.abs(dy)-1.6+(z-16)*.2)<.35)return K.GN;
+   const dz=z-29.5,u=dx*cr+dy*sr,v=-dx*sr+dy*cr,d=u*.55+dz*.83;if(Math.abs(d+.0)<.55&&Math.hypot(u-.55*d,v,dz-.83*d)<5)return Math.hypot(u-.55*d,v,dz-.83*d)>4.3?K.TM:K.WT;
+   if(Math.hypot(u-1.9,v,dz-2.6)<.55)return bl?K.LP:K.GN;if(z>=27.5&&z<29.5&&Math.hypot(dx,dy)<1.3)return K.GN}
+  // chimneys (back-left), red/white bands, black cap, blinking beacon
+  for(const[cx,cy]of[[-13,-4],[-8.5,-8]]){const r=Math.hypot(x-cx,y-cy);if(r<2.8&&z<44-(cx>-10?4:0)){const top=44-(cx>-10?4:0);if(r<1.5&&z>top-1)return 0;if(z>top-1.6)return K.GN;if(r>2.4&&z>top-6&&z<top-5)return K.ST;return((z/3.2|0)%2)?K.RD:K.WT}
+   if(r<.6&&z>=44-(cx>-10?4:0)&&z<45.2-(cx>-10?4:0))return bl?K.LP:K.RD}
+  // fuel silos (right end), white with key band + domed top, pipe to the hall
+  for(const[sx,sy]of[[-20,5],[19.5,-7]]){const r=Math.hypot(x-sx,y-sy);if(z<27&&r<3.6){if(z>23){const top=23+Math.sqrt(Math.max(0,3.6*3.6-r*r))*.9;if(z<top)return K.WT;continue}if(z>17&&z<19)return K.TM;if(z<1.6)return K.ST;return((Math.atan2(y-sy,x-sx)*3/Math.PI+9)%1)<.08?K.ST:K.WT}}
+  // main hall
+  if(ax<17&&ay<10&&z<16){
+   const fx=x>16.2,fy=y>9.2,ed=ax>16.2||ay>9.2;
+   if(ed&&z<1.4)return K.TK;
+   if(ed&&z>13.6&&z<15.2)return K.TM;// key-colour band
+   if(ed&&z>=15.2)return K.ST;
+   const pil=(fx?((y+40)%6.5<1.3):fy?((x+40)%6.5<1.3):0)||(ax>15.6&&ay>8.6);
+   if(ed&&pil)return K.ST;
+   // big hangar door on the +y face
+   if(fy&&Math.abs(x+1)<7&&z<12){if(Math.abs(x+1)>5.6||z>10.6)return((x+z+40)%2.6<1.3)?K.HZ:K.TY;return((z*1.1)%1)<.25?K.GN:K.WT}
+   // loading dock door + lit windows on the +x face
+   if(fx&&Math.abs(y-3.5)<3&&z<8){if(Math.abs(y-3.5)>2.3||z>7.3)return K.HZ;return((z*1.6)%1)<.2?K.GN:K.TD}
+   if(ed&&z>8.6&&z<12.6&&!(fy&&Math.abs(x+1)<6.6)&&!(fx&&Math.abs(y-3.5)<3)){if(z<9.2||z>12)return K.ST;return(((fx?y:x)+40)%2.2<.45)?K.ST:K.GL}// ribbon windows
+   if(ed&&z<4)return z>3.4?K.HZ:K.ST;// concrete skirt + hazard line
+   return K.RD}
+  // sawtooth roof: dark steel slopes + glass skylights, parapet edge
+  if(ax<17&&ay<10&&z>=16){const t=((x+17)%6.8)/6.8,top=16+t*6;if(z<top)return t>.84?(z>top-.7||((y+40)%3)<.5?K.ST:K.GL):(ay>9.3||z>top-.6?K.WT:K.ST)}
+  if(x>-16&&x<-12&&y>4&&y<8.5&&z>=16&&z<18.6)return z>18?K.ST:K.WT;// roof AC unit
+  
+  // dock apron + shell crates in front of the dock
+  if(x>17&&x<19.5&&Math.abs(y-3.5)<3.4&&z<2.4)return K.ST;
+  if(x>18&&x<21&&y>8&&y<11&&z<2.6)return z>2.2?K.KIT:K.SB;
+  // plinth with hazard lip
+  if(ax<24&&y>-19.5&&y<14.5&&z<1.4){if(ax>23.2||y>13.7||y<-18.7)return((x+y+60)%3<1.5)?K.HZ:K.TY;return K.ST}
   return 0}}}
 function hdGateM(ci,open){const K=hdMats(ci);return{ex:[-4,4,-28,28,15],f:(x,y,z)=>{const ay=Math.abs(y);
   if(ay>21&&ay<27&&Math.abs(x)<3.4&&z<14){if(z>12.8)return K.GN;if(((z+ay)%4)<.6)return K.TK;return K.ST}// concrete posts
@@ -4776,11 +4804,12 @@ function hdTowerM(ci){const K=hdMats(ci);return{ex:[-7,11,-7,7,15],f:(x,y,z)=>{c
   if(Math.hypot(x,y)<3.2&&z>=7&&z<11.4)return z>10.6?K.TL:x>2.2&&z>8&&z<10?K.GL:K.TM;
   if(x>1.6&&x<10.6&&Math.hypot(y,z-9.2)<.95)return x>9.8?K.BO:K.GN;
   return 0}}}
-const STSPR={};function stSpr(kind,ci,a,open){const d=((Math.round(a/(2*Math.PI)*DIRS)%DIRS)+DIRS)%DIRS,k=kind+ci+':'+d+(open?'o'+open:'');if(!STSPR[k]){const M=kind==='hq'?hdFactory(ci):kind==='gate'?hdGateM(ci,open):hdTowerM(ci);STSPR[k]=hdBake(hdScale(M,0),kind==='hq'?0:d,0,true)}return STSPR[k]}
+const STSPR={};function stSpr(kind,ci,a,open){const d=((Math.round(a/(2*Math.PI)*DIRS)%DIRS)+DIRS)%DIRS,k=kind+ci+':'+d+(open?'o'+open:'');if(!STSPR[k]){const M=kind==='hq'?hdFactory(ci,open):kind==='gate'?hdGateM(ci,open):hdTowerM(ci);STSPR[k]=hdBake(hdScale(M,0),kind==='hq'?0:d,0,true)}return STSPR[k]}
 const GATE_F=8;// door sink frames
 function stDraw(c,list){if(c.tower){turDraw(c,list);return}const p=P(c.x,c.y),hl=Math.round(hgtAt(c.x,c.y)*6);let open=0;
   if(c.gate){const want=bots.concat([me]).some(o=>o&&o!==c&&o.dead<=0&&!o.stK&&ally(o,c)&&Math.hypot(o.x-c.x,o.y-c.y)<46)?1:0,dt2=Math.min(.1,Math.max(0,tm-(c.gT||tm)));c.gT=tm;
     c.gk=Math.max(0,Math.min(1,(c.gk||0)+(want?1:-1)*dt2/.55));const e=c.gk*c.gk*(3-2*c.gk);open=Math.round(e*GATE_F)/GATE_F*11.5}
+  if(c.hq)open=c.hp>0?Math.floor(tm*3)%8:0;
   list.push({y:p[1]+(c.hq?10:c.gate?4:2),f:()=>{const s=stSpr(c.hq?'hq':c.gate?'gate':'tower',c.ci,c.sa||0,open),sx=Math.round(p[0]*Z),sy=Math.round((p[1]-hl)*Z);b.save();b.setTransform(1,0,0,1,0,0);
    if(c.hitT>0&&Math.floor(tm*20)%2)b.filter='brightness(1.8)';b.drawImage(s.c,sx-s.ax,sy-s.ay);b.filter='none';
    const full=c.hp>=MAXHP(c);if(c.hq||!full){const w=Math.round((c.hq?40:18)*Z),h=Math.max(3,Math.round(2.5*Z)),x0=sx-(w>>1),y0=sy-s.ay-Math.round(4*Z),k=Math.max(0,c.hp/MAXHP(c));b.fillStyle='#0b0a07';b.fillRect(x0-1,y0-1,w+2,h+2);b.fillStyle='#3a1418';b.fillRect(x0,y0,w,h);b.fillStyle=c.cmp?'#ff7a6a':k>.5?'#5be37a':k>.25?'#ffd23a':'#ff5d6c';b.fillRect(x0,y0,Math.round(w*k),h);
@@ -4971,7 +5000,7 @@ function opPhase(i){camp.pi=i;const P=camp.M.ph[i],F=FORT;const run=()=>{if(camp
     setTimeout(()=>{if(!camp||camp.pi!==i)return;camp.hold=0;camp.lt=performance.now()/1000;if(P.talk)campTalk(P.talk,run);else run()},900);return}
   run()}
 function opPts(n,x,y,c){camp.score=Math.max(0,camp.score+n);if(x!=null)fx.push({txt:(n>0?'+':'')+n,x,y,z:26,vx:0,vy:-14,life:1,L:1,col:c||'#ffd23a'})}
-function opStep(){const now=performance.now()/1000,dt=Math.min(.1,now-camp.lt);camp.lt=now;const hq=camp.hq,F=FORT;if(F.props.length)opPropStep(dt);for(const o of bots)if(o.stK&&o.x0!=null){o.x=o.x0;o.y=o.y0;o.kbx=o.kby=0}/* 12/13 Han "야들이 못 지나감": the big tank's super-ram knocked enemy gates off their posts, so the door ended up in the road out of reach */
+function opStep(){const now=performance.now()/1000,dt=Math.min(.1,now-camp.lt);camp.lt=now;const hq=camp.hq,F=FORT;if(F.props.length)opPropStep(dt);{const h=camp.hq;if(h&&h.hp>0&&OPS_FORT){h.smT=(h.smT||0)-dt;if(h.smT<=0){h.smT=.16;const z0=hgtAt(h.x,h.y)*6,dead=h.hp<MAXHP(h)*.35;for(const[cx,cy,ch]of[[-13,-4,44],[-8.5,-8,40]])fx.push({smoke:1,x:h.x+cx*HDK,y:h.y+cy*HDK,z:z0+ch*HDK+1,vx:3+Math.random()*3,vy:-1+Math.random()*2,r:1.5,R:5+Math.random()*3,life:1.4,L:1.4,col:dead?'#2a2630':'#8a8690'})}}}for(const o of bots)if(o.stK&&o.x0!=null){o.x=o.x0;o.y=o.y0;o.kbx=o.kby=0}/* 12/13 Han "야들이 못 지나감": the big tank's super-ram knocked enemy gates off their posts, so the door ended up in the road out of reach */
   if(!camp.hold&&!camp.over&&camp.pi>=0){camp.t+=dt;for(let i=camp.q.length-1;i>=0;i--){const q=camp.q[i];if(camp.t<q.at)continue;camp.q.splice(i,1);const sp=F.spawns[q.ln%F.spawns.length],p=opRing(sp[0],sp[1],Math.random()*6.283,8);const f=opFoe(q.k,'raid',p[0],p[1],q.wv,q.big);puff(f.x,f.y,'#ff9a8a');if(q.bt){bigMsg(f.name,CL(q.bt[1],q.bt[2]),2);SND('ping')}}}
   // pinned structures, hit flash, gates block the other side (we pass ours, they pass theirs)
   for(const b of bots){if(b.pin&&b.dead<=0){b.x=b.px;b.y=b.py}if(b.stK){if(b.hitT>0)b.hitT-=dt;if(b._lh!=null&&b.hp<b._lh)b.hitT=.25;b._lh=b.hp}}
