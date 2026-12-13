@@ -5362,7 +5362,7 @@ function opPropDraw(list){for(const q of FORT.props){const p=P(q.x,q.y);if(p[0]<
 }}
 function opPropStep(dt){for(const q of FORT.props){const R=PROPR[q.k];
   if(R)for(const o of[me,...bots]){if(!o||o.dead>0||o.stK)continue;const dx=o.x-q.x,dy=o.y-q.y,d=Math.hypot(dx,dy),m=R+TR*.7;if(d<m&&d>.01){o.x=q.x+dx/d*m;o.y=q.y+dy/d*m}}
-  if(q.k==='kvent'){if(q.ns)continue;q.sT=(q.sT||0)-dt;if(q.sT<=0){q.sT=.05;const z0=hgtAt(q.x,q.y)*6+1;for(let i=0;i<(q.big?3:2);i++)fx.push({smoke:1,st:1,vz:26,x:q.x+(Math.random()-.5)*4,y:q.y+(Math.random()-.5)*4,z:z0,vx:(Math.random()-.5)*3,vy:(Math.random()-.5)*2,r:.5,R:6+Math.random()*3,life:1.3+Math.random()*.5,L:1.8,col:i?'#e2e8ee':'#f4f7fa'})}}
+  if(q.k==='kvent'){q.sT=(q.sT||0)-dt;if(q.sT<=0){q.sT=q.ns?.09:.05;const z0=hgtAt(q.x,q.y)*6+1;for(let i=0;i<(q.ns?1:q.big?3:2);i++)fx.push({smoke:1,st:1,vz:26,x:q.x+(Math.random()-.5)*4,y:q.y+(Math.random()-.5)*4,z:z0,vx:(Math.random()-.5)*3,vy:(Math.random()-.5)*2,r:.5,R:6+Math.random()*3,life:1.3+Math.random()*.5,L:1.8,col:i?'#e2e8ee':'#f4f7fa'})}}
   else if(q.k==='vent'){q.sT=(q.sT||0)-dt;if(q.sT<=0){q.sT=.08;const z0=hgtAt(q.x,q.y)*6+6;for(let i=0;i<1;i++)fx.push({smoke:1,st:1,x:q.x+(Math.random()-.5)*12,y:q.y+(Math.random()-.5)*12,z:z0,vx:(Math.random()-.5)*4,vy:(Math.random()-.5)*3,r:2,R:5+Math.random()*3,life:1.1+Math.random()*.5,L:1.6,col:'#eef3f7'})}}
   else if(q.k==='gen'){q.sT=(q.sT||0)-dt;if(q.sT<=0){q.sT=.35;const c=Math.cos(q.a),s2=Math.sin(q.a);fx.push({smoke:1,x:q.x-c*3,y:q.y-s2*3,z:hgtAt(q.x,q.y)*6+9,vx:0,vy:0,r:1,R:3,life:.9,L:.9,col:'#4a4650'})}}}}
 // ---- foe AI: nearest of us within reach (gates/towers included), else our HQ; steer by flow field; shoot on a timer ----
