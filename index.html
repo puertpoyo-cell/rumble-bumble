@@ -586,7 +586,11 @@ body.bi2 #fireBtn.wton em,body.bi2 #fireBtn.lzon em{color:#fffbb0}
         <h2 class="ctr" id="lTitle">대난투 한 판!</h2>
         <p class="ctr" id="lSub">탈것 고르고, 링크로 친구 불러서 쾅!</p>
         <div class="lmenu"><button class="big" id="campGo" type="button" data-nudge data-ng="land"><i>📜</i><b>캠페인</b></button><button class="big" id="soloGo" type="button" data-nudge data-ng="land"><i>🎮</i><b>혼자 하기</b></button><button class="big" id="mpGo" type="button" data-nudge data-ng="land"><i>👥</i><b>같이 하기</b></button></div>
+<<<<<<< HEAD
         <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.13-부활위치</p>
+=======
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.13-괴수밸런스</p>
+>>>>>>> 0227409c704429548c324e1ee4aaf9823ae335ef
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -5769,7 +5773,8 @@ function crPartAt(x,y,rad){if(!crLive())return null;for(const p of CR.parts){if(
 // multipliers worked out on the attacker's side (who sees the shot): bear back x1.5 and shells x.6 on her fur, hippo stunned x1.5
 function crMul(p,sx,sy,arc){let m=1;if(p.main&&CRK==='bear'){const da=Math.abs(Math.atan2(Math.sin(Math.atan2(sy-CR.y,sx-CR.x)-CR.a),Math.cos(Math.atan2(sy-CR.y,sx-CR.x)-CR.a)));if(da>2.0)m*=1.5;if(arc)m*=.6;else if(CR.st==='rear'||CR.st==='slam')m*=1.25}
   if(p.main&&CRK==='hippo'&&CR.st==='stun')m*=1.5;return m}
-const CRST={};function crHurt(p,dmg,by,x,y,how){if(!p||!(dmg>0)||!crLive())return;const o=tankById(by);if(o&&o.sup>0)dmg*=SUP_DMG;dmg=Math.round(dmg*100)/100;if(o){const k='d:'+o.u;CRST[k]=Math.round(((CRST[k]||0)+dmg)*10)/10}
+const MON_RK={tank:.8,shotgun:.8,mech:1.3},MON_RKW={buggy:1.3};// 12/13 Han "업데이트본 확인" (moving-bot test): 괴수 사냥 only, my ride's damage to the creature
+const CRST={};function crHurt(p,dmg,by,x,y,how){if(!p||!(dmg>0)||!crLive())return;const o=tankById(by);if(o&&o.sup>0)dmg*=SUP_DMG;if(MONQ&&o)dmg*=(MON_RK[o.u]||1)*(CRK==='worm'&&MON_RKW[o.u]||1);dmg=Math.round(dmg*100)/100;if(o){const k='d:'+o.u;CRST[k]=Math.round(((CRST[k]||0)+dmg)*10)/10}
   p.hf=.12;if(p.main)CR.hitF=.12;hitFx(x,y,Math.min(3,dmg),dmg>=2);if(crMine(by)){crDmgTxt(p,dmg);if(by===myId&&how==='back'&&!(me.crBk>0)){me.crBk=1.2;fx.push({txt:L2('약점!','WEAK SPOT!'),x:p.x,y:p.y,z:26,vx:0,vy:-10,life:.8,L:.8,col:'#ffd23a'})}}
   if(crAuth())crDmg(p.id,dmg,by);else if(crMine(by))mapEv({k:'crh',p:p.id,d:dmg,by})}
 function crDmgTxt(p,dm){const o=p._dtx;if(o&&o.life>.45&&fx.includes(o)){o.v=Math.round((o.v+dm)*10)/10;o.txt='-'+o.v;o.life=.85;o.x=p.x;o.y=p.y;return}dm=Math.max(.1,Math.round(dm*10)/10);const q={txt:'-'+dm,v:dm,x:p.x+(Math.random()-.5)*8,y:p.y,z:p.main?30:16,vx:0,vy:0,life:.85,L:.85,col:dm>=2?'#ff5a1a':'#ffd23a'};fx.push(q);p._dtx=q}
