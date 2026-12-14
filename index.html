@@ -33,6 +33,7 @@
 </style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<script>/* 12/15 app: true inside the iOS / Android app (Capacitor). Room links then point at the public page, not the app's own local address */window.RB_APP=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());window.RB_PUBLIC='https://puertpoyo-cell.github.io/rumble-bumble/';if(RB_APP)document.documentElement.classList.add('rbapp');</script>
 <meta name="theme-color" content="#14130f">
 <meta name="description" content="링크 하나로 바로 대난투 한 판! 설치 없이 친구랑 도트 탱크 배틀">
 <meta property="og:type" content="website">
@@ -599,7 +600,7 @@ body.bi2 #fireBtn.wton em,body.bi2 #fireBtn.lzon em{color:#fffbb0}
         <h2 class="ctr" id="lTitle">대난투 한 판!</h2>
         <p class="ctr" id="lSub">탈것 고르고, 링크로 친구 불러서 쾅!</p>
         <div class="lmenu"><button class="big" id="campGo" type="button" data-nudge data-ng="land"><i>📜</i><b>캠페인</b></button><button class="big" id="soloGo" type="button" data-nudge data-ng="land"><i>🎮</i><b>혼자 하기</b></button><button class="big" id="mpGo" type="button" data-nudge data-ng="land"><i>👥</i><b>같이 하기</b></button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.14-수비난이도</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.15-앱준비</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -1212,6 +1213,8 @@ const GOK=(o,a)=>o!=='b'&&a!=='b';
 function bridgeUV(x,y){const X=x/T,Y=y/T,S=X+Y-1,D=X-Y;for(const b of BRIDGES){if(b.cut>0)continue;const a=b.ax==='D'?D:S,t=b.ax==='D'?S:D,v=(a-b.c)/b.hw,u=t-b.tc;if(Math.abs(v)<=1.35&&Math.abs(u)<=b.tl)return{u,v,b}}return null}
 const onBridge=(x,y)=>{const q=bridgeUV(x,y);return!!q&&Math.abs(q.v)<=1};
 const groundAt=(x,y)=>{const g=subCell(x,y,GC,GOK);return g==='r'&&BRIDGES.length&&onBridge(x,y)?'b':g};
+// 12/15 perf: same answers as groundAt, but each tile's own terrain and its 4 corner picks are worked out once (the floor bake asks millions of times)
+const groundAtFast=()=>{const OWN=new Array(MW*MH),COR=new Array(MW*MH*4);return(x,y)=>{const tx=Math.floor(x/T),ty=Math.floor(y/T);if(tx<0||ty<0||tx>=MW||ty>=MH)return groundAt(x,y);const u=x-tx*T,v=y-ty*T,sx=u<8?-1:1,sy=v<8?-1:1,du=sx<0?u:T-u,dv=sy<0?v:T-v,i=ty*MW+tx;let g=OWN[i];if(g===undefined)g=OWN[i]=GC(MC(tx,ty),tx,ty);if(du+dv<8){const j=i*4+(sx<0?0:1)+(sy<0?0:2);let c=COR[j];if(c===undefined)c=COR[j]=cornerOf(tx,ty,sx,sy,GC,GOK);if(c!==null)g=c}return g==='r'&&BRIDGES.length&&onBridge(x,y)?'b':g}};
 // 설원 state per tile: ICEB = seconds until a broken ice tile freezes again (0 = frozen), ICEC = crack fuse, PACK = packed-snow (tyre track) time, MWEAR = snow-mound wear
 const ICEB=new Float32Array(MW*MH),ICEC=new Float32Array(MW*MH),PACK=new Float32Array(MW*MH),MWEAR=new Float32Array(MW*MH),MOUNDS=[];
 const iceTile=(tx,ty)=>{const k=MC(tx,ty);return k==='r'||k==='b'};
@@ -1258,7 +1261,7 @@ const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d'),box=$('box');
 const buf=document.createElement('canvas');buf.width=W;buf.height=H;let b=buf.getContext('2d');const BASE=b;
 // at 1.5 dots per unit a 1-unit rect would land on half dots and blur; snap every axis-aligned rect to whole dots
-function snapRects(g){const f=g.fillRect.bind(g);g.fillRect=(x,y,w,h)=>{const m=g.getTransform();if(m.b||m.c||m.a===1&&m.d===1)return f(x,y,w,h);let x0=Math.round(m.a*x+m.e),y0=Math.round(m.d*y+m.f),x1=Math.round(m.a*(x+w)+m.e),y1=Math.round(m.d*(y+h)+m.f);if(x1===x0&&w)x1=x0+(w>0?1:-1);if(y1===y0&&h)y1=y0+(h>0?1:-1);g.save();g.setTransform(1,0,0,1,0,0);f(Math.min(x0,x1),Math.min(y0,y1),Math.abs(x1-x0),Math.abs(y1-y0));g.restore()}}snapRects(b);
+function snapRects(g){const f=g.fillRect.bind(g);g.fillRect=(x,y,w,h)=>{const m=g.getTransform();if(m.b||m.c||m.a===1&&m.d===1)return f(x,y,w,h);let x0=Math.round(m.a*x+m.e),y0=Math.round(m.d*y+m.f),x1=Math.round(m.a*(x+w)+m.e),y1=Math.round(m.d*(y+h)+m.f);if(x1===x0&&w)x1=x0+(w>0?1:-1);if(y1===y0&&h)y1=y0+(h>0?1:-1);g.setTransform(1,0,0,1,0,0);f(Math.min(x0,x1),Math.min(y0,y1),Math.abs(x1-x0),Math.abs(y1-y0));g.setTransform(m)}}snapRects(b);
 // object layer: everything standing on the map is drawn here, then stamped with a 1px black outline
 const OL=document.createElement('canvas'),olx=OL.getContext('2d'),_sr=snapRects(olx),SIL=document.createElement('canvas'),silx=SIL.getContext('2d');
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
@@ -1876,18 +1879,21 @@ const CRATE=shade(Array.from({length:10},(_,i)=>mk(T,T,g=>{const top=i===9;px(g,
 const EDGE=mk(WW,WH,g=>{g.fillStyle='#8d939c';for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const k=MAP[y][x];if(k!==' '&&MC(x+1,y)!==' '&&MC(x-1,y)!==' '&&MC(x,y+1)!==' '&&MC(x,y-1)!==' '){g.fillRect(x*T,y*T,T,T);continue}if(k===' '&&MC(x+1,y)===' '&&MC(x-1,y)===' '&&MC(x,y+1)===' '&&MC(x,y-1)===' ')continue;for(let v=0;v<T;v++)for(let u=0;u<T;u++)if(groundAt(x*T+u+.5,y*T+v+.5)!==' ')g.fillRect(x*T+u,y*T+v,1,1)}});
 // ground is painted on the finer in-game grid (FR dots per world unit, 24 dots per tile at 1.5) so slabs, road lines, tufts and waves get real detail
 const FR=Z,TF=Math.round(T*FR),FW=MW*TF,FH=MH*TF;
-const bakeFloor=(ICEM,HIDEZ)=>mk(FW,FH,g=>{const nz=(x,y)=>((x*928371+y*192837)>>>0)%97,hz=(x,y)=>{let h=Math.imul(x|0,374761393)^Math.imul(y|0,668265263);h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296};
+// 12/15 perf: 설원/정글 bake the floor twice (frozen/open river, hidden/shown swamp); the two differ only on river and swamp dots,
+// so the second bake copies every other dot from the first (FLPIX) instead of painting it again
+let FLPIX=null;
+const bakeFloor=(ICEM,HIDEZ)=>mk(FW,FH,g=>{const groundAt=groundAtFast(),nz=(x,y)=>((x*928371+y*192837)>>>0)%97,hz=(x,y)=>{let h=Math.imul(x|0,374761393)^Math.imul(y|0,668265263);h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296};
   const vn=(x,y,sc)=>{x/=sc;y/=sc;const xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy),a=hz(xi,yi),b2=hz(xi+1,yi),c=hz(xi,yi+1),d=hz(xi+1,yi+1);return a+(b2-a)*u+(c-a)*v+(a-b2-c+d)*u*v};
   const REP={' ':' ','r':'r','b':'b','.':'.',':':':','f':'f','g':'g',',':',','z':'z'};
   const GR=DESERT?['#d6ad66','#ddb672','#e3bf7d','#e9c888','#efd295']:SNOW?['#cdd8e6','#d6e0ec','#dfe7f1','#e8eef6','#f2f6fb']:JUNGLE?['#2a7a32','#33883a','#3d9642','#48a44a','#56b052']:['#3e8e3c','#4a9c42','#56aa4a','#62b552','#70c15a'],DIRT=DESERT?['#b48650','#bc8f58','#c49860','#cba168']:SNOW?['#b4c1d1','#bdc9d8','#c6d1de','#cfd9e4']:['#9a7a4c','#ab8b5a','#bb9c68','#c9ab76'],ICEP=['#a6d6ec','#b4def1','#c3e6f5','#d4eef9'],SEA=DESERT?['#1d6f86','#237c92','#2a8a9c','#3399a6','#4fb2b4','#86d4c8']:JUNGLE?['#2c6560','#336f66','#3b7a6c','#468676','#5c9a84','#7fb39a']:['#2a6cc0','#3178c8','#3a84d2','#4a94dc','#62a8e6','#86c2ee'];
-  const img=g.createImageData(FW,FH),D=img.data;const put=(x,y,hex)=>{const o=(y*FW+x)*4,v=parseInt(hex.slice(1),16);D[o]=v>>16;D[o+1]=v>>8&255;D[o+2]=v&255;D[o+3]=255};
-  const nearLand=(x,y,k)=>{for(const[dx,dy]of[[k,0],[-k,0],[0,k],[0,-k],[k*.7,k*.7],[-k*.7,-k*.7],[k*.7,-k*.7],[-k*.7,k*.7]]){const q=groundAt(x+dx,y+dy);if(q!==' '&&q!=='r'&&q!=='f')return true}return false};
+  const img=g.createImageData(FW,FH),D=img.data,HXV=new Map(),PRE=FLPIX;const put=(x,y,hex)=>{const o=(y*FW+x)*4;let v=HXV.get(hex);if(v===undefined){v=parseInt(hex.slice(1),16);HXV.set(hex,v)}D[o]=v>>16;D[o+1]=v>>8&255;D[o+2]=v&255;D[o+3]=255};
+  const N8X=[1,-1,0,0,.7,-.7,.7,-.7],N8Y=[0,0,1,-1,.7,-.7,-.7,.7],nearLand=(x,y,k)=>{for(let i=0;i<8;i++){const q=groundAt(x+k*N8X[i],y+k*N8Y[i]);if(q!==' '&&q!=='r'&&q!=='f')return true}return false};
   const SL=Math.round(8*FR),E=TF-1,MID=TF>>1,DS=Math.round(4*FR);
   // 12/07 Han: main maps (대난투 메인 · 땅따먹기) art pass, same layout and rules: dithered tone borders, wet banks, bank shadow on water, softer dirt edges, pebbles, worn asphalt
-  const MAINV=KOTH&&!SNOW&&!DESERT&&!JUNGLE, /* 12/08: art pass live on 땅따먹기 only (대난투 메인 not decided) */isW=q=>q===' '||q==='r'||q==='f',nearWater=(x,y,k)=>{for(const[dx,dy]of[[k,0],[-k,0],[0,k],[0,-k],[k*.7,k*.7],[-k*.7,-k*.7],[k*.7,-k*.7],[-k*.7,k*.7]])if(isW(groundAt(x+dx,y+dy)))return true;return false},
+  const MAINV=KOTH&&!SNOW&&!DESERT&&!JUNGLE, /* 12/08: art pass live on 땅따먹기 only (대난투 메인 not decided) */isW=q=>q===' '||q==='r'||q==='f',nearWater=(x,y,k)=>{for(let i=0;i<8;i++)if(isW(groundAt(x+k*N8X[i],y+k*N8Y[i])))return true;return false},
     nearDirt=(x,y,k)=>{for(const[dx,dy]of[[k,0],[-k,0],[0,k],[0,-k]]){const q=groundAt(x+dx,y+dy);if(q===':')return true}return false};
   for(let ty=0;ty<MH;ty++)for(let tx=0;tx<MW;tx++){const c0=MAP[ty][tx]==='w'&&WFL?WGC(tx,ty):MAP[ty][tx],X=tx*TF,Y=ty*TF,city=!CTF&&!DESERT&&(tx+ty)<64,coastT=[[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]].some(([a,b2])=>{const q=MC(tx+a,ty+b2);return q!==' '&&q!=='r'&&q!=='f'&&q!==undefined}),eL=MC(tx-1,ty)!=='f',eT=MC(tx,ty-1)!=='f',eR=MC(tx+1,ty)!=='f',eB=MC(tx,ty+1)!=='f';
-    for(let y=0;y<TF;y++)for(let x=0;x<TF;x++){const FX=X+x,FY=Y+y,wx=(FX+.5)/FR,wy=(FY+.5)/FR,n=nz(FX,FY),h=hz(FX,FY);let col,c=c0;const gc=groundAt(wx,wy),plain=gc!==GC(c0);if(plain)c=REP[gc]||c0;if(c==='b'&&gc!=='b')c='r';if(HIDEZ&&c==='z')c='g';
+    for(let y=0;y<TF;y++)for(let x=0;x<TF;x++){const FX=X+x,FY=Y+y,wx=(FX+.5)/FR,wy=(FY+.5)/FR,n=nz(FX,FY),h=hz(FX,FY);let col,c=c0;const gc=groundAt(wx,wy),plain=gc!==GC(c0);if(plain)c=REP[gc]||c0;if(c==='b'&&gc!=='b')c='r';if(PRE&&c!=='z'&&c!=='r'){const o=(FY*FW+FX)*4;D[o]=PRE[o];D[o+1]=PRE[o+1];D[o+2]=PRE[o+2];D[o+3]=PRE[o+3];continue}if(HIDEZ&&c==='z')c='g';
       if(ICEM&&c==='r'){ // frozen river: pale ice, wind streaks, a few hairline cracks, snowy rim along the banks
         const v=vn(FX,FY,12);col=ICEP[Math.min(3,Math.floor(v*4))];if(((FX+2*FY+Math.round(vn(FX,FY,20)*12))%23+23)%23===0)col='#eefaff';else if(((2*FX-FY+Math.round(vn(FX+99,FY,9)*14))%37+37)%37===0&&vn(FX,FY+300,6)<.45)col='#86bcd8';
         if(coastT&&nearLand(wx,wy,1.2))col='#eaf3f9';else if(coastT&&nearLand(wx,wy,2.4)&&h<.5)col='#d9eef8'}
@@ -1929,6 +1935,7 @@ const bakeFloor=(ICEM,HIDEZ)=>mk(FW,FH,g=>{const nz=(x,y)=>((x*928371+y*192837)>
         const sx=Math.floor(FX/SL),sy=Math.floor(FY/SL),lx=FX-sx*SL,ly=FY-sy*SL,t=hz(sx,sy);col=DESERT?(lx===0||ly===0?'#b08a5a':t<.33?'#dcc097':t<.66?'#d3b68b':'#e2c8a2'):lx===0||ly===0?'#aab1ba':t<.33?(SNOW?'#dbe3ec':'#cfd4da'):t<.66?(SNOW?'#d3dce7':'#c6ccd3'):(SNOW?'#e3e9f0':'#d7dbe0');
         if(DESERT){if(h<.004)col='#a88452'}else if(lx===1&&ly!==0||ly===1&&lx!==0)col=t<.5?'#dde1e6':col;else if(lx===SL-1&&ly!==0||ly===SL-1&&lx!==0)col='#bcc2ca';if(h<.003)col='#9aa1aa'}
       put(FX,FY,col)}}
+  if(SNOW||JUNGLE)FLPIX=PRE?null:D.slice();
   g.putImageData(img,0,0);
   // shoreline foam
   g.fillStyle='rgba(255,255,255,.6)';for(let ty=0;ty<MH;ty++)for(let tx=0;tx<MW;tx++){const k=MAP[ty][tx];if(k==='f'||[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]].some(([a,b2])=>MC(tx+a,ty+b2)==='f'))continue;if(k!==' '&&!['r','.'].includes(GC(k))&&!(MC(tx+1,ty)===' '||MC(tx-1,ty)===' '||MC(tx,ty+1)===' '||MC(tx,ty-1)===' '))continue;
@@ -4217,7 +4224,7 @@ function show(id){if(id==='land'&&!NAMED)id='intro';if(id==='joinForm'&&$('joinF
 function introShow(){const v=$('introV');$('introGo').textContent=tr(IJOIN?'입장하기 ▶':'▶ 시작하기');const sub=()=>{$('iSub').textContent=IJOIN?$('jSub').textContent:tr('이름 정하고 바로 출발!')};sub();setTimeout(sub,0);const n=store.get('dt.n');if(n&&!$('nick').dataset.iv){$('nick').value=n}$('nick').dataset.iv=1;{const lb=$('langBtn'),l2=$('langBtn2');if(lb&&l2){l2.textContent=lb.textContent;l2.onclick=()=>lb.click()}const vt=$('verTag');if(vt)$('iVer').textContent=vt.textContent}introPlay()}
 // intro plays once, then loops the after-logo part (media/intro_loop.mp4 = frames 5.0s back to ~2.0s and forward again, so the seam is invisible). Han 12/11: no replay button.
 // stale page check (Han saw an old version right after a deploy: Pages caches index.html ~10 min). On load, fetch the page uncached; if its version tag differs, reload once.
-addEventListener('load',()=>{if(location.protocol==='file:')return;const cur=($('verTag')||{}).textContent||'';fetch(location.pathname+'?vc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/id="verTag"[^>]*>([^<]*)</.exec(t);if(!m||m[1]===cur)return;let k='';try{k=sessionStorage.getItem('rb.vr')}catch(e){}if(k===m[1]||document.body.classList.contains('playing'))return;try{sessionStorage.setItem('rb.vr',m[1])}catch(e){}location.reload()}).catch(()=>{})});
+addEventListener('load',()=>{if(location.protocol==='file:'||window.RB_APP)return;const cur=($('verTag')||{}).textContent||'';fetch(location.pathname+'?vc='+Date.now(),{cache:'no-store'}).then(async r=>{if(!r.ok)return'';if(!r.body||!window.TextDecoder)return r.text();/* 12/15 perf: read only until the version tag (about the first tenth of the page), then stop the download */const rd=r.body.getReader(),dec=new TextDecoder();let t='';for(;;){const{done,value}=await rd.read();if(done)break;t+=dec.decode(value,{stream:true});if(/id="verTag"[^>]*>[^<]*</.test(t)){rd.cancel().catch(()=>{});break}}return t}).then(t=>{const m=/id="verTag"[^>]*>([^<]*)</.exec(t);if(!m||m[1]===cur)return;let k='';try{k=sessionStorage.getItem('rb.vr')}catch(e){}if(k===m[1]||document.body.classList.contains('playing'))return;try{sessionStorage.setItem('rb.vr',m[1])}catch(e){}location.reload()}).catch(()=>{})});
 const INTRO_SRC='media/intro.mp4?v=12',INTRO_LOOP='media/intro_loop.mp4?v=5';
 function introPlay(){const v=$('introV');if(!v)return;delete v.dataset.lp;v.loop=false;if(!v.src||v.src.indexOf('intro.mp4')<0)v.src=INTRO_SRC;try{v.currentTime=0}catch(e){}const pr=v.play&&v.play();if(pr&&pr.catch)pr.catch(()=>{const go=()=>{removeEventListener('pointerdown',go,true);if(!$('intro').hidden&&v.paused)v.play().catch(()=>{})};addEventListener('pointerdown',go,true)})}
 function introLoop(){const v=$('introV');if(!v||$('intro').hidden)return;v.dataset.lp=1;v.loop=true;v.src=INTRO_LOOP;v.play().catch(()=>{})}
@@ -4268,7 +4275,7 @@ function rmCreate(L){rmStop();try{sessionStorage.setItem('rb.pick',JSON.stringif
 function rmTakePick(){let p=null;try{p=JSON.parse(sessionStorage.getItem('rb.pick'));sessionStorage.removeItem('rb.pick')}catch(e){}return p&&Date.now()-p.t<120000&&/^[A-H]$/.test(p.L)?p.L:''}
 $('mpGo').onclick=()=>show('rooms');$('rmBack').onclick=()=>{if(window.mdPick)mdPick('mp');else show('land')};$('rmRef').onclick=()=>{rmN=0;if(!rmT)rmOpen();else rmRefresh()};
 const ALPH="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",newCode=()=>Array.from({length:5},()=>ALPH[Math.floor(Math.random()*ALPH.length)]).join('');
-const validCode=s=>/^[A-Z0-9]{1,8}$/.test(s),base=()=>location.href.split('#')[0];
+const validCode=s=>/^[A-Z0-9]{1,8}$/.test(s),base=()=>window.RB_APP?RB_PUBLIC+location.search:location.href.split('#')[0];
 function startHost(code,cfg){mode="host";setView(true);show(null);cam={x:WW/2,y:WH/2+6};roomState={phase:"lobby",left:0,len:cfg.len,max:cfg.max,title:cfg.title,round:0,...(FIXLEN?{len:FIXLEN}:{}),ai:+(store.get('dt.ai')??6)};$('sAi').value=String(roomState.ai);
   $('sCode').textContent=code;const link=base()+'#'+code;$('sLink').textContent=link;drawQR(link);$('openPlay').href=link;$('sTitle').textContent=cfg.title||"방장 패널";
   $('sLen').value=String(cfg.len);$('sMax').value=String(cfg.max);$('help').textContent="방장 화면이에요. 링크를 친구에게 보내고, 모두 들어오면 경기 시작을 누르세요. 방장 주소는 이 기기에서만 방장으로 열려요.";

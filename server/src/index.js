@@ -9,7 +9,8 @@
 //                     {"t":"err","m":"..."}    error, the socket is closed after it
 import { DurableObject } from "cloudflare:workers";
 
-const ORIGINS = [/^https:\/\/puertpoyo-cell\.github\.io$/, /^http:\/\/localhost(:\d+)?$/, /^http:\/\/127\.0\.0\.1(:\d+)?$/];
+// 12/15 app: capacitor://localhost = iOS app, https://localhost = Android app
+const ORIGINS = [/^https:\/\/puertpoyo-cell\.github\.io$/, /^capacitor:\/\/localhost$/, /^https:\/\/localhost$/, /^http:\/\/localhost(:\d+)?$/, /^http:\/\/127\.0\.0\.1(:\d+)?$/];
 const MAX_SOCKETS = 24;      // room max is 12 players; leaves room for host panel + reconnect overlap
 const MAX_BYTES = 32 * 1024; // per message
 const MAX_RATE = 80;         // messages per socket per second (game sends 10-15)

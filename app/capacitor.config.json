@@ -1,0 +1,24 @@
+{
+  "appId": "com.puertpoyo.rumblebumble",
+  "appName": "럼블범블",
+  "webDir": "www",
+  "backgroundColor": "#121a33",
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#121a33"
+  },
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#121a33",
+    "scrollEnabled": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "native",
+      "initialViewportFitValueHint": "cover",
+      "style": "DARK",
+      "hidden": true,
+      "animation": "NONE"
+    }
+  }
+}
