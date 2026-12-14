@@ -861,12 +861,14 @@ function genFort(op){const N=op==='def'?72:84,m=Array.from({length:N},()=>Array(
     for(let y=0;y<N;y++)for(let x=0;x<N;x++){const c=get(x,y);if(c!=='U'&&c!=='u')continue;const nb=[[1,0],[0,1],[-1,0],[0,-1]].some(([a,b2])=>{const r2=od(x+a,y+b2);return c==='U'?r2>R2:r2>R1&&inside(x+a,y+b2)});
       if(!nb||onLane(x,y,c==='U'?2:1))continue;if(c==='U')set(x,y,'Y');BARR[y*N+x]=face(x,y)}
     // ramps: march out from the centre along each lane; 3-wide stairs where the tier steps down, the gate sits on the tier-1 rim
+    // 12/15 Han "6시 3시 9시 계단모델링 이상함": every 연합 stair flight (straight or diagonal) is one RAMPG group drawn by rampDiag (one stone flight, straight sides)
+    const mkRG=(grp,dx,dy)=>{const L=Math.hypot(dx,dy),nx=dx/L,ny=dy/L,sa=i=>((i%N)-cx)*nx+((i/N|0)-cy)*ny,sp=i=>-((i%N)-cx)*ny+((i/N|0)-cy)*nx;let lo=1e9,hi=-1e9,l2=1e9,h2=-1e9;for(const i of grp){lo=Math.min(lo,sa(i));hi=Math.max(hi,sa(i));l2=Math.min(l2,sp(i));h2=Math.max(h2,sp(i))}const g={nx,ny,cx,cy,top:lo-.5,bot:hi+.5,am:(l2+h2)/2,ah:(h2-l2)/2};g.cut=dx&&dy?.15:.5;{const gs=new Set(grp),mx={},X0=Math.min(...grp.map(i=>i%N))-1,X1=Math.max(...grp.map(i=>i%N))+1,Y0=Math.min(...grp.map(i=>i/N|0))-1,Y1=Math.max(...grp.map(i=>i/N|0))+1;for(let qy=Y0;qy<=Y1;qy+=.05)for(let qx=X0;qx<=X1;qx+=.05){const ti=Math.floor(qy+.5)*N+Math.floor(qx+.5);if(!gs.has(ti))continue;const a2=Math.round((-(qx-cx)*ny+(qy-cy)*nx-g.am)*4),s2=(qx-cx)*nx+(qy-cy)*ny;if(Math.abs(a2/4)>g.ah)continue;if(mx[a2]==null||s2>mx[a2])mx[a2]=s2}g.bc=Math.min(...Object.values(mx))}for(const i of grp)RAMPG[i]=g};
     const gates=[];for(const[dx,dy]of LN){const tierOf=(x,y)=>({V:3,U:2,Y:2,u:1})[get(x,y)]||0;let prev=3;
       for(let r=1;r<40;r++){const x=cx+dx*r,y=cy+dy*r,t=tierOf(x,y);if(t>=prev)continue;const c=prev===3?'&':prev===2?'%':'/',dg=dx&&dy,px=dg?1:-dy,py=dg?(dx===dy?-1:1):dx;
         // diagonal faces: the perpendicular steps by whole tiles, so each band tile gets a neighbour toward the centre to close the staircase gaps
         const grp=[];for(let k=0;k<2;k++)for(let w=-1;w<=1;w++)for(let e=0;e<=(dg?1:0);e++){const X=x+dx*k+px*w-e,Y=y+dy*k+py*w;if(!inside(X,Y))continue;set(X,Y,c);RAMPS[Y*N+X]=[-dx,-dy];RH[Y*N+X]=k?.25:.75;delete BARR[Y*N+X];delete HPOOL[Y*N+X];grp.push(Y*N+X)}
         // diagonal faces: one smooth stair across the whole staircase band (heights from the true distance along the lane), not a tile-by-tile pyramid pattern
-        if(dg){const L=Math.hypot(dx,dy),nx=dx/L,ny=dy/L,sa=i=>((i%N)-cx)*nx+((i/N|0)-cy)*ny,sp=i=>-((i%N)-cx)*ny+((i/N|0)-cy)*nx;let lo=1e9,hi=-1e9,l2=1e9,h2=-1e9;for(const i of grp){lo=Math.min(lo,sa(i));hi=Math.max(hi,sa(i));l2=Math.min(l2,sp(i));h2=Math.max(h2,sp(i))}const g={nx,ny,cx,cy,top:lo-.5,bot:hi+.5,am:(l2+h2)/2,ah:(h2-l2)/2};for(const i of grp)RAMPG[i]=g}
+        mkRG(grp,dx,dy);
         if(prev===1){const L=Math.hypot(dx,dy),nx=dx/L,ny=dy/L,gx=x-dx,gy=y-dy;gates.push({x:gx*T+8+nx*(dg?11:8),y:gy*T+8+ny*(dg?11:8),nx,ny,tx:gx,ty:gy,hw:dg?46:30,wk:dg?1.55:undefined});
           if(!dg)for(let k=2;k<4;k++)for(let w=-1;w<=1;w++){const X=x+dx*k+px*w,Y=y+dy*k+py*w;if(inside(X,Y)&&get(X,Y)!=='r')set(X,Y,CITY(X,Y)?'.':':')}break}
         prev=t;r++}}
@@ -874,7 +876,7 @@ function genFort(op){const N=op==='def'?72:84,m=Array.from({length:N},()=>Array(
     // Its outer stair is NIGHTP: the normal wave's flow field treats it as closed, only night raiders (c.nite) path through it. A city alley / forest trail leads up to it.
     FORT.npaths=[];for(const dy of[-1,1]){const tierOf=(x,y)=>({V:3,U:2,Y:2,u:1})[get(x,y)]||0;let prev=3,ey=null;
       for(let r=1;r<40;r++){const y=cy+dy*r,t=tierOf(cx+2,y);if(t>=prev)continue;const c=prev===3?'&':prev===2?'%':'/';
-        for(let k=0;k<2;k++)for(const x of[cx+2,cx+3]){const Y=y+dy*k;if(!inside(x,Y))continue;set(x,Y,c);RAMPS[Y*N+x]=[0,-dy];RH[Y*N+x]=k?.25:.75;delete BARR[Y*N+x];delete HPOOL[Y*N+x];if(prev===1)NIGHTP[Y*N+x]=1}
+        const grp=[];for(let k=0;k<2;k++)for(const x of[cx+2,cx+3]){const Y=y+dy*k;if(!inside(x,Y))continue;grp.push(Y*N+x);set(x,Y,c);RAMPS[Y*N+x]=[0,-dy];RH[Y*N+x]=k?.25:.75;delete BARR[Y*N+x];delete HPOOL[Y*N+x];if(prev===1)NIGHTP[Y*N+x]=1}mkRG(grp,0,dy);
         if(prev===1){ey=y+dy*2;break}prev=t;r++}
       if(ey==null)continue;for(let y=cy;y!==ey;y+=dy)for(const x of[cx+2,cx+3]){delete HPOOL[y*N+x];delete BARR[y*N+x];if(get(x,y)==='Y')set(x,y,'U')}
       const end=dy<0?AVY0(cx+2)+2:N-3;for(let y=ey;dy<0?y>=end:y<=end;y+=dy)for(const x of[cx+2,cx+3])if(inside(x,y)){set(x,y,dy<0?'.':':');TRAIL[y*N+x]=1}
@@ -3642,7 +3644,7 @@ let FLOORSRC=null;function groundImg(){if(GIMG)return GIMG;const d=WW*Math.SQRT2
 const DIRS=32,BAKED=new WeakMap();
 function bake(L,d,lift,ol){if(L.vx)return hdBake(L.vx,d,lift,ol,L.vz);let mw=0,mh=0;for(const c of L){mw=Math.max(mw,c.width);mh=Math.max(mh,c.height)}const dg=Math.ceil(Math.hypot(mw,mh)*Z)+4,w=dg,h=Math.ceil(dg*SQ)+Math.ceil((L.length+(lift||0))*Z)+4,ax=w>>1,ay=h-Math.ceil(dg*SQ/2)-2,a=d*2*Math.PI/DIRS;
   const c=mk(w,h,g=>{g.imageSmoothingEnabled=false;for(let i=0;i<L.length;i++)for(let z0=Math.round((i+(lift||0))*Z),z1=Math.round((i+1+(lift||0))*Z),zz=z0;zz<Math.max(z1,z0+1);zz++){g.save();g.translate(ax,ay-zz);g.scale(Z,Z*SQ);g.rotate(a+QR);g.drawImage(L[i],-L[i].width/2,-L[i].height/2);g.restore()}});
-  if(LIT)gradeCanvas(c,true);
+  if(LIT)gradeCanvas(c,!L.norim);// 12/15: stair flights skip the per-tile rim light (it drew a diamond grid across the steps)
   if(!ol)return{c,ax,ay};const sil=mk(w,h,g=>{g.drawImage(c,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#14100a';g.fillRect(0,0,w,h)});
   return{c:mk(w,h,g=>{for(const[ox,oy]of[[1,0],[-1,0],[0,1],[0,-1]])g.drawImage(sil,ox,oy);g.drawImage(c,0,0)}),ax,ay}}
 const HDPV=new WeakMap();function hdPv(L,a,lift,k){let m=HDPV.get(L);if(!m){m=new Map();HDPV.set(L,m)}const d=((Math.round(a/(2*Math.PI)*DIRS)%DIRS)+DIRS)%DIRS,key=d*1e4+(lift|0)*10+k;let s=m.get(key);if(!s){s=hdBake(L.vx,d,lift|0,false,k);m.set(key,s)}return s}
@@ -3701,18 +3703,18 @@ const BDEC=new Map(),BDM={};let BDT=0,BDN=0;function baseDec(tx,ty,lv,hm){const 
 // lifts double, and a 2-tile stair is one continuous flight: the lower tile carries the bottom half, the upper tile a pedestal + the top half.
 const TALLC=new WeakMap(),RHIC=new WeakMap();function tall(L){if(!OPS_FORT)return L;let t=TALLC.get(L);if(!t){t=[];for(const l of L)t.push(l,l);TALLC.set(L,t)}return t}
 const TLZ=n=>OPS_FORT?n*2:n,TLD=n=>OPS_FORT?n*2+1:n;
-const DRC={};function rampDiag(tx,ty){const g=RAMPG[ty*MW+tx];const sc=(tx-g.cx)*g.nx+(ty-g.cy)*g.ny,ac=-(tx-g.cx)*g.ny+(ty-g.cy)*g.nx-g.am,key=[g.nx.toFixed(2),g.ny.toFixed(2),(sc-g.top).toFixed(2),(g.bot-g.top).toFixed(2),ac.toFixed(2),g.ah.toFixed(2)].join();if(DRC[key])return DRC[key];
+const DRC={};function rampDiag(tx,ty){const g=RAMPG[ty*MW+tx];const sc=(tx-g.cx)*g.nx+(ty-g.cy)*g.ny,ac=-(tx-g.cx)*g.ny+(ty-g.cy)*g.nx-g.am,key=[g.nx.toFixed(2),g.ny.toFixed(2),(sc-g.top).toFixed(2),(g.bot-g.top).toFixed(2),ac.toFixed(2),g.ah.toFixed(2),(g.bc-sc).toFixed(2)].join();if(DRC[key])return DRC[key];
   // same look as rampSpr (4시 stairs): dark step lips, soil strata under each step. 12/14 Han "계단부분이 그래픽이 좀 꼬이는듯": the stone path / grass shoulders
   // follow the distance across the WHOLE staircase band (one wide stone flight, grass only on its two outer edges), not a stripe repeated per tile (green bands)
-  const P2=['#b9c0c8','#cfd4da'],PS='#8e959e',G=['#5cae4c','#68bf57'],GL='#8ad66f',GE='#4f9a42',SO=['#5e4026','#7a5531','#8a6239','#6e4b2b','#7a5531','#8a6239'],Hh=HPX,NS=Hh,
+  const P2=['#b9c0c8','#cfd4da'],PS='#8e959e',G=['#5cae4c','#68bf57'],GL='#8ad66f',GE='#4f9a42',SO=['#5e4026','#7a5531','#8a6239','#6e4b2b','#7a5531','#8a6239'],Hh=HPX,NS=Hh/2,
     hq=(u,v)=>{const ox=(u+.5)/T-.5,oy=(v+.5)/T-.5,s2=sc+ox*g.nx+oy*g.ny,h=Math.max(0,Math.min(1,(g.bot-s2)/(g.bot-g.top)));return Math.max(1,Math.ceil(h*NS))/NS},
-    SW=g.ah-.4,aa=(u,v)=>Math.abs(ac+((u+.5)/T-.5)*-g.ny+((v+.5)/T-.5)*g.nx);
-  const Lr=[];for(let li=0;li<Hh;li++)Lr.push(mk(T,T,q=>{for(let v=0;v<T;v++)for(let u=0;u<T;u++){const h=hq(u,v),top=Math.round(h*Hh)-1;if(li>top)continue;const A=aa(u,v),mid=A<=SW;let c;
+    SW=g.ah-.4,CUT=+(window.__CUT??.15),aa=(u,v)=>Math.abs(ac+((u+.5)/T-.5)*-g.ny+((v+.5)/T-.5)*g.nx);
+  const Lr=[];for(let li=0;li<Hh;li++)Lr.push(mk(T,T,q=>{for(let v=0;v<T;v++)for(let u=0;u<T;u++){const h=hq(u,v),top=Math.round(h*Hh)-1;if(li>top)continue;const A=aa(u,v),mid=A<=SW;if(A>g.ah+(g.cut??CUT))continue;if(g.bc!=null&&sc+((u+.5)/T-.5)*g.nx+((v+.5)/T-.5)*g.ny>g.bc)continue;let c;
     if(li===top){const st=(x,y)=>hq(Math.max(0,Math.min(T-1,x)),Math.max(0,Math.min(T-1,y)));const e0=st(u+Math.sign(g.nx),v+Math.sign(g.ny))<h,e1=!e0&&st(u+2*Math.sign(g.nx),v+2*Math.sign(g.ny))<h,e2=!e0&&!e1&&st(u-Math.round(g.nx*1.5),v-Math.round(g.ny*1.5))>h;
-      c=e0?(mid?PS:GE):mid?((e2&&A>SW-1.5/T)?P2[0]:P2[(u+v+li)%5?1:0]):(e1?GL:G[(u*3+v)%4?1:0])}
+      c=e0?(mid?PS:GE):mid?((e2&&A>SW-1.5/T)?P2[0]:(Math.round(h*NS)&1?['#aab1ba','#b9c0c8']:P2)[(u+v+li)%5?1:0]):(e1?GL:G[(u*3+v)%4?1:0])}
     else if(li===top-1)c=mid?'#5d636b':'#3f7a34';else{const i=Math.min(5,Math.floor(li*6/Hh));c=SO[i];if(((u*7+v*5+li*3)%13)===0)c='#a07848';else if(((u*5+v*11+li)%17)===0)c='#4a321c'}
     q.fillStyle=c;q.fillRect(u,v,1,1)}}));
-  shade(Lr,.45);
+  shade(Lr,.45);Lr.norim=1;
   return DRC[key]=Lr}
 function rampT(d,tx,ty){if(OPS_FORT&&RAMPG[ty*MW+tx])return rampDiag(tx,ty);const R=rampSpr(d);if(!OPS_FORT)return R;const h=RH[ty*MW+tx];if(h==null)return tall(R);if(h<.5)return R;let t=RHIC.get(R);if(!t){t=[...Array(R.length).fill(R[0]),...R];RHIC.set(R,t)}return t}
 let SCL=1,JX=0,JY=0;function stack(L,x,y,a,alpha,lift){const p=P(x+JX,y+JY),s=baked(L,a,lift,false);b.globalAlpha=alpha;b.save();b.setTransform(1,0,0,1,0,0);if(SCL!==1)b.drawImage(WHITE?wht(s.c):s.c,Math.round(p[0]*Z-s.ax*SCL),Math.round(p[1]*Z-s.ay*SCL),Math.round(s.c.width*SCL),Math.round(s.c.height*SCL));else b.drawImage(WHITE?wht(s.c):s.c,Math.round(p[0]*Z)-s.ax,Math.round(p[1]*Z)-s.ay);b.restore();b.globalAlpha=1}
