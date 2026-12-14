@@ -6468,8 +6468,12 @@ function crDieDraw(o,al){const e=CRDIE[CRK],M=CRDIEM[CRK];if(!e||!M)return;const
   let sink=0;if(K==='worm'&&t>tI+.6)sink=Math.min(r[3],Math.round((t-tI-.6)*42));if(o.dWet&&t>tI)sink=Math.min(16,Math.round((t-tI)*16));
   const X=Math.round(p[0]*Z)+sh-(mir?r[2]-r[4]:r[4]),Y=gy-r[5]-bo+sink;
   b.globalAlpha=.28*al*al*al;oval(RZ(p[0]),RZ(p[1]-hl)+1,K==='worm'?15:t>tI?24:19,'#000');b.globalAlpha=1;
-  const lipK=K==='worm'?'sand':o.dWet?'water':null,lipR=K==='worm'?16:20;if(lipK&&sink>0){if(o.dWet)crRipples(o.x,o.y);crLip(o.x,o.y,lipR,lipK,false)}
-  b.save();b.setTransform(1,0,0,1,0,0);if(sink>0){b.beginPath();b.rect(X-4,0,r[2]+8,gy+2);b.clip()}b.globalAlpha=Math.round(al*6)/6;
+  const lipK=K==='worm'?'sand':o.dWet?'water':null,lipR=Math.max(14,r[2]*.5/Z);if(lipK&&sink>0){if(o.dWet)crRipples(o.x,o.y);crLip(o.x,o.y,lipR,lipK,false);if(Math.random()<.5)crShed(o.x+(Math.random()-.5)*lipR,o.y+(Math.random()-.5)*lipR*.6,6,K==='worm'?'sand':'snow',1)}
+  b.save();b.setTransform(1,0,0,1,0,0);
+  // 12/14 Han "땅에 잠길때 일자로 커팅되면 안돼": the sunk part is cut along the front rim of the hole (same wavy ring as crLip, a bit inside it), not a straight line
+  if(sink>0){const sd=(o.x*3+o.y*7)%7,cy=p[1],pts=[];for(let i=0;i<64;i++){const a=i/64*6.283,w=lipK==='water'?Math.sin(a*5+tm*5)*.9:Math.sin(a*7+sd)*1.1+Math.sin(a*3+sd*2)*.8,rr=lipR*.9+w,q=P(o.x+Math.cos(a)*rr,o.y+Math.sin(a)*rr);if(q[1]>=cy)pts.push([q[0]*Z,(q[1]-hl)*Z])}
+    pts.sort((u,v)=>v[0]-u[0]);b.beginPath();const L0=Math.min(X-8,pts.length?pts[pts.length-1][0]:X),R0=Math.max(X+r[2]+8,pts.length?pts[0][0]:X+r[2]);b.moveTo(L0,0);b.lineTo(R0,0);
+    if(pts.length){b.lineTo(R0,pts[0][1]);for(const q of pts)b.lineTo(Math.round(q[0]),Math.round(q[1]));b.lineTo(L0,pts[pts.length-1][1])}else{b.lineTo(R0,gy);b.lineTo(L0,gy)}b.closePath();b.clip()}b.globalAlpha=Math.round(al*6)/6;
   const wh=t<.14&&Math.floor(t*30)%2===0;if(wh&&!e.wh)e.wh=mk(e.im.width,e.im.height,g=>{g.drawImage(e.im,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#ffffff';g.fillRect(0,0,e.im.width,e.im.height)});
   const src=wh?e.wh:e.im;if(mir){b.translate(X+r[2],Y);b.scale(-1,1);b.drawImage(src,r[0],r[1],r[2],r[3],0,0,r[2],r[3])}else b.drawImage(src,r[0],r[1],r[2],r[3],X,Y,r[2],r[3]);b.restore();
   if(lipK&&sink>0)crLip(o.x,o.y,lipR,lipK,true);
