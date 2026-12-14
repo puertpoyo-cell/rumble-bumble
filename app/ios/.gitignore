@@ -11,3 +11,6 @@ capacitor-cordova-ios-plugins
 # Generated Config files
 App/App/capacitor.config.json
 App/App/config.xml
+
+# Capacitor recreates this on cap sync; a committed (broken) symlink makes the GitHub Pages upload fail
+App/CapApp-SPM/symlinks/
