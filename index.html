@@ -599,7 +599,7 @@ body.bi2 #fireBtn.wton em,body.bi2 #fireBtn.lzon em{color:#fffbb0}
         <h2 class="ctr" id="lTitle">대난투 한 판!</h2>
         <p class="ctr" id="lSub">탈것 고르고, 링크로 친구 불러서 쾅!</p>
         <div class="lmenu"><button class="big" id="campGo" type="button" data-nudge data-ng="land"><i>📜</i><b>캠페인</b></button><button class="big" id="soloGo" type="button" data-nudge data-ng="land"><i>🎮</i><b>혼자 하기</b></button><button class="big" id="mpGo" type="button" data-nudge data-ng="land"><i>👥</i><b>같이 하기</b></button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.14-탈것크게</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.14-잠김안개</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -6473,7 +6473,11 @@ function crDieDraw(o,al){const e=CRDIE[CRK],M=CRDIEM[CRK];if(!e||!M)return;const
   const lipK=K==='worm'?'sand':o.dWet?'water':null,lipR=Math.max(14,r[2]*.5/Z);if(lipK&&sink>0){if(o.dWet)crRipples(o.x,o.y);crLip(o.x,o.y,lipR,lipK,false);if(Math.random()<.5)crShed(o.x+(Math.random()-.5)*lipR,o.y+(Math.random()-.5)*lipR*.6,6,K==='worm'?'sand':'snow',1)}
   b.save();b.setTransform(1,0,0,1,0,0);
   // 12/14 Han "땅에 잠길때 일자로 커팅되면 안돼": the sunk part is cut along the front rim of the hole (same wavy ring as crLip, a bit inside it), not a straight line
-  if(sink>0){const sd=(o.x*3+o.y*7)%7,cy=p[1],pts=[];for(let i=0;i<64;i++){const a=i/64*6.283,w=lipK==='water'?Math.sin(a*5+tm*5)*.9:Math.sin(a*7+sd)*1.1+Math.sin(a*3+sd*2)*.8,rr=lipR*.9+w,q=P(o.x+Math.cos(a)*rr,o.y+Math.sin(a)*rr);if(q[1]>=cy)pts.push([q[0]*Z,(q[1]-hl)*Z])}
+  if(sink>0){const sd=(o.x*3+o.y*7)%7,cy=p[1],pts=[];for(let i=0;i<64;i++){const a=i/64*6.283,w=lipK==='water'?Math.sin(a*5+tm*5)*.9:Math.sin(a*7+sd)*1.1+Math.sin(a*3+sd*2)*.8,rr=lipR*.9+w,q=P(o.x+Math.cos(a)*rr,o.y+Math.sin(a)*rr);if(q[1]>=cy)pts.push([q[0]*Z,(q[1]-hl)*Z,o.x+Math.cos(a)*rr,o.y+Math.sin(a)*rr])}
+    // 12/14 Han "커팅라인 주변으로 물보라랑 모래안개": spray / sand haze kicked up all along the cut line while she goes under
+    if(pts.length&&sink<r[3]-2){const W=lipK==='water',n=Math.random()<.7?2:1;for(let k=0;k<n;k++){const q=pts[Math.random()*pts.length|0];
+      fx.push({smoke:1,x:q[2]+(Math.random()-.5)*4,y:q[3]+(Math.random()-.5)*3,z:1,vx:(Math.random()-.5)*10,vy:(Math.random()-.5)*6,vz:6+Math.random()*8,r:2,R:6+Math.random()*5,life:.9+Math.random()*.5,L:1.2,col:W?'#e8f6ff':(Math.random()<.5?'#e3c48c':'#d6ac6a')});
+      fx.push({x:q[2],y:q[3],vx:(Math.random()-.5)*26,vy:(Math.random()-.5)*16,z:1,vz:(W?50:30)+Math.random()*50,g:1,life:.55,L:.55,col:W?(Math.random()<.5?'#ffffff':'#bfe8ff'):(Math.random()<.5?'#eecb90':'#b8884f'),pc:W?2:0})}}
     pts.sort((u,v)=>v[0]-u[0]);b.beginPath();const L0=Math.min(X-8,pts.length?pts[pts.length-1][0]:X),R0=Math.max(X+r[2]+8,pts.length?pts[0][0]:X+r[2]);b.moveTo(L0,0);b.lineTo(R0,0);
     if(pts.length){b.lineTo(R0,pts[0][1]);for(const q of pts)b.lineTo(Math.round(q[0]),Math.round(q[1]));b.lineTo(L0,pts[pts.length-1][1])}else{b.lineTo(R0,gy);b.lineTo(L0,gy)}b.closePath();b.clip()}b.globalAlpha=Math.round(al*6)/6;
   const wh=t<.14&&Math.floor(t*30)%2===0;if(wh&&!e.wh)e.wh=mk(e.im.width,e.im.height,g=>{g.drawImage(e.im,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#ffffff';g.fillRect(0,0,e.im.width,e.im.height)});
