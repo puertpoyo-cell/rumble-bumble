@@ -4180,7 +4180,7 @@ let afkAt=0;
 /* 12/14 Han "초기 패널에서도 나가면 일시정지": leaving the app on menu screens pauses music + videos, coming back resumes them */{let vp=[],mp=0;document.addEventListener('visibilitychange',()=>{if(document.body.classList.contains('playing'))return;if(document.hidden){vp=[...document.querySelectorAll('video')].filter(v=>!v.paused);vp.forEach(v=>{try{v.pause()}catch(e){}});if(ac&&ac.state==='running'){mp=1;try{ac.suspend()}catch(e){}}}else{vp.forEach(v=>{try{const q=v.play();if(q&&q.catch)q.catch(()=>{})}catch(e){}});vp=[];if(mp&&ac){mp=0;try{ac.resume()}catch(e){}}}})}
 document.addEventListener('visibilitychange',()=>{const single=mode==='play'&&!ch&&me;if(document.hidden){if(single)gpPause();else if(ch&&mode==='play'){afkAt=Date.now();try{ch.send({type:'broadcast',event:'afk',payload:{id:myId,on:1}})}catch(e){}if(HOST)try{ch.track({role:'away'})}catch(e){}}}
   else if(ch&&afkAt){const gone=Date.now()-afkAt;afkAt=0;try{ch.send({type:'broadcast',event:'afk',payload:{id:myId,on:0}})}catch(e){}if(me)me.inv=Math.max(me.inv||0,1.5);if(HOST){if(gone>2500)hostSince=Date.now();ch._meta=null;try{ch.track({role:'host'})}catch(e){}}}});
-function frame(t){let dt=Math.max(0,Math.min(.05,(t-last)/1000));last=t;
+function frame(t){let dt=Math.max(0,Math.min(.05,(t-last)/1000));last=t;if(typeof CR!=='undefined'&&CR&&CR.dead&&CR.dT<.25&&(solo||MONQ))dt*=.5;/* 12/14 creature death: brief slow-mo on the killing blow (single-player only) */
   if(GP.on)dt=0;{const pn=performance.now();for(const [k,r] of remotes){if(pn-r.seen>(r.afk?AFK_MAX:4000)){remotes.delete(k);syncBots();continue}if(!r.afk)netDR(r,pn,dt);r.x+=(r.tx-r.x)*.3;r.y+=(r.ty-r.y)*.3;r.t+=Math.atan2(Math.sin(r.tt-r.t),Math.cos(r.tt-r.t))*.4}}
   if(mode==="play"&&solo&&roomState.phase==="play"&&(performance.now()>=endAt||CTF&&Math.max(TS[0],TS[1])>=WINS()))soloEnd();
   if(mode==="play"){stepKB(me,dt);for(const c of bots)stepKB(c,dt);reload(me,dt);revive(me,dt);if(lbHold()){}else if(me.dead<=0)myControl(dt);else if(me.vest||me.spT>0){let mx=0,my=0;if(keys.w||keys.arrowup)my-=1;if(keys.s||keys.arrowdown)my+=1;if(keys.a||keys.arrowleft)mx-=1;if(keys.d||keys.arrowright)mx+=1;if(touch.on){const m=Math.hypot(touch.dx,touch.dy);if(m>8){mx=touch.dx/m*Math.min(1,m/45);my=touch.dy/m*Math.min(1,m/45)}}if(me.vest)stepVest(me,dt,mx,my);else{const m=Math.hypot(mx,my);if(m>.1){const k=Math.min(1,m)*SPAWN_MV*dt/m,nx=me.x+mx*k,ny=me.y+my*k;if(!hitWall(nx,me.y,TR)&&canStep(me.x,me.y,nx,me.y))me.x=nx;if(!hitWall(me.x,ny,TR)&&canStep(me.x,me.y,me.x,ny))me.y=ny}}}for(const c of bots)if(!lbHold())botThink(c,dt);
@@ -5747,7 +5747,7 @@ function monReset(){bots=[];VWALLS.length=0;MINES.length=0;PUDDLES.length=0;bull
   Object.assign(camp,{pi:0,t:0,over:'',hold:0,res:0,dtk:0,lives:MON_LIVES,deaths:0,rsT:0,hearts:[]});$('campRes').hidden=true;monObj();const M=MON[camp.mk];bigMsg(M.ico+' '+CL(M.nm[0],M.nm[1]),CL('혼자 잡아요 · 목숨 ','Solo hunt · lives ')+MON_LIVES,2.2);SND('start')}
 function monObj(){const o=$('campObj');if(!o||!camp)return;const M=MON[camp.mk];o.hidden=!!(CR&&CR.st!=='sleep');/* the creature's own HP bar takes this spot once it wakes */o.innerHTML='<b>'+M.ico+' '+CL('괴수 사냥 · '+M.nm[0],'Monster Hunt · '+M.nm[1])+'</b><span>'+CL('목숨 ','Lives ')+'❤'.repeat(Math.max(0,camp.lives))+'<i style="opacity:.35">'+'❤'.repeat(Math.max(0,MON_LIVES-camp.lives))+'</i> · '+campClock()+'</span>'}
 function monStep(){const now=performance.now()/1000,dt=Math.min(.1,now-camp.lt);camp.lt=now;if(camp.over||camp.hold)return;camp.t+=dt;camp.oT=(camp.oT||0)-dt;if(camp.oT<=0){camp.oT=.5;monObj()}
-  if(CR&&CR.dead){camp.over='win';SND('start');setTimeout(()=>monResult(true),2200);return}
+  if(CR&&CR.dead){camp.over='win';setTimeout(()=>{SND('start');monResult(true)},3000);return}
   if(me.dead>0){if(!camp.rsT){camp.deaths++;camp.lives--;camp.rsT=2.4;monObj();if(camp.lives<=0){camp.over='fail';me.dead=1e9;setTimeout(()=>monResult(false),1600);return}banner={t:1.4,s:CL('목숨 '+camp.lives+'개 남음','Lives left: '+camp.lives)}}
     if(me.vest)return;/* 쫑's bomb-vest run must finish first (respawning mid-run left the runner stuck on screen) */camp.rsT-=dt;if(camp.rsT<=0){camp.rsT=0;respawn(me);const p=monSpot();Object.assign(me,{x:p[0],y:p[1],dead:0,hp:MAXHP(me),inv:2,gulp:0,vest:null});cam={x:me.x,y:me.y}}}}
 function monStar(win){const k=camp.mk,t=camp.t,base=win?4:CR?4*Math.max(0,Math.min(.75,1-CR.hp/Math.max(1,CR.HP))):0,f=win?Math.max(0,Math.min(1,(MON_T1[k]-t)/(MON_T1[k]-MON_T0[k]))):0,time=3*f,hit=win?2*Math.max(0,1-(camp.dtk||0)/(MAXHP(me)*2)):0,life=win&&!camp.deaths?1:0;return{base,time,hit,life,tot:base+time+hit+life}}
@@ -6148,11 +6148,27 @@ function crDmg(pid,dmg,by){if(!CR||CR.dead)return;const p=CR.parts.find(q=>q.id=
 function crPartFx(p,e,by){if(e==='cub'){for(let i=0;i<10;i++)fx.push({star:1,x:p.x+(Math.random()-.5)*10,y:p.y+(Math.random()-.5)*8,z:8,vz:20,s:3,life:.6,L:.6,col:'#ffd23a'});fx.push({txt:L2('아기곰 기절!','Cub dazed!'),x:p.x,y:p.y,z:16,vx:0,vy:-10,life:.9,L:.9,col:'#9fd8ff'});SND('ping',p.x,p.y)}
   if(e==='tent'){for(let i=0;i<16;i++){const a=Math.random()*7;fx.push({x:p.x,y:p.y,vx:Math.cos(a)*70,vy:Math.sin(a)*50,z:6,vz:40+Math.random()*40,g:1,life:.5,L:.5,col:i%2?'#ba6c52':'#d6ac6a'})}fx.push({txt:L2('촉수 절단! 본체 -'+CR_TK,'Tentacle cut! Body -'+CR_TK),big:1,x:p.x,y:p.y,z:18,vx:0,vy:-10,life:1.1,L:1.1,col:'#ffd23a'});SND('brk',p.x,p.y);if(by===myId)shake=Math.max(shake,4)}}
 function crKill(by){if(!CR||CR.dead)return;if(crAuth())mapEv({k:'crk',by});crOnKill(by)}
-function crOnKill(by){if(!CR||CR.dead)return;CR.dead=1;CR.dT=0;CR.hp=0;CR.last=by;ATK.length=0;for(const p of CR.parts)p.dead=1;
-  SND('slam',CR.x,CR.y,{R:600});shake=Math.max(shake,7);crImpact(CR.x,CR.y,40,{n:30,dn:20,cr:CRK!=='hippo',crc:CRK==='bear'?['#c9d8e6','#a9bccb','#e6eef5','#8fa3b8']:null,fc:'#fff3b0'});fireball(CR.x,CR.y,12);for(let i=0;i<4;i++)fx.push({ring:1,x:CR.x,y:CR.y,r:4+i*5,R:60+i*14,life:.5+i*.1,col:i%2?'#ffd23a':'#ffffff'});
-  for(let i=0;i<18;i++)fx.push({star:1,x:CR.x+(Math.random()-.5)*40,y:CR.y+(Math.random()-.5)*30,z:20,vz:30,s:4,life:.9,L:.9,col:i%2?'#ffd23a':'#ffffff'});
-  const nm=CRN[CRK][0];if(by===myId&&me){me.s=(me.s||0)+CR_PTS;bigMsg(L2('사냥 성공! +'+CR_PTS,'Hunted! +'+CR_PTS),L2('내가 '+nm+'을(를) 잡았어요','You took down the '+nm),2.6);SND('score_us')}
-  else{const o=bots.find(b=>b.id===by);if(o)o.s=(o.s||0)+CR_PTS;bigMsg(L2('사냥 끝!','Hunted!'),L2(crName(by)+' +'+CR_PTS+' · '+nm+' 잡음',crName(by)+' +'+CR_PTS+' · took down the '+nm),2.2);SND('score_them')}}
+function crOnKill(by){if(!CR||CR.dead)return;const o=CR;o.dead=1;o.dT=0;o.hp=0;o.last=by;o.kBy=by;o.dEv={};ATK.length=0;for(const p of o.parts){if(!p.main&&!p.dead)p.koA=1;p.dead=1;if(p.cub){p.dz=99;p.fly=null}if(p.tent&&p.koA)p.re=14}o.off=0;if(o.body)o.body.off=0;
+  {const D=CRDS[CRK],q=P(o.x,o.y),q2=P(o.x+Math.cos(o.a),o.y+Math.sin(o.a));o.dMir=(q2[0]-q[0])*(D?D.f:1)<0}// fixed facing for the whole sequence
+  o.dWet=CRK==='hippo'&&(crTile(o.x,o.y)==='r'||o.st==='swim'||o.st==='sink');
+  // the killing blow: white flash + a short hit, the big crash comes when she hits the ground
+  SND('boom_s',o.x,o.y,{R:700});shake=Math.max(shake,5);crImpact(o.x,o.y,26,{n:14,dn:8,cr:0,fc:'#ffffff'});for(let i=0;i<2;i++)fx.push({ring:1,x:o.x,y:o.y,r:4+i*6,R:40+i*16,life:.35+i*.1,col:'#ffffff'});
+  for(let i=0;i<10;i++)fx.push({star:1,x:o.x+(Math.random()-.5)*30,y:o.y+(Math.random()-.5)*20,z:24,vz:30,s:3,life:.5,L:.5,col:i%2?'#ffd23a':'#ffffff'});
+  if(by===myId&&me)me.s=(me.s||0)+CR_PTS;else{const b2=bots.find(b=>b.id===by);if(b2)b2.s=(b2.s||0)+CR_PTS}}
+// death sequence beats, run on every client from the same clock (dT since the synced kill event)
+function crDieStep(o,t0,t1){const hit=tag=>{const t=crDieT(tag);return t0<t&&t1>=t||t0===0&&t===0};const fw=o.dMir?-1:1,K=CRK;
+  if(hit('r')){SND('roar',o.x,o.y,{R:900,v:.75});fx.push({txt:K==='bear'?L2('크허어엉…','GRAAWR…'):K==='hippo'?L2('부오오오…','BWOOOH…'):L2('끼에에에…','SKREEE…'),big:1,x:o.x,y:o.y,z:56,vx:0,vy:-8,life:1.1,L:1.1,col:'#ffffff'});for(let i=0;i<3;i++)fx.push({ring:1,x:o.x,y:o.y,r:10+i*8,R:70+i*20,life:.5+i*.12,col:i%2?'#dfe8f0':'#ffffff'})}
+  if(hit('i')){// the crash: body lands a little toward the fall side (screen x), dust + debris along it
+    const q=P(o.x,o.y),dx=fw*(K==='worm'?14:16),gx=o.x+dx*.7,gy=o.y-dx*.7*0;SND('slam',gx,gy,{R:900});SND('stomp',gx,gy,{R:900});shake=Math.max(shake,9);
+    const cc=K==='bear'?['#ffffff','#e6eef5','#c9d8e6','#a9bccb']:K==='hippo'?['#8a6a3a','#6a5230','#a8885a','#5a4a2a']:['#e3bd7c','#b8884f','#d6ac6a','#946a34'];
+    crImpact(gx,gy,46,{n:28,dn:22,cr:K==='worm',crc:cc,fc:'#fff3b0',sh:6});for(let k=-2;k<=2;k++)crDust(gx+k*fw*9,gy+k*3,16,6,2);
+    if(o.dWet)crSplash(gx,gy,1);if(K==='worm')crSandBurst(gx,gy,16);if(K==='bear')crBurst(gx,gy);
+    for(let i=0;i<5;i++)fx.push({ring:1,x:gx,y:gy,r:6+i*6,R:64+i*14,life:.45+i*.08,col:i%2?'#fff3b0':'#ffffff'});
+    const by=o.kBy,nm=CRN[CRK][0];if(by===myId&&me){bigMsg(L2('사냥 성공! +'+CR_PTS,'Hunted! +'+CR_PTS),L2('내가 '+nm+'을(를) 잡았어요','You took down the '+nm),2.6);SND('score_us')}
+    else{bigMsg(L2('사냥 끝!','Hunted!'),L2(crName(by)+' +'+CR_PTS+' · '+nm+' 잡음',crName(by)+' +'+CR_PTS+' · took down the '+nm),2.2);SND('score_them')}}
+  // last beat: she fades (bear/hippo) or slides back into the sand (worm); a few motes while it happens
+  if(t1>CRD_FADE&&t1<CRD_END&&Math.random()<.5){const a=Math.random()*7,r=Math.random()*26;fx.push({x:o.x+fw*12+Math.cos(a)*r,y:o.y+Math.sin(a)*r*.6,vx:0,vy:0,z:4,vz:18+Math.random()*16,g:0,life:.6,L:.6,col:K==='bear'?'#ffffff':K==='hippo'?(o.dWet?'#d8f0ff':'#a8885a'):'#e3bd7c'})}}
+const CRD_FADE=2.1,CRD_END=2.75;
 // hooks called from the main game: direct shots, blasts, lasers, water drips
 function crBullet(u){if(!crLive()||u.arc||u.laser||u.air)return false;const p=crPartAt(u.x,u.y,(u.hit||0)+1);if(!p)return false;u.life=0;puff(u.x,u.y,CRK==='bear'?'#ffffff':'#ffcf5a');if(u.boom)return true;
   if(crMine(u.owner)){let dm=u.dmg||1;if(u.u==='shotgun'&&Math.hypot(u.x-u.sx,u.y-u.sy)>26)dm=.2;if(u.frost)dm=1;const m=crMul(p,u.x-u.vx*.05,u.y-u.vy*.05,false);crHurt(p,dm*m,u.owner,u.x,u.y,m>1.4&&p.main?'back':'');gain(u.owner,.2)}else SND('hit',u.x,u.y);return true}
@@ -6362,7 +6378,7 @@ function crIn(p){if(!CRM||!CR)return;crLastSeen=performance.now();
   if(p.k==='crf'){crFailEnd(typeof p.top==='string'?p.top:null);return}
   if(p.k==='crp'){const q=CR.parts.find(x=>x.id===p.p);if(q&&!q.dead){q.dead=1;crPartFx(q,p.e,p.by)}return}
   if(p.k==='crx'){if(p.e==='stun')crStunFx();else if(p.e==='surf')crSurfFx();else if(p.e==='sink')crSplash(CR.x,CR.y,1);else if(p.e==='say')fx.push({txt:String(p.s||'').slice(0,20),big:1,x:CR.x,y:CR.y,z:46,vx:0,vy:-6,life:1.3,L:1.3,col:/^#[0-9a-f]{6}$/i.test(p.c)?p.c:'#fff'});return}
-  if(p.k==='crs'&&!crAuth()){const o=CR;o.hp=+p.h;if(+p.H>0)o.HP=+p.H;o.nx=+p.x;o.ny=+p.y;o.na=+p.a;o.st=String(p.s);o.t=+p.t;o.off=!!p.o;o.v=+p.v;o.last=p.l;if(Math.hypot(o.nx-o.x,o.ny-o.y)>80){o.x=o.nx;o.y=o.ny}
+  if(p.k==='crs'&&!crAuth()&&!CR.dead){const o=CR;o.hp=+p.h;if(+p.H>0)o.HP=+p.H;o.nx=+p.x;o.ny=+p.y;o.na=+p.a;o.st=String(p.s);o.t=+p.t;o.off=!!p.o;o.v=+p.v;o.last=p.l;if(Math.hypot(o.nx-o.x,o.ny-o.y)>80){o.x=o.nx;o.y=o.ny}
     (p.p||[]).forEach((q,i)=>{const c=o.parts.filter(x=>!x.main)[i];if(!c||!Array.isArray(q))return;const wasD=c.dead;c.nx=+q[0];c.ny=+q[1];c.a=+q[2];c.hp=+q[3];c.dead=q[4]?1:0;c.st=String(q[5]);if(q[6]){c.fly=c.fly||{sx:c.x,sy:c.y,T:1.4};c.fly.tx=q[6][0];c.fly.ty=q[6][1];c.fly.t=q[6][2]}else c.fly=null;if(wasD&&!c.dead||Math.hypot(c.nx-c.x,c.ny-c.y)>60){c.x=c.nx;c.y=c.ny}})}}
 
 /* ---------- per-frame ---------- */
@@ -6373,7 +6389,7 @@ function crStep(dt){if(!CRM||mode!=='play')return;const play=crPlay(),left=crLef
   crBar(play&&left<=CR_AT&&left>0&&!(CR.dead&&CR.dT>2.5));
   if(!play){for(const v of[me,...bots])if(v&&v.gulp>0)v.gulp=0;return}const o=CR;o.hitF=Math.max(0,o.hitF-dt);for(const p of o.parts)p.hf=Math.max(0,(p.hf||0)-dt);
   if(left<=CR_AT+CR_WARN&&left>CR_AT&&!crAnn.w){crAnn.w=1;bigMsg(CRW[CRK][0],CRW[CRK][1],2.6);SND('stomp',o.x,o.y,{R:900})}
-  if(o.dead){o.dT+=dt;for(const v of[me,...bots])if(v&&v.gulp>0)crSpitOut(v);return}
+  if(o.dead){const t0=o.dT;o.dT+=dt;crDieStep(o,t0,o.dT);for(const v of[me,...bots])if(v&&v.gulp>0)crSpitOut(v);return}
   if(o.st!=='sleep'&&left<=.5&&!o.fail&&crAuth()){let top=null,bd=0;for(const k in o.dmgBy)if(o.dmgBy[k]>bd){bd=o.dmgBy[k];top=k}mapEv({k:'crf',top});crFailEnd(top)}
   if(left>CR_AT){if(CRK==='bear')for(const v of[me,...bots]){if(!v||v.dead>0)continue;const dx=v.x-CRHOME.x,dy=v.y-CRHOME.y,d=Math.hypot(dx,dy);if(d<22+TR&&d>.1){v.x=CRHOME.x+dx/d*(22+TR);v.y=CRHOME.y+dy/d*(22+TR)}}
     if(left<=CR_AT+CR_WARN&&Math.random()<dt*6){if(CRK==='worm'){const a=Math.random()*7,r=Math.random()*(1-(left-CR_AT)/CR_WARN)*46;fx.push({x:o.x+Math.cos(a)*r,y:o.y+Math.sin(a)*r,vx:0,vy:0,z:1,vz:30,g:1,life:.4,L:.4,col:'#946a34'})}else if(CRK==='hippo'){fx.push({x:o.x+(Math.random()-.5)*30,y:o.y+(Math.random()-.5)*30,vx:0,vy:0,z:1,vz:20,g:1,life:.4,L:.4,col:'#d8f0ff'})}}return}
@@ -6436,9 +6452,36 @@ const CRPXM={"bear":{"idle":[[[0,0,90,77,44,69,0],[0,0,90,77,44,69,0],[0,0,90,77
 function crPxLoad(){if(!CRPXON||!CRK)return;const L=CRK==='bear'?['bear','cub']:CRK==='hippo'?['hippo']:['worm','tent'];for(const n of L){const m=CRPXM[n];let np=1;for(const an in m)for(const f of m[an])for(const r of f)np=Math.max(np,(r[6]|0)+1);
   const e={ims:[],ok:0,m,wh:new Map(),uw:new Map()};let left=np;for(let k=0;k<np;k++){const im=new Image();im.onload=()=>{if(--left===0)e.ok=1};im.src='media/cr/'+n+'_'+k+'.png?v=13';e.ims.push(im)}CRPX[n]=e}}
 crPxLoad();
+// 12/14 Han "괴수죽을때 연출 2초" + "고정식 1방향에 도트연출": one fixed quarter-view facing, 8 hand-drawn Gemini frames per creature
+// (media/cr/<n>_die.png, tools gemini_tools/death_v1.py). The sheet faces screen-right (worm: left); mirrored when she died facing the other way.
+const CRDIEM={"bear":[[0,0,84,103,42,97],[85,0,79,105,39,99],[165,0,89,111,44,105],[255,0,75,91,37,85],[331,0,89,80,44,75],[421,0,91,71,46,65],[513,0,93,61,46,56],[607,0,92,56,46,50]],"hippo":[[0,0,87,91,43,86],[88,0,86,98,43,93],[175,0,86,101,43,96],[262,0,97,75,48,70],[360,0,92,78,45,73],[453,0,89,66,44,61],[543,0,96,62,48,57],[640,0,98,58,48,53]],"worm":[[0,0,88,125,44,120],[89,0,104,108,52,103],[194,0,94,130,47,125],[289,0,99,126,49,121],[389,0,102,96,50,91],[492,0,109,81,54,76],[602,0,120,66,60,60],[723,0,108,53,54,48]]};
+const CRDS={bear:{f:1,seq:[[0,.2],[1,.2],[2,.42,'r'],[3,.12],[4,.1],[5,.09],[6,.09,'i'],[7,9]]},hippo:{f:1,seq:[[0,.2],[1,.2],[2,.42,'r'],[3,.12],[4,.11],[5,.1,'i'],[6,.09],[7,9]]},worm:{f:-1,seq:[[0,.2],[1,.2],[2,.2,'r'],[3,.3],[4,.12],[5,.1],[6,.5,'i'],[7,9]]}},CRDIE={};
+function crDieLoad(){if(!CRPXON||!CRK||!CRDIEM[CRK]||CRDIE[CRK])return;const im=new Image(),e={im,ok:0,wh:null};im.onload=()=>{e.ok=1};im.src='media/cr/'+CRK+'_die.png?v=1';CRDIE[CRK]=e}
+crDieLoad();
+function crDieF(t){const S=CRDS[CRK].seq;let a=0;for(let i=0;i<S.length;i++){const q=S[i];if(t<a+q[1]||i===S.length-1)return[q[0],i,t-a];a+=q[1]}}
+function crDieT(tag){const S=CRDS[CRK].seq;let a=0;for(const q of S){if(q[2]===tag)return a;a+=q[1]}return 1.5}
 const CRND=32;function crPxDir(a){return((Math.round((a+QR)/(2*Math.PI/CRND))%CRND)+CRND)%CRND}
 function crPxF(n,an,fi){const e=CRPX[n];if(!e||!e.ok)return null;const A=e.m[an]||e.m.idle;return A[((fi%A.length)+A.length)%A.length]}
 // draws frame fi of anim an; returns false while the sheet is loading (caller falls back to the old sprite)
+function crDieDraw(o,al){const e=CRDIE[CRK],M=CRDIEM[CRK];if(!e||!M)return;const t=o.dT,[fi]=crDieF(t),r=M[fi],mir=!!o.dMir,K=CRK,tI=crDieT('i');
+  const p=P(o.x,o.y),hl=Math.round(hgtAt(o.x,o.y)*HPX),gy=Math.round((p[1]-hl)*Z);
+  // stagger shake on the first beats, then a small bounce when the body lands
+  const sh=t<.62?Math.round(Math.sin(t*55)*2.2*(1-t/.62)):0,bo=t>tI&&t<tI+.22?Math.round(Math.sin((t-tI)/.22*Math.PI)*3):0;
+  let sink=0;if(K==='worm'&&t>tI+.6)sink=Math.min(r[3],Math.round((t-tI-.6)*42));if(o.dWet&&t>tI)sink=Math.min(16,Math.round((t-tI)*16));
+  const X=Math.round(p[0]*Z)+sh-(mir?r[2]-r[4]:r[4]),Y=gy-r[5]-bo+sink;
+  b.globalAlpha=.28*al*al*al;oval(RZ(p[0]),RZ(p[1]-hl)+1,K==='worm'?15:t>tI?24:19,'#000');b.globalAlpha=1;
+  const lipK=K==='worm'?'sand':o.dWet?'water':null,lipR=Math.max(14,r[2]*.5/Z);if(lipK&&sink>0){if(o.dWet)crRipples(o.x,o.y);crLip(o.x,o.y,lipR,lipK,false);if(Math.random()<.5)crShed(o.x+(Math.random()-.5)*lipR,o.y+(Math.random()-.5)*lipR*.6,6,K==='worm'?'sand':'snow',1)}
+  b.save();b.setTransform(1,0,0,1,0,0);
+  // 12/14 Han "땅에 잠길때 일자로 커팅되면 안돼": the sunk part is cut along the front rim of the hole (same wavy ring as crLip, a bit inside it), not a straight line
+  if(sink>0){const sd=(o.x*3+o.y*7)%7,cy=p[1],pts=[];for(let i=0;i<64;i++){const a=i/64*6.283,w=lipK==='water'?Math.sin(a*5+tm*5)*.9:Math.sin(a*7+sd)*1.1+Math.sin(a*3+sd*2)*.8,rr=lipR*.9+w,q=P(o.x+Math.cos(a)*rr,o.y+Math.sin(a)*rr);if(q[1]>=cy)pts.push([q[0]*Z,(q[1]-hl)*Z])}
+    pts.sort((u,v)=>v[0]-u[0]);b.beginPath();const L0=Math.min(X-8,pts.length?pts[pts.length-1][0]:X),R0=Math.max(X+r[2]+8,pts.length?pts[0][0]:X+r[2]);b.moveTo(L0,0);b.lineTo(R0,0);
+    if(pts.length){b.lineTo(R0,pts[0][1]);for(const q of pts)b.lineTo(Math.round(q[0]),Math.round(q[1]));b.lineTo(L0,pts[pts.length-1][1])}else{b.lineTo(R0,gy);b.lineTo(L0,gy)}b.closePath();b.clip()}b.globalAlpha=Math.round(al*6)/6;
+  const wh=t<.14&&Math.floor(t*30)%2===0;if(wh&&!e.wh)e.wh=mk(e.im.width,e.im.height,g=>{g.drawImage(e.im,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#ffffff';g.fillRect(0,0,e.im.width,e.im.height)});
+  const src=wh?e.wh:e.im;if(mir){b.translate(X+r[2],Y);b.scale(-1,1);b.drawImage(src,r[0],r[1],r[2],r[3],0,0,r[2],r[3])}else b.drawImage(src,r[0],r[1],r[2],r[3],X,Y,r[2],r[3]);b.restore();
+  if(lipK&&sink>0)crLip(o.x,o.y,lipR,lipK,true);
+  // knocked out: little stars circling the head once she is down
+  if(t>tI+.1&&t<CRD_FADE+.4&&K!=='worm'){const f=CRDS[K].f,lx=f>0?r[2]*.8:r[2]*.2,hx=X+(mir?r[2]-lx:lx),hy=Y+Math.round(r[3]*.3);b.save();b.setTransform(1,0,0,1,0,0);b.globalAlpha=al;
+    for(let k=0;k<4;k++){const aa=tm*7+k*1.57,x0=Math.round(hx+Math.cos(aa)*12),y0=Math.round(hy-10+Math.sin(aa)*4);b.fillStyle=k%2?'#fff36a':'#ffffff';b.fillRect(x0-1,y0,3,1);b.fillRect(x0,y0-1,1,3)}b.restore()}}
 function crPx(n,an,fi,x,y,a,lift,o){const F=crPxF(n,an,fi);if(!F)return false;o=o||{};const r=F[crPxDir(a)],e=CRPX[n];const p=P(x,y),hl=Math.round(hgtAt(x,y)*HPX);let X=Math.round(p[0]*Z)-r[4],Y=Math.round((p[1]-hl-(lift||0))*Z)-r[5];
   b.save();b.setTransform(1,0,0,1,0,0);if(o.sx||o.sy){const sx=o.sx||1,sy=o.sy||1,fx0=X+r[4],fy0=Y+r[5],ln=o.lean||0;b.setTransform(sx,0,ln*sy,sy,fx0-sx*fx0-ln*sy*fy0,fy0-sy*fy0)}else if(o.lean){const by=Y+r[5];b.setTransform(1,0,o.lean,1,-o.lean*by,0)}// turning: body leans into the curve (shear about the feet)
   if(o.sink){Y+=Math.round(o.sink*Z);b.beginPath();b.rect(X-4,0,r[2]+8,Math.round((p[1]-hl)*Z)+(o.cut||2));b.clip()}if(o.al!=null)b.globalAlpha=o.al;
@@ -6489,9 +6532,9 @@ function creatureDraw(list){if(!CRM||!CR||mode!=='play')return;const o=CR,left=c
   if(CRK==='bear'&&(o.st==='sleep'||o.st==='rise'&&o.t>CR_RISE-.2)){const p=P(CRHOME.x,CRHOME.y);list.push({y:p[1]+6,f:()=>{stack(igloo(2,24),CRHOME.x+shk,CRHOME.y,0,1,0);if(Math.floor(tm*1.5)%3!==2){const x=RZ(p[0])+14,y=RZ(p[1])-40-(tm*6%10);b.font='8px Galmuri11, monospace';b.textAlign='left';b.fillStyle='#0b0a07';b.fillText('Zz',x+1,y+1);b.fillStyle='#e8f4ff';b.fillText('Zz',x,y)}}})}
   if(CRK==='worm'&&(play&&left<=CR_AT+CR_WARN||o.st!=='sleep')&&!(o.dead&&o.dT>3)){const R=o.st==='sleep'?Math.max(4,(1-(left-CR_AT)/CR_WARN)*50):50*crPitK(o);const p=P(o.x,o.y);list.push({y:p[1]-8.6,f:()=>{crPit(o.x,o.y,R*(o.dead?Math.max(0,1-o.dT/3):1));crGulpMound(o)}})}
   if(o.st==='sleep')return;
-  const al=o.dead?Math.max(0,1-o.dT/1.6):1;if(al<=0)return;const rise=o.rise,wh=o.hitF>0&&Math.floor(tm*30)%2===0;
+  const DIE=o.dead&&CRDIE[CRK]&&CRDIE[CRK].ok,al=o.dead?(DIE?(CRK==='worm'?1:Math.max(0,Math.min(1,1-(o.dT-CRD_FADE)/(CRD_END-CRD_FADE)))):Math.max(0,1-o.dT/1.6)):1;if(al<=0||DIE&&o.dT>CRD_END+.3)return;const rise=o.rise,wh=o.hitF>0&&Math.floor(tm*30)%2===0;
   // body
-  {const p=P(o.x,o.y),walkF=Math.floor(tm*(CRK==='hippo'&&o.st==='charge'?10:4))%2;let L,sink=0,lift=0;
+  if(DIE)list.push({y:P(o.x,o.y)[1]+6,f:()=>crDieDraw(o,al)});else{const p=P(o.x,o.y),walkF=Math.floor(tm*(CRK==='hippo'&&o.st==='charge'?10:4))%2;let L,sink=0,lift=0;
     if(CRK==='bear'){L=CRS.m[o.st==='rear'?2:o.st==='howl'?3:o.st==='slam'?1:walkF];sink=(1-Math.min(1,rise*1.4))*30;if(o.dead)sink+=o.dT*10}
     else if(CRK==='hippo'){L=CRS.m[o.st==='aim'||o.st==='charge'||o.st==='poop'?2:walkF];sink=o.st==='swim'?HSWD:o.st==='sink'?Math.min(HSWD,(.9-o.t)/.9*HSWD):o.st==='surface'?Math.max(0,Math.min(HSWD,o.t*HSWD)):0;if(o.dead)sink=Math.min(18,o.dT*10)}
     else{L=CRS.m[o.st==='spit'?1:0];sink=(1-rise)*44+(o.dead?o.dT*16:0)+crGsk(o)*50;lift=Math.round(Math.sin(tm*2)*1)}
@@ -6507,11 +6550,11 @@ function creatureDraw(list){if(!CRM||!CR||mode!=='play')return;const o=CR,left=c
       if(o.st==='stun'||CRK==='bear'&&o.st==='slam'){const h=CRK==='hippo'?26:30;for(let k=0;k<4;k++){const aa=tm*7+k*1.57,x0=RZ(p[0])+Math.round(Math.cos(aa)*13),y0=RZ(p[1])-h+Math.round(Math.sin(aa)*4);b.fillStyle=k%2?'#fff36a':'#ffffff';b.fillRect(x0,y0,2,1);b.fillRect(x0+.5,y0-.5,1,2)}}
 }})}
   // parts
-  for(const c of o.parts){if(c.main)continue;if(c.dead&&!(c.tent&&c.re>12))continue;const p=P(c.x,c.y);
-    if(c.cub){let z=0;if(c.fly&&c.fly.t>0){const f=Math.min(1,c.fly.t/c.fly.T);z=Math.sin(f*Math.PI)*70}const wf=Math.floor(tm*7+c.i)%2;list.push({y:p[1]+(z?60:3),f:()=>{b.globalAlpha=.25;oval(RZ(p[0]),RZ(p[1]-hgtAt(c.x,c.y)*HPX)+1,7,'#000');b.globalAlpha=1;{const op={wh:c.hf>0&&Math.floor(tm*30)%2===0,sink:(1-Math.min(1,rise*1.4))*14},[an,fi]=crCubAnim(c);if(op.sink>.5)crLip(c.x,c.y,9,'snow',false);if(!crPx('cub',an,fi,c.x,c.y,c.fly&&c.fly.t>0?Math.atan2(c.fly.ty-c.fly.sy,c.fly.tx-c.fly.sx):c.a,z,op))crSpr(CRS.c[wf],c.x,c.y,c.fly?tm*9:c.a,z,op);if(op.sink>.5)crLip(c.x,c.y,9,'snow',true)}
+  for(const c of o.parts){if(c.main)continue;if(c.dead&&!(c.tent&&c.re>12)&&!(o.dead&&c.koA&&o.dT<CRD_END))continue;const p=P(c.x,c.y);
+    if(c.cub){let z=0;if(c.fly&&c.fly.t>0){const f=Math.min(1,c.fly.t/c.fly.T);z=Math.sin(f*Math.PI)*70}const wf=Math.floor(tm*7+c.i)%2;list.push({y:p[1]+(z?60:3),f:()=>{b.globalAlpha=.25;oval(RZ(p[0]),RZ(p[1]-hgtAt(c.x,c.y)*HPX)+1,7,'#000');b.globalAlpha=1;{const op={wh:c.hf>0&&Math.floor(tm*30)%2===0,sink:(1-Math.min(1,rise*1.4))*14,al:o.dead?al:undefined},[an,fi]=crCubAnim(c);if(op.sink>.5)crLip(c.x,c.y,9,'snow',false);if(!crPx('cub',an,fi,c.x,c.y,c.fly&&c.fly.t>0?Math.atan2(c.fly.ty-c.fly.sy,c.fly.tx-c.fly.sx):c.a,z,op))crSpr(CRS.c[wf],c.x,c.y,c.fly?tm*9:c.a,z,op);if(op.sink>.5)crLip(c.x,c.y,9,'snow',true)}
       if(c.dz>0){for(let k=0;k<3;k++){const aa=tm*8+k*2.1;b.fillStyle='#fff36a';b.fillRect(RZ(p[0])+Math.round(Math.cos(aa)*6),RZ(p[1])-16+Math.round(Math.sin(aa)*2),1,1)}}
-      if(c.hp<c.HP){const y0=RZ(p[1])-20-z;b.fillStyle='#0b0a07';b.fillRect(RZ(p[0])-6,y0,13,3);b.fillStyle='#ff9a3a';b.fillRect(RZ(p[0])-5,y0+1,Math.round(11*c.hp/c.HP),1)}}})}
-    if(c.tent){const fr=c.st==='wind'?2:c.st==='slam'?3:Math.floor(tm*3+c.i)%2,sink=c.dead?Math.min(30,(14-c.re)*30):c.st==='pop'?Math.max(0,c.t/.6)*26:(1-rise)*26;
+      if(!o.dead&&c.hp<c.HP){const y0=RZ(p[1])-20-z;b.fillStyle='#0b0a07';b.fillRect(RZ(p[0])-6,y0,13,3);b.fillStyle='#ff9a3a';b.fillRect(RZ(p[0])-5,y0+1,Math.round(11*c.hp/c.HP),1)}}})}
+    if(c.tent){const fr=c.st==='wind'?2:c.st==='slam'?3:Math.floor(tm*3+c.i)%2,sink=c.dead?(o.dead&&c.koA?Math.min(30,Math.max(0,o.dT-.3)*18):Math.min(30,(14-c.re)*30)):c.st==='pop'?Math.max(0,c.t/.6)*26:(1-rise)*26;
       list.push({y:p[1]+3,f:()=>{crMound(c.x,c.y);crLip(c.x,c.y,7.5,'sand',false);{const op={sink:Math.max(sink,.01),wh:c.hf>0&&Math.floor(tm*30)%2===0,cut:-1},[an,fi]=crTentAnim(c);if(!crPx('tent',an,fi,c.x,c.y,c.a,0,op))crSpr(CRS.t[fr],c.x,c.y,c.a,0,op)}crLip(c.x,c.y,7.5,'sand',true);if(sink>3&&!c.dead&&Math.random()<.3)crShed(c.x,c.y,Math.max(3,30-sink),'sand',1);if(!c.dead&&c.hp<c.HP){const y0=RZ(p[1])-34;b.fillStyle='#0b0a07';b.fillRect(RZ(p[0])-6,y0,13,3);b.fillStyle='#ff9a3a';b.fillRect(RZ(p[0])-5,y0+1,Math.round(11*c.hp/c.HP),1)}}})}}}
 // 12/11 Han "유사랑 더 확 업그레이드": quicksand drawn per dot: spiral arms sucked into a dark throat, lit far wall / shaded near wall,
 // rings flowing inward, ordered dither between tones, crumbling rim, grains spiralling down. Rendered to a small canvas ~30 times a second.
