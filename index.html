@@ -862,7 +862,7 @@ function genFort(op){const N=op==='def'?72:84,m=Array.from({length:N},()=>Array(
         // diagonal faces: the perpendicular steps by whole tiles, so each band tile gets a neighbour toward the centre to close the staircase gaps
         const grp=[];for(let k=0;k<2;k++)for(let w=-1;w<=1;w++)for(let e=0;e<=(dg?1:0);e++){const X=x+dx*k+px*w-e,Y=y+dy*k+py*w;if(!inside(X,Y))continue;set(X,Y,c);RAMPS[Y*N+X]=[-dx,-dy];RH[Y*N+X]=k?.25:.75;delete BARR[Y*N+X];delete HPOOL[Y*N+X];grp.push(Y*N+X)}
         // diagonal faces: one smooth stair across the whole staircase band (heights from the true distance along the lane), not a tile-by-tile pyramid pattern
-        if(dg){const L=Math.hypot(dx,dy),nx=dx/L,ny=dy/L,sa=i=>((i%N)-cx)*nx+((i/N|0)-cy)*ny;let lo=1e9,hi=-1e9;for(const i of grp){lo=Math.min(lo,sa(i));hi=Math.max(hi,sa(i))}const g={nx,ny,cx,cy,top:lo-.5,bot:hi+.5};for(const i of grp)RAMPG[i]=g}
+        if(dg){const L=Math.hypot(dx,dy),nx=dx/L,ny=dy/L,sa=i=>((i%N)-cx)*nx+((i/N|0)-cy)*ny,sp=i=>-((i%N)-cx)*ny+((i/N|0)-cy)*nx;let lo=1e9,hi=-1e9,l2=1e9,h2=-1e9;for(const i of grp){lo=Math.min(lo,sa(i));hi=Math.max(hi,sa(i));l2=Math.min(l2,sp(i));h2=Math.max(h2,sp(i))}const g={nx,ny,cx,cy,top:lo-.5,bot:hi+.5,am:(l2+h2)/2,ah:(h2-l2)/2};for(const i of grp)RAMPG[i]=g}
         if(prev===1){const L=Math.hypot(dx,dy),nx=dx/L,ny=dy/L,gx=x-dx,gy=y-dy;gates.push({x:gx*T+8+nx*(dg?11:8),y:gy*T+8+ny*(dg?11:8),nx,ny,tx:gx,ty:gy,hw:dg?46:30,wk:dg?1.55:undefined});
           if(!dg)for(let k=2;k<4;k++)for(let w=-1;w<=1;w++){const X=x+dx*k+px*w,Y=y+dy*k+py*w;if(inside(X,Y)&&get(X,Y)!=='r')set(X,Y,CITY(X,Y)?'.':':')}break}
         prev=t;r++}}
@@ -3689,14 +3689,15 @@ const BDEC=new Map(),BDM={};let BDT=0,BDN=0;function baseDec(tx,ty,lv,hm){const 
 // lifts double, and a 2-tile stair is one continuous flight: the lower tile carries the bottom half, the upper tile a pedestal + the top half.
 const TALLC=new WeakMap(),RHIC=new WeakMap();function tall(L){if(!OPS_FORT)return L;let t=TALLC.get(L);if(!t){t=[];for(const l of L)t.push(l,l);TALLC.set(L,t)}return t}
 const TLZ=n=>OPS_FORT?n*2:n,TLD=n=>OPS_FORT?n*2+1:n;
-const DRC={};function rampDiag(tx,ty){const g=RAMPG[ty*MW+tx];const sc=(tx-g.cx)*g.nx+(ty-g.cy)*g.ny,ph=(((-tx*g.ny+ty*g.nx)*T)%T+T)%T,key=[g.nx.toFixed(2),g.ny.toFixed(2),(sc-g.top).toFixed(2),(g.bot-g.top).toFixed(2),ph.toFixed(1)].join();if(DRC[key])return DRC[key];
-  // same look as rampSpr (4시 stairs): grass shoulders + stone path stripe per tile, dark step lips, soil strata under each step
+const DRC={};function rampDiag(tx,ty){const g=RAMPG[ty*MW+tx];const sc=(tx-g.cx)*g.nx+(ty-g.cy)*g.ny,ac=-(tx-g.cx)*g.ny+(ty-g.cy)*g.nx-g.am,key=[g.nx.toFixed(2),g.ny.toFixed(2),(sc-g.top).toFixed(2),(g.bot-g.top).toFixed(2),ac.toFixed(2),g.ah.toFixed(2)].join();if(DRC[key])return DRC[key];
+  // same look as rampSpr (4시 stairs): dark step lips, soil strata under each step. 12/14 Han "계단부분이 그래픽이 좀 꼬이는듯": the stone path / grass shoulders
+  // follow the distance across the WHOLE staircase band (one wide stone flight, grass only on its two outer edges), not a stripe repeated per tile (green bands)
   const P2=['#b9c0c8','#cfd4da'],PS='#8e959e',G=['#5cae4c','#68bf57'],GL='#8ad66f',GE='#4f9a42',SO=['#5e4026','#7a5531','#8a6239','#6e4b2b','#7a5531','#8a6239'],Hh=HPX,NS=Hh,
     hq=(u,v)=>{const ox=(u+.5)/T-.5,oy=(v+.5)/T-.5,s2=sc+ox*g.nx+oy*g.ny,h=Math.max(0,Math.min(1,(g.bot-s2)/(g.bot-g.top)));return Math.max(1,Math.ceil(h*NS))/NS},
-    vv=(u,v)=>{const w=((u+.5)*-g.ny+(v+.5)*g.nx)+ph+T*4;return ((Math.floor(w)%T)+T)%T};
-  const Lr=[];for(let li=0;li<Hh;li++)Lr.push(mk(T,T,q=>{for(let v=0;v<T;v++)for(let u=0;u<T;u++){const h=hq(u,v),top=Math.round(h*Hh)-1;if(li>top)continue;const w=vv(u,v),mid=w>=4&&w<=11;let c;
+    SW=g.ah-.4,aa=(u,v)=>Math.abs(ac+((u+.5)/T-.5)*-g.ny+((v+.5)/T-.5)*g.nx);
+  const Lr=[];for(let li=0;li<Hh;li++)Lr.push(mk(T,T,q=>{for(let v=0;v<T;v++)for(let u=0;u<T;u++){const h=hq(u,v),top=Math.round(h*Hh)-1;if(li>top)continue;const A=aa(u,v),mid=A<=SW;let c;
     if(li===top){const st=(x,y)=>hq(Math.max(0,Math.min(T-1,x)),Math.max(0,Math.min(T-1,y)));const e0=st(u+Math.sign(g.nx),v+Math.sign(g.ny))<h,e1=!e0&&st(u+2*Math.sign(g.nx),v+2*Math.sign(g.ny))<h,e2=!e0&&!e1&&st(u-Math.round(g.nx*1.5),v-Math.round(g.ny*1.5))>h;
-      c=e0?(mid?PS:GE):mid?((e2&&(w===5||w===10))?P2[0]:P2[(u+v+li)%5?1:0]):(e1?GL:G[(u*3+v)%4?1:0])}
+      c=e0?(mid?PS:GE):mid?((e2&&A>SW-1.5/T)?P2[0]:P2[(u+v+li)%5?1:0]):(e1?GL:G[(u*3+v)%4?1:0])}
     else if(li===top-1)c=mid?'#5d636b':'#3f7a34';else{const i=Math.min(5,Math.floor(li*6/Hh));c=SO[i];if(((u*7+v*5+li*3)%13)===0)c='#a07848';else if(((u*5+v*11+li)%17)===0)c='#4a321c'}
     q.fillStyle=c;q.fillRect(u,v,1,1)}}));
   shade(Lr,.45);
