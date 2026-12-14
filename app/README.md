@@ -24,6 +24,6 @@ npm run ios       # Xcode 열기 → Signing에서 팀 고르고 ▶ 실행
 
 ## 출시 전에 정할 것
 - 앱 ID `com.puertpoyo.rumblebumble` (스토어에 올린 뒤엔 못 바꿈)
-- 아이콘: RB 도트 아이콘 적용됨 (12/15). 원본 128칸 도트를 8배로 키운 `assets/icon-only.png`(iOS 1024), 안드로이드 적응형은 `icon-foreground.png`(7배, 원형 안전 영역 안) + `icon-background.png`. 각 해상도 PNG는 이미 넣어 두었어요.
+- 아이콘: RB 도트 아이콘(RB 글자 + 쫑 얼굴) 적용됨 (12/15). 원본 128칸 도트를 8배로 키운 `assets/icon-only.png`(iOS 1024), 안드로이드 적응형은 `icon-foreground.png`(7배, 원형 안전 영역 안) + `icon-background.png`. 각 해상도 PNG는 이미 넣어 두었어요.
 - 스플래시: `assets/`의 원본을 바꾸고 `npx @capacitor/assets generate --iconBackgroundColor '#121a33' --splashBackgroundColor '#121a33'`
 - 버전: Android `android/app/build.gradle`의 versionCode/versionName, iOS Xcode의 Version/Build
