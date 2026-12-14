@@ -5826,14 +5826,14 @@ const OP_DEFK=1.2,OP_DEFN=1.8,KB_STG=2;
 // Per-wave count multiplier instead of a flat 1.8: shorter early waves, a lighter wave 5 so the boss fight is the climax, not a pile-up.
 const OP_DEFW=[1.3,1.5,1.7,1.8,1.4],OP_DEFD=1.5;// OP_DEFD = 기지 방어 foe damage (was OP_DEFK for both hp and damage)
 // rides that lag in 연합 (bot runs: mech dealt ~40% of the others' damage, buggy lost 2/3 defences) hit 연합 foes harder; multiplayer untouched
-const OP_RK={mech:1.45,buggy:1.15,shotgun:1.1};
+const OP_RK={mech:1.8,buggy:1.15,shotgun:1.1};
 // 산탄 has to get close: in 적진 돌격 the bot shotgun lost all 3 lives inside ~90 s to foe tank shells, so it takes less from 연합 foes
-const OP_RD={shotgun:.75};
-const OP_NPC_AL_ATK=.2;// 적진 돌격: allies alone used to clear the whole mission with the player idle (3:25)
+const OP_RD={shotgun:.75,mech:.85};
+const OP_NPC_AL_ATK=.15,OP_ATKD=1.25;// 적진 돌격 foe damage x OP_ATKD: with friendly fire gone the bot player won 17/18 almost untouched// 적진 돌격: allies alone used to clear the whole mission with the player idle (3:25)
 const KB=c=>!!(c.boss&&c.u==='mech'&&camp&&camp.op==='def');// 12/13 Gemini review numbers (Han: "어렵게")
 function opFoe(kind,role,x,y,wv,big){const n=++camp.n,boss=kind==='boss'||!!big,u=kind==='boss'?(camp.op==='def'?'mech':'tank'):kind,nm=boss?(u==='van'?CL('AI 성문파괴 도저','AI Gate Crusher'):u==='mech'&&camp.op==='def'?CL('반군 대장 너구리','Rebel Boss Nuguri'):CL('AI 킹 볼트','AI King Bolt')):CL(BOTN[n%BOTN.length],tr(BOTN[n%BOTN.length]));
   const b=newTank(nm,OP_FCI,'bot-cmp'+n,u,boss?'power':'heart',null);Object.assign(b,{dv:boss?'power':'none',nod:boss?0:1,cmp:1,tut:1,role,agR:camp.op==='def'?999:150,tg:1,boss:boss?1:0,kind:boss?'boss':kind,x,y,hx:x,hy:y,inv:0,dead:0,s:0});
-  const k=1+(wv||0)*.15;if(!boss&&u==='tank')b.decL=1;const dK=camp.op==='def'?OP_DEFK:1,dD=camp.op==='def'?OP_DEFD:1;b.mhp=Math.ceil((boss?(u==='van'?14:18):U(b).hp*k)*OP_HARD.hp*dK*2)/2;b.hp=b.mhp;b.dmK=(boss?.22:.32+(wv||0)*.02)*OP_HARD.dm*dD;if(boss)b.sup=1e9;if(boss&&u==='mech'&&camp.op==='def')b.nug=1;b.a=b.t=Math.atan2(me.y-b.y,me.x-b.x);b.ft=1+Math.random()*1.5;bots.push(b);return b}
+  const k=1+(wv||0)*.15;if(!boss&&u==='tank')b.decL=1;const dK=camp.op==='def'?OP_DEFK:1,dD=camp.op==='def'?OP_DEFD:OP_ATKD;b.mhp=Math.ceil((boss?(u==='van'?14:18):U(b).hp*k)*OP_HARD.hp*dK*2)/2;b.hp=b.mhp;b.dmK=(boss?.22:.32+(wv||0)*.02)*OP_HARD.dm*dD;if(boss)b.sup=1e9;if(boss&&u==='mech'&&camp.op==='def')b.nug=1;b.a=b.t=Math.atan2(me.y-b.y,me.x-b.x);b.ft=1+Math.random()*1.5;bots.push(b);return b}
 function opPhase(i){camp.pi=i;const P=camp.M.ph[i],F=FORT;const run=()=>{if(camp.op==='def'){let j=0;const L=P.ln;for(const[k,n0]of P.f)for(let m=0;m<Math.ceil(n0*(OP_DEFW[i]||OP_DEFN));m++){camp.q.push({at:camp.t+.6+j*.75,k,ln:L[j%L.length],wv:i});j++}if(P.boss)camp.q.push({at:camp.t+.6+j*.75+5,k:P.boss,ln:L[0],wv:i,big:1,bt:P.bt});
      // 12/13 Han "하트가 아니고 정비소를 2-3군데": no heart pickups in 기지 방어, healing = the forward-post garages
      for(let h=0;h<(OPS_FORT?0:2);h++){const a=Math.random()*6.283,p=opRing(F.base[0],F.base[1],a,60+Math.random()*50);camp.hearts.push({x:p[0],y:p[1]})}}
