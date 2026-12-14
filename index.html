@@ -1509,14 +1509,17 @@ function hdTank(ci){const T0=hdTeam(ci),TM=hdM(T0),ST=hdM(HDRAMP.steel),TK=hdM(H
 const HDK=Math.max(1,Math.min(1.6,+new URLSearchParams(location.search).get('hds')||1.2)),HDD=(q=>q==null?1:+q)(new URLSearchParams(location.search).get('hdd')),HDF=[.7,.8,.9,1,1.07,1.14];
 // any slice stack -> voxel model (so the driver can be lit and scaled like the HD tank)
 function hdVox(L){const w=L[0].width,h=L[0].height,n=L.length,M=L.map(c=>{const d=c.getContext('2d').getImageData(0,0,w,h).data,o=new Array(w*h);for(let i=0;i<w*h;i++)if(d[i*4+3]>100)o[i]={c:[d[i*4],d[i*4+1],d[i*4+2]]};return o});return{ex:[-w/2,w/2,-h/2,h/2,n],f:(x,y,z)=>{const k=Math.floor(z),i=Math.floor(x+w/2),j=Math.floor(y+h/2);if(k<0||k>=n||i<0||j<0||i>=w||j>=h)return 0;return M[k][j*w+i]||0}}}
-const DRVT={};function drvOf(c){const L=DRV[D(c)][c.ci];if(!HD||!HDD)return L;const k=D(c)+':'+c.ci;if(!DRVT[k]){const A=L.slice(),v=hdDriver(c.ci,D(c)),s=HDD*(D(c)==='shield'?1.3:1);A.vx=s===1?v:{ex:v.ex.map(e=>e*s),f:(x,y,z)=>v.f(x/s,y/s,z/s)};DRVT[k]=A}return DRVT[k]}
+const DRVT={};function drvOf(c){const L=DRV[D(c)][c.ci];if(!HD||!HDD)return L;if(c.nug){const k='nug:'+c.ci;if(!DRVT[k]){const A=L.slice(),v=hdDriver(c.ci,'nug'),s=HDD;A.vx=s===1?v:{ex:v.ex.map(e=>e*s),f:(x,y,z)=>v.f(x/s,y/s,z/s)};DRVT[k]=A}return DRVT[k]}const k=D(c)+':'+c.ci;if(!DRVT[k]){const A=L.slice(),v=hdDriver(c.ci,D(c)),s=HDD*(D(c)==='shield'?1.3:1);A.vx=s===1?v:{ex:v.ex.map(e=>e*s),f:(x,y,z)=>v.f(x/s,y/s,z/s)};DRVT[k]=A}return DRVT[k]}
 // HD 운전수: 둥근 3D 꼬마 캐릭터 (머리, 어깨, 팔, 얼굴, 머리카락을 입체로)
 const HDC=new Map(),hc=s=>{let m=HDC.get(s);if(!m){m={c:hx(s)};HDC.set(s,m)}return m};
 const sdBox=(x,y,z,cx,cy,cz,hx2,hy,hz,r)=>{const qx=Math.abs(x-cx)-hx2+r,qy=Math.abs(y-cy)-hy+r,qz=Math.abs(z-cz)-hz+r;return Math.hypot(Math.max(qx,0),Math.max(qy,0),Math.max(qz,0))+Math.min(Math.max(qx,qy,qz),0)-r};
 const inE=(x,y,z,cx,cy,cz,rx,ry,rz)=>((x-cx)/rx)**2+((y-cy)/ry)**2+((z-cz)/rz)**2<=1;
 const hh3=(a,b,c)=>{let h=Math.imul(a|0,374761393)^Math.imul(b|0,668265263)^Math.imul(c|0,2147483647);h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296};
-function hdDriver(ci,k){const[m,d,l]=COLORS[ci],DR=DRIVERS[k],S=DR.skin,A=DR.acc,E='#1a1a22',WH='#ffffff';
-  const P={shield:{H:10,hr:3.1,body:[2.9,3.4],shirt:'#5b6a30'},heart:{H:11,hr:3.2,body:[2.5,3.2],shirt:m},power:{H:8.4,hr:3.1,body:[2.2,2.6],shirt:d},sand:{H:11.4,hr:3.2,body:[2.4,2.8],shirt:'#eef2f5'}}[k]||{H:9.6,hr:2.75,body:[2.2,2.4],shirt:m};
+// 12/14 Han: rebel boss 너구리 (a friend's nickname, friendly caricature) rides the 연합 수비 crab and the shotgun-campaign boss tank.
+// Not a playable driver (no DRIVERS entry, no skill): drvOf() gives c.nug its own HD model.
+const NUGD={skin:'#dcae88',acc:'#ffd23a'};
+function hdDriver(ci,k){const[m,d,l]=COLORS[ci],DR=DRIVERS[k]||NUGD,S=DR.skin,A=DR.acc,E='#1a1a22',WH='#ffffff';
+  const P={shield:{H:10,hr:3.1,body:[2.9,3.4],shirt:'#5b6a30'},heart:{H:11,hr:3.2,body:[2.5,3.2],shirt:m},power:{H:8.4,hr:3.1,body:[2.2,2.6],shirt:d},sand:{H:11.4,hr:3.2,body:[2.4,2.8],shirt:'#eef2f5'},nug:{H:10.2,hr:3.2,body:[2.3,2.7],shirt:'#1e1e26'}}[k]||{H:9.6,hr:2.75,body:[2.2,2.4],shirt:m};
   const hz=P.H-P.hr,hcx=.5,R=P.hr,tz=hz-R-.3;
   const f=(x,y,z)=>{const ay=Math.abs(y);
     // head
@@ -1549,6 +1552,13 @@ function hdDriver(ci,k){const[m,d,l]=COLORS[ci],DR=DRIVERS[k],S=DR.skin,A=DR.acc
     HAIR=(x,y,z,dx,dy,dz,rr)=>{const cur=R+.35+.45*Math.sin(dx*3.1+dz*2.3)*Math.sin(dy*3.3);if(rr<=cur&&rr>R-.3&&(dz>.55||dx<-.3)&&!(dx>R*.5&&dz<1.2))return hc(hh3(x*2,y*2,z*2)<.35?'#e0b830':(dz>1.6?BLL:BL));return 0}; // curly blond
     FACE=(dx,dy,dz,ay)=>(ay>.6&&ay<1.4&&dz>0&&dz<.8?hc('#2fd06a'):0)||(dz<-.15&&ay<2.2?hc(dz<-1.1||ay>1.4?BD:'#9a6030'):0); // green eyes, brown beard
     BODY=(x,y,z,ay,arm)=>hc(z<1.2?'#2a2a33':d)}
+  else if(k==='nug'){const HB='#141418',HM='#22222c',HS='#4a4a5e';
+    // glossy black bowl cut: thick bangs down to the brows, parted in the middle, covering the ears
+    HAIR=(x,y,z,dx,dy,dz,rr)=>{if(rr<=R+.45&&rr>R-.35&&(dz>.95||dx<-.2||(Math.abs(dy)>R*.62&&dz>-.7))&&!(dx>R*.55&&dz<.95)){if(dx>R*.3&&Math.abs(dy)<.22&&dz>1.1)return hc(HS);if(dz>R*.55&&dz<R*.8&&dx>-.6)return hc(HS);return hc(dz>1.9?HM:HB)}return 0};
+    // narrow calm eyes glancing aside, rosy tsundere cheeks, small closed smile
+    FACE=(dx,dy,dz,ay)=>(ay>.5&&ay<1.45&&dz>.3&&dz<.62?hc(dy>0&&ay>1.1||dy<0&&ay<.8?'#ffffff':E):0)||(ay>1.35&&ay<2.05&&dz>-.55&&dz<-.05?hc('#f2948a'):0)||(dz<-1&&dz>-1.35&&ay<.7?hc(ay>.5?'#a04a3a':'#c0604c'):0);
+    // black tee, crossbody strap, orange rebel armband
+    BODY=(x,y,z,ay,arm)=>{if(arm&&z>1.4&&z<2.3)return hc('#ff6a2a');if(!arm&&x>1.2&&Math.abs(y-(z-tz*.5)*.95)<.42)return hc('#3c3c4a');return hc(z<1?'#15151a':P.shirt)}}
   else{ // 쫑
     HAIR=(x,y,z,dx,dy,dz,rr)=>{const sp=R+.55+.55*Math.max(0,Math.sin(Math.atan2(dy,dx)*5+dz))*(dz>0?1:0)*(dx<R*.2?1:0)-(dx>R*.3?.4:0);if(rr<=sp&&rr>R-.35&&(dz>.75||dx<-.2)&&!(dx>R*.55&&dz<1.3)){const sh=dz-(R*.6+dx*.15);if(Math.abs(sh)<.5&&dx>-2.4&&rr<R+.6)return hc(Math.abs(sh)<.22&&Math.abs(dy-.4)<1.6?'#dfe3ff':'#78739c');return hc(hh3(x*2,y*2,z*2)<.3?'#2e2a36':'#1c1a20')}return 0}; // messy black
     FACE=(dx,dy,dz,ay)=>{if(dz>.2&&dz<1.3){if(ay<.35&&dz>.6)return hc(E);if(ay<1.9){const ry=Math.abs(ay-1.05),onRim=ry>.55||dz<.45||dz>1.1;return hc(onRim?E:'#bfe8ff')}}
@@ -1829,10 +1839,14 @@ function hdBigSpr(fn,ks,k){const S={base:[],top:[]};COLORS.forEach((_,i)=>{const
 // by the endless-star path; now they get real-size models too (BOSS_K density, driver baked at the same density). Red = foe (OP_FCI).
 const BOSS_K=1.5;
 // 킹 볼트: the retired walker crab, beefed up: armoured pod with plate seams and rivets, red visor, a big hex bolt head on the roof, armoured thighs
-function hdBossCrab(ci,f){const K=hdMats(ci),RV=hdM(HDRAMP.steel.map((_,i,a)=>a[Math.min(5,i+2)])),LG=[[-5.6,-1,0],[4.6,-1,1],[-5.6,1,1],[4.6,1,0]],o=[1,0,-1,0][f],dy=p=>p===0?o:-o,up=p=>p===0?f===1:f===3;
-  return{ex:[-11,11,-11,11,8.4],f:(x,y,z)=>{const ay=Math.abs(y);
-    // armoured round pod: plate seams, rivet rings, red visor slit across the front
-    if(inE(x,y,z,0,0,5.4,4.4,4.2,2.6)){if(x>3&&ay<2.6&&Math.abs(z-5.6)<.5)return ay<2.2?K.RD:K.GN;
+// 12/14 now 너구리's crab (Han "킹볼트 대신 너구리"): striped raccoon tail off the back, orange rebel band round the pod, raccoon ears on the turret
+const NUGR=()=>NUGR.m||(NUGR.m={TA:hdM(['#16120f','#221c17','#2e261f','#3b3128','#4a3e33','#5a4c3f']),TB:hdM(['#6a5e52','#857868','#a09280','#b9ab98','#d0c3b0','#e6dccb']),OR:hdM(['#7a2a0a','#a83a12','#d24e1a','#ff6a2a','#ff8a4a','#ffb07a'])});
+function hdBossCrab(ci,f){const K=hdMats(ci),N=NUGR(),RV=hdM(HDRAMP.steel.map((_,i,a)=>a[Math.min(5,i+2)])),LG=[[-5.6,-1,0],[4.6,-1,1],[-5.6,1,1],[4.6,1,0]],o=[1,0,-1,0][f],dy=p=>p===0?o:-o,up=p=>p===0?f===1:f===3;
+  return{ex:[-13,11,-11,11,9.4],f:(x,y,z)=>{const ay=Math.abs(y);
+    // raccoon tail: thick, curling up off the back, dark/light rings, dark tip
+    {const sw=[0,.5,0,-.5][f],T0=[-4,0,4.6],T1=[-8.2,sw,6.4],T2=[-10.6,sw*1.6,8.4];const d1=sdSeg(x,y,z,T0,T1,1.35),d2=sdSeg(x,y,z,T1,T2,1.2);if(d1<=0||d2<=0){const u=d1<=0?(-x-4)/4.2:1+(-x-8.2)/2.4;if(u>1.75)return N.TA;return Math.floor(u*3.2)%2?N.TB:N.TA}}
+    // armoured round pod: plate seams, rivet rings, red visor slit across the front, orange rebel band
+    if(inE(x,y,z,0,0,5.4,4.4,4.2,2.6)){if(x>3&&ay<2.6&&Math.abs(z-5.6)<.5)return ay<2.2?K.RD:K.GN;if(z>3.5&&z<4.05&&x<2.6)return N.OR;
       if(Math.abs(z-4.4)<.22)return((Math.atan2(y,x)*6+20)%1<.3)?RV:K.TD;if(Math.abs(y)<.2&&z>6)return K.TD;if(z<3.6)return K.TD;return z>7?K.TL:K.TM}
     for(const[lx,sd,p]of LG){const u=up(p)?1.7:0,fy=sd*(8.2+dy(p)*.9),foot=[lx,fy,1+u],knee=[lx,sd*(6.6+dy(p)*.5),4.1+u*.6],hip=[lx*.55,sd*2.9,5.2];
       if(inE(x,y,z,foot[0],foot[1],foot[2],2.3,2,1.05)){if(z<foot[2]-.5)return K.TK;return(z>foot[2]+.6&&Math.abs(x-lx)<.4)?K.GN:K.ST}
@@ -1840,9 +1854,9 @@ function hdBossCrab(ci,f){const K=hdMats(ci),RV=hdM(HDRAMP.steel.map((_,i,a)=>a[
       if(sdSeg(x,y,z,knee,hip,.7)<=0)return K.GN;
       if(Math.hypot(x-knee[0],y-knee[1],z-knee[2])<1.05)return Math.hypot(x-knee[0],y-knee[1],z-knee[2])<.5?K.GN:RV}
     return 0}}}
-function hdBossGun(ci){const K=hdMats(ci);return{ex:[-3.4,8,-2.8,2.8,5],f:(x,y,z)=>{const ay=Math.abs(y);
-  // hex bolt head on the turret roof (the King Bolt crown), steel with a dark slot
-  {const hx=Math.max(Math.abs(x+.3)*.866+ay*.5,ay);if(hx<1.6&&z>3.3&&z<4.7){if(z>4.35&&Math.abs(x+.3)<.3&&ay<1.3)return K.GN;return z>4.35?K.WT:K.ST}}
+function hdBossGun(ci){const K=hdMats(ci);return{ex:[-3.4,8,-3.1,3.1,6.2],f:(x,y,z)=>{const ay=Math.abs(y);
+  // 너구리 ears on the turret roof (was the King Bolt hex bolt): dark outer, light inner face toward the front
+  {const N=NUGR();if(z>3.3&&z<5.9){const w=(5.9-z)*.42+.15,ex=x+.6,ey=ay-1.55;if(Math.abs(ex)<w&&Math.abs(ey)<w*1.1){if(ex>w*.25&&Math.abs(ey)<w*.6&&z<5.3)return N.TB;return N.TA}}}
  if(sdBox(x,y,z,0,0,1.8,2.4,2.4,1.7,1)<=0)return z>3?K.TL:(Math.abs(z-1.8)<.2?K.TD:K.GN);
   for(const s of[-1.1,1.1]){const r=Math.hypot(y-s,z-1.8);if(x>1.4&&x<7.6&&r<.62){if(x>6.6)return r<.32&&x>7.3?K.BO:K.RD;return(x>4&&x<4.3)?K.TD:K.GN}}return 0}}}
 const BOSSS={};function bossSpr(u){if(!HD||!SPR[u])return null;if(BOSSS[u])return BOSSS[u];const k=Z*BOSS_K;let S;
@@ -3761,7 +3775,7 @@ function render(dt){b.setTransform(Z,0,0,Z,0,0);tm+=dt;shx=shake>0?(Math.random(
     else if(k==='h'){const sw=bushW[ty*MW+tx]||0;list.push({y:p[1]+3,f:()=>{const o=sw>0?Math.sin(tm*45)*1.6:0;stack(BUSH,cx+o,cy-o,sw>0?Math.sin(tm*30)*.15:0,inBush(me||{x:-1,y:-1})&&Math.hypot(me.x-cx,me.y-cy)<24?.55:1,0);if(JUNGLE&&FRUIT[ty*MW+tx]<=0)fruitDraw(cx+o,cy-o,tx,ty);if(sw>0&&Math.random()<.15)fx.push({x:cx+(Math.random()-.5)*10,y:cy+(Math.random()-.5)*10,vx:(Math.random()-.5)*20,vy:(Math.random()-.5)*20,life:.35,col:SNOW?'#ffffff':'#6cc35a'})}})}
     else if(k==='T')list.push({y:p[1],f:()=>{oval(RZ(p[0])+2,RZ(p[1])+1,6,'rgba(0,0,0,.25)');stack(DESERT&&DPALM.has(ty*MW+tx)?PALM:TREE,cx,cy,0,JUNGLE&&me&&mode==='play'&&Math.hypot(me.x-cx,me.y-cy)<34?.45:1,0)}});
     else list.push({y:p[1]+(big?8:4),f:()=>stack(bldg(big?2:1,bS(tx,ty),bH(tx,ty)+(big?4:0),DESERT&&birdOn(tx,ty)),cx,cy,0,hideFade(cx,cy,bH(tx,ty)+(big?4:0),big),0)})}
-  if(CAMP)campDraw(list);if(DESERT)desertDraw(list);extrasDraw(list);caravanDraw(list);if(CRM)creatureDraw(list);if(RBM)rbDraw(list);
+  if(CAMP)campDraw(list);if(DESERT)desertDraw(list);extrasDraw(list);caravanDraw(list);if(CRM)creatureDraw(list);if(RBM)rbDraw(list);else if(RBA.length)nugDraw(list);
   // blade chunks (cosmetic tumbling pieces) and the damaging shards drawn as blade pieces
   if(HD&&DOZER){for(const q of VCHIPS){const p=P(q.x,q.y),fade=q.life<.4&&Math.floor(tm*16)%2;if(fade)continue;list.push({y:p[1],f:()=>{const s=chipSpr(q.ci,q.v,Math.floor(q.f)%CHIPF,q.a),hl=Math.round(hgtAt(q.x,q.y)*HPX);b.globalAlpha=.25;oval(RZ(p[0]),RZ(p[1])-hl,2,'#000');b.globalAlpha=1;b.save();b.setTransform(1,0,0,1,0,0);b.drawImage(s.c,Math.round(p[0]*Z)-s.ax,Math.round((p[1]-hl-q.z)*Z)-s.ay);b.restore()}})}
     for(const u of bullets){if(u.u!=='shard'||u.cv==null||u.life<=0)continue;const k=1-u.life/VW_SHL,z=3+Math.sin(Math.PI*k)*7,p=P(u.x,u.y),ow=tankById(u.owner),ci=ow?ow.ci:0,fr=Math.floor((u.cf+u.cs*k*VW_SHL)%CHIPF+CHIPF)%CHIPF,a=Math.atan2(u.vy,u.vx);list.push({y:p[1],f:()=>{const s=chipSpr(ci,u.cv,fr,a);b.globalAlpha=.25;oval(RZ(p[0]),RZ(p[1]),2,'#000');b.globalAlpha=1;b.save();b.setTransform(1,0,0,1,0,0);b.drawImage(s.c,Math.round(p[0]*Z)-s.ax,Math.round((p[1]-z)*Z)-s.ay);b.restore()}})}}
@@ -4189,7 +4203,7 @@ function frame(t){let dt=Math.max(0,Math.min(.05,(t-last)/1000));last=t;if(BAKQ.
   if(mode==="play"&&solo&&roomState.phase==="play"&&(performance.now()>=endAt||CTF&&Math.max(TS[0],TS[1])>=WINS()))soloEnd();
   if(mode==="play"){stepKB(me,dt);for(const c of bots)stepKB(c,dt);reload(me,dt);revive(me,dt);if(lbHold()){}else if(me.dead<=0)myControl(dt);else if(me.vest||me.spT>0){let mx=0,my=0;if(keys.w||keys.arrowup)my-=1;if(keys.s||keys.arrowdown)my+=1;if(keys.a||keys.arrowleft)mx-=1;if(keys.d||keys.arrowright)mx+=1;if(touch.on){const m=Math.hypot(touch.dx,touch.dy);if(m>8){mx=touch.dx/m*Math.min(1,m/45);my=touch.dy/m*Math.min(1,m/45)}}if(me.vest)stepVest(me,dt,mx,my);else{const m=Math.hypot(mx,my);if(m>.1){const k=Math.min(1,m)*SPAWN_MV*dt/m,nx=me.x+mx*k,ny=me.y+my*k;if(!hitWall(nx,me.y,TR)&&canStep(me.x,me.y,nx,me.y))me.x=nx;if(!hitWall(me.x,ny,TR)&&canStep(me.x,me.y,me.x,ny))me.y=ny}}}for(const c of bots)if(!lbHold())botThink(c,dt);
     {const spOn=me.out&&me.dead>0||waitSpec();specTick(spOn,dt);const f=spOn?specFocus():me.vest||me;cam.x+=(f.x-cam.x)*(me.vest?.25:.12);cam.y+=(f.y-cam.y)*(me.vest?.25:.12)}ZM+=((me.vest?2.25:1)-ZM)*Math.min(1,dt*6);sendState(dt)}
-  stepBullets(dt);stepPuddles(dt);stepWrecks(dt);stepTracks(dt);stepSnow(dt);stepJungle(dt);stepDesert(dt);stepExtras(dt);stepCaravan(dt);if(CRM)crStep(dt);if(RBM)rbStep(dt);stepDrones(dt);stepMines(dt);stepTrails(dt);stepVWalls(dt);stepMuffler(dt);stepAudio(dt);if(me&&mode==='play'){const r=(me.sp||0)>=1;if(r&&!me._rdy)SND('ready');me._rdy=r}if(mode==='play'){stepPicks(dt);stepSkills(dt)}if(mode==='play'||mode==='host')stepFlags(dt);stepZones(dt);stepZoneBonus(dt);zbonHud();
+  stepBullets(dt);stepPuddles(dt);stepWrecks(dt);stepTracks(dt);stepSnow(dt);stepJungle(dt);stepDesert(dt);stepExtras(dt);stepCaravan(dt);if(CRM)crStep(dt);if(RBM)rbStep(dt);else if(RBA.length)rbStepAtk(dt);stepDrones(dt);stepMines(dt);stepTrails(dt);stepVWalls(dt);stepMuffler(dt);stepAudio(dt);if(me&&mode==='play'){const r=(me.sp||0)>=1;if(r&&!me._rdy)SND('ready');me._rdy=r}if(mode==='play'){stepPicks(dt);stepSkills(dt)}if(mode==='play'||mode==='host')stepFlags(dt);stepZones(dt);stepZoneBonus(dt);zbonHud();
   for(const k in bushW){bushW[k]-=dt;if(bushW[k]<=0)delete bushW[k]}
   for(const c of tanks()){if(c.dead>0)continue;const mv=Math.hypot(c.x-(c.px??c.x),c.y-(c.py??c.y))>.15;c.px=c.x;c.py=c.y;if(mv&&inBush(c))bushW[(c.y>>4)*MW+(c.x>>4)]=.35}
   banner.t-=dt;if((me&&mode==='play'?(me.u==='mortar'||me.out&&me.dead>0?2:MIDV.has(me.u)?1:0):0)!==fitU)fit();ui();render(dt);if(!$('joinForm').hidden){if($('uVid').hidden)drawPv('pv1',false);drawPv('pv2',true);if(!$('pgT').hidden&&(tm*2|0)!==(teamT|0)){teamT=tm*2;teamUI()}}if(!$('result').hidden)drawResult(dt);if(!$('land').hidden){const n=Math.max(0,Math.floor(tm/2.6)||0);drawPv('pv0',false,UKEYS[n%UKEYS.length],DKEYS[n%DKEYS.length],(n*3)%PCN)}if(mode==='play'&&(tm*10|0)!==(miniT|0)){miniT=tm*10;drawMini()}requestAnimationFrame(frame)}
@@ -4854,7 +4868,7 @@ $('tutExit').onclick=()=>{sessionStorage.setItem('rb.tutRet',sessionStorage.getI
 // Foe roles: turret (stands, fires when in sight), duel (moves and fights), wall (dozer: keeps its blade up towards you, creeps in, lobs),
 // lob (mortar: lobs over walls, no line of sight needed). Foes sleep until you come within agR or hit them.
 const CL=(ko,en)=>LANG==='en'&&en?en:ko;
-const CWHO={shield:['도선생','Coach'],heart:['SNG','SNG'],power:['ISAAC','ISAAC'],sand:['쫑','JJONG']};
+const CWHO={shield:['도선생','Coach'],heart:['SNG','SNG'],power:['ISAAC','ISAAC'],sand:['쫑','JJONG'],nug:['너구리','Nuguri']};
 const CAMPS={tank:{drv:'shield',ci:1,title:['🏜 사막 마을 탈환','🏜 Retake the Desert Village'],blurb:['쫑이 사막 마을을 차지했어요. 도선생과 철갑 탱크로 되찾아요!','JJONG took the desert village. Win it back with Coach Shoulders and the Iron Tank!'],
   ms:[
   {name:['모래 언덕 포대','Dune Turrets'],key:['흡수 방패','Absorb shield'],par:150,start:[43.5,45.5],
@@ -4984,7 +4998,7 @@ CAMPS.buggy={drv:'sand',ci:2,fci:6,dk:.7,title:['🌊 물벼락 대소동','🌊
        {talk:[['sand','남은 건 AI 메가 배터리! 전기에는 전기지!','Only AI Mega Battery left! Fight shocks with shocks!']],
         obj:['AI 메가 배터리 쓰러뜨리기','Defeat AI Mega Battery'],tip:['적시고, 붙고, 찌릿!','Soak, hug, zap!'],sk:7,
         foes:[['shotgun',0,0,'duel',['AI 메가 배터리','AI Mega Battery'],{hp:5,agR:999,boss:1,big:1,dmK:.1,near:1}]]}],
-   post:[['sand','휴... 근데 대장 AI 킹 볼트가 안 보여.','Phew... but the leader, AI King Bolt, is missing.'],['shield','내가 찾는다.','I\'ll find it.']]}]};
+   post:[['sand','휴... 근데 누가 내 AI들한테 명령을 내리고 있어. 반군 대장 너구리야!','Phew... but someone is giving my AIs orders. Rebel boss Nuguri!'],['nug','흥, 딱히 너희 AI가 탐나서 가져간 건 아니거든!','Hmph, it\'s not like I took your AIs because I wanted them!'],['shield','내가 찾는다.','I\'ll find him.']]}]};
 CAMPS.mortar={drv:'shield',ci:1,fci:6,title:['⛰ 언덕 포병 방어전','⛰ Hill Artillery Defense'],blurb:['AI 군단이 언덕으로 몰려와요. 도선생이 박격포로 벽 너머까지 막아요!','The AI army storms the hill. Coach Shoulders holds it with the mortar, right over the walls!'],
   ms:[
   {name:['언덕을 지켜라','Hold the Hill'],key:['벽 너머 포격','Over-wall shells'],par:150,start:[54.5,43.5],
@@ -5014,8 +5028,8 @@ CAMPS.mortar={drv:'shield',ci:1,fci:6,title:['⛰ 언덕 포병 방어전','⛰ 
        {talk:[['heart','AI 메가 모터다! 엄청 빨라!','AI Mega Motor! It\'s fast!'],['shield','지뢰 위로 온다.','It comes over the mines.']],
         obj:['AI 메가 모터 쓰러뜨리기','Defeat AI Mega Motor'],tip:['거리를 벌리며 쏘고, 붙으면 밀쳐요','Keep distance; kick it off when it closes in'],sk:7,
         foes:[['van',0,0,'duel',['AI 메가 모터','AI Mega Motor'],{hp:5,agR:999,boss:1,big:1,dmK:.12,near:1}]]}],
-   post:[['shield','언덕은 무사하다.','The hill is safe.'],['power','킹 볼트는 정글로 갔대요. 제가 갈게요!','King Bolt fled to the jungle. I\'ll go!']]}]};
-CAMPS.shotgun={drv:'power',ci:3,fci:6,dk:.65,title:['🔥 정글 최후의 결전','🔥 Final Clash in the Jungle'],blurb:['AI 군단의 대장 킹 볼트가 정글 요새에 숨었어요. ISAAC이 산탄으로 끝내요!','King Bolt, leader of the AI army, hides in a jungle fort. ISAAC ends it with the shotgun!'],
+   post:[['shield','언덕은 무사하다.','The hill is safe.'],['power','너구리는 정글 요새로 도망갔대요. 제가 갈게요!','Nuguri ran off to the jungle fort. I\'ll go!']]}]};
+CAMPS.shotgun={drv:'power',ci:3,fci:6,dk:.65,title:['🔥 정글 최후의 결전','🔥 Final Clash in the Jungle'],blurb:['AI 군단을 가로챈 반군 대장 너구리가 정글 요새에 숨었어요. ISAAC이 산탄으로 끝내요!','Rebel boss Nuguri hijacked the AI army and hides in a jungle fort. ISAAC ends it with the shotgun!'],
   ms:[
   {name:['수풀 매복','Bush Ambush'],key:['수풀 · 근접 사격','Bushes · Point-blank'],par:150,start:[20.5,34.5],
    pre:[['power','정글은 제 무대예요! 근데 정글이 영어로 뭐더라? 아, 정글!','The jungle is my stage! What\'s jungle in English? Oh, jungle!'],
@@ -5035,15 +5049,15 @@ CAMPS.shotgun={drv:'power',ci:3,fci:6,dk:.65,title:['🔥 정글 최후의 결�
         obj:['AI 메가 렌치 쓰러뜨리기','Defeat AI Mega Wrench'],tip:['옆으로 빠르게 돌아 등을 노려요','Circle fast to catch its back'],
         foes:[['tank',0,0,'duel',['AI 메가 렌치','AI Mega Wrench'],{hp:5,agR:999,boss:1,big:1,dmK:.12,near:1}]]}],
    post:[['power','등 뒤가 명승지네요! 아니 명승지가 영어로 뭐지?','The back is the scenic spot! Wait, what\'s scenic spot in English?']]},
-  {name:['킹 볼트의 요새','King Bolt\'s Fort'],key:['땅굴 기습','Burrow ambush'],par:210,start:[28.5,44.5],
+  {name:['너구리의 요새','Nuguri\'s Fort'],key:['땅굴 기습','Burrow ambush'],par:210,start:[28.5,44.5],
    pre:[['sand','언덕 요새 위에 포대가 빽빽해. 정면은 무리야!','The hill fort is packed with turrets. Not head-on!'],
         ['power','땅굴로 들어가서 포대 바로 옆에서 튀어나올게요!','I\'ll burrow in and pop out right next to them!']],
    ph:[{obj:['요새 포대 기습','Ambush the fort turrets'],tip:['기술로 땅속에 숨고, 포대 옆에서 쏘며 튀어나와요','Skill to burrow, pop out firing beside a turret'],sk:6,
         foes:[['tank',33.5,38.5,'turret',['AI 볼트','AI Bolt'],{hp:3,agR:140,dmK:.25}],['tank',35.5,40.5,'turret',['AI 너트','AI Nut'],{hp:3,agR:140,dmK:.25}],['tank',32.5,41.5,'turret',['AI 기어','AI Gear'],{hp:3,agR:140,dmK:.25}]]},
-       {talk:[['sand','나왔다, AI 킹 볼트! 내가 만든 것 중 제일 커...','There it is, AI King Bolt! The biggest thing I ever built...'],['power','크면 맞히기 쉽죠!','Bigger is easier to hit!']],
-        obj:['AI 킹 볼트 쓰러뜨리기','Defeat AI King Bolt'],tip:['땅굴로 피하고, 붙어서 불꽃 산탄!','Burrow to dodge, then point-blank fire shells!'],sk:6,
-        foes:[['tank',0,0,'duel',['AI 킹 볼트','AI King Bolt'],{hp:6,agR:999,boss:1,big:1,dmK:.12,near:1}],['mech',0,0,'duel',['AI 나사','AI Screw'],{hp:2.5,agR:999,tg:0,near:1,dmK:.15}]]}],
-   post:[['sand','AI 군단이 드디어 멈췄다... 다들 고마워. 진짜로.','The AI army finally stopped... thanks, everyone. Really.'],['heart','좋아, 다 같이 불닭볶음면!','Alright, fire noodles for everyone!'],['shield','...평양냉면.','...Cold noodles.'],['power','그래서 명승지가 영어로 뭐예요?!','So what IS scenic spot in English?!']]}]};
+       {talk:[['nug','왔냐? ...딱히 기다린 건 아니거든!','You came? ...Not like I was waiting for you!'],['sand','너구리! 내 AI들 돌려줘!','Nuguri! Give my AIs back!'],['nug','청약 두 장 팔 때까지는 안 돼! 민지랑 결혼해야 한단 말이야!','Not till I sell my two housing tickets! I have to marry Minji!'],['power','결혼 축하해요! 근데 봐주진 않아요!','Congrats on the wedding! But no mercy!']],
+        obj:['반군 대장 너구리 쓰러뜨리기','Defeat rebel boss Nuguri'],tip:['땅굴로 피하고, 붙어서 불꽃 산탄!','Burrow to dodge, then point-blank fire shells!'],sk:6,
+        foes:[['tank',0,0,'duel',['반군 대장 너구리','Rebel Boss Nuguri'],{hp:6,agR:999,boss:1,big:1,dmK:.12,near:1,nug:1}],['mech',0,0,'duel',['AI 나사','AI Screw'],{hp:2.5,agR:999,tg:0,near:1,dmK:.15}]]}],
+   post:[['nug','으앙... 결혼식은 조금 미뤄야겠다... 민지한텐 비밀로 해줘...','Waah... the wedding has to wait a bit... don\'t tell Minji...'],['sand','AI 군단이 드디어 멈췄다... 다들 고마워. 진짜로.','The AI army finally stopped... thanks, everyone. Really.'],['heart','너구리도 청첩장 주면 축의금은 낼게!','Nuguri, send us an invite and we\'ll still bring a gift!'],['heart','좋아, 다 같이 불닭볶음면!','Alright, fire noodles for everyone!'],['shield','...평양냉면.','...Cold noodles.'],['power','그래서 명승지가 영어로 뭐예요?!','So what IS scenic spot in English?!']]}]};
 const CAMP_ORDER=['tank','van','mech','buggy','mortar','shotgun'],CAMP_NEXT={};{const o=CAMP_ORDER;for(let i=0;i<o.length-1;i++)CAMP_NEXT[o[i]]=o[i+1]}const campNextU=()=>CAMP_ORDER.find(k=>!CAMPS[k]);
 const // 12/13 Han "탱크별 싱글플레이 별에 도달 어려운 코랄색 별 2개씩 추가 (철갑은 한 대도 안 맞고 승부, 불도저는 몇 초 만에 클리어 등)": 2 coral challenge stars per mission, picked per ride
 // 12/13 Han "코랄모드 별한개는 하드모드 깨기로", "하드모드는 일반모드 깨고 하기", "각 노란별3개 만들면 하드모드 풀리게": coral 1 = the ride's own feat, coral 2 = clear the mission on hard (opens per mission once it has all 3 gold stars)
@@ -5061,8 +5075,8 @@ const CAMP_UP=1.15,CAMP_HPK=1.3;// CAMP_HPK 12/12: you now have x1.5 max HP + he
 // 12.11 Han: all campaigns a bit harder (foe hp x1.15, dmg x1.2; tank+mech x1.1 both)
 function campFoe(f){const[u,tx,ty,role,nm,o]=f,n=(camp.n=(camp.n||0)+1),b=newTank(CL(nm[0],nm[1]),CAMPS[camp.u].fci||2,'bot-cmp'+n,u,o.dv||'heart',null);
   b.dv=o.dv||'none';b.nod=o.dv?0:1;b.cmp=1;b.tut=1;b.role=role;const lo=camp.u==='tank'||camp.u==='mech',HK=lo?1.1:CAMP_UP;b.mhp=Math.ceil((o.hp||U(b).hp)*HK*2)/2;b.dmK=(o.dmK||(o.boss?.5:.45))*(CAMPS[camp.u].dk||1)*(lo?1.1:1.2)*CAMP_HPK;if(camp.hard){b.mhp=Math.ceil(b.mhp*CAMP_HARD.hp*2)/2;b.dmK*=CAMP_HARD.dm}b.agR=o.agR||150;b.tg=o.tg==null?1:o.tg;b.boss=o.boss||0;
-  const p=o.near&&campNear(n)||campTile(tx,ty);b.x=b.hx=p[0];b.y=b.hy=p[1];b.inv=0;b.dead=0;b.hp=b.mhp;b.a=b.t=Math.atan2(me.y-b.y,me.x-b.x);b.ft=1.2+Math.random();b.s=0;if(o.big)b.sup=1e9;bots.push(b);return b}
-function campAI(c,dt){if(c.role==='raid'){raidAI(c,dt);return}if(c.role==='hqf'){move(c,0,0,dt);return}if(!me||camp&&camp.over){move(c,0,0,dt);return}const d=Math.hypot(me.x-c.x,me.y-c.y);
+  if(o.nug){b.nug=1;b.nod=0}const p=o.near&&campNear(n)||campTile(tx,ty);b.x=b.hx=p[0];b.y=b.hy=p[1];b.inv=0;b.dead=0;b.hp=b.mhp;b.a=b.t=Math.atan2(me.y-b.y,me.x-b.x);b.ft=1.2+Math.random();b.s=0;if(o.big)b.sup=1e9;bots.push(b);return b}
+function campAI(c,dt){if(c.nug)nugStep(c,dt,c.role==='raid'?(c.aimT||me):me);if(c.role==='raid'){raidAI(c,dt);return}if(c.role==='hqf'){move(c,0,0,dt);return}if(!me||camp&&camp.over){move(c,0,0,dt);return}const d=Math.hypot(me.x-c.x,me.y-c.y);
   if(!c.awake){if(me.dead<=0&&(d<c.agR||c.hp<c.mhp)){c.awake=1;fx.push({txt:'!',big:1,x:c.x,y:c.y,z:22,vx:0,vy:-8,life:.8,L:.8,col:'#ffd23a'})}else{move(c,0,0,dt);return}}
   const R=c.role;
   if(R==='lob'){move(c,0,0,dt);if(me.dead>0)return;const want=Math.atan2(me.y-c.y,me.x-c.x),da=Math.atan2(Math.sin(want-c.t),Math.cos(want-c.t));c.t+=Math.max(-2*dt,Math.min(2*dt,da));c.aimT=me;c.ft=(c.ft||0)-dt;
@@ -5078,7 +5092,7 @@ function campStart(u,ms){{const C0=CAMPS[u];WIPE().show(C0&&C0.ms[ms-1]?CL('작�
   solo={n:0,lv:0,tut:1,camp:1};document.body.classList.add('campOn');store.set('dt.tip','1');autoFire=false;document.body.classList.toggle('auto',false);document.body.classList.toggle('lefty',store.get('dt.lefty')==='1');document.body.classList.add('playing');$('mini').hidden=false;$('sndBtn').hidden=false;sndIcon();
   me=newTank(store.get('dt.n')||'플레이어',C.ci,myId,u,C.drv,null);me.mhp=Math.round(U(me).hp*OP_HP);mode='play';roomState={phase:'lobby',left:0,len:600,max:2,title:CL('캠페인','Campaign'),round:0,ai:0};lobbyOff=true;show(null);fit();
   camp={u,ms,M,pi:-1,t:0,lt:performance.now()/1000,hold:0,over:'',n:0,talk:null,hard:new URLSearchParams(location.search).get('hard')==='1'&&campBest(u)[ms]>=3};campReset()}
-function campReset(){if(camp)camp.dtk=0;if(camp&&camp.res!==undefined){WIPE().show(CL('작전 ','Mission ')+camp.ms+' · '+CL(camp.M.name[0],camp.M.name[1]));WIPE().hide(800)}bots=[];VWALLS.length=0;MINES.length=0;PUDDLES.length=0;bullets.length=0;if(me.dead>0)respawn(me);const p=campTile(camp.M.start[0],camp.M.start[1]);Object.assign(me,{x:p[0],y:p[1],dead:0,mk:0,out:0,hp:MAXHP(me),inv:0,sp:0,rev:0,slow:0,wetN:0,bur:0,shield:0,abs:0,chg:0});me.a=me.t=-Math.PI*.75;cam={x:me.x,y:me.y};
+function campReset(){if(camp)camp.dtk=0;try{RBA.length=0}catch(e){}if(camp&&camp.res!==undefined){WIPE().show(CL('작전 ','Mission ')+camp.ms+' · '+CL(camp.M.name[0],camp.M.name[1]));WIPE().hide(800)}bots=[];VWALLS.length=0;MINES.length=0;PUDDLES.length=0;bullets.length=0;if(me.dead>0)respawn(me);const p=campTile(camp.M.start[0],camp.M.start[1]);Object.assign(me,{x:p[0],y:p[1],dead:0,mk:0,out:0,hp:MAXHP(me),inv:0,sp:0,rev:0,slow:0,wetN:0,bur:0,shield:0,abs:0,chg:0});me.a=me.t=-Math.PI*.75;cam={x:me.x,y:me.y};
   Object.assign(camp,{pi:-1,t:0,over:'',hold:0,n:0,res:0,hearts:[]});$('campRes').hidden=true;campObj();campTalk(camp.M.pre,()=>{bigMsg(CL(camp.M.name[0],camp.M.name[1]),CL('작전 ','Mission ')+camp.ms+' · '+CL(camp.M.key[0],camp.M.key[1]),2.2);SND('start');campPhase(0)})}
 function campPhase(i){camp.pi=i;const P=camp.M.ph[i];const go=()=>{for(const f of P.foes)campFoe(f);if(P.msl||P.sk)me.sp=1;campHeartsPlant(P);campObj()};
   if(i>0){camp.hold=1;campObj();setTimeout(()=>{if(!camp||camp.pi!==i)return;WIPE().show(CL('작전 ','Mission ')+camp.ms+' · '+(i+1)+'/'+camp.M.ph.length+'  '+CL(P.obj[0],P.obj[1]));
@@ -5126,8 +5140,8 @@ function campStep(){if(!camp||!me)return;if(camp.op==='mon'){monStep();return}if
 // talk: portrait + name + typed line; tap anywhere on the box (or ⏭) to go on. The sim holds (lbHold) while a talk is up.
 function campTalk(L,done){if(!L||!L.length){done&&done();return}camp.hold=1;let i=-1,full=0,tmr=0;const el=$('campTalk');document.body.classList.add('campTalkOn');el.hidden=false;
   const end=()=>{clearInterval(tmr);el.hidden=true;document.body.classList.remove('campTalkOn');camp.hold=0;camp.lt=performance.now()/1000;el.onclick=null;$('ctSkip').onclick=null;done&&done()};
-  const next=()=>{if(!full&&i>=0){full=1;clearInterval(tmr);$('ctT').textContent=CL(L[i][1],L[i][2]);return}i++;if(i>=L.length){end();return}const[w,ko,en]=L[i],D=DRIVERS[w],t=CL(ko,en);full=0;
-    el.classList.toggle('rt',w==='sand');el.style.setProperty('--ac',D.acc);$('ctP').src='media/portraits/'+w+'.png?v=7';$('ctN').textContent=CL(CWHO[w][0],CWHO[w][1]);$('ctT').textContent='';SND('pick',me.x,me.y,{v:.4});
+  const next=()=>{if(!full&&i>=0){full=1;clearInterval(tmr);$('ctT').textContent=CL(L[i][1],L[i][2]);return}i++;if(i>=L.length){end();return}const[w,ko,en]=L[i],D=DRIVERS[w]||NUGD,t=CL(ko,en);full=0;
+    el.classList.toggle('rt',w==='sand'||w==='nug');el.style.setProperty('--ac',D.acc);$('ctP').src='media/portraits/'+w+'.png?v=7';$('ctN').textContent=CL(CWHO[w][0],CWHO[w][1]);$('ctT').textContent='';SND('pick',me.x,me.y,{v:.4});
     let k=0;clearInterval(tmr);tmr=setInterval(()=>{k+=2;$('ctT').textContent=t.slice(0,k);if(k>=t.length){full=1;clearInterval(tmr)}},28)};
   el.onclick=e=>{if(e.target.id==='ctSkip')return;next()};$('ctSkip').onclick=e=>{e.stopPropagation();end()};next()}
 function campResult(win){if(!camp)return;camp.res=1;$('campObj').hidden=true;const M=camp.M,u=camp.u,i=camp.ms,hpOk=me.hp>=MAXHP(me)/2,tOk=camp.t<=M.par,stars=win?1+(tOk?1:0)+(hpOk?1:0):0,CR=CORAL[u]||[],cm=win?CR.reduce((m,c,k)=>m|(coralOk(c,M.par)?1<<k:0),0):0;
@@ -5218,7 +5232,7 @@ const OPS={
   pre:[['heart','다들 모였네! AI 군단 잔당이 우리 군수공장 언덕으로 몰려온대.',"Everyone's here! What's left of the AI army is coming for our factory hill."],['sand','내, 내가 만든 애들 맞아… 이번엔 같이 막을게!','Y-yes, I built them… this time I help stop them!'],['power','램프 세 곳에 방벽이 있어. 우리 편은 지나가고 적은 못 들어와!','Three ramps, three gates. We pass, they don’t!'],['shield','...하트는 아껴.','...Save your hearts.']],
   post:[['shield','...끝. 냉면 먹으러 간다.','...Done. Naengmyeon time.'],['heart','점수 올라갔어! 랭킹 확인해 봐!','Score is in! Check the ranking!']],
   waves:[{f:[['tank',3],['shotgun',1]],ln:[0,1]},{f:[['shotgun',2],['buggy',2],['tank',2]],ln:[1,2]},{f:[['van',2],['mortar',2],['tank',2]],ln:[0,1,2],boss:'van',bt:['heart','방벽 깨는 보스 도저가 온다! 성문 지켜!','A gate-breaker boss dozer is coming! Hold the gates!']},
-   {f:[['mech',2],['shotgun',2],['mortar',2],['tank',2]],ln:[0,2,1]},{f:[['tank',3],['shotgun',2],['mortar',2],['mech',1]],ln:[0,1,2],boss:'mech',bt:['sand','킹 볼트다…! 마지막이야, 다 같이 막아!','King Bolt…! Last one, all together!']}]},
+   {f:[['mech',2],['shotgun',2],['mortar',2],['tank',2]],ln:[0,2,1]},{f:[['tank',3],['shotgun',2],['mortar',2],['mech',1]],ln:[0,1,2],boss:'mech',bt:['nug','여, 연합 놈들! 이 기지는 오늘부로 내 신혼집이다!','Hey, Alliance! As of today this base is my newlywed home!']}]},
  atk:{name:['적진 돌격','Storm the Base'],key:['대형 탱크와 서쪽 끝에서 동쪽 요새까지','Escort the big tank west to east'],ico:'⚔️',hqHp:40,gateHp:16,towerHp:8,lives:2,bigHp:14,
   pre:[['power','AI 군단 요새는 동쪽 끝이야. 길이 길어!','The AI fortress is at the far east. Long road!'],['heart','대형 탱크가 앞장서. 저게 터지면 작전 끝이야!','The big tank leads. If it goes down, we fail!'],['sand','길에 하트가 떨어져 있어. 하나씩 아껴 먹어!','Hearts lie along the road. Pick them up one by one!'],['shield','...가자.',"...Let's go."]],
   post:[['shield','...요새 끝.','...Fortress down.'],['sand','이제 진짜 착하게 살게…',"I'll really be good now…"]],
@@ -5770,7 +5784,7 @@ async function monPost(k,sc){const E=$('crEnd'),t=Math.round(camp.t);E.hidden=fa
  E.innerHTML='<span class="oprk">'+(r.best?CL('🏆 랭킹 등록! ','🏆 Ranked! '):CL('🏆 내 최고 기록 ★','🏆 My best ★')+fmtStar(r.me.s)+' · ')+CL('전체 ','Rank ')+'<b>'+r.me.rank+CL('위','')+'</b> / '+r.total+'</span><div class="lbnm"></div>';lbNameRow(E.querySelector('.lbnm'),r)}
 function opAlly(dv,k,o){const[u,ci]=dv==='none'?['tank',1]:OP_RIDE[dv],n=++camp.al,b=newTank(dv==='none'?(o&&o.name||CL('아군 탱크','Ally tank')):CL(CWHO[dv][0],CWHO[dv][1]),ci,'bot-al'+n,u,dv==='none'?'heart':dv,null);if(dv==='none'){b.dv='none';b.nod=1;b.decL=1}
   b.al=1;b.slot=k*2.1+.6;Object.assign(b,o||{});const h=b.home?{x:b.home[0],y:b.home[1]}:camp.op==='def'?camp.hq:camp.big||me,p=opRing(h.x,h.y,b.slot,b.home?6:30);b.x=p[0];b.y=p[1];b.inv=1.5;if(b.mhp)b.hp=b.mhp;bots.push(b);return b}
-function opReset(){bots=[];VWALLS.length=0;MINES.length=0;PUDDLES.length=0;bullets.length=0;const O=camp.O,F=FORT;Object.assign(camp,{pi:-1,t:0,over:'',hold:0,n:0,res:0,score:0,kills:0,deaths:0,dt:0,dd:0,da:0,q:[],al:0,hq:null,big:null,drone:null,wi:0,hearts:[],md:0});$('campRes').hidden=true;$('opPerk').hidden=true;
+function opReset(){bots=[];try{RBA.length=0}catch(e){}VWALLS.length=0;MINES.length=0;PUDDLES.length=0;bullets.length=0;const O=camp.O,F=FORT;Object.assign(camp,{pi:-1,t:0,over:'',hold:0,n:0,res:0,score:0,kills:0,deaths:0,dt:0,dd:0,da:0,q:[],al:0,hq:null,big:null,drone:null,wi:0,hearts:[],md:0});$('campRes').hidden=true;$('opPerk').hidden=true;
   const mine=opQD(camp.u),others=['shield','heart','power','sand'].filter(k=>k!==mine);
   if(camp.op==='def'){camp.hq=opStruct('hq','us',F.base[0],F.base[1],0,O.hqHp,CL('군수공장','Factory'));
     for(const g of F.gates)opStruct('gate','us',g.x,g.y,Math.atan2(g.ny,g.nx),O.gateHp,CL('성문','Gate')).gd=g;
@@ -5794,9 +5808,9 @@ const OP_HARD={hp:1.65,dm:1.6};
 // 12/14 Han "연합작전수비 좀 쉬움 난이도상승 킹볼트는 공격안끊기게": 기지 방어 foes x OP_DEFK hp/dmg, waves x OP_DEFN instead of x1.5;
 // 킹 볼트 (def boss crab) fires its laser back-to-back (heat chain never breaks, even when hit), heat capped at stage KB_STG+1
 const OP_DEFK=1.2,OP_DEFN=1.8,KB_STG=2;const KB=c=>!!(c.boss&&c.u==='mech'&&camp&&camp.op==='def');// 12/13 Gemini review numbers (Han: "어렵게")
-function opFoe(kind,role,x,y,wv,big){const n=++camp.n,boss=kind==='boss'||!!big,u=kind==='boss'?(camp.op==='def'?'mech':'tank'):kind,nm=boss?(u==='van'?CL('AI 성문파괴 도저','AI Gate Crusher'):CL('AI 킹 볼트','AI King Bolt')):CL(BOTN[n%BOTN.length],tr(BOTN[n%BOTN.length]));
+function opFoe(kind,role,x,y,wv,big){const n=++camp.n,boss=kind==='boss'||!!big,u=kind==='boss'?(camp.op==='def'?'mech':'tank'):kind,nm=boss?(u==='van'?CL('AI 성문파괴 도저','AI Gate Crusher'):u==='mech'&&camp.op==='def'?CL('반군 대장 너구리','Rebel Boss Nuguri'):CL('AI 킹 볼트','AI King Bolt')):CL(BOTN[n%BOTN.length],tr(BOTN[n%BOTN.length]));
   const b=newTank(nm,OP_FCI,'bot-cmp'+n,u,boss?'power':'heart',null);Object.assign(b,{dv:boss?'power':'none',nod:boss?0:1,cmp:1,tut:1,role,agR:camp.op==='def'?999:150,tg:1,boss:boss?1:0,kind:boss?'boss':kind,x,y,hx:x,hy:y,inv:0,dead:0,s:0});
-  const k=1+(wv||0)*.15;if(!boss&&u==='tank')b.decL=1;const dK=camp.op==='def'?OP_DEFK:1;b.mhp=Math.ceil((boss?(u==='van'?14:18):U(b).hp*k)*OP_HARD.hp*dK*2)/2;b.hp=b.mhp;b.dmK=(boss?.22:.32+(wv||0)*.02)*OP_HARD.dm*dK;if(boss)b.sup=1e9;b.a=b.t=Math.atan2(me.y-b.y,me.x-b.x);b.ft=1+Math.random()*1.5;bots.push(b);return b}
+  const k=1+(wv||0)*.15;if(!boss&&u==='tank')b.decL=1;const dK=camp.op==='def'?OP_DEFK:1;b.mhp=Math.ceil((boss?(u==='van'?14:18):U(b).hp*k)*OP_HARD.hp*dK*2)/2;b.hp=b.mhp;b.dmK=(boss?.22:.32+(wv||0)*.02)*OP_HARD.dm*dK;if(boss)b.sup=1e9;if(boss&&u==='mech'&&camp.op==='def')b.nug=1;b.a=b.t=Math.atan2(me.y-b.y,me.x-b.x);b.ft=1+Math.random()*1.5;bots.push(b);return b}
 function opPhase(i){camp.pi=i;const P=camp.M.ph[i],F=FORT;const run=()=>{if(camp.op==='def'){let j=0;const L=P.ln;for(const[k,n0]of P.f)for(let m=0;m<Math.ceil(n0*OP_DEFN);m++){camp.q.push({at:camp.t+.6+j*.75,k,ln:L[j%L.length],wv:i});j++}if(P.boss)camp.q.push({at:camp.t+.6+j*.75+5,k:P.boss,ln:L[0],wv:i,big:1,bt:P.bt});
      // 12/13 Han "하트가 아니고 정비소를 2-3군데": no heart pickups in 기지 방어, healing = the forward-post garages
      for(let h=0;h<(OPS_FORT?0:2);h++){const a=Math.random()*6.283,p=opRing(F.base[0],F.base[1],a,60+Math.random()*50);camp.hearts.push({x:p[0],y:p[1]})}}
@@ -5815,7 +5829,7 @@ function opPts(n,x,y,c){camp.score=Math.max(0,camp.score+n);if(x!=null)fx.push({
 function opRsp(){const F=FORT,hq=camp.hq,h=camp.op==='def'&&hq?hq:camp.big&&camp.big.dead<=0?camp.big:{x:F.start[0],y:F.start[1],a:0};return camp.op==='def'?opRing(h.x,h.y,F.rsA!=null?F.rsA:Math.PI*.25,F.rsA!=null?46:34):opRing(h.x,h.y,(h.a||0)+Math.PI,30)}
 function opStep(){const now=performance.now()/1000,dt=Math.min(.1,now-camp.lt);camp.lt=now;if((camp._sw=(camp._sw||0)-dt)<0){camp._sw=1.5;stWarmAll()}const hq=camp.hq,F=FORT;medStep(dt);if(F.props.length)opPropStep(dt);{const h=camp.hq;if(h&&h.hp>0&&OPS_FORT){h.smT=(h.smT||0)-dt;if(h.smT<=0){h.smT=.16;const z0=hgtAt(h.x,h.y)*HPX,dead=h.hp<MAXHP(h)*.35;for(const[cx,cy,ch]of[[-11,-11,36],[-14.5,-7,34],[-18,-3,32]])fx.push({smoke:1,x:h.x+cx*HDK*HQK,y:h.y+cy*HDK*HQK,z:z0+ch*HDK*HQK+1,vx:3+Math.random()*3,vy:-1+Math.random()*2,r:1.5,R:5+Math.random()*3,life:1.4,L:1.4,col:dead?'#2a2630':'#8a8690'})}}}for(const o of bots)if(o.stK&&o.x0!=null){o.x=o.x0;o.y=o.y0;o.kbx=o.kby=0}for(const o of bots){if(!o.stK)continue;if(o.hq&&o.dead<=0){const sg=hqStage(o);if(sg>(o.sgL||0)){o.sgL=sg;hqBreak(o,sg)}}if(o.rubble&&o.dead>0){o.rsT=(o.rsT||Math.random())-dt;if(o.rsT<=0){o.rsT=o.hq?.12:.5+Math.random()*.5;const z0=hgtAt(o.x,o.y)*HPX,k=o.hq?HDK*HQK:0;for(let n=0;n<(o.hq?2:1);n++)fx.push({smoke:1,x:o.x+(o.hq?(Math.random()-.6)*26*k:(Math.random()-.5)*8),y:o.y+(o.hq?(Math.random()-.6)*24*k:(Math.random()-.5)*6),z:z0+(o.hq?6:2),vx:2+Math.random()*3,vy:-1+Math.random()*2,r:o.hq?2:1,R:o.hq?7+Math.random()*4:3+Math.random()*2,life:o.hq?2:1.4,L:o.hq?2:1.4,col:Math.random()<.5?'#2a2630':'#4a4650'})}}}for(const g of bots){if(g.fac!=='garage'||g.dead>0||g.gone)continue;const fk=FACK.fob*HDK,gx=g.x+9*fk,gy=g.y-1*fk;for(const o of[me,...bots]){if(!o||o.dead>0||o.stK||o.cmp)continue;if(Math.abs(o.x-gx)<6*fk&&Math.abs(o.y-gy)<5*fk&&o.hp<MAXHP(o)){o.rpT=(o.rpT||0)-dt;if(o.rpT<=0){o.rpT=1;o.hp=Math.min(MAXHP(o),Math.round((o.hp+.3)*10)/10);puff(o.x,o.y,'#7fe4ff');if(o===me){fx.push({txt:'🔧+0.3',x:o.x,y:o.y,z:22,vx:0,vy:-12,life:.8,L:.8,col:'#7fe4ff'});SND('pickup',o.x,o.y,{v:.3})}}}}}// 12/13 Han "2. 정비소 (들어가면 천천히 수리)"{const h=camp.hq;if(h&&OPS_FORT&&camp.op==='def'){const k=HDK*HQK,X0=-21*k,X1=15*k,Y0=-18*k,Y1=14*k;for(const o of[me,...bots]){if(!o||o.dead>0||o.stK)continue;const lx=o.x-h.x,ly=o.y-h.y,r=TR*.6;if(lx>X0-r&&lx<X1+r&&ly>Y0-r&&ly<Y1+r){const dl=[lx-(X0-r),(X1+r)-lx,ly-(Y0-r),(Y1+r)-ly],m=Math.min(...dl),i=dl.indexOf(m);if(i===0)o.x=h.x+X0-r;else if(i===1)o.x=h.x+X1+r;else if(i===2)o.y=h.y+Y0-r;else o.y=h.y+Y1+r}}}}/* 12/13 Han "야들이 못 지나감": the big tank's super-ram knocked enemy gates off their posts, so the door ended up in the road out of reach */
   if(OPS_FORT)opFacStep(dt);
-  if(!camp.hold&&!camp.over&&camp.pi>=0){camp.t+=dt;for(let i=camp.q.length-1;i>=0;i--){const q=camp.q[i];if(camp.t<q.at)continue;camp.q.splice(i,1);const sp=F.spawns[q.ln%F.spawns.length],p=opRing(sp[0],sp[1],Math.random()*6.283,8);const f=opFoe(q.k,'raid',p[0],p[1],q.wv,q.big);puff(f.x,f.y,'#ff9a8a');if(q.bt){bigMsg(f.name,CL(q.bt[1],q.bt[2]),2);SND('ping')}}}
+  if(!camp.hold&&!camp.over&&camp.pi>=0){camp.t+=dt;for(let i=camp.q.length-1;i>=0;i--){const q=camp.q[i];if(camp.t<q.at)continue;camp.q.splice(i,1);const sp=F.spawns[q.ln%F.spawns.length],p=opRing(sp[0],sp[1],Math.random()*6.283,8);const f=opFoe(q.k,'raid',p[0],p[1],q.wv,q.big);puff(f.x,f.y,'#ff9a8a');if(q.bt){if(f.nug)campTalk([q.bt,['nug','청약 두 장 사 줄 사람? ...없어? 그럼 쳐들어간다!','Anyone want my two housing tickets? ...No? Then I\'m coming in!'],['heart','사랑꾼 반군이라니... 그래도 기지는 못 줘!','A lovestruck rebel... still, the base is ours!']],()=>{});else bigMsg(f.name,CL(q.bt[1],q.bt[2]),2);SND('ping')}}}
   // pinned structures, hit flash, gates block the other side (we pass ours, they pass theirs)
   for(const b of bots){if(b.pin&&b.dead<=0){if(b.x0!=null){b.px=b.x0;b.py=b.y0}b.x=b.px;b.y=b.py}if(b.stK){if(b.hitT>0)b.hitT-=dt;if(b._lh!=null&&b.hp<b._lh)b.hitT=.25;b._lh=b.hp}}
   for(const b of bots)if(b.tower&&b.dead<=0)turStep(b,dt);
@@ -6691,7 +6705,7 @@ function rbShell(x,y,R){SND('boom_s',x,y,{R:520});fx.push({ring:1,x,y,r:3,R,life
   if(riverAt(x,y)||isLake(x,y)){for(let i=0;i<16;i++){const aa=Math.random()*7,sp=20+Math.random()*60;fx.push({x:x+Math.cos(aa)*4,y:y+Math.sin(aa)*3,vx:Math.cos(aa)*sp,vy:Math.sin(aa)*sp*.6,z:2,vz:50+Math.random()*70,g:1,life:.7,L:1,col:['#ffffff','#d8f0ff','#7fd8ff'][i%3]})}SND('splash',x,y)}
   else{SCORCH.push({x,y,r:0,t:8,T:8,cr:craterPx()});if(SCORCH.length>40)SCORCH.shift();for(let i=0;i<7;i++){const aa=Math.random()*7,sp=25+Math.random()*45;fx.push({chunk:1,x:x+Math.cos(aa)*5,y:y+Math.sin(aa)*3,vx:Math.cos(aa)*sp,vy:Math.sin(aa)*sp,z:3,vz:40+Math.random()*45,life:.6,L:.6,col:['#7a5a36','#5a4328','#8d6c42'][i%3],sz:i%3?1:2})}smoke(x,y,2,8,1,'#c8b48a',5)}
   if(me&&Math.hypot(me.x-x,me.y-y)<130)shake=Math.max(shake,4)}
-function rbHitArea(o){if(o.fx==='shell'){rbShell(o.x,o.y,o.r);for(const v of[me,...bots]){if(!v||v.rb||v.dead>0||v.ride>0||v.jump>0)continue;const d=Math.hypot(v.x-o.x,v.y-o.y);if(d<o.r+TR)damage(v,o.by,ringDmg(o.dmg,Math.max(0,d-TR),o.r))}}
+function rbHitArea(o){if(o.fx==='shell'){rbShell(o.x,o.y,o.r);if(o.nug)nugPaper(o.x,o.y);for(const v of[me,...bots]){if(!v||v.rb||o.nug&&v.cmp&&!v.al||v.dead>0||v.ride>0||v.jump>0)continue;const d=Math.hypot(v.x-o.x,v.y-o.y);if(d<o.r+TR)damage(v,o.by,ringDmg(o.dmg,Math.max(0,d-TR),o.r))}}
   else if(o.fx==='ram'){SND('dash',o.x,o.y,{R:520})}}
 function rbStepAtk(dt){for(const o of RBA){o.t-=dt;if(o.t<=0&&!o.done){o.done=1;rbHitArea(o)}
     if(o.fx==='ram'&&o.t<=0&&o.t>-o.dur-.15){const B=tankById(o.by);if(B&&B.dead<=0){o.hit=o.hit||{};for(const v of[me,...bots]){if(!v||v.rb||v.dead>0||v.ride>0||v.jump>0||o.hit[v.id])continue;if(Math.hypot(v.x-B.x,v.y-B.y)<TR*RB_BSCL+8){o.hit[v.id]=1;const a=Math.atan2(v.y-B.y,v.x-B.x),sd=Math.sin(a-o.a)>=0?1:-1,pa=o.a+sd*Math.PI/2;v.kbx=(v.kbx||0)+Math.cos(pa)*190+Math.cos(o.a)*120;v.kby=(v.kby||0)+Math.sin(pa)*190+Math.sin(o.a)*120;v.stun=Math.max(v.stun||0,.35);damage(v,o.by,o.dmg);if(v===me)shake=Math.max(shake,8);SND('slam',v.x,v.y)}}}}}
@@ -6747,6 +6761,27 @@ function rbPortDraw(list){const R=RB.port;if(!R)return;const P0=RB_PORT,p=P(P0.x
 function rbDraw(list){if(mode!=='play')return;rbPortDraw(list);
   for(const o of RBA){if(o.t<=0&&o.fx!=='ram')continue;if(o.t>0)list.push({y:-1e6+1,f:()=>{if(o.fx==='spin')rbSpokes(o);else crTeleDraw(o);if(o.w||o.w2||o.fx==='ram'||o.fx==='spin'){const cx=o.f==='lane'?o.x+Math.cos(o.a)*Math.min(o.len*.5,60):o.x,cy=o.f==='lane'?o.y+Math.sin(o.a)*Math.min(o.len*.5,60):o.y;crWarn(cx,cy,hgtAt(cx,cy)*HPX,o.t)}}});if(o.fx==='shell')rbShellFall(o,list)}
   for(const c of rbList()){const p=P(c.x,c.y);if(c.rb===1)list.push({y:p[1]+1.5,f:()=>rbFlag(c)});if(c.rb===3){const t=c.beam||(c.bmId?tankById(c.bmId):null);if(t&&t.rb)medBeam(list,c,t)}}}
+// ---- 12/14 Han "반군보스 너구리, 킹볼트 대신 (캠페인 + 연합 수비)": boss extras on top of the normal boss AI (c.nug) ----
+// shouts every few s, 청약 티켓 폭탄 (2-3 marked circles on the target, 1.5 s, reuses the rebel telegraph list RBA),
+// rage at 50% ("민지가 사준 장갑인데!!", bombs faster), one tsundere sulk at 30% (3 s no fire, hearts float up).
+const NUG_SH=['딱히 안 밉거든!','민지야 보고 있지?','결혼 자금이다!','청약 사실 분~?','흥, 안 아프거든!','오빠 멋있지?'],
+  NUG_SH_EN=['Not like I hate you!','Minji, are you watching?','Wedding fund, take this!','Housing tickets for sale~?','Hmph, didn\'t even hurt!','Cool, right?'];
+function nugSay(c,ko,en,col){fx.push({txt:CL(ko,en),x:c.x,y:c.y,z:34,vx:0,vy:-6,life:1.6,L:1.6,col:col||'#ffd23a'})}
+function nugPaper(x,y){for(let i=0;i<8;i++){const a=Math.random()*6.283,sp=20+Math.random()*40;fx.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*.6,z:4,vz:50+Math.random()*50,g:1,life:.9,L:.9,col:i%3?'#fff6dc':'#ff9ab8',nl:1})}}
+function nugStep(c,dt,t){if(c.dead>0||camp&&(camp.over||camp.hold))return;if(c.nugCd==null){c.nugCd=4;c.nugSh=2}
+  if(t&&!t.u||t&&t.dead>0)t=me&&me.dead<=0?me:null;
+  c.nugSh-=dt;if(c.nugSh<=0&&c.awake!==0){c.nugSh=5+Math.random()*3;const i=Math.random()*NUG_SH.length|0;nugSay(c,NUG_SH[i],NUG_SH_EN[i])}
+  const f=c.hp/c.mhp;
+  if(f<=.5&&!c.nugR){c.nugR=1;bigMsg(c.name,CL('이건... 민지가 사준 장갑인데!!','This is the armour Minji bought me!!'),2);SND('slam',c.x,c.y,{R:600});fx.push({ring:1,x:c.x,y:c.y,r:6,R:46,life:.6,col:'#ff5a3a'})}
+  if(f<=.3&&!c.nugS){c.nugS=1;c.sulk=3;nugSay(c,'보, 보지 마!','D-don\'t look!','#f2948a')}
+  if(c.sulk>0){c.sulk-=dt;c.ft=Math.max(c.ft||0,.3);c.cool=Math.max(c.cool||0,.3);if(Math.random()<dt*5)fx.push({txt:'♥',x:c.x+(Math.random()-.5)*18,y:c.y,z:30,vx:0,vy:-12,life:.8,L:.8,col:'#ff7aa0'});return}
+  c.nugCd-=dt*(c.nugR?1.4:1);if(c.nugCd>0||!t||Math.hypot(t.x-c.x,t.y-c.y)>300)return;
+  c.nugCd=6.5;const n=c.nugR?3:2,dm=camp&&camp.op?1:.6;
+  for(let i=0;i<n;i++){const r=i?26+Math.random()*30:0,aa=Math.random()*6.283;rbAtk({f:'circ',x:Math.round(t.x+(t.vx||0)*.5+Math.cos(aa)*r),y:Math.round(t.y+(t.vy||0)*.5+Math.sin(aa)*r),r:24,t:1.5+i*.15,fx:'shell',dmg:dm,w:i?0:1,by:c.id,nug:1})}
+  nugSay(c,'청약 티켓이다!','Tickets, catch!','#ffe08a');SND('pick',c.x,c.y,{v:.6})}
+// outside the main-map rebel raid, only the boss's ticket marks live in RBA: step + draw them (folded paper tickets drop in the last .5 s)
+function nugDraw(list){for(const o of RBA){if(o.t<=0)continue;list.push({y:-1e6+1,f:()=>crTeleDraw(o)});if(o.t<.5){const k=1-o.t/.5,z=110*(1-k*k),p=P(o.x,o.y),hl=hgtAt(o.x,o.y)*HPX;
+  list.push({y:p[1]+60,f:()=>{const x=RZ(p[0]),y=RZ(p[1]-hl-z),d=1/Z,w=Math.floor(tm*12)%2;b.fillStyle='#0b0a07';b.fillRect(x-4*d,y-3*d,9*d,7*d);b.fillStyle='#fff6dc';b.fillRect(x-3*d,y-2*d,7*d,5*d);b.fillStyle=w?'#ff5a7a':'#3a6ad8';b.fillRect(x-2*d,y-1*d,5*d,d);b.fillRect(x-2*d,y+d,3*d,d)}})}}}
 window.__rbl={get RB(){return RB},get RBA(){return RBA},spawn(){RB.key=rbKey();rbSpawn()},list:()=>rbList().map(c=>({id:c.id,rb:c.rb,x:Math.round(c.x),y:Math.round(c.y),hp:c.hp,mhp:c.mhp,land:!!c.land}))};
 fit();requestAnimationFrame(frame);
 }
