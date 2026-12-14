@@ -3923,7 +3923,7 @@ function drawNight(dt){const tg=__nightForce!=null?__nightForce:nightTarget();ni
   if(tg>0&&__nightForce==null&&nightRound!==roomState.round&&mode==='play'&&roomState.phase==='play'){nightRound=roomState.round;banner={t:2.2,s:'🌙 밤이 찾아왔어요'}}
   if(nightA<=.01)return;const bw=buf.width,bh=buf.height,k=Z*NQ,nw=Math.ceil(bw/k),nh=Math.ceil(bh/k);if(NC.width!==nw||NC.height!==nh){NC.width=nw;NC.height=nh}
   const e=nightA*nightA*(3-2*nightA);ng.globalCompositeOperation='source-over';ng.clearRect(0,0,nw,nh);ng.fillStyle=`rgba(12,18,56,${.66*e})`;ng.fillRect(0,0,nw,nh);
-  const L=[];for(const c of tanks()){if(c.dead>0||me&&c!==me&&mode==='play'&&hiddenFrom(c,me))continue;const p=P(c.x,c.y);L.push([p[0],p[1]-6,c.sup>0?62:44,1])}
+  const L=[];for(const c of tanks()){if(c.dead>0||me&&c!==me&&mode==='play'&&hiddenFrom(c,me))continue;const p=P(c.x,c.y);L.push([p[0],p[1]-6,(c.sup>0?62:44)*(OPS_FORT?.8:1),1])}
   for(const u of bullets){if(u.life<=0)continue;const p=P(u.x,u.y);L.push([p[0],p[1]-(u.z||4),u.laser?10:14,.6])}
   for(const q of fx){if(q.ring&&q.life>.2){const p=P(q.x,q.y);L.push([p[0],p[1],Math.min(60,(q.R||30)*1.1),.8])}}
   // 12/07 Han "보급 헬기·드론이 안 보임": at night they were drawn under the dark overlay; give them their own light
@@ -3946,7 +3946,8 @@ function drawNight(dt){const tg=__nightForce!=null?__nightForce:nightTarget();ni
   for(const[x,y,r,a]of L){const X=x/NQ,Y=y/NQ,R=r/NQ;if(X<-R||Y<-R||X>nw+R||Y>nh+R)continue;const g=ng.createRadialGradient(X,Y,0,X,Y,R);g.addColorStop(0,`rgba(0,0,0,${a})`);g.addColorStop(.55,`rgba(0,0,0,${a*.75})`);g.addColorStop(1,'rgba(0,0,0,0)');ng.fillStyle=g;ng.beginPath();ng.ellipse(X,Y,R,R*.72,0,0,7);ng.fill()}
   ng.globalCompositeOperation='source-over';
   b.save();b.setTransform(1,0,0,1,0,0);b.imageSmoothingEnabled=false;b.drawImage(NC,0,0,nw*k,nh*k);
-  b.globalCompositeOperation='lighter';for(const[x,y,r,a]of L){if(a<1)continue;const X=x*Z,Y=y*Z,R=r*.8*Z;const g=b.createRadialGradient(X,Y,0,X,Y,R);g.addColorStop(0,`rgba(255,150,60,${.32*e})`);g.addColorStop(1,'rgba(255,120,40,0)');b.fillStyle=g;b.beginPath();b.ellipse(X,Y,R,R*.72,0,0,7);b.fill()}
+  // 12/14 Han "광원효과좀 줄여서" (연합 수비 night): smaller tank lamps and a much fainter warm bloom on the 연합 maps
+  b.globalCompositeOperation='lighter';for(const[x,y,r,a]of L){if(a<1)continue;const X=x*Z,Y=y*Z,R=r*.8*Z;const g=b.createRadialGradient(X,Y,0,X,Y,R);g.addColorStop(0,`rgba(255,150,60,${(OPS_FORT?.12:.32)*e})`);g.addColorStop(1,'rgba(255,120,40,0)');b.fillStyle=g;b.beginPath();b.ellipse(X,Y,R,R*.72,0,0,7);b.fill()}
   if(EL.length){if(NG.width!==nw||NG.height!==nh){NG.width=nw;NG.height=nh}ngg.globalCompositeOperation='source-over';ngg.clearRect(0,0,nw,nh);ngg.globalCompositeOperation='lighter';
     for(const[x,y,r,a,ci]of EL){const X=x/NQ,Y=y/NQ,R=r/NQ;if(X<-R||Y<-R||X>nw+R||Y>nh+R)continue;ngg.globalAlpha=Math.min(1,a)*e;ngg.drawImage(nlSpr(ci),X-R,Y-R*.72,R*2,R*1.44)}ngg.globalAlpha=1;
     b.globalCompositeOperation='lighter';b.drawImage(NG,0,0,nw*k,nh*k)}
