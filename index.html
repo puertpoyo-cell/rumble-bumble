@@ -600,7 +600,7 @@ body.bi2 #fireBtn.wton em,body.bi2 #fireBtn.lzon em{color:#fffbb0}
         <h2 class="ctr" id="lTitle">대난투 한 판!</h2>
         <p class="ctr" id="lSub">탈것 고르고, 링크로 친구 불러서 쾅!</p>
         <div class="lmenu"><button class="big" id="campGo" type="button" data-nudge data-ng="land"><i>📜</i><b>캠페인</b></button><button class="big" id="soloGo" type="button" data-nudge data-ng="land"><i>🎮</i><b>혼자 하기</b></button><button class="big" id="mpGo" type="button" data-nudge data-ng="land"><i>👥</i><b>같이 하기</b></button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.15-운전수모델</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.15-운전수도트</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -1460,7 +1460,7 @@ const HDRAMP={steel:['#3d434b','#5e656e','#7f8791','#a3abb5','#c9d0d8','#f2f5f8'
 function hdTeam(ci){const[m,d,l]=COLORS[ci].map(hx),k=[0,0,0];return[hmix(d,k,.45),d,hmix(d,m,.55),m,hmix(m,l,.5),l]}
 // 12/14 Han "연합 멈춘다": hdBakeG yields once per row so big models (factory ~1 s+) bake in the background a few ms per frame (bakePump)
 function hdBake(M,d,lift,ol,zz){const g=hdBakeG(M,d,lift,ol,zz);let r;while(!(r=g.next()).done);return r.value}
-function* hdBakeG(M,d,lift,ol,zz){const Z=zz||ZW;const ex=M.ex,R=Math.hypot(Math.max(-ex[0],ex[1]),Math.max(-ex[2],ex[3])),dg=Math.ceil(2*R*Z)+4,w=dg,zt=ex[4],h=Math.ceil(dg*SQ)+Math.ceil((zt+(lift||0))*Z)+4,ax=w>>1,ay=h-Math.ceil(dg*SQ/2)-2,a=d*2*Math.PI/DIRS+QR,ca=Math.cos(a),sa=Math.sin(a),L0=[-.55,.38,.75],LN=Math.hypot(...L0),LL=L0.map(v=>v/LN);
+function* hdBakeG(M,d,lift,ol,zz){if(M.px)return M.px(d,lift,zz);const Z=zz||ZW;const ex=M.ex,R=Math.hypot(Math.max(-ex[0],ex[1]),Math.max(-ex[2],ex[3])),dg=Math.ceil(2*R*Z)+4,w=dg,zt=ex[4],h=Math.ceil(dg*SQ)+Math.ceil((zt+(lift||0))*Z)+4,ax=w>>1,ay=h-Math.ceil(dg*SQ/2)-2,a=d*2*Math.PI/DIRS+QR,ca=Math.cos(a),sa=Math.sin(a),L0=[-.55,.38,.75],LN=Math.hypot(...L0),LL=L0.map(v=>v/LN);
   const id=new ImageData(w,h),D=id.data,ZB=new Float32Array(w*h).fill(-1e9),occ=(x,y,z)=>x<ex[0]||x>ex[1]||y<ex[2]||y>ex[3]||z<0||z>zt?0:M.f(x,y,z),TI=new Int8Array(w*h).fill(-1),MAT=new Array(w*h);
   for(let py=0;py<h;py++){yield 0;for(let px2=0;px2<w;px2++){const rx=(px2+.5-ax)/Z;if(Math.abs(rx)>R+.5)continue;for(let z=zt,st=.3,fine=0;z>=-.001;z-=st){const ry=(py+.5-ay+(z+(lift||0))*Z)/(Z*SQ);if(Math.abs(ry)>R+.5)continue;const mx=rx*ca+ry*sa,my=-rx*sa+ry*ca,m=occ(mx,my,Math.max(0,z));if(!m)continue;if(!fine){fine=1;z+=st;st=.06;continue}
     // normal from a small occupancy kernel, rotated into screen space; AO from how full the space above the hit is
@@ -1512,7 +1512,16 @@ function hdTank(ci){const T0=hdTeam(ci),TM=hdM(T0),ST=hdM(HDRAMP.steel),TK=hdM(H
 const HDK=Math.max(1,Math.min(1.6,+new URLSearchParams(location.search).get('hds')||1.2)),HDD=(q=>q==null?1:+q)(new URLSearchParams(location.search).get('hdd')),HDF=[.7,.8,.9,1,1.07,1.14];
 // any slice stack -> voxel model (so the driver can be lit and scaled like the HD tank)
 function hdVox(L){const w=L[0].width,h=L[0].height,n=L.length,M=L.map(c=>{const d=c.getContext('2d').getImageData(0,0,w,h).data,o=new Array(w*h);for(let i=0;i<w*h;i++)if(d[i*4+3]>100)o[i]={c:[d[i*4],d[i*4+1],d[i*4+2]]};return o});return{ex:[-w/2,w/2,-h/2,h/2,n],f:(x,y,z)=>{const k=Math.floor(z),i=Math.floor(x+w/2),j=Math.floor(y+h/2);if(k<0||k>=n||i<0||j<0||i>=w||j>=h)return 0;return M[k][j*w+i]||0}}}
-const DRVT={};function drvOf(c){const L=DRV[D(c)][c.ci];if(!HD||!HDD)return L;if(c.nug){const k='nug:'+c.ci;if(!DRVT[k]){const A=L.slice(),v=hdDriver(c.ci,'nug'),s=HDD;A.vx=s===1?v:{ex:v.ex.map(e=>e*s),f:(x,y,z)=>v.f(x/s,y/s,z/s)};DRVT[k]=A}return DRVT[k]}const k=D(c)+':'+c.ci;if(!DRVT[k]){const A=L.slice(),v=hdDriver(c.ci,D(c)),s=HDD*(D(c)==='shield'?1.3:1);A.vx=s===1?v:{ex:v.ex.map(e=>e*s),f:(x,y,z)=>v.f(x/s,y/s,z/s)};DRVT[k]=A}return DRVT[k]}
+// 12/15 Han "3d복셀이 아니고 도트로 직접 찍어야함": the 4 playable drivers are hand-placed dot sprites, not ray-baked voxels.
+// 5 drawn views (F front, Q 3/4 front-left, S side-left, R 3/4 back-left, B back); the right-facing 3 are mirrors. T/U/V = team colour main/light/dark.
+// Each view is 1 dot per pixel at the in-game scale (ZW); previews/bosses scale by a whole number. Anchor = 2 rows above the bottom (seat).
+const DRVPX={"shield":{"F":["....oooooooo....","...ohHHhhhhho...","..ohHhhhhhhhho..","..ohhhhhhhhhho..","..ohhhhhhhhhho..","..ohshhshhshho..","..osbbbssbbbso..","..osseesseesso..","..ossssSSsssso..","..oSssmmmmssSo..","...oSSssssSSo...",".oUUUoSSSSoUUUo.","oUUTTokkkkoTTUUo","oUTTTcLczcLTTTVo","oVTTTcxcLccTTTVo",".oVVsccLcxcsVVo.","..ossocccccosso.","...oo.ooooo.oo.."],"Q":["...ooooooooo....","..ohHHhhhhhho...",".ohHhhhhhhhhho..",".ohhhhhhhhhhho..",".ohshhshhhhhho..",".osbbsbbshhhho..",".oseesseesShho..",".osssSssssShho..",".osmmmmsssSho...","..oSsssssSSo....",".oUUUoSSSoUUUo..","oUUTTokkkoTTUUo.","oUTTTcLzccTTTVo.","oVTTTccLcxTTTVo.",".oVVsLcccxsVVo..","..ossocccoosso..","...oo.oooo.oo..."],"S":["....ooooooo.....","...ohHHhhhhoo...","..ohHhhhhhhhho..","..ohhhhhhhhhho..","..oshhhhhhhhho..","..osbhhhhhhhho..","..oessSShhhhho..","..ossssShhhhho..",".osssssSShhhho..","..omsssSShhho...","...oSSSSSSoo....","..oUUUUUUokko...",".oUUTTTTTUocco..",".oUTTTTTTVocxo..",".osVTTTTVVoLco..","osssoVVVVocccco.",".ooo.oooooooooo."],"R":["....oooooooo....","...ohHHhhhhho...","..ohHhhhhhhhho..","..ohhhhhhhhhho..","..ohhhhhhhhhho..","..ohhhhhhhhhho..","..ohhhhhhhhhho..","..osShhhhhhhho..","..osShhhhhhhho..","...oShhhhhhho...","....oSSSSSSo....",".oUUUoccccoUUUo.","oUUTTcLcxcLTTUUo","oUTTTcxcLccTTTVo","oVTTTccLcxcTTTVo",".oVVcxccLccxVVo.","..oooooooooooo.."],"B":["....oooooooo....","...ohhHHHhhho...","..ohhHhhhhhhho..","..ohhhhhhhhhho..","..ohhhhhhhhhho..","..ohhhhhhhhhho..","..ohhhhhhhhhho..","..oShhhhhhhhSo..","..oShhhhhhhhSo..","...ohhhhhhhho...","....oSSSSSSo....",".oUUUoccccoUUUo.","oUUTTcLcxcLTTUUo","oUTTTcxcLccTTTVo","oVTTTccLcxcTTTVo",".oVVcxccLccxVVo.","..oooooooooooo.."]},"power":{"F":["...oooo...","..ojjjjo..",".ojjhhhjo.","ohhhhhhhho","ohHssssHho","osBBssBBso","osyyssyyso","obssSSssbo","obbttttbbo",".obbbbbbo.",".occggcco.","ocLczzccCo","oCcczzccCo","osCccccCso",".oooooooo."],"Q":["..ooooo...",".ojjjjjoo.","ojjhhhhhho","ohhhhhhhho","ossssHhhho","oBBsBBShho","oyysyyShho","osSssbbSho","ottbbbbSo.",".obbbbbo..",".occgccco.","oczccccCo.","oczcccccCo","ossCcccCso",".oooooooo."],"S":["...oooo...","..ojjjjoo.",".ojjhhhhho","ohhhhhhhho","ossHhhhhho","osBsShhhho","oyssSShhho","ossssShhho","ottbbbhho.",".obbbbSo..","..occcco..",".occcccco.",".oLccccCo.","ossLcccCo.",".ooooooo.."],"R":["..ooooo...",".ojjjjjoo.","ojjjhhhhho","ohhhhhhhho","ohhhhhhhho","oHhhhhhhho","oSHhhhhhho","oSSHHHHHHo",".oSSSSSSo.",".occcccco.","occcccccco","oLccccccCo","osLcccccCo",".oooooooo."],"B":["...oooo...","..ojjjjo..",".ojjhhjjo.","ohhhhhhhho","ohhhhhhhho","ohhhhhhhho","oHhhhhhhHo","oHHHHHHHHo",".oSSSSSSo.",".occcccco.","occcccccco","oLccccccCo","oLccccccCo",".oooooooo."]},"heart":{"F":["..oooooooo..",".ohHHhhhhhho","ohHhhhhhhhho","ohhhhhhhhhho","ohhhhhssshho","ohsbbssbbsho","ohsewssewsho","ohseesseesho","ossssSSsssso","ossmttttmsso",".oSssmmssSo.",".occgssgcco.","occcgzzgccco","oLccczzcccCo","ossLczzcCsso",".oooooooooo."],"Q":["..oooooooo..",".ohHHhhhhhho","ohHhhhhhhhho","ohhhhhhhhhho","ohhssshhhhho","osbbsbbshhho","osewsewsShho","oseeseesShho","ossssssssSho","osmttmssssSo",".oSsmmsssSo.",".occgsgccco.","ocgzzgccccCo","oLczzcccccCo","ossLcccccCso",".oooooooooo."],"S":["...ooooooo..","..ohHHhhhho.",".ohHhhhhhhho","ohhhhhhhhhho","ohsshhhhhhho","osbshhhhhhho","osesshsShhho","ossssssShhho","ossssssshho.","osmtssssSho.",".oSssssSo...","..occsscco..",".occcccccco.",".oLccccccCo.","ossLcccccCo.",".oooooooooo."],"R":["..oooooooo..",".ohHHhhhhhho","ohHhhhhhhhho","ohhhhhhhhhho","ohhhhhhhhhho","ohhhhhhhhhho","oShhhhhhhhho","osShhhhhhhho","oSShhhhhhhho",".oShhhhhhho.","..oSSSSSSo..",".occcccccco.","occcccccccco","oLccccccccCo","osLcccccccCo",".oooooooooo."],"B":["..oooooooo..",".ohhHHHhhhho","ohhHhhhhhhho","ohhhhhhhhhho","ohhhhhhhhhho","ohhhhhhhhhho","ohhhhhhhhhho","oShhhhhhhhSo","oShhhhhhhhSo",".ohhhhhhhho.","..oSSSSSSo..",".occcccccco.","occcccccccco","oLccccccccCo","oLccccccccCo",".oooooooooo."]},"sand":{"F":["..o.o..o.o..",".ohohoohoho.","ohhhhhhhhhho","ohhjjhhhhhho","ohhhhhhhhhho","ohhshhshhsho","oseeesseeeso","osegessegeso","oseeeSSeeeso","osttttttttso",".omrrrrrrmo.","..ommmmmmo..",".occcssccco.","occcCssCccco","oLccccccccCo","ossLccccCsso",".oooooooooo."],"Q":["..o.o.o.o...",".ohohohohoo.","ohhhhhhhhhho","ohhhjjhhhhho","ohhhhhhhhhho","ohshshhhhhho","oeeeseeeShho","oegesegeShho","oeeeseeeShho","otttttssShho","omrrrrmsSho.",".ommmmmSSo..","..occsccco..",".occCsCccco.","oLcccccccCo.","ossLcccccCo.",".oooooooooo."],"S":["...o.o.o.o..","..ohohohohoo",".ohhhhhhhhho","ohhhhhjjhhho","ohhhhhhhhhho","oshhhhhhhhho","oeeeshSShhho","ogesshSShhho","oeeesssShho.","ottssssSho..","orrmssSSo...",".ommSSSo....","..occcco....",".occcccco...",".oLccccccCo.","ossLcccccCo.",".oooooooooo."],"R":["..o.o.o.o...",".ohohohohoo.","ohhhhhhhhhho","ohhhhjjhhhho","ohhhhhhhhhho","ohhhhhhhhhho","oShhhhhhhhho","osShhhhhhhho","oSShhhhhhhho",".oShhhhhhho.","..oSSSSSSo..",".occcccccco.","occcccccccco","oLccccccccCo","oLccccccccCo","osLcccccccCo",".oooooooooo."],"B":[".o..o..o..o.",".ohohoohoho.","ohhhhhhhhhho","ohhhhjjhhhho","ohhhhhhhhhho","ohhhhhhhhhho","ohhhhhhhhhho","oShhhhhhhhSo","oShhhhhhhhSo",".ohhhhhhhho.","..oSSSSSSo..",".occcccccco.","occcccccccco","oLccccccccCo","oLccccccccCo","oLccccccccCo",".oooooooooo."]}},DRVPXP={"heart":{"o":"#1a1418","s":"#f6d2b0","S":"#d9a888","h":"#1c1a20","H":"#2c2834","b":"#1c1a20","e":"#1a1a22","w":"#ffffff","m":"#7a2a2a","t":"#ffffff","c":"#232e52","C":"#18203c","L":"#34447a","g":"#8a8c94","z":"#c8ccd2"},"sand":{"o":"#1a1418","s":"#eebd92","S":"#cf9a70","h":"#1c1a20","j":"#6a7090","e":"#141418","g":"#bfe8ff","w":"#ffffff","m":"#2a0e10","r":"#c0303a","t":"#ffffff","c":"#eef2f5","C":"#c8d0d8","L":"#ffffff"},"power":{"o":"#1a1418","s":"#e8b48a","S":"#c48e66","j":"#ffe58a","h":"#f2c84a","H":"#d29a2c","b":"#a0743a","B":"#7a5428","y":"#1f7a40","e":"#1a1a22","t":"#ffffff","c":"#f07a22","C":"#c85a14","L":"#ff9a4a","g":"#2a2a33","z":"#ffd9a0"},"shield":{"o":"#1a1418","s":"#f0c39a","S":"#cf9c74","h":"#1e1b1a","H":"#3a3532","b":"#1e1b1a","e":"#1a1a22","m":"#8a4a38","c":"#5b6a30","C":"#3f4a22","L":"#7d8a48","x":"#4a3a22","k":"#2a2a2e","z":"#d8dce2"}},DRVPXV=['F','Q','S','R','B','R','S','Q'],DRVPXC=new Map();
+function pxDriver(ci,k){const key=ci+':'+k;let M=DRVPXC.get(key);if(M)return M;const P=Object.assign({},DRVPXP[k]),[m,dk,l]=COLORS[ci];P.T=m;P.U=l;P.V=dk;const views={};
+  const draw=(j,sc)=>{const vk=j+':'+sc;if(views[vk])return views[vk];const R=DRVPX[k][DRVPXV[j]],mir=j>4,w=R[0].length,h=R.length;
+    const c=mk(w*sc,h*sc,g=>{for(let y=0;y<h;y++)for(let x=0;x<w;x++){const ch=R[y][mir?w-1-x:x];if(ch==='.')continue;g.fillStyle=P[ch];g.fillRect(x*sc,y*sc,sc,sc)}});if(LIT)gradeCanvas(c,false);return views[vk]={c,w,h}};
+  M={ex:[-6,6,-6,6,14],px:(d,lift,zz)=>{const Zz=zz||ZW,sc=Math.max(1,Math.round(Zz/ZW)),j=((Math.round((d-4)/4)%8)+8)%8,v=draw(j,sc);return{c:v.c,ax:(v.w>>1)*sc,ay:(v.h-2)*sc+Math.round((lift||0)*Zz)}}};
+  DRVPXC.set(key,M);return M}
+const DRVT={};function drvOf(c){const L=DRV[D(c)][c.ci];if(!HD||!HDD)return L;if(c.nug){const k='nug:'+c.ci;if(!DRVT[k]){const A=L.slice(),v=hdDriver(c.ci,'nug'),s=HDD;A.vx=s===1?v:{ex:v.ex.map(e=>e*s),f:(x,y,z)=>v.f(x/s,y/s,z/s)};DRVT[k]=A}return DRVT[k]}const k=D(c)+':'+c.ci;if(!DRVT[k]&&DRVPX[D(c)]){const A=L.slice();A.vx=pxDriver(c.ci,D(c));DRVT[k]=A}if(!DRVT[k]){const A=L.slice(),v=hdDriver(c.ci,D(c)),s=HDD*(D(c)==='shield'?1.3:1);A.vx=s===1?v:{ex:v.ex.map(e=>e*s),f:(x,y,z)=>v.f(x/s,y/s,z/s)};DRVT[k]=A}return DRVT[k]}
 // HD 운전수: 둥근 3D 꼬마 캐릭터 (머리, 어깨, 팔, 얼굴, 머리카락을 입체로)
 const HDC=new Map(),hc=s=>{let m=HDC.get(s);if(!m){m={c:hx(s)};HDC.set(s,m)}return m};
 const sdBox=(x,y,z,cx,cy,cz,hx2,hy,hz,r)=>{const qx=Math.abs(x-cx)-hx2+r,qy=Math.abs(y-cy)-hy+r,qz=Math.abs(z-cz)-hz+r;return Math.hypot(Math.max(qx,0),Math.max(qy,0),Math.max(qz,0))+Math.min(Math.max(qx,qy,qz),0)-r};
@@ -1522,18 +1531,15 @@ const hh3=(a,b,c)=>{let h=Math.imul(a|0,374761393)^Math.imul(b|0,668265263)^Math
 // Not a playable driver (no DRIVERS entry, no skill): drvOf() gives c.nug its own HD model.
 const NUGD={skin:'#dcae88',acc:'#ffd23a'};
 function hdDriver(ci,k){const[m,d,l]=COLORS[ci],DR=DRIVERS[k]||NUGD,S=DR.skin,A=DR.acc,E='#1a1a22',WH='#ffffff';
-  // 12/15 Han "캐릭터 4종 모델링개선": heads +10% (more face dots), torso top tz unchanged (seats, vest and shields stay put)
-  const P={shield:{H:10.6,hr:3.4,body:[2.9,3.4],shirt:'#5b6a30',nk:1.45},heart:{H:11.4,hr:3.4,body:[2.5,3.2],shirt:'#232e52',nk:1.15},power:{H:9,hr:3.4,body:[2.2,2.6],shirt:'#f07a22',nk:1.1},sand:{H:11.8,hr:3.4,body:[2.4,2.8],shirt:'#f2f5f7',nk:1.1},nug:{H:10.2,hr:3.2,body:[2.3,2.7],shirt:'#1e1e26'}}[k]||{H:9.6,hr:2.75,body:[2.2,2.4],shirt:m};
-  const hz=P.H-P.hr,hcx=.5,R=P.hr,tz=hz-R-.3;const TL=k!=='nug'&&P.nk?.36:0,TLC=Math.cos(TL),TLS=Math.sin(TL);
+  const P={shield:{H:10,hr:3.1,body:[2.9,3.4],shirt:'#5b6a30'},heart:{H:11,hr:3.2,body:[2.5,3.2],shirt:m},power:{H:8.4,hr:3.1,body:[2.2,2.6],shirt:d},sand:{H:11.4,hr:3.2,body:[2.4,2.8],shirt:'#eef2f5'},nug:{H:10.2,hr:3.2,body:[2.3,2.7],shirt:'#1e1e26'}}[k]||{H:9.6,hr:2.75,body:[2.2,2.4],shirt:m};
+  const hz=P.H-P.hr,hcx=.5,R=P.hr,tz=hz-R-.3;
   const f=(x,y,z)=>{const ay=Math.abs(y);
     // head
-    // 12/15: the 4 drivers tip their face up toward the quarter-view camera (~20deg) so eyes/mouth get more dots; 너구리 unchanged
-    const ex=x-hcx,dy=y,ez=z-hz,rr=Math.hypot(ex,dy,ez*1.05),dx=TL?ex*TLC+ez*TLS:ex,dz=TL?ez*TLC-ex*TLS:ez;
+    const dx=x-hcx,dy=y,dz=z-hz,rr=Math.hypot(dx,dy,dz*1.05);
     if(rr<=R+1.1&&z>tz){const hair=HAIR(x,y,z,dx,dy,dz,rr);if(hair)return hair;
-      if(rr<=R){if(k==='sand'&&dx>0){const an=Math.abs(Math.atan2(dy,dx)),mz=dz+.8-an*an*.42,hw=1.02-an*.28;if(an<1.42&&Math.abs(mz)<hw){const edge=Math.abs(mz)>hw-.32||an>1.22;return edge?hc('#2a0e10'):(mz<-.2&&an<.6?hc('#c0303a'):hc('#ffffff'))}}const fr=dx>R*.62;if(fr){const face=FACE(dx,dy,dz,ay);if(face)return face}if(Math.abs(dx)<.6&&ay>R-.5&&Math.abs(dz+.2)<.6)return hc(shadeHex(S,.88));return hc(S)}}
+      if(rr<=R){if(k==='sand'&&dx>0){const an=Math.abs(Math.atan2(dy,dx)),mz=dz+.75-an*an*.45,hw=.85-an*.25;if(an<1.4&&Math.abs(mz)<hw){const edge=Math.abs(mz)>hw-.32||an>1.22;return edge?hc('#2a0e10'):(mz<-.2&&an<.6?hc('#c0303a'):hc('#ffffff'))}}const fr=dx>R*.62;if(fr){const face=FACE(dx,dy,dz,ay);if(face)return face}if(Math.abs(dx)<.6&&ay>R-.5&&Math.abs(dz+.2)<.6)return hc(shadeHex(S,.88));return hc(S)}}
     // neck
-    if(COL&&z>tz-.4&&z<tz+.9){const r=COL(x,y,z,Math.hypot(x-.2,y));if(r)return r}
-    if(z>tz-.3&&z<=hz-R+.6&&Math.hypot(x-.2,y)<(P.nk||1.1))return hc(shadeHex(S,.85));
+    if(z>tz-.3&&z<=hz-R+.6&&Math.hypot(x-.2,y)<1.1)return hc(shadeHex(S,.85));
     // hands on the controls
     if(z<1.8&&x>1.4&&x<4.2&&ay>2.4&&ay<4.2)return hc(S);
     if(z<2.8&&z>.6&&x>-.4&&x<2.4&&ay>2.5&&ay<4)return BODY(x,y,z,ay,true);
@@ -1541,34 +1547,23 @@ function hdDriver(ci,k){const[m,d,l]=COLORS[ci],DR=DRIVERS[k]||NUGD,S=DR.skin,A=
     const bx=P.body[0],by=P.body[1];if(z<=tz&&sdBox(x,y,z,-.2,0,(tz)/2,bx,by,tz/2,1.1)<=0)return BODY(x,y,z,ay,false);
     return EXTRA?EXTRA(x,y,z,ay):0};
   const shadeHex=(s,k2)=>{const c=hx(s).map(v=>Math.round(v*k2));return'#'+c.map(v=>v.toString(16).padStart(2,'0')).join('')};
-  let HAIR=()=>0,FACE=()=>0,BODY=()=>hc(P.shirt),EXTRA=null,COL=null;
+  let HAIR=()=>0,FACE=()=>0,BODY=()=>hc(P.shirt),EXTRA=null;
   const eyes=(dy,dz,ay,col,big)=>ay>.55&&ay<(big?1.75:1.5)&&dz>-.15&&dz<(big?1.15:.85)?hc(col):0;
-  if(k==='shield'){const O='#5b6a30',OD='#3f4a22',OL='#7d8a48',HR='#1e1b1a',HL='#34302c';
-    // 도선생: thick black hair with a ragged fringe (portrait), not a buzz cut
-    HAIR=(x,y,z,dx,dy,dz,rr)=>{if(rr>R+.4||rr<=R-.35)return 0;const fr=dx>R*.5,fl=1.05+(((Math.floor(dy*1.6)%2)+2)%2)*.3;if(fr?dz>fl:(dz>.55||(dx<-.5&&dz>-1)||(Math.abs(dy)>R*.72&&dz>.3)))return hc(dz>2.3&&dx<.6?HL:hh3(x*3,y*3,z*3)<.25?'#2a2624':HR);return 0};
-    // stern: narrow eyes, thick straight brows, firm mouth, nose shadow
-    FACE=(dx,dy,dz,ay)=>(dz>.25&&dz<.62&&ay>.6&&ay<1.6?hc(E):0)||(dz>.78&&dz<1.08&&ay>.35&&ay<1.75?hc(HR):0)||(dz>-.75&&dz<-.2&&ay<.3?hc(shadeHex(S,.82)):0)||(dz<-1.1&&dz>-1.42&&ay<.85?hc('#8a4a38'):0)||(dz<-1.6&&ay<1.2?hc(shadeHex(S,.9)):0);
+  if(k==='shield'){const O='#5b6a30',OD='#3f4a22',OL='#7d8a48',HR='#3a3630';
+    HAIR=(x,y,z,dx,dy,dz,rr)=>rr<=R+.25&&rr>R-.3&&(dz>.9||dx<-.6)&&!(dx>R*.55&&dz<1.4)?hc(hh3(x*3,y*3,z*3)<.3?'#45403a':HR):0; // buzz cut
+    FACE=(dx,dy,dz,ay)=>eyes(dy,dz,ay,E)||(dz>.95&&dz<1.35&&ay>.45&&ay<1.7?hc(HR):0)||(dz<-1.05&&dz>-1.45&&ay<.8?hc('#9a5a40'):0);
     const camo=(x,y,z)=>{const n=hh3(Math.floor(x/1.4),Math.floor(y/1.4),Math.floor(z/1.4));return n<.25?OD:n<.45?OL:n<.55?'#4a3a22':O};
-    BODY=(x,y,z,ay,arm)=>{if(!arm&&x>1.8&&ay<.5&&z>2.4&&z<3.4)return hc('#d8dce2');if(!arm&&x>1.6&&ay<1.1-(tz-z)*.5&&z>tz-1.6)return hc('#2a2a2e');return hc(camo(x,y,z))};
-    COL=(x,y,z,r)=>z<tz+.25&&r<2.1&&r>1.35?hc(OD):0; // jacket collar around the thick neck
+    BODY=(x,y,z,ay,arm)=>{if(!arm&&x>1.8&&ay<.5&&z>2.4&&z<3.4)return hc('#d8dce2');return hc(camo(x,y,z))};
     // big but ROUNDED team-colour shoulder pads (Han: 각지지 않게)
     EXTRA=(x,y,z,ay)=>{if(inE(x,ay,z,-.2,3.9,tz-.5,2.3,2.4,1.6))return hc(z>tz+.3?l:m);if(z<tz-.9&&z>tz-3&&inE(x,ay,z,.2,4.3,tz-1.9,1.3,1.2,1.6))return hc(camo(x,y,z));return 0}}
-  else if(k==='heart'){const HR='#1c1a20',HR2='#242129',NV='#232e52',ND='#18203c';
-    // SNG: black side-swept hair with volume, no highlight (Han)
-    HAIR=(x,y,z,dx,dy,dz,rr)=>{if(rr>R+.45||rr<=R-.35)return 0;const fr=dx>R*.5;if(fr?dz>1.05+.28*(dy/R+1):(dz>.6||(dx<-.4&&dz>-.9)||(Math.abs(dy)>R*.72&&dz>.85)))return hc(hh3(x*3,y*3,z*3)<.3?HR2:HR);return 0};
-    // 부리부리: big white eyes with dark pupils, thick brows, wide toothy grin
-    FACE=(dx,dy,dz,ay)=>(ay>.45&&ay<1.75&&dz>.0&&dz<.85?(ay<1.3?hc(E):hc(WH)):0)||(dz>.92&&dz<1.3&&ay>.3&&ay<1.8?hc(HR):0)||(dz<-.6&&dz>-1.3&&ay<1.15?(dz<-1.05||ay>.95?hc('#7a2a2a'):hc(WH)):0)||(dz>-.5&&dz<-.2&&ay<.3?hc(shadeHex(S,.84)):0);
-    // navy zip-up track jacket over a grey tee, light zipper, white sleeve stripe
-    BODY=(x,y,z,ay,arm)=>{if(arm)return hc(z>1.9&&z<2.3?'#e8ecf2':NV);if(x>1.5){if(ay<1-(tz-z)*.4&&z>tz-1.7)return hc('#8a8c94');if(ay<.22)return hc('#c8ccd2')}return hc(z<1?ND:NV)};
-    COL=(x,y,z,r)=>z<tz+.35&&r<1.9&&r>1.2&&!(x>1&&Math.abs(y)<.7)?hc(NV):0}
-  else if(k==='power'){const BL='#f2c84a',BLL='#ffe58a',BLD='#d29a2c',BD='#7a5428',BDL='#a0743a',OR='#f07a22',ORD='#c85a14';
-    // ISAAC: blond pompadour quiff (portrait pick h2) with shorter sides
-    HAIR=(x,y,z,dx,dy,dz,rr)=>{const q=dx>-.8&&dz>.9?.75*Math.max(0,1-Math.abs(dy)/2.6):0,cur=R+.3+q;if(rr>cur||rr<=R-.3)return 0;const fr=dx>R*.3;if(fr?dz>1.45:(dz>.85||(dx<-.7&&dz>-.9)||(Math.abs(dy)>R*.8&&dz>.4)))return hc(q>.2&&rr>R+.35?(dz>2.3?BLL:BL):hh3(x*2,y*2,z*2)<.3?BLD:(dz>1.6?BL:BLD));return 0};
-    // green eyes, sandy brows, sandy beard round a white grin
-    FACE=(dx,dy,dz,ay)=>(ay>.55&&ay<1.45&&dz>.1&&dz<.75?hc('#1f8a46'):0)||(dz>.88&&dz<1.15&&ay>.4&&ay<1.6?hc(BD):0)||(dz<-.55&&dz>-1.05&&ay<.95?(dz>-.72?hc(BDL):hc(WH)):0)||(dz<-.25&&(ay>1.35||dz<-1.05)?hc(dz<-1.45||ay>1.85?BD:BDL):0);
-    // orange zip jacket, dark tee at the neck
-    BODY=(x,y,z,ay,arm)=>{if(arm)return hc(OR);if(x>1.4){if(ay<.8-(tz-z)*.35&&z>tz-1.3)return hc('#2a2a33');if(ay<.18)return hc('#ffd9a0')}return hc(z<1.1?ORD:OR)};
-    COL=(x,y,z,r)=>z<tz+.6&&r<1.75&&r>1.05&&!(x>.9&&Math.abs(y)<.6)?hc(z>tz+.2?ORD:OR):0}
+  else if(k==='heart'){
+    HAIR=(x,y,z,dx,dy,dz,rr)=>{if(rr<=R+.3&&rr>R-.35&&(dz>.75||dx<-.4)&&!(dx>R*.55&&dz<1.25))return hc(dz>2?'#2a2630':'#1c1a20');for(const[sx,sy]of[[-.8,0],[.2,-.9],[.4,.9],[-1.6,.6]])if(Math.hypot(dx-sx,dy-sy)<.55&&dz>R-.4&&dz<R+.7)return hc('#1c1a20');return 0}; // short spiky black
+    FACE=(dx,dy,dz,ay)=>(ay>.4&&ay<1.8&&dz>-.2&&dz<1?(ay>.8&&ay<1.4&&dz>.1&&dz<.75?hc(E):hc(WH)):0)||(dz>1&&dz<1.5&&ay>.3&&ay<1.9?hc(E):0)||(dz<-.6&&dz>-1&&ay<.4?hc('#d89a78'):0);
+    BODY=(x,y,z,ay,arm)=>{if(!arm&&x>1.6){const hy=ay,hzz=z-(tz*.62);if(hzz<.6&&hzz>-1.2&&hy<1.4-Math.max(0,-hzz)*.9&&!(hy<.3&&hzz>.3))return hc(A);if(ay<.25)return hc('#c8ccd2')}return hc(z<1?d:m)}}
+  else if(k==='power'){const BL='#f2d24a',BLL='#ffe98a',BD='#7a4a24';
+    HAIR=(x,y,z,dx,dy,dz,rr)=>{const cur=R+.35+.45*Math.sin(dx*3.1+dz*2.3)*Math.sin(dy*3.3);if(rr<=cur&&rr>R-.3&&(dz>.55||dx<-.3)&&!(dx>R*.5&&dz<1.2))return hc(hh3(x*2,y*2,z*2)<.35?'#e0b830':(dz>1.6?BLL:BL));return 0}; // curly blond
+    FACE=(dx,dy,dz,ay)=>(ay>.6&&ay<1.4&&dz>0&&dz<.8?hc('#2fd06a'):0)||(dz<-.15&&ay<2.2?hc(dz<-1.1||ay>1.4?BD:'#9a6030'):0); // green eyes, brown beard
+    BODY=(x,y,z,ay,arm)=>hc(z<1.2?'#2a2a33':d)}
   else if(k==='nug'){const HB='#141418',HM='#22222c',HS='#4a4a5e';
     // glossy black bowl cut: thick bangs down to the brows, parted in the middle, covering the ears
     HAIR=(x,y,z,dx,dy,dz,rr)=>{if(rr<=R+.45&&rr>R-.35&&(dz>.95||dx<-.2||(Math.abs(dy)>R*.62&&dz>-.7))&&!(dx>R*.55&&dz<.95)){if(dx>R*.3&&Math.abs(dy)<.22&&dz>1.1)return hc(HS);if(dz>R*.55&&dz<R*.8&&dx>-.6)return hc(HS);return hc(dz>1.9?HM:HB)}return 0};
@@ -1576,12 +1571,11 @@ function hdDriver(ci,k){const[m,d,l]=COLORS[ci],DR=DRIVERS[k]||NUGD,S=DR.skin,A=
     FACE=(dx,dy,dz,ay)=>(ay>.5&&ay<1.45&&dz>.3&&dz<.62?hc(dy>0&&ay>1.1||dy<0&&ay<.8?'#ffffff':E):0)||(ay>1.35&&ay<2.05&&dz>-.55&&dz<-.05?hc('#f2948a'):0)||(dz<-1&&dz>-1.35&&ay<.7?hc(ay>.5?'#a04a3a':'#c0604c'):0);
     // black tee, crossbody strap, orange rebel armband
     BODY=(x,y,z,ay,arm)=>{if(arm&&z>1.4&&z<2.3)return hc('#ff6a2a');if(!arm&&x>1.2&&Math.abs(y-(z-tz*.5)*.95)<.42)return hc('#3c3c4a');return hc(z<1?'#15151a':P.shirt)}}
-  else{ // 쫑: messy spiky black hair (soft shine), thick horn-rims, huge laugh (carved in the head above), white shirt
-    HAIR=(x,y,z,dx,dy,dz,rr)=>{const sp=R+.5+.6*Math.max(0,Math.sin(Math.atan2(dy,dx)*5+dz*1.3))*(dz>.2?1:0)*(dx<R*.3?1:0)-(dx>R*.3?.35:0);if(rr<=sp&&rr>R-.35&&(dz>.8||dx<-.2)&&!(dx>R*.55&&dz<1.35)){const sh=dz-(R*.62+dx*.15);if(Math.abs(sh)<.22&&dx>-1.6&&rr<R+.5&&Math.abs(dy-.4)<1.1)return hc('#6a7090');return hc(hh3(x*2,y*2,z*2)<.3?'#2e2a36':'#1c1a20')}return 0};
-    FACE=(dx,dy,dz,ay)=>{if(dz>.15&&dz<1.35){if(ay<.32&&dz>.55)return hc(E);if(ay<1.95){const ry=Math.abs(ay-1.08),onRim=ry>.58||dz<.42||dz>1.12;return hc(onRim?E:(ay<.85&&dz>.8?WH:'#bfe8ff'))}}
-      return 0};
-    BODY=(x,y,z,ay,arm)=>{if(!arm&&x>1.5&&z>tz-1.2&&ay<.9-(tz-z)*.5)return hc(z>tz-.5?'#ffffff':shadeHex(S,.9));return hc(z<1?'#cfd6dc':P.shirt)};
-    COL=(x,y,z,r)=>z<tz+.3&&r<1.7&&r>1.05&&!(x>.8&&Math.abs(y)<.8)?hc('#ffffff'):0}
+  else{ // 쫑
+    HAIR=(x,y,z,dx,dy,dz,rr)=>{const sp=R+.55+.55*Math.max(0,Math.sin(Math.atan2(dy,dx)*5+dz))*(dz>0?1:0)*(dx<R*.2?1:0)-(dx>R*.3?.4:0);if(rr<=sp&&rr>R-.35&&(dz>.75||dx<-.2)&&!(dx>R*.55&&dz<1.3)){const sh=dz-(R*.6+dx*.15);if(Math.abs(sh)<.5&&dx>-2.4&&rr<R+.6)return hc(Math.abs(sh)<.22&&Math.abs(dy-.4)<1.6?'#dfe3ff':'#78739c');return hc(hh3(x*2,y*2,z*2)<.3?'#2e2a36':'#1c1a20')}return 0}; // messy black
+    FACE=(dx,dy,dz,ay)=>{if(dz>.2&&dz<1.3){if(ay<.35&&dz>.6)return hc(E);if(ay<1.9){const ry=Math.abs(ay-1.05),onRim=ry>.55||dz<.45||dz>1.1;return hc(onRim?E:'#bfe8ff')}}
+      return 0}; // horn-rims + ear-to-ear grin
+    BODY=(x,y,z,ay,arm)=>{if(!arm&&x>1.6){if(ay<.4&&z>1)return hc(A);if(ay<1.1&&z>tz-1.4)return hc('#3a4a66')}return hc(z<1?'#dde3e8':'#eef2f5')}}
   return{ex:[-5.6,5.6,-6.6,6.6,P.H+1.4],f}}
 // 쫑 자폭 조끼: 차에서 뛰어내려 달리는 HD 모습 (다리 4프레임 + 다이너마이트 조끼)
 // 12/09 Han: 쫑 shouts while running in the vest (random, EN versions for the English UI)
