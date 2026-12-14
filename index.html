@@ -467,7 +467,7 @@ body.playing .box>#lobby.lb2:not([hidden]){position:absolute;inset:0;min-height:
 /* 12/10 intro screen: video on top (ends on the 럼블범블 logo), name below */
 #intro{background:#121a33}
 #intro .card{display:flex;flex-direction:column;padding-top:12px;padding-bottom:12px}
-#intro .ivw{position:relative;width:min(100%,calc(100dvh - 312px));aspect-ratio:1/1;min-width:150px;align-self:center;border:3px solid #0b0a07;border-radius:4px;overflow:hidden;background:#24502c;box-sizing:content-box;margin:0 auto}
+#intro .ivw{position:relative;width:min(100%,calc(100dvh - 372px));aspect-ratio:1/1;min-width:150px;align-self:center;border:3px solid #0b0a07;border-radius:4px;overflow:hidden;background:#24502c;box-sizing:content-box;margin:0 auto}
 #intro video{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0;image-rendering:pixelated;image-rendering:crisp-edges}
 
 #intro .isub{margin:10px 0 2px;font:700 18px/1.2 var(--pxf);color:#fff;text-shadow:2px 2px 0 #000}
@@ -475,7 +475,7 @@ body.playing .box>#lobby.lb2:not([hidden]){position:absolute;inset:0;min-height:
 #intro .hint{margin:4px 0 8px}
 #intro .ifoot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
 #intro .ifoot .chip{margin:0}
-body.introOn header{display:none}
+/* 12/14 Han "인트로에도 럼블범블 패치명 기재": header stays on the intro too */#iVer{display:none!important}header #verTag{margin:0!important;align-self:flex-end;padding-bottom:4px;opacity:.75!important}body.sndp header #verTag{position:static!important;font-size:11px!important}@media(max-height:620px){#intro .ivw{width:min(100%,calc(100dvh - 330px))}}
 #land .lhi{margin:0 0 6px;font-size:14px;color:#cfc8b4;display:flex;align-items:center;justify-content:center;gap:8px}
 #land .lhi b{color:#fff}
 #land #lNameEd{margin:0;width:auto;min-height:0;height:auto;padding:2px 8px;font-size:12px;line-height:1.3;border-width:2px;box-shadow:none}
@@ -599,7 +599,7 @@ body.bi2 #fireBtn.wton em,body.bi2 #fireBtn.lzon em{color:#fffbb0}
         <h2 class="ctr" id="lTitle">대난투 한 판!</h2>
         <p class="ctr" id="lSub">탈것 고르고, 링크로 친구 불러서 쾅!</p>
         <div class="lmenu"><button class="big" id="campGo" type="button" data-nudge data-ng="land"><i>📜</i><b>캠페인</b></button><button class="big" id="soloGo" type="button" data-nudge data-ng="land"><i>🎮</i><b>혼자 하기</b></button><button class="big" id="mpGo" type="button" data-nudge data-ng="land"><i>👥</i><b>같이 하기</b></button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.14-보스도트</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.14-인트로로고</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
