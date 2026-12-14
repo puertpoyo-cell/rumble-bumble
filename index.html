@@ -603,7 +603,7 @@ body.bi2 #fireBtn.wton em,body.bi2 #fireBtn.lzon em{color:#fffbb0}
         <h2 class="ctr" id="lTitle">대난투 한 판!</h2>
         <p class="ctr" id="lSub">탈것 고르고, 링크로 친구 불러서 쾅!</p>
         <div class="lmenu"><button class="big" id="campGo" type="button" data-nudge data-ng="land"><i>📜</i><b>캠페인</b></button><button class="big" id="soloGo" type="button" data-nudge data-ng="land"><i>🎮</i><b>혼자 하기</b></button><button class="big" id="mpGo" type="button" data-nudge data-ng="land"><i>👥</i><b>같이 하기</b></button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.15-운전수색감</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.15-운전수옷색</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -1465,18 +1465,6 @@ const HDRAMP={steel:['#3d434b','#5e656e','#7f8791','#a3abb5','#c9d0d8','#f2f5f8'
 function hdTeam(ci){const[m,d,l]=COLORS[ci].map(hx),k=[0,0,0];return[hmix(d,k,.45),d,hmix(d,m,.55),m,hmix(m,l,.5),l]}
 // 12/14 Han "연합 멈춘다": hdBakeG yields once per row so big models (factory ~1 s+) bake in the background a few ms per frame (bakePump)
 function hdBake(M,d,lift,ol,zz){const g=hdBakeG(M,d,lift,ol,zz);let r;while(!(r=g.next()).done);return r.value}
-// 12/15 Han "복셀을 아웃라인넣고 색감다듬고": driver voxels get pixel-art tones (4 hue-shifted steps: cool purple shadow, warm light)
-// and dark inner contour lines where a part overhangs another (chin over neck, hair over face, arms over the chest).
-const DTC=new Map(),mixc=(a,b,k)=>a.map((v,i)=>Math.round(v+(b[i]-v)*k));
-function drvTone(c,t,ln){const key=c[0]*65536+c[1]*256+c[2]+'|'+t+'|'+ln;let r=DTC.get(key);if(r)return r;const lum=(c[0]*.3+c[1]*.59+c[2]*.11)/255,dk=lum<.18;
-  if(ln)r=mixc(c.map(v=>v*(dk?.6:.45)),[26,16,34],.4);
-  else if(t===0)r=mixc(c.map(v=>v*(dk?.82:.72)),[60,40,96],dk?.16:.26);
-  else if(t===1)r=c.slice();
-  else r=dk?mixc(c,[100,98,132],.3):mixc(c.map(v=>Math.min(255,v*1.1)),[255,244,214],.16);
-  r=r.map(v=>Math.max(0,Math.min(255,Math.round(v))));DTC.set(key,r);return r}
-// tone band 0 shadow / 1 mid / 2 light, with lone pixels snapped to what their same-colour neighbours agree on
-function drvBand(TI,MAT,i,w,h){const bd=t=>t<=1?0:t>=4?2:1,m=MAT[i],x=i%w,cnt=[0,0,0];let n=0;for(const j of[i-1,i+1,i-w,i+w]){if(j<0||j>=w*h||(j===i-1&&x===0)||(j===i+1&&x===w-1)||TI[j]<0||MAT[j]!==m)continue;cnt[bd(TI[j])]++;n++}const b=bd(TI[i]);if(n>=3&&!cnt[b]){return cnt.indexOf(Math.max(...cnt))}return b}
-function drvLine(TI,ZB,i,w,h){const x=i%w,y=(i/w)|0,z=ZB[i];for(const[dx,dy]of[[0,-1],[-1,0],[1,0]]){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=w||Y>=h)continue;const j=Y*w+X;if(TI[j]>=0&&ZB[j]>z+.85)return 1}return 0}
 function* hdBakeG(M,d,lift,ol,zz){const Z=zz||ZW;const ex=M.ex,R=Math.hypot(Math.max(-ex[0],ex[1]),Math.max(-ex[2],ex[3])),dg=Math.ceil(2*R*Z)+4,w=dg,zt=ex[4],h=Math.ceil(dg*SQ)+Math.ceil((zt+(lift||0))*Z)+4,ax=w>>1,ay=h-Math.ceil(dg*SQ/2)-2,a=d*2*Math.PI/DIRS+QR,ca=Math.cos(a),sa=Math.sin(a),L0=[-.55,.38,.75],LN=Math.hypot(...L0),LL=L0.map(v=>v/LN);
   const id=new ImageData(w,h),D=id.data,ZB=new Float32Array(w*h).fill(-1e9),occ=(x,y,z)=>x<ex[0]||x>ex[1]||y<ex[2]||y>ex[3]||z<0||z>zt?0:M.f(x,y,z),TI=new Int8Array(w*h).fill(-1),MAT=new Array(w*h);
   for(let py=0;py<h;py++){yield 0;for(let px2=0;px2<w;px2++){const rx=(px2+.5-ax)/Z;if(Math.abs(rx)>R+.5)continue;for(let z=zt,st=.3,fine=0;z>=-.001;z-=st){const ry=(py+.5-ay+(z+(lift||0))*Z)/(Z*SQ);if(Math.abs(ry)>R+.5)continue;const mx=rx*ca+ry*sa,my=-rx*sa+ry*ca,m=occ(mx,my,Math.max(0,z));if(!m)continue;if(!fine){fine=1;z+=st;st=.06;continue}
@@ -1484,7 +1472,7 @@ function* hdBakeG(M,d,lift,ol,zz){const Z=zz||ZW;const ex=M.ex,R=Math.hypot(Math
     let nx=0,ny=0,nz=0,ao=0;const e=.45;for(const[ox,oy,oz]of[[e,0,0],[-e,0,0],[0,e,0],[0,-e,0],[0,0,e],[0,0,-e],[e,e,0],[e,-e,0],[-e,e,0],[-e,-e,0],[e,0,e],[-e,0,e],[0,e,e],[0,-e,e]]){if(occ(mx+ox,my+oy,z+oz)){nx-=ox;ny-=oy;nz-=oz}}
     if(!nx&&!ny&&!nz)nz=1;const nl=Math.hypot(nx,ny,nz);nx/=nl;ny/=nl;nz/=nl;for(const[ox,oy]of[[1.3,0],[-1.3,0],[0,1.3],[0,-1.3],[.9,.9],[-.9,-.9],[.9,-.9],[-.9,.9]])if(occ(mx+ox+nx*.5,my+oy+ny*.5,z+.7))ao++;
     const sx=nx*ca-ny*sa,sy=nx*sa+ny*ca,lam=Math.max(0,sx*LL[0]+sy*LL[1]+nz*LL[2]);let t=1.35+lam*3.3-ao*.3;if(m.flat)t=m.flat;TI[py*w+px2]=Math.max(0,Math.min(5,Math.round(t)));MAT[py*w+px2]=m;ZB[py*w+px2]=z+sy*.01;break}}}
-  for(let py=0;py<h;py++)for(let px2=0;px2<w;px2++){const i=py*w+px2;if(TI[i]<0)continue;let t=TI[i];const m=MAT[i];if(M.drv&&m.c){D.set(drvTone(m.c,m===M.skm?Math.max(1,drvBand(TI,MAT,i,w,h)):drvBand(TI,MAT,i,w,h),drvLine(TI,ZB,i,w,h)),i*4);D[i*4+3]=255;continue}
+  for(let py=0;py<h;py++)for(let px2=0;px2<w;px2++){const i=py*w+px2;if(TI[i]<0)continue;let t=TI[i];const m=MAT[i];
     // crisp top-left rim (light catches the edge) and a darker lower-right edge, like hand-placed pixel art
     if(!m.flat){if(py===0||TI[i-w]<0||ZB[i-w]<ZB[i]-1.2)t=Math.min(5,t+1);else if(px2>0&&TI[i-1]<0)t=Math.min(5,t+1);if(py<h-1&&TI[i+w]>=0&&ZB[i+w]>ZB[i]+1.2)t=Math.max(0,t-1)}
     const col=m.c?m.c.map(v=>Math.min(255,Math.round(v*HDF[t]))):m.r[t],o=i*4,cc=typeof col==='string'?hx(col):col;D[o]=cc[0];D[o+1]=cc[1];D[o+2]=cc[2];D[o+3]=255}
@@ -1529,7 +1517,7 @@ function hdTank(ci){const T0=hdTeam(ci),TM=hdM(T0),ST=hdM(HDRAMP.steel),TK=hdM(H
 const HDK=Math.max(1,Math.min(1.6,+new URLSearchParams(location.search).get('hds')||1.2)),HDD=(q=>q==null?1:+q)(new URLSearchParams(location.search).get('hdd')),HDF=[.7,.8,.9,1,1.07,1.14];
 // any slice stack -> voxel model (so the driver can be lit and scaled like the HD tank)
 function hdVox(L){const w=L[0].width,h=L[0].height,n=L.length,M=L.map(c=>{const d=c.getContext('2d').getImageData(0,0,w,h).data,o=new Array(w*h);for(let i=0;i<w*h;i++)if(d[i*4+3]>100)o[i]={c:[d[i*4],d[i*4+1],d[i*4+2]]};return o});return{ex:[-w/2,w/2,-h/2,h/2,n],f:(x,y,z)=>{const k=Math.floor(z),i=Math.floor(x+w/2),j=Math.floor(y+h/2);if(k<0||k>=n||i<0||j<0||i>=w||j>=h)return 0;return M[k][j*w+i]||0}}}
-const DRVT={};function drvOf(c){const L=DRV[D(c)][c.ci];if(!HD||!HDD)return L;if(c.nug){const k='nug:'+c.ci;if(!DRVT[k]){const A=L.slice(),v=hdDriver(c.ci,'nug'),s=HDD;A.vx=s===1?v:{ex:v.ex.map(e=>e*s),f:(x,y,z)=>v.f(x/s,y/s,z/s),drv:1,skm:v.skm};DRVT[k]=A}return DRVT[k]}const k=D(c)+':'+c.ci;if(!DRVT[k]){const A=L.slice(),v=hdDriver(c.ci,D(c)),s=HDD*(D(c)==='shield'?1.3:1);A.vx=s===1?v:{ex:v.ex.map(e=>e*s),f:(x,y,z)=>v.f(x/s,y/s,z/s),drv:1,skm:v.skm};DRVT[k]=A}return DRVT[k]}
+const DRVT={};function drvOf(c){const L=DRV[D(c)][c.ci];if(!HD||!HDD)return L;if(c.nug){const k='nug:'+c.ci;if(!DRVT[k]){const A=L.slice(),v=hdDriver(c.ci,'nug'),s=HDD;A.vx=s===1?v:{ex:v.ex.map(e=>e*s),f:(x,y,z)=>v.f(x/s,y/s,z/s)};DRVT[k]=A}return DRVT[k]}const k=D(c)+':'+c.ci;if(!DRVT[k]){const A=L.slice(),v=hdDriver(c.ci,D(c)),s=HDD*(D(c)==='shield'?1.3:1);A.vx=s===1?v:{ex:v.ex.map(e=>e*s),f:(x,y,z)=>v.f(x/s,y/s,z/s)};DRVT[k]=A}return DRVT[k]}
 // HD 운전수: 둥근 3D 꼬마 캐릭터 (머리, 어깨, 팔, 얼굴, 머리카락을 입체로)
 const HDC=new Map(),hc=s=>{let m=HDC.get(s);if(!m){m={c:hx(s)};HDC.set(s,m)}return m};
 const sdBox=(x,y,z,cx,cy,cz,hx2,hy,hz,r)=>{const qx=Math.abs(x-cx)-hx2+r,qy=Math.abs(y-cy)-hy+r,qz=Math.abs(z-cz)-hz+r;return Math.hypot(Math.max(qx,0),Math.max(qy,0),Math.max(qz,0))+Math.min(Math.max(qx,qy,qz),0)-r};
@@ -1539,18 +1527,15 @@ const hh3=(a,b,c)=>{let h=Math.imul(a|0,374761393)^Math.imul(b|0,668265263)^Math
 // Not a playable driver (no DRIVERS entry, no skill): drvOf() gives c.nug its own HD model.
 const NUGD={skin:'#dcae88',acc:'#ffd23a'};
 function hdDriver(ci,k){const[m,d,l]=COLORS[ci],DR=DRIVERS[k]||NUGD,S=DR.skin,A=DR.acc,E='#1a1a22',WH='#ffffff';
-  // 12/15 Han "캐릭터 4종 모델링개선": heads +10% (more face dots), torso top tz unchanged (seats, vest and shields stay put)
-  const P={shield:{H:10.6,hr:3.4,body:[2.9,3.4],shirt:'#5b6a30',nk:1.45},heart:{H:11.4,hr:3.4,body:[2.5,3.2],shirt:'#232e52',nk:1.15},power:{H:9,hr:3.4,body:[2.2,2.6],shirt:'#f07a22',nk:1.1},sand:{H:11.8,hr:3.4,body:[2.4,2.8],shirt:'#f2f5f7',nk:1.1},nug:{H:10.2,hr:3.2,body:[2.3,2.7],shirt:'#1e1e26'}}[k]||{H:9.6,hr:2.75,body:[2.2,2.4],shirt:m};
-  const hz=P.H-P.hr,hcx=.5,R=P.hr,tz=hz-R-.3;const TL=k!=='nug'&&P.nk?.36:0,TLC=Math.cos(TL),TLS=Math.sin(TL);
+  const P={shield:{H:10,hr:3.1,body:[2.9,3.4],shirt:'#5b6a30'},heart:{H:11,hr:3.2,body:[2.5,3.2],shirt:'#232e52'},power:{H:8.4,hr:3.1,body:[2.2,2.6],shirt:'#f07a22'},sand:{H:11.4,hr:3.2,body:[2.4,2.8],shirt:'#eef2f5'},nug:{H:10.2,hr:3.2,body:[2.3,2.7],shirt:'#1e1e26'}}[k]||{H:9.6,hr:2.75,body:[2.2,2.4],shirt:m};
+  const hz=P.H-P.hr,hcx=.5,R=P.hr,tz=hz-R-.3;
   const f=(x,y,z)=>{const ay=Math.abs(y);
     // head
-    // 12/15: the 4 drivers tip their face up toward the quarter-view camera (~20deg) so eyes/mouth get more dots; 너구리 unchanged
-    const ex=x-hcx,dy=y,ez=z-hz,rr=Math.hypot(ex,dy,ez*1.05),dx=TL?ex*TLC+ez*TLS:ex,dz=TL?ez*TLC-ex*TLS:ez;
+    const dx=x-hcx,dy=y,dz=z-hz,rr=Math.hypot(dx,dy,dz*1.05);
     if(rr<=R+1.1&&z>tz){const hair=HAIR(x,y,z,dx,dy,dz,rr);if(hair)return hair;
-      if(rr<=R){if(k==='sand'&&dx>0){const an=Math.abs(Math.atan2(dy,dx)),mz=dz+.8-an*an*.42,hw=1.02-an*.28;if(an<1.42&&Math.abs(mz)<hw){const edge=Math.abs(mz)>hw-.32||an>1.22;return edge?hc('#2a0e10'):(mz<-.2&&an<.6?hc('#c0303a'):hc('#ffffff'))}}const fr=dx>R*.62;if(fr){const face=FACE(dx,dy,dz,ay);if(face)return face}if(Math.abs(dx)<.6&&ay>R-.5&&Math.abs(dz+.2)<.6)return hc(shadeHex(S,.88));return hc(S)}}
+      if(rr<=R){if(k==='sand'&&dx>0){const an=Math.abs(Math.atan2(dy,dx)),mz=dz+.75-an*an*.45,hw=.85-an*.25;if(an<1.4&&Math.abs(mz)<hw){const edge=Math.abs(mz)>hw-.32||an>1.22;return edge?hc('#2a0e10'):(mz<-.2&&an<.6?hc('#c0303a'):hc('#ffffff'))}}const fr=dx>R*.62;if(fr){const face=FACE(dx,dy,dz,ay);if(face)return face}if(Math.abs(dx)<.6&&ay>R-.5&&Math.abs(dz+.2)<.6)return hc(shadeHex(S,.88));return hc(S)}}
     // neck
-    if(COL&&z>tz-.4&&z<tz+.9){const r=COL(x,y,z,Math.hypot(x-.2,y));if(r)return r}
-    if(z>tz-.3&&z<=hz-R+.6&&Math.hypot(x-.2,y)<(P.nk||1.1))return hc(shadeHex(S,.85));
+    if(z>tz-.3&&z<=hz-R+.6&&Math.hypot(x-.2,y)<1.1)return hc(shadeHex(S,.85));
     // hands on the controls
     if(z<1.8&&x>1.4&&x<4.2&&ay>2.4&&ay<4.2)return hc(S);
     if(z<2.8&&z>.6&&x>-.4&&x<2.4&&ay>2.5&&ay<4)return BODY(x,y,z,ay,true);
@@ -1558,34 +1543,23 @@ function hdDriver(ci,k){const[m,d,l]=COLORS[ci],DR=DRIVERS[k]||NUGD,S=DR.skin,A=
     const bx=P.body[0],by=P.body[1];if(z<=tz&&sdBox(x,y,z,-.2,0,(tz)/2,bx,by,tz/2,1.1)<=0)return BODY(x,y,z,ay,false);
     return EXTRA?EXTRA(x,y,z,ay):0};
   const shadeHex=(s,k2)=>{const c=hx(s).map(v=>Math.round(v*k2));return'#'+c.map(v=>v.toString(16).padStart(2,'0')).join('')};
-  let HAIR=()=>0,FACE=()=>0,BODY=()=>hc(P.shirt),EXTRA=null,COL=null;
+  let HAIR=()=>0,FACE=()=>0,BODY=()=>hc(P.shirt),EXTRA=null;
   const eyes=(dy,dz,ay,col,big)=>ay>.55&&ay<(big?1.75:1.5)&&dz>-.15&&dz<(big?1.15:.85)?hc(col):0;
-  if(k==='shield'){const O='#5b6a30',OD='#3f4a22',OL='#7d8a48',HR='#1e1b1a',HL='#34302c';
-    // 도선생: thick black hair with a ragged fringe (portrait), not a buzz cut
-    HAIR=(x,y,z,dx,dy,dz,rr)=>{if(rr>R+.4||rr<=R-.35)return 0;const fr=dx>R*.5,fl=1.05+(((Math.floor(dy*1.6)%2)+2)%2)*.3;if(fr?dz>fl:(dz>.55||(dx<-.5&&dz>-1)||(Math.abs(dy)>R*.72&&dz>.3)))return hc(dz>2.3&&dx<.6?HL:HR);return 0};
-    // stern: narrow eyes, thick straight brows, firm mouth, nose shadow
-    FACE=(dx,dy,dz,ay)=>(dz>.25&&dz<.62&&ay>.6&&ay<1.6?hc(E):0)||(dz>.78&&dz<1.08&&ay>.35&&ay<1.75?hc(HR):0)||(dz>-.75&&dz<-.2&&ay<.3?hc(shadeHex(S,.82)):0)||(dz<-1.1&&dz>-1.42&&ay<.85?hc('#8a4a38'):0)||(dz<-1.6&&ay<1.2?hc(shadeHex(S,.9)):0);
-    const camo=(x,y,z)=>{const n=hh3(Math.floor(x/2.1),Math.floor(y/2.1),Math.floor(z/2.1));return n<.25?OD:n<.45?OL:n<.55?'#4a3a22':O};
-    BODY=(x,y,z,ay,arm)=>{if(!arm&&x>1.8&&ay<.5&&z>2.4&&z<3.4)return hc('#d8dce2');if(!arm&&x>1.6&&ay<1.1-(tz-z)*.5&&z>tz-1.6)return hc('#2a2a2e');return hc(camo(x,y,z))};
-    COL=(x,y,z,r)=>z<tz+.25&&r<2.1&&r>1.35?hc(OD):0; // jacket collar around the thick neck
+  if(k==='shield'){const O='#5b6a30',OD='#3f4a22',OL='#7d8a48',HR='#3a3630';
+    HAIR=(x,y,z,dx,dy,dz,rr)=>rr<=R+.25&&rr>R-.3&&(dz>.9||dx<-.6)&&!(dx>R*.55&&dz<1.4)?hc(hh3(x*3,y*3,z*3)<.3?'#45403a':HR):0; // buzz cut
+    FACE=(dx,dy,dz,ay)=>eyes(dy,dz,ay,E)||(dz>.95&&dz<1.35&&ay>.45&&ay<1.7?hc(HR):0)||(dz<-1.05&&dz>-1.45&&ay<.8?hc('#9a5a40'):0);
+    const camo=(x,y,z)=>{const n=hh3(Math.floor(x/1.4),Math.floor(y/1.4),Math.floor(z/1.4));return n<.25?OD:n<.45?OL:n<.55?'#4a3a22':O};
+    BODY=(x,y,z,ay,arm)=>{if(!arm&&x>1.8&&ay<.5&&z>2.4&&z<3.4)return hc('#d8dce2');return hc(camo(x,y,z))};
     // big but ROUNDED team-colour shoulder pads (Han: 각지지 않게)
     EXTRA=(x,y,z,ay)=>{if(inE(x,ay,z,-.2,3.9,tz-.5,2.3,2.4,1.6))return hc(z>tz+.3?l:m);if(z<tz-.9&&z>tz-3&&inE(x,ay,z,.2,4.3,tz-1.9,1.3,1.2,1.6))return hc(camo(x,y,z));return 0}}
-  else if(k==='heart'){const HR='#1c1a20',HR2='#242129',NV='#232e52',ND='#18203c';
-    // SNG: black side-swept hair with volume, no highlight (Han)
-    HAIR=(x,y,z,dx,dy,dz,rr)=>{if(rr>R+.45||rr<=R-.35)return 0;const fr=dx>R*.5;if(fr?dz>1.05+.28*(dy/R+1):(dz>.6||(dx<-.4&&dz>-.9)||(Math.abs(dy)>R*.72&&dz>.85)))return hc(HR);return 0};
-    // 부리부리: big white eyes with dark pupils, thick brows, wide toothy grin
-    FACE=(dx,dy,dz,ay)=>(ay>.45&&ay<1.75&&dz>.0&&dz<.85?(ay<1.3?hc(E):hc(WH)):0)||(dz>.92&&dz<1.3&&ay>.3&&ay<1.8?hc(HR):0)||(dz<-.6&&dz>-1.3&&ay<1.15?(dz<-1.05||ay>.95?hc('#7a2a2a'):hc(WH)):0)||(dz>-.5&&dz<-.2&&ay<.3?hc(shadeHex(S,.84)):0);
-    // navy zip-up track jacket over a grey tee, light zipper, white sleeve stripe
-    BODY=(x,y,z,ay,arm)=>{if(arm)return hc(z>1.9&&z<2.3?'#e8ecf2':NV);if(x>1.5){if(ay<1-(tz-z)*.4&&z>tz-1.7)return hc('#8a8c94');if(ay<.22)return hc('#c8ccd2')}return hc(z<1?ND:NV)};
-    COL=(x,y,z,r)=>z<tz+.35&&r<1.9&&r>1.2&&!(x>1&&Math.abs(y)<.7)?hc(NV):0}
-  else if(k==='power'){const BL='#f2c84a',BLL='#ffe58a',BLD='#d29a2c',BD='#7a5428',BDL='#a0743a',OR='#f07a22',ORD='#c85a14';
-    // ISAAC: blond pompadour quiff (portrait pick h2) with shorter sides
-    HAIR=(x,y,z,dx,dy,dz,rr)=>{const q=dx>-.8&&dz>.9?.75*Math.max(0,1-Math.abs(dy)/2.6):0,cur=R+.3+q;if(rr>cur||rr<=R-.3)return 0;const fr=dx>R*.3;if(fr?dz>1.45:(dz>.85||(dx<-.7&&dz>-.9)||(Math.abs(dy)>R*.8&&dz>.4)))return hc(q>.2&&rr>R+.35?(dz>2.3?BLL:BL):(dz>1.6?BL:BLD));return 0};
-    // green eyes, sandy brows, sandy beard round a white grin
-    FACE=(dx,dy,dz,ay)=>(ay>.55&&ay<1.45&&dz>.1&&dz<.75?hc('#1f8a46'):0)||(dz>.88&&dz<1.15&&ay>.4&&ay<1.6?hc(BD):0)||(dz<-.55&&dz>-1.05&&ay<.95?(dz>-.72?hc(BDL):hc(WH)):0)||(dz<-.25&&(ay>1.35||dz<-1.05)?hc(dz<-1.45||ay>1.85?BD:BDL):0);
-    // orange zip jacket, dark tee at the neck
-    BODY=(x,y,z,ay,arm)=>{if(arm)return hc(OR);if(x>1.4){if(ay<.8-(tz-z)*.35&&z>tz-1.3)return hc('#2a2a33');if(ay<.18)return hc('#ffd9a0')}return hc(z<1.1?ORD:OR)};
-    COL=(x,y,z,r)=>z<tz+.6&&r<1.75&&r>1.05&&!(x>.9&&Math.abs(y)<.6)?hc(z>tz+.2?ORD:OR):0}
+  else if(k==='heart'){
+    HAIR=(x,y,z,dx,dy,dz,rr)=>{if(rr<=R+.3&&rr>R-.35&&(dz>.75||dx<-.4)&&!(dx>R*.55&&dz<1.25))return hc(dz>2?'#2a2630':'#1c1a20');for(const[sx,sy]of[[-.8,0],[.2,-.9],[.4,.9],[-1.6,.6]])if(Math.hypot(dx-sx,dy-sy)<.55&&dz>R-.4&&dz<R+.7)return hc('#1c1a20');return 0}; // short spiky black
+    FACE=(dx,dy,dz,ay)=>(ay>.4&&ay<1.8&&dz>-.2&&dz<1?(ay>.8&&ay<1.4&&dz>.1&&dz<.75?hc(E):hc(WH)):0)||(dz>1&&dz<1.5&&ay>.3&&ay<1.9?hc(E):0)||(dz<-.6&&dz>-1&&ay<.4?hc('#d89a78'):0);
+    BODY=(x,y,z,ay,arm)=>{if(!arm&&x>1.6){const hy=ay,hzz=z-(tz*.62);if(hzz<.6&&hzz>-1.2&&hy<1.4-Math.max(0,-hzz)*.9&&!(hy<.3&&hzz>.3))return hc(A);if(ay<.25)return hc('#c8ccd2')}return hc(z<1?'#18203c':'#232e52')}} // 12/15 Han: SNG navy zip-up (portrait colour), shape unchanged
+  else if(k==='power'){const BL='#f2d24a',BLL='#ffe98a',BD='#7a4a24';
+    HAIR=(x,y,z,dx,dy,dz,rr)=>{const cur=R+.35+.45*Math.sin(dx*3.1+dz*2.3)*Math.sin(dy*3.3);if(rr<=cur&&rr>R-.3&&(dz>.55||dx<-.3)&&!(dx>R*.5&&dz<1.2))return hc(hh3(x*2,y*2,z*2)<.35?'#e0b830':(dz>1.6?BLL:BL));return 0}; // curly blond
+    FACE=(dx,dy,dz,ay)=>(ay>.6&&ay<1.4&&dz>0&&dz<.8?hc('#2fd06a'):0)||(dz<-.15&&ay<2.2?hc(dz<-1.1||ay>1.4?BD:'#9a6030'):0); // green eyes, brown beard
+    BODY=(x,y,z,ay,arm)=>hc(z<1.2?'#2a2a33':'#f07a22')} // 12/15 Han: ISAAC orange jacket (portrait colour)
   else if(k==='nug'){const HB='#141418',HM='#22222c',HS='#4a4a5e';
     // glossy black bowl cut: thick bangs down to the brows, parted in the middle, covering the ears
     HAIR=(x,y,z,dx,dy,dz,rr)=>{if(rr<=R+.45&&rr>R-.35&&(dz>.95||dx<-.2||(Math.abs(dy)>R*.62&&dz>-.7))&&!(dx>R*.55&&dz<.95)){if(dx>R*.3&&Math.abs(dy)<.22&&dz>1.1)return hc(HS);if(dz>R*.55&&dz<R*.8&&dx>-.6)return hc(HS);return hc(dz>1.9?HM:HB)}return 0};
@@ -1593,13 +1567,12 @@ function hdDriver(ci,k){const[m,d,l]=COLORS[ci],DR=DRIVERS[k]||NUGD,S=DR.skin,A=
     FACE=(dx,dy,dz,ay)=>(ay>.5&&ay<1.45&&dz>.3&&dz<.62?hc(dy>0&&ay>1.1||dy<0&&ay<.8?'#ffffff':E):0)||(ay>1.35&&ay<2.05&&dz>-.55&&dz<-.05?hc('#f2948a'):0)||(dz<-1&&dz>-1.35&&ay<.7?hc(ay>.5?'#a04a3a':'#c0604c'):0);
     // black tee, crossbody strap, orange rebel armband
     BODY=(x,y,z,ay,arm)=>{if(arm&&z>1.4&&z<2.3)return hc('#ff6a2a');if(!arm&&x>1.2&&Math.abs(y-(z-tz*.5)*.95)<.42)return hc('#3c3c4a');return hc(z<1?'#15151a':P.shirt)}}
-  else{ // 쫑: messy spiky black hair (soft shine), thick horn-rims, huge laugh (carved in the head above), white shirt
-    HAIR=(x,y,z,dx,dy,dz,rr)=>{const sp=R+.5+.6*Math.max(0,Math.sin(Math.atan2(dy,dx)*5+dz*1.3))*(dz>.2?1:0)*(dx<R*.3?1:0)-(dx>R*.3?.35:0);if(rr<=sp&&rr>R-.35&&(dz>.8||dx<-.2)&&!(dx>R*.55&&dz<1.35)){const sh=dz-(R*.62+dx*.15);if(Math.abs(sh)<.22&&dx>-1.6&&rr<R+.5&&Math.abs(dy-.4)<1.1)return hc('#6a7090');return hc('#1c1a20')}return 0};
-    FACE=(dx,dy,dz,ay)=>{if(dz>.15&&dz<1.35){if(ay<.32&&dz>.55)return hc(E);if(ay<1.95){const ry=Math.abs(ay-1.08),onRim=ry>.58||dz<.42||dz>1.12;return hc(onRim?E:(ay<.85&&dz>.8?WH:'#bfe8ff'))}}
-      return 0};
-    BODY=(x,y,z,ay,arm)=>{if(!arm&&x>1.5&&z>tz-1.2&&ay<.9-(tz-z)*.5)return hc(z>tz-.5?'#ffffff':shadeHex(S,.9));return hc(z<1?'#cfd6dc':P.shirt)};
-    COL=(x,y,z,r)=>z<tz+.3&&r<1.7&&r>1.05&&!(x>.8&&Math.abs(y)<.8)?hc('#ffffff'):0}
-  return{ex:[-5.6,5.6,-6.6,6.6,P.H+1.4],f,drv:1,skm:hc(S)}}
+  else{ // 쫑
+    HAIR=(x,y,z,dx,dy,dz,rr)=>{const sp=R+.55+.55*Math.max(0,Math.sin(Math.atan2(dy,dx)*5+dz))*(dz>0?1:0)*(dx<R*.2?1:0)-(dx>R*.3?.4:0);if(rr<=sp&&rr>R-.35&&(dz>.75||dx<-.2)&&!(dx>R*.55&&dz<1.3)){const sh=dz-(R*.6+dx*.15);if(Math.abs(sh)<.5&&dx>-2.4&&rr<R+.6)return hc(Math.abs(sh)<.22&&Math.abs(dy-.4)<1.6?'#dfe3ff':'#78739c');return hc(hh3(x*2,y*2,z*2)<.3?'#2e2a36':'#1c1a20')}return 0}; // messy black
+    FACE=(dx,dy,dz,ay)=>{if(dz>.2&&dz<1.3){if(ay<.35&&dz>.6)return hc(E);if(ay<1.9){const ry=Math.abs(ay-1.05),onRim=ry>.55||dz<.45||dz>1.1;return hc(onRim?E:'#bfe8ff')}}
+      return 0}; // horn-rims + ear-to-ear grin
+    BODY=(x,y,z,ay,arm)=>{if(!arm&&x>1.6){if(ay<.4&&z>1)return hc(A);if(ay<1.1&&z>tz-1.4)return hc('#3a4a66')}return hc(z<1?'#dde3e8':'#eef2f5')}}
+  return{ex:[-5.6,5.6,-6.6,6.6,P.H+1.4],f}}
 // 쫑 자폭 조끼: 차에서 뛰어내려 달리는 HD 모습 (다리 4프레임 + 다이너마이트 조끼)
 // 12/09 Han: 쫑 shouts while running in the vest (random, EN versions for the English UI)
 // SNG heal shouts (Han 12/09 "영차! 으쌰! 아자! 하면서 회복")
@@ -1608,7 +1581,7 @@ const SAND_SHOUT=['얍삽이~!','메롱~!','약오르지~?','눈 감아~!','에�
 const HEAL_SHOUT=['영차!','으쌰!','아자!','불닭!'],HEAL_SHOUT_EN=['HEAVE-HO!','HUP!','LET\'S GO!','FIRE CHICKEN!'];
 const VEST_SHOUT=['끼야아!','얏호!','호우!','욥!','으하하!','간다아!'],VEST_SHOUT_EN=['KIYAAA!','YAHOO!','WOOHOO!','YOP!','HAHAHA!','HERE I GO!'];
 const VLH=4.8,VEST_Y=8,RUNT={};function hdRunner(ci,fr){const v=hdDriver(ci,'sand'),ph=fr*Math.PI/2+Math.PI/4,sw=Math.sin(ph)*1.3,RD='#c83a26',RL='#e85a3a',ST='#3a352a',PN='#2e3442',SH='#18181e';
-  return{drv:1,skm:v.skm,ex:[-6,6,-6.6,6.6,v.ex[4]+VLH+2.4],f:(x,y,z)=>{const ay=Math.abs(y),zz=z-VLH;
+  return{ex:[-6,6,-6.6,6.6,v.ex[4]+VLH+2.4],f:(x,y,z)=>{const ay=Math.abs(y),zz=z-VLH;
     if(zz>=0){ // vest over the torso: dynamite sticks on the chest, straps
       if(zz>1.2&&zz<5.6&&sdBox(x,y,zz,-.2,0,3.4,2.9,3.2,2.2,1.2)<=0&&sdBox(x,y,zz,-.2,0,3.4,2.4,2.8,2.4,1.1)>0){if(x>1.4){const st=Math.floor((y+3.2)/1.15);if(zz>4.9)return hc(ST);return hc((st&1)?RD:RL)}return hc(Math.abs(zz-3.4)<.45?ST:'#5a5040')}
       if(zz<2.8&&ay>2.3)return 0; // drop the seated hands
