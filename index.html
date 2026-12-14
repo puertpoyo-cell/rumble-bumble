@@ -2449,6 +2449,12 @@ const isLake=(x,y)=>{const tx=Math.floor(x/T),ty=Math.floor(y/T);return tx>=0&&t
 const lakeEdge=(x,y)=>{const tx=Math.floor(x/T),ty=Math.floor(y/T);if(isLake(x,y))return true;let n=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X=tx+dx,Y=ty+dy;if(X<0||Y<0||X>=MW||Y>=MH)continue;if(LAKE[Y*MW+X])n++;else if(MAP[Y][X]===' ')return false}return n>0};
 // 12/08 Han "탱크끼리 히트박스": rides are solid to each other (no driving through). Skips the heli rider, burrowed, leaping and dead.
 const BODY_R=TR*2+2;const solid=o=>o&&!(o.dead>0)&&!o.out&&!(o.ride>0)&&!(o.bur>0)&&!(o.jump>0)&&!(o.lw>0);
+// 12/15 Han "연합미션시 아군은 플레이어가 살짝씩 밀 수 있게, 1초 이상 밀면 비켜주는 AI": my ride nudges ally tanks (I slow to OP_PUSH.sp, they slide ahead of me);
+// after OP_PUSH.t s of steady pushing the ally drives off to the side for OP_PUSH.yld s (it keeps shooting). Not the big tank, structures or turrets.
+const OP_PUSH={sp:.55,t:1,yld:1.4};
+const opPushable=o=>!!o&&!!o.al&&!o.stK&&!o.big&&!o.pin&&!(o.dead>0);
+function opPushStep(c,L,dt){for(const o of L){const dx=o.x-c.x,dy=o.y-c.y,d=Math.hypot(dx,dy)||.01;if(d<BODY_R){const k=BODY_R-d,nx=o.x+dx/d*k,ny=o.y+dy/d*k;if(!hitWall(nx,o.y,TR)&&canStep(o.x,o.y,nx,o.y))o.x=nx;if(!hitWall(o.x,ny,TR)&&canStep(o.x,o.y,o.x,ny))o.y=ny}
+  o.pshT=(o.pshL!=null&&tm-o.pshL<.25?o.pshT||0:0)+dt;o.pshL=tm;if(o.pshT>=OP_PUSH.t&&!(o.yld>0)){const ma=Math.atan2(c.vy||dy,c.vx||dx),sd=(Math.cos(ma)*dy-Math.sin(ma)*dx)>=0?1:-1;o.yA=ma+sd*Math.PI/2;o.yld=OP_PUSH.yld;o.pshT=0;fx.push({txt:CL('비켜줄게!','Making way!'),x:o.x,y:o.y,z:26,vx:0,vy:-12,life:.9,L:.9,col:'#bfe8ff'})}}}
 function bodies(c){if(!solid(c))return[];const L=[];for(const o of tanks())if(o!==c&&solid(o)&&!(c.big&&camp&&camp.op&&ally(o,c))&&Math.abs(o.x-c.x)<60&&Math.abs(o.y-c.y)<60)L.push(o);return L}
 // a step is refused only if it ends inside another ride AND gets closer (so overlapping rides can always back out)
 function bodyHit(c,L,x,y){for(const o of L){const d1=Math.hypot(x-o.x,y-o.y);if(d1<BODY_R&&d1<Math.hypot(c.x-o.x,c.y-o.y)-.01)return true}return false}
@@ -2469,10 +2475,10 @@ function move0(c,mx,my,dt){if(c.dead>0)return;if(c.ride>0){const m=Math.hypot(mx
   // 12/10 Han "한칸언덕 램프없는곳은 엄청느리게 올라갈 수는 있게": a 1-level cliff ahead (no ramp) = crawl up at CLIMB_M speed
   c.clb=0;if(vx||vy){const vm=Math.hypot(vx,vy),px=c.x+vx/vm*10,py=c.y+vy/vm*10,h0=hgtAt(c.x,c.y),h1=hgtAt(px,py);if(h1>h0+.01&&h1-h0<=1.01&&!canStep(c.x,c.y,px,py)){vx*=CLIMB_M;vy*=CLIMB_M;c.clb=1;if(Math.random()<dt*6)puff(px,py,'#b89a6a')}}
   const stepOK=(x1,y1)=>canStep(c.x,c.y,x1,y1)||c.clb&&hgtAt(x1,y1)-hgtAt(c.x,c.y)<=1.01;
-  const BO=bodies(c);
+  let BO=bodies(c);if(c===me&&camp&&camp.op&&camp.op!=='mon'&&(vx||vy)){const P=BO.filter(o=>opPushable(o)&&((o.x-c.x)*vx+(o.y-c.y)*vy)>0&&Math.hypot(o.x-c.x,o.y-c.y)<BODY_R+3);if(P.length){BO=BO.filter(o=>!P.includes(o));vx*=OP_PUSH.sp;vy*=OP_PUSH.sp;c.psh=P}else c.psh=null}else if(c===me)c.psh=null;
   if(vx){if(!hitWall(c.x+vx,c.y,TR)&&stepOK(c.x+vx,c.y)){if(!bodyHit(c,BO,c.x+vx,c.y))c.x+=vx;else c.vx*=.3}else{blk=true;c.vx=0}}
   if(vy){if(!hitWall(c.x,c.y+vy,TR)&&stepOK(c.x,c.y+vy)){if(!bodyHit(c,BO,c.x,c.y+vy))c.y+=vy;else c.vy*=.3}else{blk=true;c.vy=0}}
-  unstack(c,BO,dt);
+  unstack(c,BO,dt);if(c===me&&c.psh)opPushStep(c,c.psh,dt);
   if(c.u==='mech')mechStep(c,c.x-ox0,c.y-oy0,dt);
   if(blk&&c.u==='van'&&(c.rev||0)>.6){const hard=(c.rev||0)>.85;c.rev=.1;c.vx=c.vy=0;puff(c.x+Math.cos(c.a)*10,c.y+Math.sin(c.a)*10,'#ffffff');if(hard&&(c===me||c.isBot)){c.stun=Math.max(c.stun||0,RAM_WSTUN*.8);TSRC='wall';damage(c,null,c.vch>0?VAN_WDMG[1]:VAN_WDMG[0]);TSRC='';sparks(c.x+Math.cos(c.a)*12,c.y+Math.sin(c.a)*12,8,80);SND('wallhit',c.x,c.y,{R:260})}if(c===me){shake=hard?7:5;SND('hit',c.x,c.y);if(hard)banner={t:.8,s:(c.vch>0?'돌진 벽꽝! 아야!':'벽에 쾅! 어질어질')}}}
   if(blk&&c.u==='kart'&&(c.rev||0)>.7&&!(c.dash>0)){c.rev=0;c.stun=.7;c.vx=c.vy=0;puff(c.x+Math.cos(c.a)*8,c.y+Math.sin(c.a)*8,'#ffffff');for(let i=0;i<3;i++)fx.push({x:c.x,y:c.y,vx:Math.cos(i*2.1)*30,vy:Math.sin(i*2.1)*30,life:.7,col:'#ffd23a'});if(c===me){shake=4;SND('hit',c.x,c.y);banner={t:.7,s:'쾅! 어질어질'}}}}
@@ -3271,7 +3277,7 @@ function botThink(c,dt){if(c.hq||c.gate||c.tower||c.fac)return;/* 12/15: base fa
   if(CTF&&c.team!=null&&!c.cg){const g=KOTH?zoneGoal(c):ctfGoal(c),v=steer(c,g[0],g[1]);mx=v[0];my=v[1];if(c.stk>0){mx=mx*.3+c.wx;my=my*.3+c.wy}}
   else if(hitWall(c.x+mx*8,c.y+my*8,TR)){c.wx=-c.wx;c.wy=-c.wy;c.wt=.5}
   if(!CTF&&t&&c.hp<=MAXHP(c)*.3+.01&&bd<95&&!(c.sup>0)&&!(c.drn>0)){mx=(c.x-t.x)/bd+c.wx*.35;my=(c.y-t.y)/bd+c.wy*.35;if(hitWall(c.x+mx*8,c.y+my*8,TR)){mx=-(c.y-t.y)/bd;my=(c.x-t.x)/bd}}
-  if(c.al&&camp&&camp.op){const v=opAllyGoal(c,t,bd);if(v){mx=v[0];my=v[1]}}
+  if(c.al&&camp&&camp.op){const v=opAllyGoal(c,t,bd);if(v){mx=v[0];my=v[1]}if(c.yld>0){c.yld-=dt;if(hitWall(c.x+Math.cos(c.yA)*12,c.y+Math.sin(c.yA)*12,TR))c.yA+=Math.PI;mx=Math.cos(c.yA);my=Math.sin(c.yA)}}
   if(c.u==='mortar')for(const u of bullets){if(u.owner!==c.id||!u.self||u.life<=0)continue;const dx=c.x-u.tx,dy=c.y-u.ty,d=Math.hypot(dx,dy);if(d<(u.boom||20)+10){mx=dx/(d||1);my=dy/(d||1);break}}
   if(CRM){const v=crDodge(c);if(v){mx=v[0]*1.25;my=v[1]*1.25}}
   if(RBM){const v=rbDodge(c);if(v){mx=v[0]*1.25;my=v[1]*1.25}}
