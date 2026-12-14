@@ -1,0 +1,22 @@
+{
+  "name": "rumble-bumble-app",
+  "private": true,
+  "version": "0.1.0",
+  "description": "럼블범블 iOS / Android 앱 포장 (Capacitor). 게임 코드는 저장소 루트의 index.html 그대로 씁니다.",
+  "scripts": {
+    "web": "node scripts/copy-web.js",
+    "sync": "npm run web && npx cap sync",
+    "android": "npm run sync && npx cap open android",
+    "ios": "npm run sync && npx cap open ios",
+    "apk": "npm run sync && cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/ios": "^9.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.2.0"
+  }
+}
