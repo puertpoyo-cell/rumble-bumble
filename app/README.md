@@ -27,3 +27,22 @@ npm run ios       # Xcode 열기 → Signing에서 팀 고르고 ▶ 실행
 - 아이콘: RB 도트 아이콘(RB 글자 + 쫑 얼굴) 적용됨 (12/15). 원본 128칸 도트를 8배로 키운 `assets/icon-only.png`(iOS 1024), 안드로이드 적응형은 `icon-foreground.png`(7배, 원형 안전 영역 안) + `icon-background.png`. 각 해상도 PNG는 이미 넣어 두었어요.
 - 스플래시: `assets/`의 원본을 바꾸고 `npx @capacitor/assets generate --iconBackgroundColor '#121a33' --splashBackgroundColor '#121a33'`
 - 버전: Android `android/app/build.gradle`의 versionCode/versionName, iOS Xcode의 Version/Build
+
+## 출시 빌드 (12/15)
+### Android (Google Play, AAB)
+1. 업로드 키는 한 번만 만들고 Han 맥에만 둡니다 (잃어버리면 Play 고객센터로 재설정해야 함):
+   `keytool -genkeypair -v -keystore ~/rb-keys/upload.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000`
+2. `app/android/keystore.properties` (git에 안 올라감):
+   ```
+   storeFile=/Users/<me>/rb-keys/upload.jks
+   storePassword=…
+   keyAlias=upload
+   keyPassword=…
+   ```
+3. 올릴 때마다 `android/app/build.gradle`의 `versionCode`를 1씩 올리고 `versionName`을 맞춘 뒤 `npm install && npm run aab`
+   → `android/app/build/outputs/bundle/release/app-release.aab`를 Play Console 비공개 테스트 트랙에 올립니다.
+4. Play 앱 서명(Google이 배포 키 보관)을 켭니다. 우리는 업로드 키만 가집니다.
+
+### iOS (App Store, 준비만)
+- Xcode → Product → Archive → Distribute → App Store Connect 업로드. Version/Build를 올리고, 팀은 JONGHAN PARK.
+- 개인정보처리방침: https://puertpoyo-cell.github.io/rumble-bumble/privacy.html
