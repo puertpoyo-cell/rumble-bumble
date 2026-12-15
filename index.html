@@ -603,7 +603,7 @@ body.bi2 #fireBtn.wton em,body.bi2 #fireBtn.lzon em{color:#fffbb0}
         <h2 class="ctr" id="lTitle">대난투 한 판!</h2>
         <p class="ctr" id="lSub">탈것 고르고, 링크로 친구 불러서 쾅!</p>
         <div class="lmenu"><button class="big" id="campGo" type="button" data-nudge data-ng="land"><i>📜</i><b>캠페인</b></button><button class="big" id="soloGo" type="button" data-nudge data-ng="land"><i>🎮</i><b>혼자 하기</b></button><button class="big" id="mpGo" type="button" data-nudge data-ng="land"><i>👥</i><b>같이 하기</b></button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.15-소리복구</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.15-앱소리</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -3493,7 +3493,7 @@ const SMP={"shot_tank":{"f":["tank_shot"],"l":1,"s":0.45,"v":0.52},"shot_full":{
 /* 12/15 Han "iOS 오면서 BGM 효과음 많이 날아감": on iPhone (app WebView) ~60 sound files were fetched + decoded all at once; WebKit drops some of those
    decodes (or a fetch fails) and we never retried, so those sounds/songs stayed silent for the whole session. Now: fetch retries 3x, decodes run 2 at a time, failures are logged (__bgm.errs). */
 const AERR=[];let adN=0;const decQ=[];
-function aFetch(u,n=3){return fetch(u).then(r=>r.ok?r.arrayBuffer():Promise.reject(new Error('http '+r.status))).catch(e=>{if(n>1)return new Promise(ok=>setTimeout(ok,600*(4-n))).then(()=>aFetch(u,n-1));AERR.push(['fetch',u,String(e&&e.message||e)]);throw e})}
+function aFetch(u,n=3){return fetch(u).then(r=>r.ok||r.status===0?r.arrayBuffer().then(b=>b&&b.byteLength?b:Promise.reject(new Error('empty '+r.status))):Promise.reject(new Error('http '+r.status)))/* 12/15 iOS app: capacitor:// serves bundled audio with status 0 (full bytes), so accept 0 when the body is not empty */.catch(e=>{if(n>1)return new Promise(ok=>setTimeout(ok,600*(4-n))).then(()=>aFetch(u,n-1));AERR.push(['fetch',u,String(e&&e.message||e)]);throw e})}
 function aDecode(b,tag){return new Promise((ok,no)=>{const j={b,tag,ok,no};if(/^bgm:/.test(tag))decQ.unshift(j);else decQ.push(j);decPump()})}
 function decPump(){while(adN<2&&decQ.length){const j=decQ.shift();adN++;const fin=()=>{adN--;decPump()};let tries=0;const go=()=>{tries++;let done=0;const res=x=>{if(done)return;done=1;fin();j.ok(x)},rej=e=>{if(done)return;if(tries<2){setTimeout(go,300);return}done=1;AERR.push(['decode',j.tag,String(e&&e.message||e)]);fin();j.no(e||new Error('decode'))};
   try{const q=ac.decodeAudioData(j.b.slice(0),res,rej);if(q&&q.then)q.then(res,rej)}catch(e){rej(e)}};go()}}
