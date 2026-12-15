@@ -456,7 +456,7 @@ header #verTag{margin:0 0 0 auto!important;align-self:center;font-size:11px;opac
 #lobby.lb2{background:#121a33;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
 body.playing .box>#lobby.lb2:not([hidden]){position:absolute;inset:0;min-height:0}
 #lobby.lb2 .lobbyc{width:min(100%,440px);max-height:none;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
-#lobby.lb2 .lbtop{display:flex;align-items:center;justify-content:space-between;gap:6px}#lobby.lb2 .lbtt{min-width:0}.lbback{flex:none;align-self:flex-start;width:34px;height:34px;min-height:0;padding:0!important;font-size:15px;border-radius:8px;white-space:nowrap}.lbback.arm{width:auto;padding:0 8px!important;font-size:12px;background:#ff7f6a!important;color:#2a0a05!important}#lobby.lb2 .lbtt{flex:1}
+#lobby.lb2 .lbtop{display:flex;align-items:center;justify-content:space-between;gap:6px}#lobby.lb2 .lbtt{min-width:0}.lbhd{display:flex;align-items:center;gap:6px;min-width:0}.lbhd h2{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lbback{flex:none;width:30px;height:28px;min-height:0;padding:0!important;font-size:15px;border-radius:8px;white-space:nowrap}.lbback.arm{width:auto;padding:0 8px!important;font-size:12px;background:#ff7f6a!important;color:#2a0a05!important}#lobby.lb2 .lbtt{flex:1}
 #lobby.lb2 h2{margin:0;font-size:19px;text-align:left}#lobby.lb2 .lbsub{margin:1px 0 0;text-align:left;font-size:12px}
 #lobby.lb2 .lbcode{margin:0;flex:none;gap:4px}#lobby.lb2 .lbcode small{display:none}#lobby.lb2 .lbcode b{font-size:20px}#lobby.lb2 .lbcode button{padding:5px 7px;font-size:13px}
 #lobby.lb2 .lbsec{margin:2px 0 0;font-size:14px}#lobby.lb2 .lbstep button{width:34px;padding:2px 0;font-size:17px}#lobby.lb2 .lbstep b{min-width:34px;font-size:15px}.lbail{font-size:13px;color:#9fb4e0}
@@ -619,7 +619,7 @@ body.bi2 #fireBtn.wton em,body.bi2 #fireBtn.lzon em{color:#fffbb0}
     </div>
     <div class="over" id="lobby" hidden>
       <div class="card lobbyc">
-        <div class="lbtop"><button class="ghost lbback" type="button" id="lbBack" aria-label="나가기">◀</button><div class="lbtt"><h2 id="lbTitle" class="ctr">대난투 한 판!</h2><p class="ctr lbsub" id="lbSub"></p><div class="lbmode" id="lbMode"><button type="button" data-md="ffa">⚔ 대난투</button><button type="button" data-md="koth">🚩 땅따먹기</button></div></div>
+        <div class="lbtop"><div class="lbtt"><div class="lbhd"><button class="ghost lbback" type="button" id="lbBack" aria-label="나가기">◀</button><h2 id="lbTitle" class="ctr">대난투 한 판!</h2></div><p class="ctr lbsub" id="lbSub"></p><div class="lbmode" id="lbMode"><button type="button" data-md="ffa">⚔ 대난투</button><button type="button" data-md="koth">🚩 땅따먹기</button></div></div>
         <div class="lbcode nosolo"><small>방 코드</small><b id="lbCode"></b><button class="ghost" type="button" id="lbShare">📤 초대</button><button class="ghost hostonly" type="button" id="lbQr">QR</button></div></div>
         <div class="qrbox" id="lbQrBox" hidden><canvas id="lbQrCv" width="10" height="10" aria-label="참가 QR"></canvas><small>폰 카메라로 찍으면 바로 들어와요</small></div>
         <div class="lbsec"><span id="lbCount">👥 참가자</span><div class="lbstep"><span class="lbail">🤖 AI</span><button class="ghost hostonly" type="button" id="lbAiM">−</button><b id="lbAi">0명</b><button class="ghost hostonly" type="button" id="lbAiP">＋</button></div></div>
