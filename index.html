@@ -1476,7 +1476,7 @@ for(const u of Object.values(UNITS)){u.range=Math.round(u.range*.65);u.shot.life
 // Bolt: one fast lightning shot, jumps to 1 more foe (x.5). Driving on water spins the screw = overcharge (c.oc 0..1): next bolt x1.5 + 2 jumps, bigger magnet.
 // Water tie-ins kept small (Han "물가에 너무 의존적이지는 않게"): foes who were in river/lake are wet 3s (c.mw) and take x1.25 electric.
 const MAGB=(()=>{try{return localStorage.getItem('rb.magb')==='1'}catch(e){return false}})();
-if(MAGB)Object.assign(UNITS.buggy,{label:"자석 버기",desc:"물에서 과충전되는 수륙양용, 번개와 자석",tr:"번개 연쇄 · 자석 끌기",info:"발사 버튼을 꾹 눌러 0.7초 전기를 모으면 번개가 U자석에서 한 발 나가요(과충전 땐 1초 모아서 더 세게). 맞은 적은 잠깐 살짝 느려져요. 맞은 적 옆의 적 한 명에게 전기가 튀어요(절반 피해). 물 위를 달리면 바퀴 대신 스크류가 돌며 발전해서 과충전돼요. 과충전되면 다음 번개가 1.5배로 세지고 두 명까지 튀어요. 강이나 호수에 들어갔던 적은 3초 동안 젖어서 전기 피해를 조금 더(1.25배) 받아요.",sk:{k:"mag",n:"자석 던지기",d:"꾹 눌러 겨누고 떼면 U자석을 던져요. 떨어진 자석이 1.5초 동안 주변 적을 끌어모으고 모인 적끼리 감전시켜요. 자석이 깔린 동안 번개를 쏘면 자석에서도 전기가 터져요. 과충전 상태면 더 넓고 세게 끌어요. 다 쓴 자석을 다시 주우면 특수능력이 30% 차요."},bars:[3,4,4,3,3,4],reload:.45,cool:.1,range:80,aim:3.6,shot:{speed:250,life:.4,bounce:0,dmg:.9,count:1,spread:0,size:3,col:"#bff4ff"}});
+if(MAGB)Object.assign(UNITS.buggy,{label:"자석 버기",desc:"물에서 과충전되는 수륙양용, 번개와 자석",tr:"번개 연쇄 · 자석 끌기",info:"발사 버튼을 꾹 눌러 0.7초 전기를 모으면 번개가 U자석에서 한 발 나가요(과충전 땐 1초 모아서 더 세게). 맞은 적은 잠깐 살짝 느려져요. 맞은 적 옆의 적 한 명에게 전기가 튀어요(절반 피해). 물 위를 달리면 바퀴 대신 스크류가 돌며 발전해서 과충전돼요. 과충전되면 다음 번개가 1.5배로 세지고 두 명까지 튀어요. 강이나 호수에 들어갔던 적은 3초 동안 젖어서 전기 피해를 조금 더(1.25배) 받아요.",sk:{k:"mag",n:"자석 던지기",d:"꾹 눌러 겨누고 떼면 U자석을 던져요. 떨어진 자석이 1.5초 동안 주변 적을 끌어모으고 모인 적끼리 감전시켜요. 자석이 깔린 동안 번개를 쏘면 자석에서도 전기가 터져요. 과충전 상태면 더 넓고 세게 끌어요. 다 쓴 자석을 다시 주우면 특수능력이 30% 차요."},bars:[3,4,4,3,3,4],reload:.45,cool:.1,range:80,aim:3.6,shot:{speed:250,life:.4,bounce:0,dmg:.8,count:1,spread:0,size:3,col:"#bff4ff"}});
 const UKEYS=Object.keys(UNITS);
 // baked ambient occlusion: lower slices darker, so stacks read as solid 3D
 function gloom(L,k,sv){for(const c of L){if(!c)continue;const g=c.getContext('2d'),d=g.getImageData(0,0,c.width,c.height),a=d.data;for(let i=0;i<a.length;i+=4){if(!a[i+3])continue;const r=a[i],G=a[i+1],B=a[i+2],l=.3*r+.59*G+.11*B,sat=G>r+25&&G>B+10?(sv||.42):.25;
@@ -2926,10 +2926,10 @@ const magR=c=>c&&(c.oc||0)>=1?MAG_ROC:MAG_R;
 // 12/16 Han "전기공격 손맛 필요, 0.7초 기 모아야 나감", "발전시 1초": hold fire to charge the coil (BCH_T, overcharged BCH_OC), the bolt leaves when it is full
 // 12/16 Han "U자에서 나가게": bolts and the charge glow come from the top of the upright rear U (MAG_TZ = its screen height)
 // 12/16 Han "번개에맞음 살짝 잠시느려짐효과": a bolt hit slows the target a little for a moment
-const STRK=[],STR_D=.07,STR_R=9,MAG_KEEP=12,MAG_PICK=12,MAG_PSP=.3,ZSL_T=.6,ZSL_M=.8,MAG_TZ=16,magMz=c=>{const a=c.a!=null?c.a:c.t;return[c.x-Math.cos(a)*7,c.y-Math.sin(a)*7]};
+const STRK=[],STR_D=.18,STR_R=9,MAG_KEEP=12,MAG_PICK=12,MAG_PSP=.3,ZSL_T=.6,ZSL_M=.8,MAG_TZ=16,magMz=c=>{const a=c.a!=null?c.a:c.t;return[c.x-Math.cos(a)*7,c.y-Math.sin(a)*7]};
 const BCH_T=.7,BCH_OC=1,bchT=c=>(c.oc||0)>=1?BCH_OC:BCH_T;
 function magAim(c,x,y,hi){const R0=U(c).range*HB(hi==null?tierOf(c):hi);let a=c.t,d=c.haD!=null?c.haD:0;const t=c.aimT;if(c.haD==null&&t&&t.dead<=0){const dd=Math.hypot(t.x-x,t.y-y);if(dd<=R0+10){a=Math.atan2(t.y-y,t.x-x);d=dd}}return[a,Math.max(16,Math.min(R0,d||R0))]}
-function stepStrikes(dt){for(let i=STRK.length-1;i>=0;i--){const k=STRK[i];k.t-=dt;if(k.t>0)continue;STRK.splice(i,1);const{x,y,oc}=k;
+function stepStrikes(dt){for(let i=STRK.length-1;i>=0;i--){const k=STRK[i];k.t-=dt;if(k.t>0){if(Math.random()<dt*40)fx.push({dring:1,x:k.x,y:k.y,r:4+10*k.t/STR_D,R:3,life:.08,L:.08,cy:1});continue}STRK.splice(i,1);const{x,y,oc}=k;
   fx.push({bolt:1,ch:0,x,y,x1:x,y1:y,z0:70,z1:0,life:.2,L:.2,seed:Math.random()*1e4|0});fx.push({flash:1,x,y,z:2,r:oc?12:9,life:.12,L:.12,col:'#ffffff'});fx.push({dring:1,x,y,r:3,R:oc?22:16,life:.3,L:.3,cy:1});
   for(let j=0;j<(oc?14:9);j++){const a=Math.random()*7,v=40+Math.random()*80;fx.push({x,y,z:3,vz:40,g:1,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.7,life:.3,L:.3,col:j%2?(oc?'#fff36a':'#7fe0ff'):'#ffffff'})}
   SND('shock',x,y,{R:300,v:.7});if(me&&Math.hypot(me.x-x,me.y-y)<60)shake=Math.max(shake,me.id===k.owner?2+(oc?2:0):2);
