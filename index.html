@@ -7071,7 +7071,7 @@ const CX=[
   int:['모래가 빨려 들어가기 시작하면 솟아오르는 사막의 거대 벌레. 촉수가 사방에서 튀어나온다.','Bursts up when the sand starts sinking. Tentacles pop out all around it.'],
   sk:['촉수 내려치기 / 머리 포격 / 꿀꺽 삼키기','Tentacle slam / head shelling / big gulp'],
   wk:['촉수를 끊으면 본체도 깎여요','Cutting a tentacle hurts the body too'],at:['대난투 사막 · 괴수 사냥','Brawl Desert · Monster Hunt'],q:['"꿈틀꿈틀…"','"Rumble…"']}
-];
+].filter(e=>!e.soon);// Han 12/15: 민호구 (soon:1) hidden until he is in the game; drop soon:1 to show him
 const G=[['drv','🚗 운전수','🚗 Drivers'],['boss','👑 보스','👑 Bosses'],['mon','🐾 괴수','🐾 Beasts']];
 let cur=0;const $c=id=>document.getElementById(id);
 const pic=(e,cls)=>e.p?'<img class="pt" alt="" src="media/portraits/'+e.p+'.png?v=7">':'<img class="cr" alt="" src="media/cards/'+e.c+'.png?v=1">'+(e.c2&&cls?'<img class="cr2" alt="" src="media/cards/'+e.c2+'.png?v=1">':'');
