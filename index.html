@@ -5034,7 +5034,7 @@ CAMPS.buggy={drv:'sand',ci:2,fci:6,dk:.7,title:['🌊 물벼락 대소동','🌊
        {talk:[['sand','남은 건 AI 메가 배터리! 전기에는 전기지!','Only AI Mega Battery left! Fight shocks with shocks!']],
         obj:['AI 메가 배터리 쓰러뜨리기','Defeat AI Mega Battery'],tip:['적시고, 붙고, 찌릿!','Soak, hug, zap!'],sk:7,
         foes:[['shotgun',0,0,'duel',['AI 메가 배터리','AI Mega Battery'],{hp:5,agR:999,boss:1,big:1,dmK:.1,near:1}]]}],
-   post:[['sand','휴... 근데 누가 내 AI들한테 명령을 내리고 있어. 반군 대장 너구리야!','Phew... but someone is giving my AIs orders. Rebel boss Nuguri!'],['nug','흥, 딱히 너희 AI가 탐나서 가져간 건 아니거든!','Hmph, it\'s not like I took your AIs because I wanted them!'],['shield','내가 찾는다.','I\'ll find him.']]}]};
+   post:[['sand','휴... 근데 누가 내 AI들한테 명령을 내리고 있어. 반군 대장 너구리야!','Phew... but someone is giving my AIs orders. Rebel boss Nuguri!'],['shield','내가 찾는다.','I\'ll find him.']]}]};
 CAMPS.mortar={drv:'shield',ci:1,fci:6,title:['⛰ 언덕 포병 방어전','⛰ Hill Artillery Defense'],blurb:['AI 군단이 언덕으로 몰려와요. 도선생이 박격포로 벽 너머까지 막아요!','The AI army storms the hill. Coach Shoulders holds it with the mortar, right over the walls!'],
   ms:[
   {name:['언덕을 지켜라','Hold the Hill'],key:['벽 너머 포격','Over-wall shells'],par:150,start:[54.5,43.5],
@@ -5090,10 +5090,10 @@ CAMPS.shotgun={drv:'power',ci:3,fci:6,dk:.65,title:['🔥 정글 최후의 결�
         ['power','땅굴로 들어가서 포대 바로 옆에서 튀어나올게요!','I\'ll burrow in and pop out right next to them!']],
    ph:[{obj:['요새 포대 기습','Ambush the fort turrets'],tip:['기술로 땅속에 숨고, 포대 옆에서 쏘며 튀어나와요','Skill to burrow, pop out firing beside a turret'],sk:6,
         foes:[['tank',33.5,38.5,'turret',['AI 볼트','AI Bolt'],{hp:3,agR:140,dmK:.25}],['tank',35.5,40.5,'turret',['AI 너트','AI Nut'],{hp:3,agR:140,dmK:.25}],['tank',32.5,41.5,'turret',['AI 기어','AI Gear'],{hp:3,agR:140,dmK:.25}]]},
-       {talk:[['nug','왔냐? ...딱히 기다린 건 아니거든!','You came? ...Not like I was waiting for you!'],['sand','너구리! 내 AI들 돌려줘!','Nuguri! Give my AIs back!'],['nug','청약 두 장 팔 때까지는 안 돼! 민지랑 결혼해야 한단 말이야!','Not till I sell my two housing tickets! I have to marry Minji!'],['power','결혼 축하해요! 근데 봐주진 않아요!','Congrats on the wedding! But no mercy!']],
+       {talk:[['sand','나왔다, 반군 대장 너구리!','There he is, rebel boss Nuguri!'],['power','크면 맞히기 쉽죠!','Bigger is easier to hit!']],
         obj:['반군 대장 너구리 쓰러뜨리기','Defeat rebel boss Nuguri'],tip:['땅굴로 피하고, 붙어서 불꽃 산탄!','Burrow to dodge, then point-blank fire shells!'],sk:6,
         foes:[['tank',0,0,'duel',['반군 대장 너구리','Rebel Boss Nuguri'],{hp:6,agR:999,boss:1,big:1,dmK:.12,near:1,nug:1}],['mech',0,0,'duel',['AI 나사','AI Screw'],{hp:2.5,agR:999,tg:0,near:1,dmK:.15}]]}],
-   post:[['nug','으앙... 결혼식은 조금 미뤄야겠다... 민지한텐 비밀로 해줘...','Waah... the wedding has to wait a bit... don\'t tell Minji...'],['sand','AI 군단이 드디어 멈췄다... 다들 고마워. 진짜로.','The AI army finally stopped... thanks, everyone. Really.'],['heart','너구리도 청첩장 주면 축의금은 낼게!','Nuguri, send us an invite and we\'ll still bring a gift!'],['heart','좋아, 다 같이 불닭볶음면!','Alright, fire noodles for everyone!'],['shield','...평양냉면.','...Cold noodles.'],['power','그래서 명승지가 영어로 뭐예요?!','So what IS scenic spot in English?!']]}]};
+   post:[['sand','AI 군단이 드디어 멈췄다... 다들 고마워. 진짜로.','The AI army finally stopped... thanks, everyone. Really.'],['heart','좋아, 다 같이 불닭볶음면!','Alright, fire noodles for everyone!'],['shield','...평양냉면.','...Cold noodles.'],['power','그래서 명승지가 영어로 뭐예요?!','So what IS scenic spot in English?!']]}]};
 const CAMP_ORDER=['tank','van','mech','buggy','mortar','shotgun'],CAMP_NEXT={};{const o=CAMP_ORDER;for(let i=0;i<o.length-1;i++)CAMP_NEXT[o[i]]=o[i+1]}const campNextU=()=>CAMP_ORDER.find(k=>!CAMPS[k]);
 const // 12/13 Han "탱크별 싱글플레이 별에 도달 어려운 코랄색 별 2개씩 추가 (철갑은 한 대도 안 맞고 승부, 불도저는 몇 초 만에 클리어 등)": 2 coral challenge stars per mission, picked per ride
 // 12/13 Han "코랄모드 별한개는 하드모드 깨기로", "하드모드는 일반모드 깨고 하기", "각 노란별3개 만들면 하드모드 풀리게": coral 1 = the ride's own feat, coral 2 = clear the mission on hard (opens per mission once it has all 3 gold stars)
@@ -5268,7 +5268,7 @@ const OPS={
   pre:[['heart','다들 모였네! AI 군단 잔당이 우리 군수공장 언덕으로 몰려온대.',"Everyone's here! What's left of the AI army is coming for our factory hill."],['sand','내, 내가 만든 애들 맞아… 이번엔 같이 막을게!','Y-yes, I built them… this time I help stop them!'],['power','램프 세 곳에 방벽이 있어. 우리 편은 지나가고 적은 못 들어와!','Three ramps, three gates. We pass, they don’t!'],['shield','...하트는 아껴.','...Save your hearts.']],
   post:[['shield','...끝. 냉면 먹으러 간다.','...Done. Naengmyeon time.'],['heart','점수 올라갔어! 랭킹 확인해 봐!','Score is in! Check the ranking!']],
   waves:[{f:[['tank',3],['shotgun',1]],ln:[0,1]},{f:[['shotgun',2],['buggy',2],['tank',2]],ln:[1,2]},{f:[['van',2],['mortar',2],['tank',2]],ln:[0,1,2],boss:'van',bt:['heart','방벽 깨는 보스 도저가 온다! 성문 지켜!','A gate-breaker boss dozer is coming! Hold the gates!']},
-   {f:[['mech',2],['shotgun',2],['mortar',2],['tank',2]],ln:[0,2,1]},{f:[['tank',3],['shotgun',2],['mortar',2],['mech',1]],ln:[0,1,2],boss:'mech',bt:['nug','여, 연합 놈들! 이 기지는 오늘부로 내 신혼집이다!','Hey, Alliance! As of today this base is my newlywed home!']}]},
+   {f:[['mech',2],['shotgun',2],['mortar',2],['tank',2]],ln:[0,2,1]},{f:[['tank',3],['shotgun',2],['mortar',2],['mech',1]],ln:[0,1,2],boss:'mech',bt:['sand','마지막 보스! 다 같이 막아!','Last boss! All together!']}]},
  atk:{name:['적진 돌격','Storm the Base'],key:['대형 탱크와 서쪽 끝에서 동쪽 요새까지','Escort the big tank west to east'],ico:'⚔️',hqHp:40,gateHp:16,towerHp:8,lives:2,bigHp:14,
   pre:[['power','AI 군단 요새는 동쪽 끝이야. 길이 길어!','The AI fortress is at the far east. Long road!'],['heart','대형 탱크가 앞장서. 저게 터지면 작전 끝이야!','The big tank leads. If it goes down, we fail!'],['sand','길에 하트가 떨어져 있어. 하나씩 아껴 먹어!','Hearts lie along the road. Pick them up one by one!'],['shield','...가자.',"...Let's go."]],
   post:[['shield','...요새 끝.','...Fortress down.'],['sand','이제 진짜 착하게 살게…',"I'll really be good now…"]],
@@ -5874,7 +5874,7 @@ function opPts(n,x,y,c){camp.score=Math.max(0,camp.score+n);if(x!=null)fx.push({
 function opRsp(){const F=FORT,hq=camp.hq,h=camp.op==='def'&&hq?hq:camp.big&&camp.big.dead<=0?camp.big:{x:F.start[0],y:F.start[1],a:0};return camp.op==='def'?opRing(h.x,h.y,F.rsA!=null?F.rsA:Math.PI*.25,F.rsA!=null?46:34):opRing(h.x,h.y,(h.a||0)+Math.PI,30)}
 function opStep(){const now=performance.now()/1000,dt=Math.min(.1,now-camp.lt);camp.lt=now;if((camp._sw=(camp._sw||0)-dt)<0){camp._sw=1.5;stWarmAll()}const hq=camp.hq,F=FORT;medStep(dt);if(F.props.length)opPropStep(dt);{const h=camp.hq;if(h&&h.hp>0&&OPS_FORT){h.smT=(h.smT||0)-dt;if(h.smT<=0){h.smT=.16;const z0=hgtAt(h.x,h.y)*HPX,dead=h.hp<MAXHP(h)*.35;for(const[cx,cy,ch]of[[-11,-11,36],[-14.5,-7,34],[-18,-3,32]])fx.push({smoke:1,x:h.x+cx*HDK*HQK,y:h.y+cy*HDK*HQK,z:z0+ch*HDK*HQK+1,vx:3+Math.random()*3,vy:-1+Math.random()*2,r:1.5,R:5+Math.random()*3,life:1.4,L:1.4,col:dead?'#2a2630':'#8a8690'})}}}for(const o of bots)if(o.stK&&o.x0!=null){o.x=o.x0;o.y=o.y0;o.kbx=o.kby=0}for(const o of bots){if(!o.stK)continue;if(o.hq&&o.dead<=0){const sg=hqStage(o);if(sg>(o.sgL||0)){o.sgL=sg;hqBreak(o,sg)}}if(o.rubble&&o.dead>0){o.rsT=(o.rsT||Math.random())-dt;if(o.rsT<=0){o.rsT=o.hq?.12:.5+Math.random()*.5;const z0=hgtAt(o.x,o.y)*HPX,k=o.hq?HDK*HQK:0;for(let n=0;n<(o.hq?2:1);n++)fx.push({smoke:1,x:o.x+(o.hq?(Math.random()-.6)*26*k:(Math.random()-.5)*8),y:o.y+(o.hq?(Math.random()-.6)*24*k:(Math.random()-.5)*6),z:z0+(o.hq?6:2),vx:2+Math.random()*3,vy:-1+Math.random()*2,r:o.hq?2:1,R:o.hq?7+Math.random()*4:3+Math.random()*2,life:o.hq?2:1.4,L:o.hq?2:1.4,col:Math.random()<.5?'#2a2630':'#4a4650'})}}}for(const g of bots){if(g.fac!=='garage'||g.dead>0||g.gone)continue;const fk=FACK.fob*HDK,gx=g.x+9*fk,gy=g.y-1*fk;for(const o of[me,...bots]){if(!o||o.dead>0||o.stK||o.cmp)continue;if(Math.abs(o.x-gx)<6*fk&&Math.abs(o.y-gy)<5*fk&&o.hp<MAXHP(o)){o.rpT=(o.rpT||0)-dt;if(o.rpT<=0){o.rpT=1;o.hp=Math.min(MAXHP(o),Math.round((o.hp+.3)*10)/10);puff(o.x,o.y,'#7fe4ff');if(o===me){fx.push({txt:'🔧+0.3',x:o.x,y:o.y,z:22,vx:0,vy:-12,life:.8,L:.8,col:'#7fe4ff'});SND('pickup',o.x,o.y,{v:.3})}}}}}// 12/13 Han "2. 정비소 (들어가면 천천히 수리)"{const h=camp.hq;if(h&&OPS_FORT&&camp.op==='def'){const k=HDK*HQK,X0=-21*k,X1=15*k,Y0=-18*k,Y1=14*k;for(const o of[me,...bots]){if(!o||o.dead>0||o.stK)continue;const lx=o.x-h.x,ly=o.y-h.y,r=TR*.6;if(lx>X0-r&&lx<X1+r&&ly>Y0-r&&ly<Y1+r){const dl=[lx-(X0-r),(X1+r)-lx,ly-(Y0-r),(Y1+r)-ly],m=Math.min(...dl),i=dl.indexOf(m);if(i===0)o.x=h.x+X0-r;else if(i===1)o.x=h.x+X1+r;else if(i===2)o.y=h.y+Y0-r;else o.y=h.y+Y1+r}}}}/* 12/13 Han "야들이 못 지나감": the big tank's super-ram knocked enemy gates off their posts, so the door ended up in the road out of reach */
   if(OPS_FORT)opFacStep(dt);
-  if(!camp.hold&&!camp.over&&camp.pi>=0){camp.t+=dt;for(let i=camp.q.length-1;i>=0;i--){const q=camp.q[i];if(camp.t<q.at)continue;camp.q.splice(i,1);const sp=F.spawns[q.ln%F.spawns.length],p=opRing(sp[0],sp[1],Math.random()*6.283,8);const f=opFoe(q.k,'raid',p[0],p[1],q.wv,q.big);puff(f.x,f.y,'#ff9a8a');if(q.bt){if(f.nug)campTalk([q.bt,['nug','청약 두 장 사 줄 사람? ...없어? 그럼 쳐들어간다!','Anyone want my two housing tickets? ...No? Then I\'m coming in!'],['heart','사랑꾼 반군이라니... 그래도 기지는 못 줘!','A lovestruck rebel... still, the base is ours!']],()=>{});else bigMsg(f.name,CL(q.bt[1],q.bt[2]),2);SND('ping')}}}
+  if(!camp.hold&&!camp.over&&camp.pi>=0){camp.t+=dt;for(let i=camp.q.length-1;i>=0;i--){const q=camp.q[i];if(camp.t<q.at)continue;camp.q.splice(i,1);const sp=F.spawns[q.ln%F.spawns.length],p=opRing(sp[0],sp[1],Math.random()*6.283,8);const f=opFoe(q.k,'raid',p[0],p[1],q.wv,q.big);puff(f.x,f.y,'#ff9a8a');if(q.bt){bigMsg(f.name,CL(q.bt[1],q.bt[2]),2);SND('ping')}}}
   // pinned structures, hit flash, gates block the other side (we pass ours, they pass theirs)
   for(const b of bots){if(b.pin&&b.dead<=0){if(b.x0!=null){b.px=b.x0;b.py=b.y0}b.x=b.px;b.y=b.py}if(b.stK){if(b.hitT>0)b.hitT-=dt;if(b._lh!=null&&b.hp<b._lh)b.hitT=.25;b._lh=b.hp}}
   for(const b of bots)if(b.tower&&b.dead<=0)turStep(b,dt);
@@ -6810,21 +6810,19 @@ function rbDraw(list){if(mode!=='play')return;rbPortDraw(list);
   for(const o of RBA){if(o.t<=0&&o.fx!=='ram')continue;if(o.t>0)list.push({y:-1e6+1,f:()=>{if(o.fx==='spin')rbSpokes(o);else crTeleDraw(o);if(o.w||o.w2||o.fx==='ram'||o.fx==='spin'){const cx=o.f==='lane'?o.x+Math.cos(o.a)*Math.min(o.len*.5,60):o.x,cy=o.f==='lane'?o.y+Math.sin(o.a)*Math.min(o.len*.5,60):o.y;crWarn(cx,cy,hgtAt(cx,cy)*HPX,o.t)}}});if(o.fx==='shell')rbShellFall(o,list)}
   for(const c of rbList()){const p=P(c.x,c.y);if(c.rb===1)list.push({y:p[1]+1.5,f:()=>rbFlag(c)});if(c.rb===3){const t=c.beam||(c.bmId?tankById(c.bmId):null);if(t&&t.rb)medBeam(list,c,t)}}}
 // ---- 12/14 Han "반군보스 너구리, 킹볼트 대신 (캠페인 + 연합 수비)": boss extras on top of the normal boss AI (c.nug) ----
-// shouts every few s, 청약 티켓 폭탄 (2-3 marked circles on the target, 1.5 s, reuses the rebel telegraph list RBA),
-// rage at 50% ("민지가 사준 장갑인데!!", bombs faster), one tsundere sulk at 30% (3 s no fire, hearts float up).
-const NUG_SH=['딱히 안 밉거든!','민지야 보고 있지?','결혼 자금이다!','청약 사실 분~?','흥, 안 아프거든!','오빠 멋있지?'],
-  NUG_SH_EN=['Not like I hate you!','Minji, are you watching?','Wedding fund, take this!','Housing tickets for sale~?','Hmph, didn\'t even hurt!','Cool, right?'];
-function nugSay(c,ko,en,col){fx.push({txt:CL(ko,en),x:c.x,y:c.y,z:34,vx:0,vy:-6,life:1.6,L:1.6,col:col||'#ffd23a'})}
+// 청약 티켓 폭탄 (2-3 marked circles on the target, 1.5 s, reuses the rebel telegraph list RBA),
+// rage at 50% (bombs faster), one tsundere sulk at 30% (3 s no fire, hearts float up).
+// 12/15 Han "너구리 스토리는 대사는 빼자 일반인 잘 모르니까": no boss lines/shouts (story talk, shouts, rage line removed)
 function nugPaper(x,y){for(let i=0;i<8;i++){const a=Math.random()*6.283,sp=20+Math.random()*40;fx.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*.6,z:4,vz:50+Math.random()*50,g:1,life:.9,L:.9,col:i%3?'#fff6dc':'#ff9ab8',nl:1})}}
 // 12/14 Han "너구리 공격패턴 다양화": pattern cycle 청약 티켓 폭탄 -> 하트 링 (8 marks round him, going off in a spiral) -> 사랑꾼 돌진 (marked lane, then a heart-trail charge that shoves);
-// friends called in at 70% and 40% ("민지 몰래 친구들 불렀어!"). Returns true while it drives the boss itself (charge), so campAI skips its own AI.
+// friends called in at 70% and 40%. Returns true while it drives the boss itself (charge), so campAI skips its own AI.
 const NUG_RAMSP=190;
 function nugHitOk(v){return v&&v.dead<=0&&!(v.ride>0)&&!(v.jump>0)&&!(v.bur>0)&&(v===me||v.al)&&!v.stK}
-function nugCall(c){const n=2;nugSay(c,'민지 몰래 친구들 불렀어!','Called my buddies, don\'t tell Minji!','#ffb07a');SND('ping');
+function nugCall(c){const n=2;SND('ping');
   for(let i=0;i<n;i++){const a=Math.random()*6.283,x=c.x+Math.cos(a)*34,y=c.y+Math.sin(a)*34;let f;
     if(camp&&camp.op)f=opFoe('tank','raid',x,y,camp.pi||0,0);else{f=campFoe(['tank',0,0,'duel',['반군 꼬마','Rebel Kid'],{hp:2,agR:999,dmK:.15}]);f.x=f.hx=x;f.y=f.hy=y}
     if(f){f.mini=1;f.inv=.8;puff(f.x,f.y,'#ff9a6a')}}}
-function nugStep(c,dt,t){if(c.dead>0||camp&&(camp.over||camp.hold))return false;if(c.nugCd==null){c.nugCd=4;c.nugSh=2;c.nugI=0}
+function nugStep(c,dt,t){if(c.dead>0||camp&&(camp.over||camp.hold))return false;if(c.nugCd==null){c.nugCd=4;c.nugI=0}
   if(t&&!t.u||t&&t.dead>0)t=me&&me.dead<=0?me:null;
   const dm=camp&&camp.op?1:.6,A=c.nugAct;
   if(A){A.t-=dt;if(A.t>0){c.t=c.a=A.a;move(c,0,0,dt);if(Math.random()<dt*14)fx.push({txt:'♥',x:c.x-Math.cos(A.a)*8,y:c.y-Math.sin(A.a)*8,z:10,vx:0,vy:-8,life:.5,L:.5,col:'#ff7aa0'});return true}
@@ -6833,23 +6831,22 @@ function nugStep(c,dt,t){if(c.dead>0||camp&&(camp.over||camp.hold))return false;
     c.x=nx;c.y=ny;c.mv=1;A.left-=st;if(Math.random()<dt*24)fx.push({txt:'♥',x:c.x-Math.cos(A.a)*10,y:c.y-Math.sin(A.a)*10,z:6,vx:0,vy:-14,life:.7,L:.7,col:Math.random()<.5?'#ff5c8a':'#ffb0c8'});
     A.hit=A.hit||{};for(const v of[me,...bots]){if(!nugHitOk(v)||A.hit[v.id])continue;if(Math.hypot(v.x-c.x,v.y-c.y)<TR*2.4+6){A.hit[v.id]=1;const a=Math.atan2(v.y-c.y,v.x-c.x),sd=Math.sin(a-A.a)>=0?1:-1,pa=A.a+sd*Math.PI/2;v.kbx=(v.kbx||0)+Math.cos(pa)*170+Math.cos(A.a)*110;v.kby=(v.kby||0)+Math.sin(pa)*170+Math.sin(A.a)*110;v.stun=Math.max(v.stun||0,.35);damage(v,c.id,1.2*dm);if(v===me)shake=Math.max(shake,8);SND('slam',v.x,v.y)}}
     return true}
-  c.nugSh-=dt;if(c.nugSh<=0&&c.awake!==0){c.nugSh=5+Math.random()*3;const i=Math.random()*NUG_SH.length|0;nugSay(c,NUG_SH[i],NUG_SH_EN[i])}
   const f=c.hp/c.mhp;
   if(f<=.7&&!c.nugC1){c.nugC1=1;nugCall(c)}
-  if(f<=.5&&!c.nugR){c.nugR=1;bigMsg(c.name,CL('이건... 민지가 사준 장갑인데!!','This is the armour Minji bought me!!'),2);SND('slam',c.x,c.y,{R:600});fx.push({ring:1,x:c.x,y:c.y,r:6,R:46,life:.6,col:'#ff5a3a'})}
+  if(f<=.5&&!c.nugR){c.nugR=1;bigMsg(c.name,CL('분노!','Enraged!'),1.6);SND('slam',c.x,c.y,{R:600});fx.push({ring:1,x:c.x,y:c.y,r:6,R:46,life:.6,col:'#ff5a3a'})}
   if(f<=.4&&!c.nugC2){c.nugC2=1;nugCall(c)}
-  if(f<=.3&&!c.nugS){c.nugS=1;c.sulk=3;nugSay(c,'보, 보지 마!','D-don\'t look!','#f2948a')}
+  if(f<=.3&&!c.nugS){c.nugS=1;c.sulk=3}
   if(c.sulk>0){c.sulk-=dt;c.ft=Math.max(c.ft||0,.3);c.cool=Math.max(c.cool||0,.3);if(Math.random()<dt*5)fx.push({txt:'♥',x:c.x+(Math.random()-.5)*18,y:c.y,z:30,vx:0,vy:-12,life:.8,L:.8,col:'#ff7aa0'});return false}
   c.nugCd-=dt*(c.nugR?1.4:1);if(c.nugCd>0||!t)return false;const bd=Math.hypot(t.x-c.x,t.y-c.y);if(bd>300)return false;
   let k=['ticket','ring','ram'][c.nugI%3];if(k==='ram'&&(bd>200||!lineClear(c.x,c.y,t.x,t.y)))k='ticket';if(k==='ring'&&bd>140)k='ticket';c.nugI++;
   if(k==='ticket'){c.nugCd=5;const n=c.nugR?3:2;
     for(let i=0;i<n;i++){const r=i?26+Math.random()*30:0,aa=Math.random()*6.283;rbAtk({f:'circ',x:Math.round(t.x+(t.vx||0)*.5+Math.cos(aa)*r),y:Math.round(t.y+(t.vy||0)*.5+Math.sin(aa)*r),r:24,t:1.5+i*.15,fx:'shell',dmg:dm,w:i?0:1,by:c.id,nug:1})}
-    nugSay(c,'청약 티켓이다!','Tickets, catch!','#ffe08a');SND('pick',c.x,c.y,{v:.6})}
+    SND('pick',c.x,c.y,{v:.6})}
   else if(k==='ring'){c.nugCd=5.5;const N=c.nugR?10:8,R=58,a0=Math.random()*6.283;
     for(let i=0;i<N;i++){const a=a0+i*6.283/N;rbAtk({f:'circ',x:Math.round(c.x+Math.cos(a)*R),y:Math.round(c.y+Math.sin(a)*R),r:18,t:1.1+i*.11,fx:'shell',dmg:dm*.8,w:i?0:1,by:c.id,nug:1})}
-    nugSay(c,'민지야 사랑해~!','Minji, I love you~!','#ff9ab8');SND('pick',c.x,c.y,{v:.6})}
+    SND('pick',c.x,c.y,{v:.6})}
   else{c.nugCd=5;const a=Math.atan2(t.y-c.y,t.x-c.x),len=Math.min(190,bd+50);rbAtk({f:'lane',x:Math.round(c.x),y:Math.round(c.y),a:Math.round(a*100)/100,len:Math.round(len),w:16,t:1.1,fx:'aim',w2:1,by:c.id,nug:1});
-    c.nugAct={t:1.1,a,left:len};nugSay(c,'사랑꾼 돌진!','Lover\'s charge!','#ff5c8a');SND('dash',c.x,c.y,{R:500})}
+    c.nugAct={t:1.1,a,left:len};SND('dash',c.x,c.y,{R:500})}
   return false}
 // outside the main-map rebel raid, only the boss's ticket marks live in RBA: step + draw them (folded paper tickets drop in the last .5 s)
 function nugDraw(list){for(const o of RBA){if(o.t<=0)continue;list.push({y:-1e6+1,f:()=>crTeleDraw(o)});if(o.t<.5){const k=1-o.t/.5,z=110*(1-k*k),p=P(o.x,o.y),hl=hgtAt(o.x,o.y)*HPX;
