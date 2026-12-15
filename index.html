@@ -7574,7 +7574,7 @@ const CX=[
 ].filter(e=>!e.soon);// Han 12/15: 민호구 (soon:1) hidden until he is in the game; drop soon:1 to show him
 const G=[['drv','🚗 파일럿','🚗 Pilots'],['boss','👑 보스','👑 Bosses'],['mon','🐾 괴수','🐾 Beasts']];
 let cur=0;const $c=id=>document.getElementById(id);
-const pic=(e,cls)=>e.sq?'<img class="sq" alt="" src="media/cards/'+e.sq+'.png?v=2">':e.p?'<img class="pt" alt="" src="media/portraits/'+e.p+'.png?v=8">':'<img class="cr" alt="" src="media/cards/'+e.c+'.png?v=2">'+(e.c2&&cls?'<img class="cr2" alt="" src="media/cards/'+e.c2+'.png?v=1">':'');
+const pic=(e,cls)=>e.sq?'<img class="sq" alt="" src="media/cards/'+e.sq+'.png?v=3">':e.p?'<img class="pt" alt="" src="media/portraits/'+e.p+'.png?v=8">':'<img class="cr" alt="" src="media/cards/'+e.c+'.png?v=2">'+(e.c2&&cls?'<img class="cr2" alt="" src="media/cards/'+e.c2+'.png?v=1">':'');
 function draw(){const e=CX[cur],T=a=>L(a[0],a[1]);const cx=$c('cdx');cx.style.setProperty('--ac',e.ac);
  $c('cxTitle').textContent=L('📖 캐릭터 도감','📖 Character Book');
  $c('cxTabs').innerHTML=G.map(g=>'<button type="button" data-g="'+g[0]+'"'+(g[0]===e.g?' class="on"':'')+'>'+L(g[1],g[2])+'</button>').join('');
