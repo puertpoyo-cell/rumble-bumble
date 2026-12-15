@@ -7469,14 +7469,15 @@ html[lang=en] .lmenu .big b{font-size:min(1em,3.9vw);white-space:nowrap;letter-s
 #cdx .cxrow button.on{opacity:1;border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}
 #cdx .cxrow .th{display:block;width:44px;height:44px;margin:0 auto 2px;overflow:hidden;position:relative;image-rendering:pixelated}
 #cdx .th img,#cdx .cxpf img{image-rendering:pixelated;image-rendering:crisp-edges}
-#cdx .th img.pt{position:absolute;height:100%;left:-16.67%;width:133.34%}
+#cdx .th img.pt{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #cdx .th img.cr{position:absolute;max-width:100%;max-height:100%;left:50%;top:50%;transform:translate(-50%,-50%)}
 #cdx .cxcard{position:relative;width:100%;max-width:440px;background:#17171c;border:3px solid #000;border-radius:8px;overflow:hidden;box-shadow:0 6px 0 #000}
 #cdx .cxhz{height:14px;background:repeating-linear-gradient(-45deg,var(--ac) 0 12px,#17171c 12px 24px)}
 #cdx .cxin{padding:10px 16px 14px}
 #cdx .cxhd{text-align:center;color:var(--ac);font-size:13px;margin:2px 0 8px;letter-spacing:1px}
 #cdx .cxpf{position:relative;width:min(62vw,252px,34vh);aspect-ratio:1;margin:0 auto;border:4px solid var(--ac);outline:3px solid #000;overflow:hidden;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--ac) 45%,#17171c),#101014 75%)}
-#cdx .cxpf img.pt{position:absolute;height:100%;left:-16.67%;width:133.34%;top:0}
+#cdx .cxpf img.pt{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#cdx .cxpf img.sq,#cdx .th img.sq{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
 #cdx .cxpf img.cr{position:absolute;left:50%;bottom:8%;transform:translateX(-50%);width:88%;height:auto;max-height:84%;object-fit:contain}
 #cdx .cxpf img.cr2{position:absolute;right:8%;bottom:8%;height:24%}
 #cdx .cxsoon{position:absolute;right:-30px;top:14px;transform:rotate(35deg);background:var(--ac);color:#1a0f0c;font-size:11px;padding:2px 34px;font-weight:700}
@@ -7529,15 +7530,15 @@ const CX=[
   int:['뿔테 안경에 늘 과하게 씩 웃는 발명가. 직접 만든 모래 폭탄을 던지고, 맞으면 줄행랑부터 친다.','Horn-rimmed glasses, a grin that is always too big. Throws home-made sand bombs and runs at the first hit.'],
   sk:['7초마다 눈에 모래 (느리게 + 자동조준 해제) / 맞으면 2배속 줄행랑 / 격파되면 폭탄 조끼 3·2·1 펑!','Sand in the eyes every 7s (slow + no auto-aim) / 2x speed escape when hit / KO = bomb vest 3·2·1 boom!'],
   wk:['도망칠 때 길을 막으면 끝','Cut off his escape route'],at:['모든 모드 · 캠페인 메카 크랩·버기','All modes · Crab & Buggy campaigns'],q:['"오우~ 역시 내가 짱이야!"','"Ooh~ I\'m the best!"']},
- {k:'nug',g:'boss',p:'nug',ac:'#ffd23a',hd:['!! 반군 대장 등장 !!','!! REBEL CAPTAIN !!'],role:['반군 대장','Rebel Captain'],nm:['사랑꾼 너구리','Lover Nuguri'],
+ {k:'nug',g:'boss',p:'nug',sq:'boss_nug',ac:'#ffd23a',hd:['!! 반군 대장 등장 !!','!! REBEL CAPTAIN !!'],role:['반군 대장','Rebel Captain'],nm:['사랑꾼 너구리','Lover Nuguri'],
   int:['무뚝뚝한 얼굴로 반군을 이끄는 대장. 개조한 메카 크랩을 몰고 기지 방어 마지막에 나타난다. 의외로 속은 여린 악당.','Leads the rebels with a straight face and a tuned-up Mecha Crab. Shows up at the very end of Defense. Softer inside than he looks.'],
   sk:['티켓 폭탄 비 / 하트 탄막 링 / 전력 돌진 / 꼬마 반군 호출','Ticket bomb rain / heart bullet ring / full charge / calls rebel kids'],
   wk:['돌진 전에 경로가 보여요. 옆으로 피하고 뒤를 노려요','His charge lane shows first. Step aside, hit his back'],at:['연합작전 기지 방어 · 캠페인 · 대난투 밤 반군 습격','Joint Ops Defense · Campaigns · Brawl night raid'],q:['"흥, 딱히 너 때문에 온 건 아니거든."','"Hmph. Not like I came for you."']},
- {k:'mhg',g:'boss',p:'mhg',ac:'#ff6a55',hd:['!! 대난투 반군 보스 !!','!! BRAWL REBEL BOSS !!'],role:['반군 총수 · 호구','Rebel Overlord · Softie'],nm:['민호구','Minhogu'],
+ {k:'mhg',g:'boss',p:'mhg',sq:'boss_mhg',ac:'#ff6a55',hd:['!! 대난투 반군 보스 !!','!! BRAWL REBEL BOSS !!'],role:['반군 총수 · 호구','Rebel Overlord · Softie'],nm:['민호구','Minhogu'],
   int:['올블랙 탱크를 모는 전설의 게임 천재라 다들 떤다. 그런데 선물 상자 하나 던지면 바로 낚이고, 달라면 하트도 그냥 준다. 겉은 최종보스, 속은 대난투 최고의 호구.','A legendary gaming genius in an all-black tank, and everyone trembles. Toss him one gift box, though, and he bites. Ask nicely and he hands over hearts. Final boss outside, total pushover inside.'],
   sk:['점멸 + 저격 한 발 / 셀카 플래시 (부채꼴 기절) / 선물 퍼주기 (체력 25%마다 하트)','Blink + one sniper shot / selfie flash (cone stun) / gift spree (hearts every 25% HP)'],
   wk:['선물 상자에 낚여요. 쫓아가는 2초 동안 1.5배 피해','Falls for gift boxes: 2s chasing one, takes 1.5x damage'],at:['대난투 밤 반군 습격 (보스 교대)','Brawl night rebel raid (bosses rotate)'],q:['"무서운 건 3초, 호구는 평생."','"Scary for 3 seconds, a pushover for life."']},
- {k:'seoli',g:'boss',p:'seoli',ac:'#3fbf3a',hd:['!! 대난투 보스 !!','!! BRAWL BOSS !!'],role:['쫑의 형 · 미친 과학자','JJONG\'s big brother · mad scientist'],nm:['마왕 설이','Demon King Seoli'],
+ {k:'seoli',g:'boss',p:'seoli',sq:'boss_seoli',ac:'#3fbf3a',hd:['!! 대난투 보스 !!','!! BRAWL BOSS !!'],role:['쫑의 형 · 미친 과학자','JJONG\'s big brother · mad scientist'],nm:['마왕 설이','Demon King Seoli'],
   int:['동생 쫑보다 한 수 위인 원조 도파민 중독 과학자. 도파민 실험 트럭을 몰고 나타나, 실험이 터질 때마다 신이 난다.','The original dopamine-hooked scientist, one level crazier than his little brother JJONG. Rolls in on a dopamine lab truck and cheers every time an experiment blows up.'],
   sk:['도파민 룰렛 / 플라스크 폭격 / 테슬라 체인 / 오우! 함성','Dopamine roulette / flask bombing / tesla chain / OH YEAH! shout'],
   wk:['한동안 못 맞히면 심심해서 3초 멍때림','Dodge him long enough and he gets bored: 3s zone-out'],at:['대난투 밤 반군 습격 (보스 돌아가며 등장)','Brawl night rebel raid (bosses take turns)'],q:['"오우~ 내가 짱이야!"','"Ooh~ I\'m the best!"']},
@@ -7556,7 +7557,7 @@ const CX=[
 ].filter(e=>!e.soon);// Han 12/15: 민호구 (soon:1) hidden until he is in the game; drop soon:1 to show him
 const G=[['drv','🚗 파일럿','🚗 Pilots'],['boss','👑 보스','👑 Bosses'],['mon','🐾 괴수','🐾 Beasts']];
 let cur=0;const $c=id=>document.getElementById(id);
-const pic=(e,cls)=>e.p?'<img class="pt" alt="" src="media/portraits/'+e.p+'.png?v=8">':'<img class="cr" alt="" src="media/cards/'+e.c+'.png?v=2">'+(e.c2&&cls?'<img class="cr2" alt="" src="media/cards/'+e.c2+'.png?v=1">':'');
+const pic=(e,cls)=>e.sq?'<img class="sq" alt="" src="media/cards/'+e.sq+'.png?v=1">':e.p?'<img class="pt" alt="" src="media/portraits/'+e.p+'.png?v=8">':'<img class="cr" alt="" src="media/cards/'+e.c+'.png?v=2">'+(e.c2&&cls?'<img class="cr2" alt="" src="media/cards/'+e.c2+'.png?v=1">':'');
 function draw(){const e=CX[cur],T=a=>L(a[0],a[1]);const cx=$c('cdx');cx.style.setProperty('--ac',e.ac);
  $c('cxTitle').textContent=L('📖 캐릭터 도감','📖 Character Book');
  $c('cxTabs').innerHTML=G.map(g=>'<button type="button" data-g="'+g[0]+'"'+(g[0]===e.g?' class="on"':'')+'>'+L(g[1],g[2])+'</button>').join('');
