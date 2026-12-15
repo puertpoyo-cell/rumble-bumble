@@ -621,7 +621,7 @@ body.bi2 #fireBtn.wton em,body.bi2 #fireBtn.lzon em{color:#fffbb0}
         <h2 class="ctr" id="lTitle">대난투 한 판!</h2>
         <p class="ctr" id="lSub">탈것 고르고, 링크로 친구 불러서 쾅!</p>
         <div class="lmenu"><button class="big" id="campGo" type="button" data-nudge data-ng="land"><i>📜</i><b>캠페인</b></button><button class="big" id="soloGo" type="button" data-nudge data-ng="land"><i>🎮</i><b>혼자 하기</b></button><button class="big" id="mpGo" type="button" data-nudge data-ng="land"><i>👥</i><b>같이 하기</b></button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.16-자석번개</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.16-하트</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -4130,7 +4130,7 @@ function render(dt){b.setTransform(Z,0,0,Z,0,0);tm+=dt;shx=shake>0?(Math.random(
     if(q.wr){q.life-=dt;q.z+=dt*(q.life>.7?40:10);const p=P(q.x,q.y),x=RZ(p[0])+12,y=RZ(p[1]-q.z)-16;b.globalAlpha=Math.min(1,q.life*3);const px=(cx,cy,c)=>{b.fillStyle=c;b.fillRect(x+cx*2,y+cy*2,2,2)};
       const W=[];WRPIX.forEach((r,j)=>{for(let k=0;k<8;k++)if(r[k]==='#')W.push([k,j])});const PL=[[11,1],[11,2],[11,3],[11,4],[11,5],[9,3],[10,3],[12,3],[13,3]];
       for(const[a,c]of W.concat(PL))for(const[ox,oy]of[[-1,0],[1,0],[0,-1],[0,1]])px(a+ox,c+oy,'#0b0a07');for(const[a,c]of W)px(a,c,c<2||a>5?'#ffffff':'#c8d0dc');for(const[a,c]of PL)px(a,c,'#5eff8a');b.globalAlpha=1;continue}
-    if(q.txt){q.life-=dt;q.z+=dt*(q.life>.6?40:8);const p=P(q.x,q.y),x=RZ(p[0]),y=RZ(p[1]-q.z);b.globalAlpha=Math.min(1,q.life*3);b.font=(q.big?'12px':'8px')+' Galmuri11, monospace';b.textAlign='center';b.textBaseline='middle';b.fillStyle='#0b0a07';for(const[ox,oy]of[[-1,0],[1,0],[0,-1],[0,1]])b.fillText(q.txt,x+ox,y+oy);b.fillStyle=q.col;b.fillText(q.txt,x,y);b.globalAlpha=1;continue}
+    if(q.hrt){hrtFx(q,dt);continue}if(q.hring){hringFx(q,dt);continue}if(q.txt){q.life-=dt;q.z+=dt*(q.life>.6?40:8);const p=P(q.x,q.y),x=RZ(p[0]),y=RZ(p[1]-q.z);b.globalAlpha=Math.min(1,q.life*3);b.font=(q.big?'12px':'8px')+' Galmuri11, monospace';b.textAlign='center';b.textBaseline='middle';b.fillStyle='#0b0a07';for(const[ox,oy]of[[-1,0],[1,0],[0,-1],[0,1]])b.fillText(q.txt,x+ox,y+oy);b.fillStyle=q.col;b.fillText(q.txt,x,y);b.globalAlpha=1;continue}
     if(q.bolt){q.life-=dt;const a=P(q.x,q.y),e=P(q.x1,q.y1),ax=RZ(a[0]),ay=RZ(a[1])-(q.z0!=null?q.z0:4),ex=RZ(e[0]),ey=RZ(e[1])-(q.z1!=null?q.z1:4),n=Math.max(3,Math.round(Math.hypot(ex-ax,ey-ay)/7));let sd=q.seed+Math.floor(q.life*30);const rr=()=>{sd=(sd*1103515245+12345)&0x7fffffff;return sd/0x7fffffff-.5};const pts=[[ax,ay]];for(let i=1;i<n;i++){const t=i/n;pts.push([ax+(ex-ax)*t+rr()*8,ay+(ey-ay)*t+rr()*8])}pts.push([ex,ey]);
       // 12/09 Han "찌릿찌릿 안어울림": drawn in buffer dots, no smooth lines: yellow edge, white core, a short fork, flickers every other frame
       if(q.life<q.L*.35&&Math.floor(tm*30)%2)continue;b.save();b.setTransform(1,0,0,1,0,0);const PZ=pts.map(([x,y])=>[Math.round(x*Z),Math.round(y*Z)]);
@@ -6975,7 +6975,8 @@ function rbNugSpr(){if(!HD||!COLORS[REB_CI])return null;if(NUGS)return NUGS;cons
   COLORS.forEach((_,i)=>{S.fr.push([0,1,2,3].map(f=>{const A=[];A.vx=hdBossCrab(i,f);A.vx.still=1;A.vz=k;return A}));const T2=[];T2.vx=hdBossGun(i);T2.vz=k;S.top.push(T2)});S.seat={lift:13,tOff:2,dOff:-6,dT:0,dl:17};return NUGS=S}
 function rbDrv(c){const L=drvOf(c);if(!L.vx)return L;let A=RBDRV.get(L);if(!A){A=L.slice();A.vx=L.vx;A.vz=Z*RB_DK;RBDRV.set(L,A)}return A}
 // auras (Han 12/15): 너구리's crew puffs hearts, 민호구's crew trails dark smoke
-function rbHearts(c,dt){if(Math.random()<dt*(c.rb===1?3.5:2))fx.push({txt:'♥',x:c.x+(Math.random()-.5)*(c.rb===1?26:10),y:c.y+(Math.random()-.5)*(c.rb===1?16:6),z:c.rb===1?22:10,vx:(Math.random()-.5)*6,vy:-10-Math.random()*8,life:.9,L:.9,col:Math.random()<.5?'#ff5c8a':'#ffb0c8'})}
+function rbHearts(c,dt){const B=c.rb===1;if(Math.random()<dt*(B?4:2.2))hrtPuff(c.x+(Math.random()-.5)*(B?26:10),c.y+(Math.random()-.5)*(B?16:6),B?22:10,{vz:16+Math.random()*10,vx:(Math.random()-.5)*6,sw:B?3:2,s:B?(Math.random()<.35?2:1):(Math.random()<.5?1:0),pl:Math.random()<.55?'pk':'lt',life:1.1,L:1.1});
+  if(B&&Math.random()<dt*3)fx.push({star:1,x:c.x+(Math.random()-.5)*30,y:c.y+(Math.random()-.5)*18,z:18+Math.random()*16,vz:10,s:2,life:.4,L:.4,col:'#ffd0de'})}
 function rbDark(c,dt){const k=c.rb===1?1:.45;if(Math.random()<dt*14*k)smoke(c.x+(Math.random()-.5)*26*k,c.y+(Math.random()-.5)*16*k,2+2*k,7+6*k,1.2,Math.random()<.5?'#141018':'#2a2030',c.rb===1?6:4);
   if(c.rb===1&&Math.random()<dt*5)fx.push({x:c.x+(Math.random()-.5)*20,y:c.y+(Math.random()-.5)*12,vx:0,vy:0,z:16,vz:14,life:.8,L:.8,col:Math.random()<.5?'#ff6b5a':'#5a2a3a',nl:1})}
 function rbFloat(c,s,col){fx.push({txt:s,x:c.x,y:c.y,z:34,vx:0,vy:-6,life:1.6,L:1.6,col:col||'#ffffff'})}
@@ -7004,7 +7005,7 @@ function rbMhgAI(c,dt,t,bd,rage){const A=c.rbAct;
 // 너구리: 청약 티켓 폭탄 (3 papery circles on the target) and 하트 링 (8 marks round him going off in a spiral); his ram = 사랑꾼 돌진 (heart trail)
 function rbNugAI(c,dt,t,bd,rage){if(c.rbAct)return false;if(c.rbCd>dt*(rage?1.5:1)||!t||bd>300)return false;c.mI=(c.mI||0)+1;if(c.mI%2)return false;
   if((c.mJ=(c.mJ||0)+1)%2){const n=rage?5:3;for(let i=0;i<n;i++){const r=i?18+Math.random()*30:0,aa=Math.random()*7;rbAtk({f:'circ',x:Math.round(t.x+(t.vx||0)*.5+Math.cos(aa)*r),y:Math.round(t.y+(t.vy||0)*.5+Math.sin(aa)*r),r:20,t:Math.round((1.5+i*.12)*100)/100,fx:'shell',nug:1,dmg:1,w:i?0:1,by:c.id})}c.rbCd=3;c.rbAct={k:'barrage',t:.5};return true}
-  for(let i=0;i<8;i++){const a=i*Math.PI/4,r=46;rbAtk({f:'circ',x:Math.round(c.x+Math.cos(a)*r),y:Math.round(c.y+Math.sin(a)*r),r:18,t:Math.round((1.1+i*.12)*100)/100,fx:'shell',nug:1,dmg:1,by:c.id})}c.rbCd=3.2;c.rbAct={k:'barrage',t:.8};return true}
+  for(let i=0;i<8;i++){const a=i*Math.PI/4,r=46;rbAtk({f:'circ',x:Math.round(c.x+Math.cos(a)*r),y:Math.round(c.y+Math.sin(a)*r),r:18,t:Math.round((1.1+i*.12)*100)/100,fx:'shell',nug:1,hr:1,dmg:1,by:c.id})}c.rbCd=3.2;c.rbAct={k:'barrage',t:.8};return true}
 // 마왕 설이 (12/15, Han "쫑의 형, 더 미친 과학자, 초록"): dopamine gauge drives him. Landing hits fills it; full = "오우~ 내가 짱이야!"
 // hyper mode (6 s, attacks ~1.7x faster); ~9 s without landing anything = "심심해…" zone-out for 3 s (takes x1.5, see damage()).
 // Moves (picked by his roof roulette): 플라스크 폭격 (green splash circles, slows), 테슬라 체인 (3 lightning lanes), "오우!" 함성 (cone, shove + stun).
@@ -7048,11 +7049,11 @@ function rbHitMore(o){if(typeof o.fx==='string'&&o.fx.slice(0,3)==='seo'){seoHit
       v.stun=Math.max(v.stun||0,.8);damage(v,o.by,.4);if(v===me){RB.wf=.45;shake=Math.max(shake,4)}}return true}
   if(o.fx==='box'){puff(o.x,o.y,'#ffd23a');for(let i=0;i<8;i++)fx.push({x:o.x,y:o.y,vx:(Math.random()-.5)*50,vy:(Math.random()-.5)*30,z:6,vz:40+Math.random()*40,g:1,life:.6,L:.6,col:i%2?'#ffd23a':'#ff6b5a'});return true}
   if(o.fx==='heart'){SND('tap',o.x,o.y,{v:.4});return true}return false}
-function rbGifts(){for(const o of RBA){if(o.fx!=='heart'||o.t>0||o.got)continue;for(const v of[me,...bots]){if(!v||v.rb||v.cmp&&!v.al||v.stK||v.dead>0||v.ride>0)continue;if(Math.hypot(v.x-o.x,v.y-o.y)<TR+9){o.got=1;v.hp=Math.min(MAXHP(v),Math.round((v.hp+1)*10)/10);fx.push({ring:1,x:v.x,y:v.y,r:4,R:26,life:.45,col:'#ff5c8a'});for(let i=0;i<6;i++)fx.push({txt:'♥',x:v.x+(Math.random()-.5)*14,y:v.y,z:12,vx:0,vy:-14,life:.7,L:.7,col:'#ff5c8a'});SND('tap',v.x,v.y);if(v===me)banner={t:1.2,s:CL('민호구의 선물! +1','Minhogu\'s gift! +1')};if(ch&&!solo)mapEv({k:'rbgt',i:o.i});break}}}}
+function rbGifts(){for(const o of RBA){if(o.fx!=='heart'||o.t>0||o.got)continue;for(const v of[me,...bots]){if(!v||v.rb||v.cmp&&!v.al||v.stK||v.dead>0||v.ride>0)continue;if(Math.hypot(v.x-o.x,v.y-o.y)<TR+9){o.got=1;v.hp=Math.min(MAXHP(v),Math.round((v.hp+1)*10)/10);nugHeartPop(v.x,v.y,24);SND('tap',v.x,v.y);if(v===me)banner={t:1.2,s:CL('민호구의 선물! +1','Minhogu\'s gift! +1')};if(ch&&!solo)mapEv({k:'rbgt',i:o.i});break}}}}
 function rbGiftDraw(o,list){if(o.got)return;const p=P(o.x,o.y),hl=hgtAt(o.x,o.y)*HPX;
   if(o.fx==='box')list.push({y:p[1],f:()=>{const x=RZ(p[0]),y=RZ(p[1]-hl)-Math.round(Math.abs(Math.sin(tm*6))*2);b.fillStyle='#0b0a07';b.fillRect(x-6,y-11,13,12);b.fillStyle='#ff6b5a';b.fillRect(x-5,y-10,11,10);b.fillStyle='#ffd23a';b.fillRect(x-1,y-10,3,10);b.fillRect(x-5,y-6,11,2);b.fillStyle='#ffb8ac';b.fillRect(x-5,y-10,11,1);b.fillStyle='#ffd23a';b.fillRect(x-3,y-13,3,2);b.fillRect(x+1,y-13,3,2)}});
-  else if(o.fx==='heart'&&o.t<=0){const z=4+Math.round(Math.sin(tm*4+o.x)*2),fade=o.t<-(o.dur||9)+1.5&&Math.floor(tm*8)%2;if(fade)return;list.push({y:p[1],f:()=>{const x=RZ(p[0]),y=RZ(p[1]-hl)-z;b.globalAlpha=.3;oval(x,RZ(p[1]-hl),5,'rgba(0,0,0,.5)');b.globalAlpha=1;
-    const H=['.##.##.','#######','#######','.#####.','..###..','...#...'];b.fillStyle='#0b0a07';for(let r=0;r<6;r++)for(let q=0;q<7;q++)if(H[r][q]==='#')b.fillRect(x-4+q,y-7+r,3,3);for(let r=0;r<6;r++)for(let q=0;q<7;q++)if(H[r][q]==='#'){b.fillStyle=r<2&&q<3?'#ffb0c8':'#ff3a6a';b.fillRect(x-3+q,y-6+r,1,1)}}})}}
+  else if(o.fx==='heart'&&o.t<=0){const z=5+Math.round(Math.sin(tm*4+o.x)*2),fade=o.t<-(o.dur||9)+1.5&&Math.floor(tm*8)%2;if(fade)return;list.push({y:p[1],f:()=>{b.globalAlpha=.3;oval(RZ(p[0]),RZ(p[1]-hl),5,'rgba(0,0,0,.5)');b.globalAlpha=1;
+    const Y=p[1]-hl-z-4;hrtDraw(p[0],Y,2,'pk');const g=(tm*1.3+o.x*.01)%1;if(g<.18)hrtGlint(p[0]+3,Y-3,g<.09?2:1)}})}}
 // 12/14 Han "반군이벤트시 지하에서 포털하나 나와서 거기로도 나오게끔": a warp portal (the 연합 warp-tunnel model, glowing rebel orange) rises out of the
 // ground on the west side of the map; 2 mini tanks + 1 repair truck drive out of it while the rest wade in from the east beach.
 const RB_PORT={x:19.5*T,y:32.5*T,nx:1,ny:0},RB_PRISE=1.6;
@@ -7093,7 +7094,7 @@ function rbBigAI(c,dt){const[t,bd]=rbFoe(c,420),rage=c.hp<=c.mhp*.5;c.rbS=rage?1
   const A=c.rbAct;if(A){A.t-=dt;
     if(A.k==='burst'){if(A.t<=0&&A.n<3){A.gap=(A.gap||0)-dt;if(A.gap<=0){A.gap=.17;rbShoot(c,A.a+[-.11,0,.11][A.n]);A.n++;shake=Math.max(shake,me&&Math.hypot(me.x-c.x,me.y-c.y)<150?3:0)}}if(A.n>=3)c.rbAct=null;move(c,0,0,dt);return}
     if(A.k==='ring'){if(A.t>0){c.t=A.a+(1.1-A.t)*14}else{const N=12;if(!A.w1){A.w1=1;for(let i=0;i<N;i++)rbShoot(c,A.a+i*Math.PI*2/N)}if(A.rg&&!A.w2&&A.t<=-.4){A.w2=1;for(let i=0;i<N;i++)rbShoot(c,A.a+Math.PI/N+i*Math.PI*2/N)}if(A.t<=(A.rg?-.5:-.1))c.rbAct=null}move(c,0,0,dt);return}
-    if(A.k==='ram'){if(A.t>0){c.a=A.a;c.t=A.a;move(c,0,0,dt);if(Math.random()<dt*12)puff(c.x-Math.cos(A.a)*10,c.y-Math.sin(A.a)*10,'#8a7a62');return}
+    if(A.k==='ram'){if(A.t>0){c.a=A.a;c.t=A.a;move(c,0,0,dt);if(Math.random()<dt*12)puff(c.x-Math.cos(A.a)*10,c.y-Math.sin(A.a)*10,'#8a7a62');if(c.nug&&Math.random()<dt*14)hrtPuff(c.x+(Math.random()-.5)*28,c.y+(Math.random()-.5)*16,14,{vz:30,sw:2,s:Math.random()<.4?2:1,pl:Math.random()<.5?'pk':'lt',life:.6,L:.6});return}
       const st=Math.min(A.left,RB_RAMSP*dt),nx=c.x+Math.cos(A.a)*st,ny=c.y+Math.sin(A.a)*st;if(hitWall(nx,ny,TR)||A.left<=0){rbCrash(c);c.rbAct=null;return}c.x=nx;c.y=ny;c.mv=1;A.left-=st;if(Math.random()<dt*30)puff(c.x-Math.cos(A.a)*12,c.y-Math.sin(A.a)*12,'#b9a07a');return}
     if(A.k==='barrage'){move(c,0,0,dt);if(A.t<=0)c.rbAct=null;return}}
   // roam: towards the nearest tank (keep ~90 away), else to the map middle
@@ -7128,16 +7129,16 @@ function rbDodge(c){if(!RBA.length)return null;for(const o of RBA){if(o.done||o.
   let ax,ay;if(o.f==='circ'){ax=c.x-o.x;ay=c.y-o.y}else{const v=-(c.x-o.x)*Math.sin(o.a)+(c.y-o.y)*Math.cos(o.a),s=v>=0?1:-1;ax=-Math.sin(o.a)*s;ay=Math.cos(o.a)*s}const m=Math.hypot(ax,ay)||1;return[ax/m,ay/m]}return null}
 // ---- fx ----
 function rbTubes(c){SND('mortar',c.x,c.y,{R:520});for(let i=0;i<3;i++){const s=(i-1)*4,x=c.x-Math.cos(c.a)*9-Math.sin(c.a)*s,y=c.y-Math.sin(c.a)*9+Math.cos(c.a)*s;fx.push({flash:1,x,y,z:26,r:5,life:.1,L:.1,col:'#fff3b0'});smoke(x,y,2,7,1.1,'#7a7480',28);fx.push({x,y,vx:0,vy:0,z:28,vz:180,life:.5,L:.5,col:'#ffb04a',sz:2})}}
-function rbRage(c){if(!c)return;const k=c.rbk;if(k&&FFA_BOSS[k]){bigMsg(CL(rbBName(k)+' 분노!',rbBName(k)+' enraged!'),CL('공격이 빨라져요','Attacks speed up'),1.8);rbCutIn(k)}else bigMsg(CL('반군 대장 분노!','Boss enraged!'),CL('공격이 빨라져요','Attacks speed up'),1.8);SND('slam',c.x,c.y,{R:600});fx.push({ring:1,x:c.x,y:c.y,r:6,R:46,life:.6,col:'#ff5a3a'})}
-function rbCrash(c){SND('slam',c.x,c.y,{R:520});shake=Math.max(shake,me&&Math.hypot(me.x-c.x,me.y-c.y)<160?7:2);fx.push({ring:1,x:c.x,y:c.y,r:4,R:30,life:.4,col:'#e8d8b0'});for(let i=0;i<8;i++)puff(c.x+(Math.random()-.5)*16,c.y+(Math.random()-.5)*12,'#a89070')}
+function rbRage(c){if(!c)return;const k=c.rbk;if(c.nug)nugHeartPop(c.x,c.y,46,'rd');if(k&&FFA_BOSS[k]){bigMsg(CL(rbBName(k)+' 분노!',rbBName(k)+' enraged!'),CL('공격이 빨라져요','Attacks speed up'),1.8);rbCutIn(k)}else bigMsg(CL('반군 대장 분노!','Boss enraged!'),CL('공격이 빨라져요','Attacks speed up'),1.8);SND('slam',c.x,c.y,{R:600});fx.push({ring:1,x:c.x,y:c.y,r:6,R:46,life:.6,col:'#ff5a3a'})}
+function rbCrash(c){if(c.nug)nugHeartPop(c.x+Math.cos(c.a)*14,c.y+Math.sin(c.a)*14,34);SND('slam',c.x,c.y,{R:520});shake=Math.max(shake,me&&Math.hypot(me.x-c.x,me.y-c.y)<160?7:2);fx.push({ring:1,x:c.x,y:c.y,r:4,R:30,life:.4,col:'#e8d8b0'});for(let i=0;i<8;i++)puff(c.x+(Math.random()-.5)*16,c.y+(Math.random()-.5)*12,'#a89070')}
 function rbShell(x,y,R){SND('boom_s',x,y,{R:520});fx.push({ring:1,x,y,r:3,R,life:.45,col:'#ff7a1a'});fx.push({ring:1,x,y,r:2,R:R*.6,life:.35,col:'#ffffff'});fx.push({flash:1,x,y,z:3,r:10,life:.12,L:.12,col:'#fff3b0'});if(VX('e'))fireball(x,y,R*.5);
   if(riverAt(x,y)||isLake(x,y)){for(let i=0;i<16;i++){const aa=Math.random()*7,sp=20+Math.random()*60;fx.push({x:x+Math.cos(aa)*4,y:y+Math.sin(aa)*3,vx:Math.cos(aa)*sp,vy:Math.sin(aa)*sp*.6,z:2,vz:50+Math.random()*70,g:1,life:.7,L:1,col:['#ffffff','#d8f0ff','#7fd8ff'][i%3]})}SND('splash',x,y)}
   else{SCORCH.push({x,y,r:0,t:8,T:8,cr:craterPx()});if(SCORCH.length>40)SCORCH.shift();for(let i=0;i<7;i++){const aa=Math.random()*7,sp=25+Math.random()*45;fx.push({chunk:1,x:x+Math.cos(aa)*5,y:y+Math.sin(aa)*3,vx:Math.cos(aa)*sp,vy:Math.sin(aa)*sp,z:3,vz:40+Math.random()*45,life:.6,L:.6,col:['#7a5a36','#5a4328','#8d6c42'][i%3],sz:i%3?1:2})}smoke(x,y,2,8,1,'#c8b48a',5)}
   if(me&&Math.hypot(me.x-x,me.y-y)<130)shake=Math.max(shake,4)}
-function rbHitArea(o){if(rbHitMore(o))return;if(o.fx==='shell'){rbShell(o.x,o.y,o.r);if(o.nug)nugPaper(o.x,o.y);for(const v of[me,...bots]){if(!v||v.rb||v.cmp&&!v.al||v.dead>0||v.ride>0||v.jump>0)continue;const d=Math.hypot(v.x-o.x,v.y-o.y);if(d<o.r+TR)damage(v,o.by,ringDmg(o.dmg,Math.max(0,d-TR),o.r))}}
+function rbHitArea(o){if(rbHitMore(o))return;if(o.fx==='shell'){rbShell(o.x,o.y,o.r);if(o.hr)nugHeartPop(o.x,o.y,o.r+6);else if(o.nug)nugPaper(o.x,o.y);for(const v of[me,...bots]){if(!v||v.rb||v.cmp&&!v.al||v.dead>0||v.ride>0||v.jump>0)continue;const d=Math.hypot(v.x-o.x,v.y-o.y);if(d<o.r+TR)damage(v,o.by,ringDmg(o.dmg,Math.max(0,d-TR),o.r))}}
   else if(o.fx==='ram'){SND('dash',o.x,o.y,{R:520})}}
 function rbStepAtk(dt){rbGifts();if(RB.wf>0)RB.wf-=dt;for(const o of RBA){o.t-=dt;if(o.t<=0&&!o.done){o.done=1;rbHitArea(o)}
-    if(o.fx==='ram'&&o.t<=0&&o.t>-o.dur-.15){const B=tankById(o.by);if(B&&B.nug&&Math.random()<.5)fx.push({txt:'♥',x:B.x-Math.cos(o.a)*14,y:B.y-Math.sin(o.a)*14,z:8,vx:0,vy:-14,life:.7,L:.7,col:Math.random()<.5?'#ff5c8a':'#ffb0c8'});if(B&&B.dead<=0){o.hit=o.hit||{};for(const v of[me,...bots]){if(!v||v.rb||v.dead>0||v.ride>0||v.jump>0||o.hit[v.id])continue;if(Math.hypot(v.x-B.x,v.y-B.y)<TR*RB_BSCL+8){o.hit[v.id]=1;const a=Math.atan2(v.y-B.y,v.x-B.x),sd=Math.sin(a-o.a)>=0?1:-1,pa=o.a+sd*Math.PI/2;v.kbx=(v.kbx||0)+Math.cos(pa)*190+Math.cos(o.a)*120;v.kby=(v.kby||0)+Math.sin(pa)*190+Math.sin(o.a)*120;v.stun=Math.max(v.stun||0,.35);damage(v,o.by,o.dmg);if(v===me)shake=Math.max(shake,8);SND('slam',v.x,v.y)}}}}}
+    if(o.fx==='ram'&&o.t<=0&&o.t>-o.dur-.15){const B=tankById(o.by);if(B&&B.nug)nugTrail(B,o.a,dt,14);if(B&&B.dead<=0){o.hit=o.hit||{};for(const v of[me,...bots]){if(!v||v.rb||v.dead>0||v.ride>0||v.jump>0||o.hit[v.id])continue;if(Math.hypot(v.x-B.x,v.y-B.y)<TR*RB_BSCL+8){o.hit[v.id]=1;const a=Math.atan2(v.y-B.y,v.x-B.x),sd=Math.sin(a-o.a)>=0?1:-1,pa=o.a+sd*Math.PI/2;v.kbx=(v.kbx||0)+Math.cos(pa)*190+Math.cos(o.a)*120;v.kby=(v.kby||0)+Math.sin(pa)*190+Math.sin(o.a)*120;v.stun=Math.max(v.stun||0,.35);damage(v,o.by,o.dmg);if(v===me)shake=Math.max(shake,8);SND('slam',v.x,v.y)}}}}}
   for(let i=RBA.length-1;i>=0;i--)if(RBA[i].t<-1.2-(RBA[i].dur||0))RBA.splice(i,1)}
 function rbSplash(c,dt){if(!rbSeaAt(c.x,c.y)&&!riverAt(c.x,c.y))return;const k=c.rb===1?1.6:1;if(Math.random()<dt*22*k){const a=c.a+Math.PI+(Math.random()-.5)*1.4,sp=20+Math.random()*40;fx.push({x:c.x+Math.cos(a)*6*k,y:c.y+Math.sin(a)*6*k,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*.6,z:2,vz:40+Math.random()*50,g:1,life:.5,L:.6,col:['#ffffff','#d8f0ff','#7fd8ff'][Math.floor(Math.random()*3)],nl:1})}
   if(Math.random()<dt*5*k)fx.push({ring:1,x:c.x,y:c.y,r:4*k,R:16*k,life:.5,col:'#e8f6ff'})}
@@ -7175,7 +7176,7 @@ function rbFlag(c){if(rbBossSpr())return;// HD boss carries its flag in the mode
 function rbSpokes(o){const B=tankById(o.by),x0=B?B.x:o.x,y0=B?B.y:o.y,hl=hgtAt(x0,y0)*HPX,f=Math.max(0,Math.min(1,1-o.t/o.T)),bl=Math.floor(tm*(o.t<.5?14:6))%2,N=o.n||12;
   for(let w=0;w<(o.rg?2:1);w++)for(let i=0;i<N;i++){const a=o.a+(i+w*.5)*Math.PI*2/N,ca=Math.cos(a),sa=Math.sin(a),L=40+110*f;b.fillStyle=w?(bl?'#fff3b0':'#ffd23a'):(bl?'#ffffff':'#ff3a2a');for(let u=14;u<L;u+=3){const q=P(x0+ca*u,y0+sa*u);b.fillRect(RZ(q[0]),RZ(q[1]-hl),DD,DD)}const q=P(x0+ca*L,y0+sa*L);b.fillRect(RZ(q[0])-1,RZ(q[1]-hl)-1,3,3)}
   b.globalAlpha=.18+f*.25;oval(RZ(P(x0,y0)[0]),RZ(P(x0,y0)[1]-hl),16,'#ff3a2a');b.globalAlpha=1}
-function rbShellFall(o,list){if(o.t>.5||o.t<0)return;const f=1-o.t/.5,z=120*(1-f*f),p=P(o.x,o.y),hl=hgtAt(o.x,o.y)*HPX;list.push({y:p[1]+60,f:()=>{const x=RZ(p[0]),y=RZ(p[1]-hl-z);b.fillStyle='#0b0a07';b.fillRect(x-2,y-4,5,8);b.fillStyle='#4a4f45';b.fillRect(x-1,y-3,3,5);b.fillStyle='#ffd23a';b.fillRect(x-1,y+2,3,1);b.globalAlpha=.6;b.fillStyle='#ffb04a';b.fillRect(x,y-9,1,5);b.globalAlpha=.3;b.fillRect(x,y-15,1,6);b.globalAlpha=1}})}
+function rbShellFall(o,list){if(o.hr){hrtFall(o,list);return}if(o.t>.5||o.t<0)return;const f=1-o.t/.5,z=120*(1-f*f),p=P(o.x,o.y),hl=hgtAt(o.x,o.y)*HPX;list.push({y:p[1]+60,f:()=>{const x=RZ(p[0]),y=RZ(p[1]-hl-z);b.fillStyle='#0b0a07';b.fillRect(x-2,y-4,5,8);b.fillStyle='#4a4f45';b.fillRect(x-1,y-3,3,5);b.fillStyle='#ffd23a';b.fillRect(x-1,y+2,3,1);b.globalAlpha=.6;b.fillStyle='#ffb04a';b.fillRect(x,y-9,1,5);b.globalAlpha=.3;b.fillRect(x,y-15,1,6);b.globalAlpha=1}})}
 // rebel portal: the warp-tunnel model rising out of cracked ground, orange glow (players' tunnels glow blue)
 function rbPortDraw(list){const R=RB.port;if(!R)return;const P0=RB_PORT,p=P(P0.x,P0.y),hl=Math.round(hgtAt(P0.x,P0.y)*HPX),up=R.sink?Math.max(0,1-R.sink/1.2):Math.max(0,Math.min(1,(R.t-.5)/(RB_PRISE-.5)));
   list.push({y:-1e6+2,f:()=>{const x=RZ(p[0]),y=RZ(p[1])-hl,k=Math.min(1,R.t/.5)*(R.sink?up:1);b.fillStyle='#1a140e';for(let i=0;i<9;i++){const a=i*.7+.3,L=(10+((i*7)%9)*2)*k;let px0=x,py0=y;for(let j=1;j<=4;j++){const q=[x+Math.cos(a+Math.sin(j*1.7+i)*.4)*L*j/4,y+Math.sin(a+Math.sin(j*1.7+i)*.4)*L*j/4*SQ];const n=Math.max(1,Math.round(Math.hypot(q[0]-px0,q[1]-py0)));for(let s=0;s<=n;s++)b.fillRect(Math.round(px0+(q[0]-px0)*s/n),Math.round(py0+(q[1]-py0)*s/n),1,1);px0=q[0];py0=q[1]}}}});
@@ -7190,12 +7191,58 @@ function rbPortDraw(list){const R=RB.port;if(!R)return;const P0=RB_PORT,p=P(P0.x
       b.globalAlpha=1;b.strokeStyle='#0b0a07';b.lineWidth=3;b.beginPath();b.ellipse(cx,cy,rx+1,ry+1,0,0,6.283);b.stroke();b.strokeStyle=Math.floor(tm*6)%2?'#ffb04a':'#ff7a1a';b.lineWidth=2;b.beginPath();b.ellipse(cx,cy,rx,ry,0,0,6.283);b.stroke();b.restore()}}})}
 function rbDraw(list){if(mode!=='play')return;rbPortDraw(list);
   if(RB.wf>0)list.push({y:1e9,f:()=>{b.save();b.setTransform(1,0,0,1,0,0);b.globalAlpha=Math.min(1,RB.wf/.3)*.9;b.fillStyle='#ffffff';b.fillRect(0,0,b.canvas.width,b.canvas.height);b.restore()}});
-  for(const o of RBA){if(o.fx==='heart'||o.fx==='box'){rbGiftDraw(o,list);continue}if(o.t<=0&&o.fx!=='ram')continue;if(o.t>0)list.push({y:-1e6+1,f:()=>{if(o.fx==='spin')rbSpokes(o);else crTeleDraw(o);if(o.w||o.w2||o.fx==='ram'||o.fx==='spin'){const cx=o.f==='lane'?o.x+Math.cos(o.a)*Math.min(o.len*.5,60):o.x,cy=o.f==='lane'?o.y+Math.sin(o.a)*Math.min(o.len*.5,60):o.y;crWarn(cx,cy,hgtAt(cx,cy)*HPX,o.t)}}});if(o.fx==='shell')rbShellFall(o,list)}
+  for(const o of RBA){if(o.fx==='heart'||o.fx==='box'){rbGiftDraw(o,list);continue}if(o.t<=0&&o.fx!=='ram')continue;if(o.t>0)list.push({y:-1e6+1,f:()=>{if(o.fx==='spin')rbSpokes(o);else crTeleDraw(o);if(o.hr)hrtTele(o);if(o.w||o.w2||o.fx==='ram'||o.fx==='spin'){const cx=o.f==='lane'?o.x+Math.cos(o.a)*Math.min(o.len*.5,60):o.x,cy=o.f==='lane'?o.y+Math.sin(o.a)*Math.min(o.len*.5,60):o.y;crWarn(cx,cy,hgtAt(cx,cy)*HPX,o.t)}}});if(o.fx==='shell')rbShellFall(o,list)}
   for(const c of rbList()){const p=P(c.x,c.y);if(c.rb===1)list.push({y:p[1]+1.5,f:()=>rbFlag(c)});if(c.rb===3){const t=c.beam||(c.bmId?tankById(c.bmId):null);if(t&&t.rb)medBeam(list,c,t)}}}
 // ---- 12/14 Han "반군보스 너구리, 킹볼트 대신 (캠페인 + 연합 수비)": boss extras on top of the normal boss AI (c.nug) ----
 // 청약 티켓 폭탄 (2-3 marked circles on the target, 1.5 s, reuses the rebel telegraph list RBA),
 // rage at 50% (bombs faster), one tsundere sulk at 30% (3 s no fire, hearts float up).
 // 12/15 Han "너구리 스토리는 대사는 빼자 일반인 잘 모르니까": no boss lines/shouts (story talk, shouts, rage line removed)
+// ---- 12/16 Han "하트이펙트는 좀 고퀄로": 사랑꾼 너구리's hearts are hand-dotted sprites (dark outline, shade, shine) drawn on the buffer grid, no font glyphs ----
+// sizes 0-3 (5/7/9/13 px wide + outline); palettes pk (main), lt (soft pink), rd (rage), wh (pop flash). brk = broken heart (sulk).
+const HRT_M=[['##.##','#####','.###.','..#..'],['.##.##.','#######','#######','.#####.','..###..','...#...'],
+  ['.###.###.','#########','#########','#########','.#######.','..#####..','...###...','....#....'],
+  ['.####...####.','######.######','#############','#############','#############','.###########.','..#########..','...#######...','....#####....','.....###.....','......#......']];
+const HRT_P={pk:['#ff3a6a','#c81e50','#ff8fb0','#ffffff'],lt:['#ff8fb0','#e0507a','#ffd0de','#ffffff'],rd:['#ff2a3a','#a8141e','#ff8a6a','#fff3b0'],wh:['#ffffff','#ffd0de','#ffffff','#ffffff']},HRT_HI=[[],[[1,1]],[[1,1],[2,1],[1,2]],[[2,1],[3,1],[1,2],[2,2],[10,1]]];
+const HRTC=new Map();
+function hrtSpr(s,pl,brk){const k=s+pl+(brk?'b':'');let C=HRTC.get(k);if(C)return C;let M=HRT_M[s].map(r=>r.split(''));
+  if(brk){const h=M.length,cx=M[0].length>>1;M=M.map((r,y)=>{const c=cx+[0,-1,0,1][y%4],o=r.slice(0,c).concat(['.','.'],r.slice(c+1));return o})}
+  const h=M.length,w=M[0].length,on=(x,y)=>y>=0&&y<h&&x>=0&&x<w&&M[y][x]==='#',P=HRT_P[pl]||HRT_P.pk,hi=brk?[]:HRT_HI[s];
+  C=document.createElement('canvas');C.width=w+2;C.height=h+2;const g=C.getContext('2d');
+  for(let y=-1;y<=h;y++)for(let x=-1;x<=w;x++)if(!on(x,y)&&(on(x-1,y)||on(x+1,y)||on(x,y-1)||on(x,y+1))){g.fillStyle='#0b0a07';g.fillRect(x+1,y+1,1,1)}
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(!on(x,y))continue;let c=P[0];
+    if((!on(x+1,y)||!on(x,y+1))&&(x>=w/2-.5||y>=h*.55))c=P[1];else if((!on(x-1,y)||!on(x,y-1))&&x<w/2&&y<h*.5)c=P[2];
+    if(hi.some(([a,q])=>a===x&&q===y))c=P[3];g.fillStyle=c;g.fillRect(x+1,y+1,1,1)}
+  HRTC.set(k,C);return C}
+// X,Y = screen position in world units (after P() and height); drawn 1:1 on the buffer grid so the dots stay crisp
+function hrtDraw(X,Y,s,pl,brk){const C=hrtSpr(Math.max(0,Math.min(3,s)),pl||'pk',brk);b.save();b.setTransform(1,0,0,1,0,0);b.drawImage(C,Math.round(X*Z-C.width/2),Math.round(Y*Z-C.height/2));b.restore()}
+function hrtGlint(X,Y,n){b.save();b.setTransform(1,0,0,1,0,0);const x=Math.round(X*Z),y=Math.round(Y*Z);b.fillStyle='#ffffff';b.fillRect(x,y-n,1,n*2+1);b.fillRect(x-n,y,n*2+1,1);b.restore()}
+// particle: {hrt:1,x,y,z,vx,vy,vz,s,pl,sw (sway px),g (gravity),dr (drag),brk}; pops in one size bigger in white, shrinks a size near the end, last blink = a sparkle
+function hrtFx(q,dt){q.life-=dt;const age=q.L-q.life;if(q.dr){const k=Math.max(0,1-q.dr*dt);q.vx*=k;q.vy*=k;if(!q.g)q.vz*=k}
+  q.x+=(q.vx||0)*dt;q.y+=(q.vy||0)*dt;if(q.g)q.vz-=200*dt;q.z=(q.z||0)+(q.vz||0)*dt;if(q.g&&q.z<0){q.z=0;q.vz=-q.vz*.35;q.vx*=.6;q.vy*=.6}
+  const p=P(q.x,q.y),X=p[0]+(q.sw?Math.sin(age*6+(q.ph||0))*q.sw:0),Y=p[1]-q.z,f=q.life/q.L;
+  if(q.brk){if(f<.3&&Math.floor(tm*16)%2)return;hrtDraw(X,Y,q.s,q.pl,1);return}
+  if(age<.05){hrtDraw(X,Y,Math.min(3,q.s+1),'wh');return}
+  const s=q.s-(f<.32?1:0)-(f<.14?1:0);if(s>=0)hrtDraw(X,Y,s,q.pl);else hrtGlint(X,Y,1)}
+function hrtPuff(x,y,z,o){fx.push(Object.assign({hrt:1,x,y,z,vx:0,vy:0,vz:18,s:1,pl:'pk',life:.9,L:.9,ph:Math.random()*6.283},o||{}))}
+// heart-shaped shockwave lying on the ground (quarter view: squashed by SQ, tip toward the camera)
+function hrtShape(X,Y,r,col,ph,gap){b.save();b.setTransform(1,0,0,1,0,0);const k=r*Z/17,n=Math.max(28,Math.round(r*Z*2.2));
+  for(let i=0;i<n;i++){if(gap&&(i+ph)%gap===0)continue;const t=i/n*6.283,hx=16*Math.pow(Math.sin(t),3),hy=-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))+3;
+    const x=Math.round(X*Z+hx*k),y=Math.round(Y*Z+hy*k*SQ);b.fillStyle=(i+ph)%5===0?'#ffffff':col;b.fillRect(x,y,2,2)}b.restore()}
+function hringFx(q,dt){q.life-=dt;q.r+=(q.R-q.r)*Math.min(1,dt*9);const p=P(q.x,q.y),hl=hgtAt(q.x,q.y)*HPX,f=q.life/q.L,ph=Math.floor(tm*30);if(f<.35&&ph%2)return;
+  hrtShape(p[0],p[1]-hl,q.r,q.col||'#ff5c8a',ph,f<.6?3:0);if(q.r>10)hrtShape(p[0],p[1]-hl,q.r*.72,'#ffd0de',ph+2,3)}
+// love burst: heart shockwave, hearts flung out and bouncing, sparkles (heart ring hits, love-charge slam, gift pickups)
+function nugHeartPop(x,y,R,pl){fx.push({hring:1,x,y,r:3,R:R||26,life:.5,L:.5,col:pl==='rd'?'#ff3a3a':'#ff5c8a'});fx.push({flash:1,x,y,z:4,r:10,life:.12,L:.12,col:'#ffd0de'});
+  const n=R>24?8:6;for(let i=0;i<n;i++){const a=i/n*6.283+Math.random()*.5,sp=40+Math.random()*40;hrtPuff(x,y,6,{vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*.7,vz:70+Math.random()*50,g:1,dr:1.2,s:i%3?1:2,pl:pl||(i%2?'pk':'lt'),life:.85,L:.85})}
+  for(let i=0;i<5;i++)fx.push({star:1,x:x+(Math.random()-.5)*R,y:y+(Math.random()-.5)*R*.6,z:6+Math.random()*14,vz:12,s:2+(i%2),life:.45,L:.45,col:i%2?'#ffd0de':'#ff8fb0'})}
+// heart ring marks (o.hr): a pink heart outline grows inside the red warning circle, then a big heart drops in the last .55 s
+// love charge: hearts peel off behind him and drift up swaying, pink speed dots streak back along the lane
+function nugTrail(c,a,dt,back){const bk=back||10,ca=Math.cos(a),sa=Math.sin(a);if(Math.random()<dt*20)hrtPuff(c.x-ca*bk+(Math.random()-.5)*12,c.y-sa*bk+(Math.random()-.5)*8,6+Math.random()*8,{vx:-ca*20,vy:-sa*20,vz:26,dr:2,sw:2.5,s:Math.random()<.3?2:1,pl:Math.random()<.5?'pk':'lt',life:.8,L:.8});
+  if(Math.random()<dt*40){const j=(Math.random()-.5)*14;fx.push({x:c.x-ca*bk-sa*j,y:c.y-sa*bk+ca*j,vx:-ca*90,vy:-sa*90,z:4+Math.random()*10,vz:0,life:.25,L:.25,col:Math.random()<.5?'#ff8fb0':'#ffffff',nl:1})}}
+function hrtTele(o){const f=Math.max(0,Math.min(1,1-o.t/o.T)),p=P(o.x,o.y),hl=hgtAt(o.x,o.y)*HPX;hrtShape(p[0],p[1]-hl-o.r*SQ*.15,Math.max(4,o.r*.7*(.35+.65*f)),Math.floor(tm*10)%2?'#ff5c8a':'#ff8fb0',Math.floor(tm*20),4)}
+function hrtFall(o,list){if(o.t>.55||o.t<0)return;const k=1-o.t/.55,z=125*(1-k*k),p=P(o.x,o.y),hl=hgtAt(o.x,o.y)*HPX;
+  list.push({y:p[1]+60,f:()=>{const X=p[0]+Math.sin(tm*9+o.x)*1.5,Y=p[1]-hl-z;b.globalAlpha=.25+.35*k;oval(RZ(p[0]),RZ(p[1]-hl),3+5*k,'rgba(0,0,0,.6)');b.globalAlpha=1;
+    b.save();b.setTransform(1,0,0,1,0,0);const x=Math.round(X*Z),y=Math.round(Y*Z);for(let i=1;i<=4;i++){b.fillStyle=i%2?'#ffd0de':'#ff8fb0';b.fillRect(x-4,y-8-i*5,1,3);b.fillRect(x+4,y-8-i*5,1,3)}b.restore();
+    hrtDraw(X,Y,3,'pk');if(Math.floor(tm*12)%3===0)hrtGlint(X+5,Y-5,2)}})}
 function nugPaper(x,y){for(let i=0;i<8;i++){const a=Math.random()*6.283,sp=20+Math.random()*40;fx.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*.6,z:4,vz:50+Math.random()*50,g:1,life:.9,L:.9,col:i%3?'#fff6dc':'#ff9ab8',nl:1})}}
 // 12/14 Han "너구리 공격패턴 다양화": pattern cycle 청약 티켓 폭탄 -> 하트 링 (8 marks round him, going off in a spiral) -> 사랑꾼 돌진 (marked lane, then a heart-trail charge that shoves);
 // friends called in at 70% and 40%. Returns true while it drives the boss itself (charge), so campAI skips its own AI.
@@ -7208,32 +7255,32 @@ function nugCall(c){const n=2;SND('ping');
 function nugStep(c,dt,t){if(c.dead>0||camp&&(camp.over||camp.hold))return false;if(c.nugCd==null){c.nugCd=4;c.nugI=0}
   if(t&&!t.u||t&&t.dead>0)t=me&&me.dead<=0?me:null;
   const dm=camp&&camp.op?1:.6,A=c.nugAct;
-  if(A){A.t-=dt;if(A.t>0){c.t=c.a=A.a;move(c,0,0,dt);if(Math.random()<dt*14)fx.push({txt:'♥',x:c.x-Math.cos(A.a)*8,y:c.y-Math.sin(A.a)*8,z:10,vx:0,vy:-8,life:.5,L:.5,col:'#ff7aa0'});return true}
+  if(A){A.t-=dt;if(A.t>0){c.t=c.a=A.a;move(c,0,0,dt);if(Math.random()<dt*14)hrtPuff(c.x+(Math.random()-.5)*20,c.y+(Math.random()-.5)*12,8,{vz:30,sw:2,s:Math.random()<.4?1:0,pl:Math.random()<.5?'pk':'lt',life:.55,L:.55});if(Math.random()<dt*10)fx.push({hring:1,x:c.x,y:c.y,r:30,R:12,life:.35,L:.35,col:'#ff8fb0'});return true}
     const st=Math.min(A.left,NUG_RAMSP*dt),nx=c.x+Math.cos(A.a)*st,ny=c.y+Math.sin(A.a)*st;
-    if(hitWall(nx,ny,TR)||A.left<=0){c.nugAct=null;fx.push({ring:1,x:c.x,y:c.y,r:4,R:30,life:.4,col:'#ff7aa0'});SND('slam',c.x,c.y,{R:400});return true}
-    c.x=nx;c.y=ny;c.mv=1;A.left-=st;if(Math.random()<dt*24)fx.push({txt:'♥',x:c.x-Math.cos(A.a)*10,y:c.y-Math.sin(A.a)*10,z:6,vx:0,vy:-14,life:.7,L:.7,col:Math.random()<.5?'#ff5c8a':'#ffb0c8'});
+    if(hitWall(nx,ny,TR)||A.left<=0){c.nugAct=null;nugHeartPop(c.x+Math.cos(A.a)*10,c.y+Math.sin(A.a)*10,30);SND('slam',c.x,c.y,{R:400});return true}
+    c.x=nx;c.y=ny;c.mv=1;A.left-=st;nugTrail(c,A.a,dt);
     A.hit=A.hit||{};for(const v of[me,...bots]){if(!nugHitOk(v)||A.hit[v.id])continue;if(Math.hypot(v.x-c.x,v.y-c.y)<TR*2.4+6){A.hit[v.id]=1;const a=Math.atan2(v.y-c.y,v.x-c.x),sd=Math.sin(a-A.a)>=0?1:-1,pa=A.a+sd*Math.PI/2;v.kbx=(v.kbx||0)+Math.cos(pa)*170+Math.cos(A.a)*110;v.kby=(v.kby||0)+Math.sin(pa)*170+Math.sin(A.a)*110;v.stun=Math.max(v.stun||0,.35);damage(v,c.id,1.2*dm);if(v===me)shake=Math.max(shake,8);SND('slam',v.x,v.y)}}
     return true}
   const f=c.hp/c.mhp;
   if(f<=.7&&!c.nugC1){c.nugC1=1;nugCall(c)}
-  if(f<=.5&&!c.nugR){c.nugR=1;bigMsg(c.name,CL('분노!','Enraged!'),1.6);if(c.opk)rbCutIn(c.opk);SND('slam',c.x,c.y,{R:600});fx.push({ring:1,x:c.x,y:c.y,r:6,R:46,life:.6,col:'#ff5a3a'})}
+  if(f<=.5&&!c.nugR){c.nugR=1;bigMsg(c.name,CL('분노!','Enraged!'),1.6);if(c.opk)rbCutIn(c.opk);SND('slam',c.x,c.y,{R:600});fx.push({ring:1,x:c.x,y:c.y,r:6,R:46,life:.6,col:'#ff5a3a'});nugHeartPop(c.x,c.y,46,'rd')}
   if(f<=.4&&!c.nugC2){c.nugC2=1;nugCall(c)}
   if(f<=.3&&!c.nugS){c.nugS=1;c.sulk=3}
-  if(c.sulk>0){c.sulk-=dt;c.ft=Math.max(c.ft||0,.3);c.cool=Math.max(c.cool||0,.3);if(Math.random()<dt*5)fx.push({txt:'♥',x:c.x+(Math.random()-.5)*18,y:c.y,z:30,vx:0,vy:-12,life:.8,L:.8,col:'#ff7aa0'});return false}
+  if(c.sulk>0){c.sulk-=dt;c.ft=Math.max(c.ft||0,.3);c.cool=Math.max(c.cool||0,.3);if(!c.sulkH||c.sulkH<tm){c.sulkH=tm+1.1;hrtPuff(c.x,c.y,34,{vz:5,s:2,pl:'pk',brk:1,life:1.05,L:1.05})}if(Math.random()<dt*4)hrtPuff(c.x+(Math.random()-.5)*18,c.y,26,{vz:-10,sw:1,s:0,pl:'lt',life:.6,L:.6});return false}
   c.nugCd-=dt*(c.nugR?1.4:1);if(c.nugCd>0||!t)return false;const bd=Math.hypot(t.x-c.x,t.y-c.y);if(bd>300)return false;
   let k=['ticket','ring','ram'][c.nugI%3];if(k==='ram'&&(bd>200||!lineClear(c.x,c.y,t.x,t.y)))k='ticket';if(k==='ring'&&bd>140)k='ticket';c.nugI++;
   if(k==='ticket'){c.nugCd=5;const n=c.nugR?3:2;
     for(let i=0;i<n;i++){const r=i?26+Math.random()*30:0,aa=Math.random()*6.283;rbAtk({f:'circ',x:Math.round(t.x+(t.vx||0)*.5+Math.cos(aa)*r),y:Math.round(t.y+(t.vy||0)*.5+Math.sin(aa)*r),r:24,t:1.5+i*.15,fx:'shell',dmg:dm,w:i?0:1,by:c.id,nug:1})}
     SND('pick',c.x,c.y,{v:.6})}
   else if(k==='ring'){c.nugCd=5.5;const N=c.nugR?10:8,R=58,a0=Math.random()*6.283;
-    for(let i=0;i<N;i++){const a=a0+i*6.283/N;rbAtk({f:'circ',x:Math.round(c.x+Math.cos(a)*R),y:Math.round(c.y+Math.sin(a)*R),r:18,t:1.1+i*.11,fx:'shell',dmg:dm*.8,w:i?0:1,by:c.id,nug:1})}
+    for(let i=0;i<N;i++){const a=a0+i*6.283/N;rbAtk({f:'circ',x:Math.round(c.x+Math.cos(a)*R),y:Math.round(c.y+Math.sin(a)*R),r:18,t:1.1+i*.11,fx:'shell',dmg:dm*.8,w:i?0:1,by:c.id,nug:1,hr:1})}
     SND('pick',c.x,c.y,{v:.6})}
   else{c.nugCd=5;const a=Math.atan2(t.y-c.y,t.x-c.x),len=Math.min(190,bd+50);rbAtk({f:'lane',x:Math.round(c.x),y:Math.round(c.y),a:Math.round(a*100)/100,len:Math.round(len),w:16,t:1.1,fx:'aim',w2:1,by:c.id,nug:1});
     c.nugAct={t:1.1,a,left:len};SND('dash',c.x,c.y,{R:500})}
   return false}
 // outside the main-map rebel raid, only the boss's ticket marks live in RBA: step + draw them (folded paper tickets drop in the last .5 s)
 function nugDraw(list){if(RB.wf>0)list.push({y:1e9,f:()=>{b.save();b.setTransform(1,0,0,1,0,0);b.globalAlpha=Math.min(1,RB.wf/.3)*.9;b.fillStyle='#ffffff';b.fillRect(0,0,b.canvas.width,b.canvas.height);b.restore()}});
-  for(const o of RBA){if(o.fx==='heart'||o.fx==='box'){rbGiftDraw(o,list);continue}if(o.t<=0)continue;list.push({y:-1e6+1,f:()=>crTeleDraw(o)});if(o.t<.5){const k=1-o.t/.5,z=110*(1-k*k),p=P(o.x,o.y),hl=hgtAt(o.x,o.y)*HPX;
+  for(const o of RBA){if(o.fx==='heart'||o.fx==='box'){rbGiftDraw(o,list);continue}if(o.t<=0)continue;list.push({y:-1e6+1,f:()=>{crTeleDraw(o);if(o.hr)hrtTele(o)}});if(o.hr){hrtFall(o,list);continue}if(o.t<.5){const k=1-o.t/.5,z=110*(1-k*k),p=P(o.x,o.y),hl=hgtAt(o.x,o.y)*HPX;
   list.push({y:p[1]+60,f:()=>{const x=RZ(p[0]),y=RZ(p[1]-hl-z),d=1/Z,w=Math.floor(tm*12)%2;b.fillStyle='#0b0a07';b.fillRect(x-4*d,y-3*d,9*d,7*d);b.fillStyle='#fff6dc';b.fillRect(x-3*d,y-2*d,7*d,5*d);b.fillStyle=w?'#ff5a7a':'#3a6ad8';b.fillRect(x-2*d,y-1*d,5*d,d);b.fillRect(x-2*d,y+d,3*d,d)}})}}}
 // 연합 boss rotation (12/15): 민호구 / 설이 run their 대난투 pattern AI on top of the normal 연합 boss AI (campAI). Same contract as rbBigAI:
 // FFA_BOSS[k].ai returns true while it drives the boss (cast, flash, bait, blink...), false = campAI moves and shoots as usual.
