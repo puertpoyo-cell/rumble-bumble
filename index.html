@@ -456,7 +456,7 @@ header #verTag{margin:0 0 0 auto!important;align-self:center;font-size:11px;opac
 #lobby.lb2{background:#121a33;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
 body.playing .box>#lobby.lb2:not([hidden]){position:absolute;inset:0;min-height:0}
 #lobby.lb2 .lobbyc{width:min(100%,440px);max-height:none;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
-#lobby.lb2 .lbtop{display:flex;align-items:center;justify-content:space-between;gap:6px}#lobby.lb2 .lbtt{min-width:0}.lbhd{display:flex;align-items:center;gap:6px;min-width:0}.lbhd h2{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lbback{flex:none;width:30px;height:28px;min-height:0;padding:0!important;font-size:15px;border-radius:8px;white-space:nowrap}.lbback.arm{width:auto;padding:0 8px!important;font-size:12px;background:#ff7f6a!important;color:#2a0a05!important}#lobby.lb2 .lbtt{flex:1}
+#lobby.lb2 .lbtop{display:flex;align-items:center;justify-content:space-between;gap:6px}#lobby.lb2 .lbtt{min-width:0}.lbhd{display:flex;align-items:center;gap:6px;min-width:0}.lbhd h2{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lbback{flex:none;width:30px;height:28px;min-height:0;margin:0!important;padding:0!important;font-size:15px;border-radius:8px;white-space:nowrap}.lbback.arm{width:auto;padding:0 8px!important;font-size:12px;background:#ff7f6a!important;color:#2a0a05!important}#lobby.lb2 .lbtt{flex:1}
 #lobby.lb2 h2{margin:0;font-size:19px;text-align:left}#lobby.lb2 .lbsub{margin:1px 0 0;text-align:left;font-size:12px}
 #lobby.lb2 .lbcode{margin:0;flex:none;gap:4px}#lobby.lb2 .lbcode small{display:none}#lobby.lb2 .lbcode b{font-size:20px}#lobby.lb2 .lbcode button{padding:5px 7px;font-size:13px}
 #lobby.lb2 .lbsec{margin:2px 0 0;font-size:14px}#lobby.lb2 .lbstep button{width:34px;padding:2px 0;font-size:17px}#lobby.lb2 .lbstep b{min-width:34px;font-size:15px}.lbail{font-size:13px;color:#9fb4e0}
@@ -613,7 +613,7 @@ body.bi2 #fireBtn.wton em,body.bi2 #fireBtn.lzon em{color:#fffbb0}
         <h2 class="ctr" id="lTitle">대난투 한 판!</h2>
         <p class="ctr" id="lSub">탈것 고르고, 링크로 친구 불러서 쾅!</p>
         <div class="lmenu"><button class="big" id="campGo" type="button" data-nudge data-ng="land"><i>📜</i><b>캠페인</b></button><button class="big" id="soloGo" type="button" data-nudge data-ng="land"><i>🎮</i><b>혼자 하기</b></button><button class="big" id="mpGo" type="button" data-nudge data-ng="land"><i>👥</i><b>같이 하기</b></button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.15-나가기</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.15-작은화면</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -4592,7 +4592,7 @@ function edgeArrows(s){const m=14,cw=cv.width,chh=cv.height;const top=m*s,bot=H-
     ctx.fillStyle=CTF&&c.team!=null&&TEAMS[c.team]?TEAMS[c.team].col:ally(c,me)?ALLYC:'#ff5d6c';ctx.beginPath();ctx.moveTo(z*.95,0);ctx.lineTo(-z*.5,-z*.68);ctx.lineTo(-z*.5,z*.68);ctx.closePath();ctx.fill();ctx.rotate(-an);ctx.fillStyle=COLORS[c.ci][0];ctx.strokeStyle='#0b0a07';ctx.lineWidth=2;ctx.beginPath();ctx.arc(-Math.cos(an)*z*1.3,-Math.sin(an)*z*1.3,z*.42,0,7);ctx.fill();ctx.stroke();ctx.restore()}}
 let dpick=DRIVERS[store.get('dt.d')]?store.get('dt.d'):'shield';
 const BARN=["⚡ 속도","↻ 회전","◎ 사거리","💥 화력","🎯 포탑"];
-function radar(id,labels,vals,col){const c=$(id),g=c.getContext('2d'),w=c.width,h=c.height,cx=w/2,cy=h/2+10,R=h*.3,n=labels.length;g.clearRect(0,0,w,h);
+function radar(id,labels,vals,col){const c=$(id),g=c.getContext('2d'),w=c.width,h=c.height,cx=w/2,cy=h/2+2,R=h*.28,n=labels.length;/* 12/15 app test: bottom label (사거리) ran past the canvas edge */g.clearRect(0,0,w,h);
   const pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[cx+Math.cos(a)*r,cy+Math.sin(a)*r]};
   for(let lv=5;lv>=1;lv--){g.beginPath();for(let i=0;i<n;i++){const p=pt(i,R*lv/5);i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])}g.closePath();g.fillStyle=lv%2?'#1a2240':'#202a4c';g.fill();g.strokeStyle='#33406b';g.lineWidth=2;g.stroke()}
   for(let i=0;i<n;i++){const p=pt(i,R);g.beginPath();g.moveTo(cx,cy);g.lineTo(p[0],p[1]);g.strokeStyle='#33406b';g.stroke()}
