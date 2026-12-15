@@ -1849,12 +1849,12 @@ const BOSS_K=1.5;
 // 킹 볼트: the retired walker crab, beefed up: armoured pod with plate seams and rivets, red visor, a big hex bolt head on the roof, armoured thighs
 // 12/14 now 너구리's crab (Han "킹볼트 대신 너구리"): striped raccoon tail off the back, orange rebel band round the pod, raccoon ears on the turret
 const NUGR=()=>NUGR.m||(NUGR.m={TA:hdM(['#16120f','#221c17','#2e261f','#3b3128','#4a3e33','#5a4c3f']),TB:hdM(['#6a5e52','#857868','#a09280','#b9ab98','#d0c3b0','#e6dccb']),OR:hdM(['#7a2a0a','#a83a12','#d24e1a','#ff6a2a','#ff8a4a','#ffb07a'])});
-function hdBossCrab(ci,f){const K=hdMats(ci),N=NUGR(),RV=hdM(HDRAMP.steel.map((_,i,a)=>a[Math.min(5,i+2)])),LG=[[-5.6,-1,0],[4.6,-1,1],[-5.6,1,1],[4.6,1,0]],o=[1,0,-1,0][f],dy=p=>p===0?o:-o,up=p=>p===0?f===1:f===3;
+function hdBossCrab(ci,f,pl){const K=hdMats(ci),N=NUGR(),RV=hdM(HDRAMP.steel.map((_,i,a)=>a[Math.min(5,i+2)])),LG=[[-5.6,-1,0],[4.6,-1,1],[-5.6,1,1],[4.6,1,0]],o=[1,0,-1,0][f],dy=p=>p===0?o:-o,up=p=>p===0?f===1:f===3;
   return{ex:[-13,11,-11,11,9.4],f:(x,y,z)=>{const ay=Math.abs(y);
     // raccoon tail: thick, curling up off the back, dark/light rings, dark tip
-    {const sw=[0,.5,0,-.5][f],T0=[-4,0,4.6],T1=[-8.2,sw,6.4],T2=[-10.6,sw*1.6,8.4];const d1=sdSeg(x,y,z,T0,T1,1.35),d2=sdSeg(x,y,z,T1,T2,1.2);if(d1<=0||d2<=0){const u=d1<=0?(-x-4)/4.2:1+(-x-8.2)/2.4;if(u>1.75)return N.TA;return Math.floor(u*3.2)%2?N.TB:N.TA}}
+    if(!pl){const sw=[0,.5,0,-.5][f],T0=[-4,0,4.6],T1=[-8.2,sw,6.4],T2=[-10.6,sw*1.6,8.4];const d1=sdSeg(x,y,z,T0,T1,1.35),d2=sdSeg(x,y,z,T1,T2,1.2);if(d1<=0||d2<=0){const u=d1<=0?(-x-4)/4.2:1+(-x-8.2)/2.4;if(u>1.75)return N.TA;return Math.floor(u*3.2)%2?N.TB:N.TA}}
     // armoured round pod: plate seams, rivet rings, red visor slit across the front, orange rebel band
-    if(inE(x,y,z,0,0,5.4,4.4,4.2,2.6)){if(x>3&&ay<2.6&&Math.abs(z-5.6)<.5)return ay<2.2?K.RD:K.GN;if(z>3.5&&z<4.05&&x<2.6)return N.OR;
+    if(inE(x,y,z,0,0,5.4,4.4,4.2,2.6)){if(x>3&&ay<2.6&&Math.abs(z-5.6)<.5)return ay<2.2?K.RD:K.GN;if(!pl&&z>3.5&&z<4.05&&x<2.6)return N.OR;
       if(Math.abs(z-4.4)<.22)return((Math.atan2(y,x)*6+20)%1<.3)?RV:K.TD;if(Math.abs(y)<.2&&z>6)return K.TD;if(z<3.6)return K.TD;return z>7?K.TL:K.TM}
     for(const[lx,sd,p]of LG){const u=up(p)?1.7:0,fy=sd*(8.2+dy(p)*.9),foot=[lx,fy,1+u],knee=[lx,sd*(6.6+dy(p)*.5),4.1+u*.6],hip=[lx*.55,sd*2.9,5.2];
       if(inE(x,y,z,foot[0],foot[1],foot[2],2.3,2,1.05)){if(z<foot[2]-.5)return K.TK;return(z>foot[2]+.6&&Math.abs(x-lx)<.4)?K.GN:K.ST}
@@ -1862,15 +1862,71 @@ function hdBossCrab(ci,f){const K=hdMats(ci),N=NUGR(),RV=hdM(HDRAMP.steel.map((_
       if(sdSeg(x,y,z,knee,hip,.7)<=0)return K.GN;
       if(Math.hypot(x-knee[0],y-knee[1],z-knee[2])<1.05)return Math.hypot(x-knee[0],y-knee[1],z-knee[2])<.5?K.GN:RV}
     return 0}}}
-function hdBossGun(ci){const K=hdMats(ci);return{ex:[-3.4,8,-3.1,3.1,6.2],f:(x,y,z)=>{const ay=Math.abs(y);
+function hdBossGun(ci,pl){const K=hdMats(ci);return{ex:[-3.4,8,-3.1,3.1,6.2],f:(x,y,z)=>{const ay=Math.abs(y);
   // 너구리 ears on the turret roof (was the King Bolt hex bolt): dark outer, light inner face toward the front
-  {const N=NUGR();if(z>3.3&&z<5.9){const w=(5.9-z)*.42+.15,ex=x+.6,ey=ay-1.55;if(Math.abs(ex)<w&&Math.abs(ey)<w*1.1){if(ex>w*.25&&Math.abs(ey)<w*.6&&z<5.3)return N.TB;return N.TA}}}
+  // campaign King crabs keep the hex bolt head
+  if(pl){const hx=Math.max(Math.abs(x+.3)*.866+ay*.5,ay);if(hx<1.6&&z>3.3&&z<4.7){if(z>4.35&&Math.abs(x+.3)<.3&&ay<1.3)return K.GN;return z>4.35?K.WT:K.ST}}
+  else{const N=NUGR();if(z>3.3&&z<5.9){const w=(5.9-z)*.42+.15,ex=x+.6,ey=ay-1.55;if(Math.abs(ex)<w&&Math.abs(ey)<w*1.1){if(ex>w*.25&&Math.abs(ey)<w*.6&&z<5.3)return N.TB;return N.TA}}}
  if(sdBox(x,y,z,0,0,1.8,2.4,2.4,1.7,1)<=0)return z>3?K.TL:(Math.abs(z-1.8)<.2?K.TD:K.GN);
   for(const s of[-1.1,1.1]){const r=Math.hypot(y-s,z-1.8);if(x>1.4&&x<7.6&&r<.62){if(x>6.6)return r<.32&&x>7.3?K.BO:K.RD;return(x>4&&x<4.3)?K.TD:K.GN}}return 0}}}
 const BOSSS={};function bossSpr(u){if(!HD||!SPR[u])return null;if(BOSSS[u])return BOSSS[u];const k=Z*BOSS_K;let S;
   if(u==='mech'){S={fr:[],top:[]};COLORS.forEach((_,i)=>{S.fr.push([0,1,2,3].map(f=>{const A=[];A.vx=hdBossCrab(i,f);A.vx.still=1;A.vz=k;return A}));const T2=[];T2.vx=hdBossGun(i);T2.vz=k;S.top.push(T2)})}
-  else if(u==='van')S=hdBigSpr(hdBigTank,0,BOSS_K);else if(u==='tank')S=hdBigSpr(i=>hdRebBoss(i,1),0,BOSS_K);else return null;return BOSSS[u]=S}
+  else if(u==='van'){S=hdBigSpr(hdBigTank,0,BOSS_K);S.seat=BIGVAN_SEAT}else if(u==='tank')S=hdBigSpr(i=>hdRebBoss(i,1),0,BOSS_K);else return null;return BOSSS[u]=S}
 const BDRV=new Map();function bossDrv(c){const L=drvOf(c);let A=BDRV.get(L);if(!A){A=L.slice();A.vx=L.vx;A.vz=Z*BOSS_K;BDRV.set(L,A)}return L.vx?A:L}
+// 12/15 Han "미션에 왕탱크들 도트다시찍어" / "다른 옛날 모델링 가져와도됨": the 6-campaign bosses (대장/킹/메가 ...) were the player rides in foe colours.
+// They now get boss models baked at BOSS_K like the 연합 bosses: tank = retired boxy tank (hdRebBoss, no flag), dozer = retired fat 뚱보 밴 (hdBigTank),
+// crab = retired walker crab (hdBossCrab plain, hex bolt), mortar = retired tracked mortar carrier with a coil-sprung tube, shotgun = retired compact
+// drill digger with a battery pack. S.seat overrides the ride's turret/driver seat for these models (lift/dl in model units, offsets in world units).
+function hdBossArty(ci){const K=hdMats(ci),RV=hdM(HDRAMP.steel.map((_,i,a)=>a[Math.min(5,i+2)])),SK=hdM(hdTeam(ci).map((_,i,a)=>a[Math.max(0,i-1)]));
+  const base={ex:[-10.4,10,-7,7,6.4],f:(x,y,z)=>{const ay=Math.abs(y);
+    // tracks with road wheels and a skirt lip
+    if(ay>=4.2&&ay<=6.4&&z<=2.7){const xf=8.6+z*.4,xb=-9.4-z*.35;if(x>xb&&x<xf){if(ay>5.9&&z>1.9)return((x+20)%2.4<.3)?K.GN:SK;
+      if(ay>5.9){for(const wx of[-7,-3.8,-.6,2.6,5.8])if(Math.hypot(x-wx,z-1.05)<.9){const r=Math.hypot(x-wx,z-1.05);return r<.3?K.BO:r<.55?K.GN:K.WH}}
+      return((Math.floor((x+20)*1.6))&1)&&(z>2.3||ay>5.9||z<.3)?K.TKL:K.TK}}
+    // armoured cab at the front: sloped nose, vision slit, roof hatch
+    if(x>3.4&&x<9.4-(z-2.7)*.35&&ay<4.3&&z>2.7&&z<6.2){if(z>4.4&&z<5&&x>7.4&&ay<3.4)return K.GL;if(z>5.8){const hr=Math.hypot(x-5.4,y+1.6);return hr<1?(hr<.3?K.GN:K.TL):K.TL}if(ay>4&&((z+20)%1.2<.25))return RV;return K.TM}
+    // flat deck, rivets, hazard stripe on the rear edge
+    if(ay<4.4&&z>.6&&z<=2.8&&x>-9.8&&x<9.2){if(x<-9.2&&z>1.6)return((y+z+40)%1.6<.8)?K.HZ:K.GN;if(z>2.5&&ay>3.9&&((x+20)%2<.35))return RV;return z<1.2?K.TD:K.TM}
+    // ammo crates on the rear deck corners
+    if(ay>2.4&&ay<4.2&&x>-9.4&&x<-7&&z>2.8&&z<4.4)return((x+20)%1.2<.2||z>4.2)?K.GN:K.KIT;
+    // turntable ring under the tube
+    {const r=Math.hypot(x+4.8,y);if(r<3.8&&z>2.8&&z<3.4)return r>3.2?K.GN:K.ST}
+    return 0}};
+  // fat tube leaning forward-up on its turntable, coil spring round the base (Mega Spring), banded muzzle
+  const a0=[0,0,.6],dir=[.6,0,.8],L=9.2,a1=[a0[0]+dir[0]*L,0,a0[2]+dir[2]*L];
+  const top={ex:[-4,10,-4,4,9.6],f:(x,y,z)=>{const ay=Math.abs(y);
+    if(Math.abs(x+.3)<.9&&ay>2.2&&ay<3.4&&z<3.6)return K.GN;
+    const t=((x-a0[0])*dir[0]+(z-a0[2])*dir[2])/L,d0=sdSeg(x,y,z,a0,a1,2.2);
+    if(t<.42&&t>.04&&sdSeg(x,y,z,a0,a1,2.85)<=0&&d0>0){const ang=Math.atan2(y,(x-a0[0])*-dir[2]+(z-a0[2])*dir[0]);return(((t*L*1.4+ang/6.283)%1+1)%1<.45)?K.WT:0}
+    if(d0<=0){if(t>.97)return(sdSeg(x,y,z,a0,a1,1.35)<=0)?K.BO:K.GN;if(t>.86)return(Math.abs(t-.9)<.03)?K.ST:K.GN;if(t<.42)return K.GN;return(Math.abs(t-.62)<.03)?K.TD:K.TM}
+    if(Math.hypot(x,y)<2.6&&z<1)return K.GN;return 0}};
+  return{base,top}}
+function hdBossMole(ci){const K=hdMats(ci),RV=hdM(HDRAMP.steel.map((_,i,a)=>a[Math.min(5,i+2)]));
+  const base={ex:[-10,11,-6.6,6.6,7.4],f:(x,y,z)=>{const ay=Math.abs(y);
+    // battery pack on the back: three fat cells lying crosswise, cyan glow bands, steel caps (Mega Battery)
+    for(const cx of[-8.6,-6.4]){const r=Math.hypot(x-cx,z-5.3);if(r<1.1&&ay<3.6){if(ay>3.2)return K.ST;if(Math.abs(ay-1.2)<.3)return K.CY;return r>.85?K.TD:K.TM}}
+    if(x>-9.8&&x<-5.2&&ay<3.8&&z>4.1&&z<4.3)return K.GN;
+    if(Math.abs(x+7.5)<.3&&ay<.4&&z>4.2&&z<7)return z>6.6?K.CY:K.GN;
+    // spinning drill cone with spiral grooves on the nose
+    if(x>4.6&&x<11){const r=Math.hypot(y,z-2.8),rm=3.3*(1-(x-4.6)/6.4)+.3;if(r<rm){const g=((x*1.6+Math.atan2(z-2.8,y)/Math.PI*2)%2+2)%2;return g<1?K.WT:K.ST}}
+    // tracks
+    if(ay>=3.4&&ay<=5.8&&z<=2.6&&x>-9.4&&x<5){if(ay>5.4&&Math.abs(z-1.3)<.6&&((x+20)%2.4<.5))return K.WH;return((Math.floor((x+20)*1.4))&1)&&(z>2.1||ay>5.4)?K.TKL:K.TK}
+    // rounded armoured body with plate seams and rivets
+    if(sdBox(x,y,z,-2.2,0,3.2,6.6,3.6,2.6,1.4)<=0){if(Math.abs(x-.8)<.18||Math.abs(x+4.4)<.18)return K.TD;if(ay>3.3&&Math.abs(z-3)<.25&&((x+20)%1.6<.4))return RV;if(z<1.4)return K.TD;return z>5.3?K.TL:K.TM}
+    return 0}};
+  // twin fat shotgun barrels on a squat turret
+  const top={ex:[-3,8.6,-3.2,3.2,4],f:(x,y,z)=>{const ay=Math.abs(y);if(sdBox(x,y,z,.2,0,1.6,2.4,2.6,1.5,.9)<=0)return z>2.7?K.TL:K.GN;
+    for(const sy of[-1.25,1.25]){const r=Math.hypot(y-sy,z-1.6);if(x>1.6&&x<8.2&&r<.9){if(x>7.4)return r<.5?K.BO:K.GN;return(x>4.6&&x<5)?K.TD:(z>2.1?K.ST:K.GN)}}return 0}};
+  return{base,top}}
+const CBOSS={};function campBossSpr(u){if(!HD||!SPR[u])return null;if(CBOSS[u])return CBOSS[u];const k=Z*BOSS_K;let S;
+  if(u==='mech'){S={fr:[],top:[]};COLORS.forEach((_,i)=>{S.fr.push([0,1,2,3].map(f=>{const A=[];A.vx=hdBossCrab(i,f,1);A.vx.still=1;A.vz=k;return A}));const T2=[];T2.vx=hdBossGun(i,1);T2.vz=k;S.top.push(T2)})}
+  else if(u==='van'){S=hdBigSpr(hdBigTank,0,BOSS_K);S.seat=BIGVAN_SEAT}
+  else if(u==='tank')S=hdBigSpr(i=>hdRebBoss(i,1),0,BOSS_K);
+  else if(u==='mortar'){S=hdBigSpr(hdBossArty,0,BOSS_K);S.seat={lift:2.8,tOff:-7.2,dOff:0,dl:6.2}}
+  else if(u==='shotgun'){S=hdBigSpr(hdBossMole,0,BOSS_K);S.seat={lift:4.6,tOff:.8,dOff:-3.2,dl:6.6}}
+  else return null;return CBOSS[u]=S}
+// the fat van hull's own seats (the dozer's tOff -10.6 would push the twin guns off the back): guns on the roof centre, driver in the rear roof hatch
+const BIGVAN_SEAT={lift:5,tOff:0,dOff:-10.4,dT:0,dl:7.2};
 let RBBS=null;const rbBossSpr=()=>HD&&COLORS[REB_CI]?(RBBS||(RBBS=hdBigSpr(hdRebBoss,0,RB_BSCL))):null;
 // 12/13 Han "연합 공격작전시 대형탱크디자인 옛날 뚱보밴 가져와도됨": the escorted big tank wears the retired HD 뚱보 밴 hull (pre-dozer)
 // 12/13 Han "연합작전두개 적군디자인은 옛날 폐기된 모델링으로 대체해도 됨": 연합 foes are drawn with the retired pre-HD voxel models, so they never look like the player rides
@@ -3737,9 +3793,10 @@ const DRC={};function rampDiag(tx,ty){const g=RAMPG[ty*MW+tx];const sc=(tx-g.cx)
   shade(Lr,.45);Lr.norim=1;
   return DRC[key]=Lr}
 function rampT(d,tx,ty){if(OPS_FORT&&RAMPG[ty*MW+tx])return rampDiag(tx,ty);const R=rampSpr(d);if(!OPS_FORT)return R;const h=RH[ty*MW+tx];if(h==null)return tall(R);if(h<.5)return R;let t=RHIC.get(R);if(!t){t=[...Array(R.length).fill(R[0]),...R];RHIC.set(R,t)}return t}
-let SCL=1,JX=0,JY=0;function stack(L,x,y,a,alpha,lift){const p=P(x+JX,y+JY),s=baked(L,a,lift,false);b.globalAlpha=alpha;b.save();b.setTransform(1,0,0,1,0,0);if(SCL!==1)b.drawImage(WHITE?wht(s.c):s.c,Math.round(p[0]*Z-s.ax*SCL),Math.round(p[1]*Z-s.ay*SCL),Math.round(s.c.width*SCL),Math.round(s.c.height*SCL));else b.drawImage(WHITE?wht(s.c):s.c,Math.round(p[0]*Z)-s.ax,Math.round(p[1]*Z)-s.ay);b.restore();b.globalAlpha=1}
+// big native-density sprites (L.vz): the ground height under them (BIGHL, world units) is lifted at normal density, only the model scales
+let SCL=1,JX=0,JY=0,BIGHL=0;function stack(L,x,y,a,alpha,lift){const gh=L.vz?BIGHL:0,p=P(x+JX,y+JY),s=baked(L,a,lift-gh,false);b.globalAlpha=alpha;b.save();b.setTransform(1,0,0,1,0,0);if(SCL!==1)b.drawImage(WHITE?wht(s.c):s.c,Math.round(p[0]*Z-s.ax*SCL),Math.round((p[1]-gh)*Z-s.ay*SCL),Math.round(s.c.width*SCL),Math.round(s.c.height*SCL));else b.drawImage(WHITE?wht(s.c):s.c,Math.round(p[0]*Z)-s.ax,Math.round((p[1]-gh)*Z)-s.ay);b.restore();b.globalAlpha=1}
 const BLK=new WeakMap();function blk(c){let o=BLK.get(c);if(!o){o=mk(c.width,c.height,g=>{g.drawImage(c,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#14100a';g.fillRect(0,0,c.width,c.height)});BLK.set(c,o)}return o}
-function stackO(L,x,y,a,alpha,lift){const p=P(x+JX,y+JY),s=baked(L,a,lift,!WHITE);b.globalAlpha=alpha;b.save();b.setTransform(1,0,0,1,0,0);if(SCL!==1)b.drawImage(WHITE?wht(s.c):s.c,Math.round(p[0]*Z-s.ax*SCL),Math.round(p[1]*Z-s.ay*SCL),Math.round(s.c.width*SCL),Math.round(s.c.height*SCL));else b.drawImage(WHITE?wht(s.c):s.c,Math.round(p[0]*Z)-s.ax,Math.round(p[1]*Z)-s.ay);b.restore();b.globalAlpha=1}
+function stackO(L,x,y,a,alpha,lift){const gh=L.vz?BIGHL:0,p=P(x+JX,y+JY),s=baked(L,a,lift-gh,!WHITE);b.globalAlpha=alpha;b.save();b.setTransform(1,0,0,1,0,0);if(SCL!==1)b.drawImage(WHITE?wht(s.c):s.c,Math.round(p[0]*Z-s.ax*SCL),Math.round((p[1]-gh)*Z-s.ay*SCL),Math.round(s.c.width*SCL),Math.round(s.c.height*SCL));else b.drawImage(WHITE?wht(s.c):s.c,Math.round(p[0]*Z)-s.ax,Math.round((p[1]-gh)*Z)-s.ay);b.restore();b.globalAlpha=1}
 
 // dot-exact water art (drawn in buffer pixels, no anti-aliasing): puddles, the buggy's waterline ring, and its idle electric arcs
 const PUDC={},WRC=[];
@@ -3834,7 +3891,7 @@ function render(dt){b.setTransform(Z,0,0,Z,0,0);tm+=dt;shx=shake>0?(Math.random(
       if(bIn||bOut){const p=P(c.x,c.y),hl=Math.round(hgtAt(c.x,c.y)*HPX),k=bIn?(tm-c.bIn)/BUR_ANIM:1-(tm-c.bOut)/BUR_ANIM;const ca_=Math.cos(c.a),sa_=Math.sin(c.a),hx=c.x+ca_*(bIn?6:-6),hy=c.y+sa_*(bIn?6:-6),ph=P(hx,hy);list.push({y:ph[1]-1,f:()=>{const x=RZ(ph[0]),y=RZ(ph[1])-hl;oval(x,y+1,Math.round(4+4*k),'rgba(0,0,0,.25)');dirtDraw(x,y,3+4.5*k,1.5+3.5*k,4+(Math.floor(tm*12)&3))}});for(let n_=0;n_<2;n_++)if(Math.random()<.8)fx.push({chunk:1,x:hx+(Math.random()-.5)*8,y:hy+(Math.random()-.5)*6,vx:(Math.random()-.5)*50,vy:(Math.random()-.5)*36,z:2,vz:40+Math.random()*50,life:.5,L:.5,col:['#8a6a3a','#6b5030','#a8844a','#4e3a20'][Math.random()*4|0],sz:Math.random()<.3?3:2})}
       if(c.bur>0&&!bIn){const p=P(c.x,c.y),hl=Math.round(hgtAt(c.x,c.y)*HPX),mine=me&&(c===me||ally(c,me)),tc=CTF&&c.team!=null&&TEAMS[c.team===1?1:0]?TEAMS[c.team===1?1:0].col:'#7fd8ff';list.push({y:p[1],f:()=>{const x=RZ(p[0]),y=RZ(p[1])-hl,w=Math.round(Math.sin(tm*9)*1);oval(x,y+1,9,'rgba(0,0,0,.25)');dirtDraw(x,y,7.5,5,8+(Math.floor(tm*5+c.x)&3));if(mine){b.globalAlpha=.55+.25*Math.sin(tm*6);oval(x,y,11,tc,true);b.globalAlpha=1}}});continue}if(HD)shieldFx(c);if(c.dv==='power')powFx(c);if(!bIn&&me&&mode==='play'&&hiddenFrom(c,me))continue;const p=P(c.x,c.y);if(c.drn>0)droneDraw(c,blist);if(c.shield&&HD&&!(c.bur>0))shieldOrbit(c,list);if(c.dv==='power')powOrbit(c,list,blist);list.push({y:p[1],f:()=>{const al=c.bur>0&&!c._sk?.3:(c.inv>0&&Math.floor(tm*10)%2)?.45:(c===me&&inBush(c)?.6:1),px=RZ(p[0]),py=RZ(p[1]);const SK=c._sk||0;
     const hl=HL(c)-SK,inR=riverAt(c.x,c.y),SWL=swimLv(c),SWZ=SWL?Math.round(SW_D*HDK*(SWL===2?1:.5)):0;if(!SWL)oval(px,py+1-hl-SK,8,"rgba(0,0,0,.3)");
-    const OLD=OLDS&&(c.cmp&&!c.stK||c.rb===1||c.rb===2)&&OLDS[c.u],OV=c.big&&SPR.ovan,RBB=c.rb===1&&rbBossSpr(),OBB=!RBB&&OLD&&c.boss&&camp&&camp.op&&bossSpr(c.u),S=RBB||OBB||(OV?SPR.ovan:OLD?OLDS[c.u]:c.med&&SPR.med?SPR.med:SPR[c.u]||SPR.tank),mc=c.u==='mech',jz=c.jump>0?Math.round(Math.sin(Math.PI*(1-c.jump/c.jT))*14):c.upT>0?Math.round(Math.sin(Math.PI*(1-c.upT/UP_T))*12):0,bob=mc&&!jz?(c.lw>0?-2:Math.round(Math.pow(Math.sin(c.ph||0),2)*2)):0;const SU=c.sup>0,DEC=!OLD&&(c.dec||String(c.id).startsWith('ai-dec')||c.mini||c.decL);if(DEC)SCL=c.med?MED_SCL:c.mini?.62:DEC_SCL;if(OLD&&c.boss)SCL=OBB?1:1.2;if(c.rb)SCL=c.rb===1?(RBB?1:RB_BSCL):c.rb===2?RB_MSCL:MED_SCL;if(CTF&&c.team!=null&&!c.dec){const T0=TEAMS[c.team===1?1:0];b.globalAlpha=.85;oval(px,py-hl,12,T0.col,true);if(c===me){b.globalAlpha=.5;oval(px,py-hl,14,T0.col,true)}b.globalAlpha=1}if(SU){const gy=py-hl;b.globalAlpha=.35+.15*Math.sin(tm*8);oval(px,gy,17,'#ffc21a');b.globalAlpha=1;oval(px,gy,17,Math.floor(tm*8)%2?'#fff3b0':'#ffc21a',true);if(!(OV&&S.base[0].vz)&&!OBB)SCL=1.5}{const J=jolt(c);JX=J[0];JY=J[1]}stack(mc?S.fr[c.ci][jz?1:mechF(c)]:SWL?S.sw[SWL][c.ci]:S.base[c.ci],c.x,c.y,mc?MECH_UP:c.a,al,hl+jz);const PL=S.pl&&S.pl[c.ci],PF=PL&&fwdV(c.t)>-.15;if(PL&&!PF)stack(PL,c.x,c.y,c.t,al,hl+5);const wb=(c.wob||0)>0?Math.sin(tm*40)*2*c.wob/.5:0,UO=U(c),od=UO.dOff||0,dT=UO.dT||0,ca=Math.cos(c.a),sa=Math.sin(c.a),RK=(c.rcl||0)>0?Math.pow(c.rcl/.15,1.5)*(c.rclK||2):0,rx=-Math.cos(c.t)*RK,ry=-Math.sin(c.t)*RK,ot=UO.tOff||0,dTop=()=>stackO(S.top[c.ci],c.x+ca*ot+rx,c.y+sa*ot+ry,c.t,al,UO.lift+hl+jz+bob-SWZ),dDrv=()=>(c.nod||(OV&&S.base[0].vz)||c.dec||String(c.id).startsWith('ai-dec'))?0:stackO(OBB?bossDrv(c):drvOf(c),c.x+wb+ca*od+Math.cos(c.t)*dT,c.y-wb+sa*od+Math.sin(c.t)*dT,c.t+wb*.2,al,UO.dl+hl+jz+bob-SWZ);if((od||ot||dT)&&((ca*od+Math.cos(c.t)*dT)*QS+(sa*od+Math.sin(c.t)*dT)*QC)<(ca*ot*QS+sa*ot*QC)){dDrv();dTop()}else{dTop();dDrv()}if(PF){stackO(PL,c.x,c.y,c.t,al,hl+5);if(1)stackO(S.bt[c.ci],c.x+rx,c.y+ry,c.t,al,U(c).lift+hl+jz+bob)}if(VX('h')&&c.wob>.38&&c.dead<=0){WHITE=1;stack(mc?S.fr[c.ci][jz?1:mechF(c)]:SWL?S.sw[SWL][c.ci]:S.base[c.ci],c.x,c.y,mc?MECH_UP:c.a,al*.9,hl+jz);if(PL&&!PF)stack(PL,c.x,c.y,c.t,al*.9,hl+5);dTop();dDrv();if(PF){stackO(PL,c.x,c.y,c.t,al,hl+5);stackO(S.bt[c.ci],c.x+rx,c.y+ry,c.t,al,U(c).lift+hl+jz+bob)}WHITE=0}JX=JY=0;if(DEC||OLD)SCL=1;if(SU){SCL=1;if(Math.random()<(OV||OBB?.15:.5))fx.push({star:1,x:c.x+(Math.random()-.5)*20,y:c.y+(Math.random()-.5)*14,z:6+Math.random()*14,vz:10,s:2,life:.35,L:.35,col:'#ffc21a'});const cy=py-hl-U(c).dl*1.5-26,cx=px;/* 12/13 Han "왕관이 다름": same spinning quarter-view dot crown as the leader/streak crown (was a flat 2D icon) */crownDraw(cx,cy+3,'g')}{const tt=c.sup>0?[c.sup/SUP_T,'#ffc21a']:c.drn>0?[c.drn/DRN_T,'#b6f04a']:null;if(tt&&(c===me||c.isBot||c.sup>0)){const y=py-hl+9;b.fillStyle='#0b0a07';b.fillRect(px-8,y,17,3);b.fillStyle=tt[1];b.fillRect(px-7,y+1,Math.max(1,Math.round(15*Math.min(1,tt[0]))),1)}}
+    const OLD=OLDS&&(c.cmp&&!c.stK||c.rb===1||c.rb===2)&&OLDS[c.u],OV=c.big&&SPR.ovan,RBB=c.rb===1&&rbBossSpr(),OBB=!RBB&&OLD&&c.boss&&camp&&camp.op&&bossSpr(c.u),CBB=!RBB&&!OBB&&c.boss&&c.cmp&&camp&&!camp.op&&campBossSpr(c.u),S=RBB||OBB||CBB||(OV?SPR.ovan:OLD?OLDS[c.u]:c.med&&SPR.med?SPR.med:SPR[c.u]||SPR.tank),mc=c.u==='mech',jz=c.jump>0?Math.round(Math.sin(Math.PI*(1-c.jump/c.jT))*14):c.upT>0?Math.round(Math.sin(Math.PI*(1-c.upT/UP_T))*12):0,bob=mc&&!jz?(c.lw>0?-2:Math.round(Math.pow(Math.sin(c.ph||0),2)*2)):0;BIGHL=(S.base&&S.base[0]&&S.base[0].vz||S.fr&&S.fr[0][0].vz)?hl:0;const SU=c.sup>0,DEC=!OLD&&(c.dec||String(c.id).startsWith('ai-dec')||c.mini||c.decL);if(DEC)SCL=c.med?MED_SCL:c.mini?.62:DEC_SCL;if(OLD&&c.boss)SCL=OBB?1:1.2;if(c.rb)SCL=c.rb===1?(RBB?1:RB_BSCL):c.rb===2?RB_MSCL:MED_SCL;if(CTF&&c.team!=null&&!c.dec){const T0=TEAMS[c.team===1?1:0];b.globalAlpha=.85;oval(px,py-hl,12,T0.col,true);if(c===me){b.globalAlpha=.5;oval(px,py-hl,14,T0.col,true)}b.globalAlpha=1}if(SU){const gy=py-hl;b.globalAlpha=.35+.15*Math.sin(tm*8);oval(px,gy,17,'#ffc21a');b.globalAlpha=1;oval(px,gy,17,Math.floor(tm*8)%2?'#fff3b0':'#ffc21a',true);if(!(OV&&S.base[0].vz)&&!OBB&&!CBB)SCL=1.5}{const J=jolt(c);JX=J[0];JY=J[1]}stack(mc?S.fr[c.ci][jz?1:mechF(c)]:SWL?S.sw[SWL][c.ci]:S.base[c.ci],c.x,c.y,mc?MECH_UP:c.a,al,hl+jz);const PL=S.pl&&S.pl[c.ci],PF=PL&&fwdV(c.t)>-.15;if(PL&&!PF)stack(PL,c.x,c.y,c.t,al,hl+5);const wb=(c.wob||0)>0?Math.sin(tm*40)*2*c.wob/.5:0,UO=S.seat?{...U(c),...S.seat}:U(c),od=UO.dOff||0,dT=UO.dT||0,ca=Math.cos(c.a),sa=Math.sin(c.a),RK=(c.rcl||0)>0?Math.pow(c.rcl/.15,1.5)*(c.rclK||2):0,rx=-Math.cos(c.t)*RK,ry=-Math.sin(c.t)*RK,ot=UO.tOff||0,dTop=()=>stackO(S.top[c.ci],c.x+ca*ot+rx,c.y+sa*ot+ry,c.t,al,UO.lift+hl+jz+bob-SWZ),dDrv=()=>(c.nod||(OV&&S.base[0].vz)||c.dec||String(c.id).startsWith('ai-dec'))?0:stackO(OBB||CBB?bossDrv(c):drvOf(c),c.x+wb+ca*od+Math.cos(c.t)*dT,c.y-wb+sa*od+Math.sin(c.t)*dT,c.t+wb*.2,al,UO.dl+hl+jz+bob-SWZ);if((od||ot||dT)&&((ca*od+Math.cos(c.t)*dT)*QS+(sa*od+Math.sin(c.t)*dT)*QC)<(ca*ot*QS+sa*ot*QC)){dDrv();dTop()}else{dTop();dDrv()}if(PF){stackO(PL,c.x,c.y,c.t,al,hl+5);if(1)stackO(S.bt[c.ci],c.x+rx,c.y+ry,c.t,al,U(c).lift+hl+jz+bob)}if(VX('h')&&c.wob>.38&&c.dead<=0){WHITE=1;stack(mc?S.fr[c.ci][jz?1:mechF(c)]:SWL?S.sw[SWL][c.ci]:S.base[c.ci],c.x,c.y,mc?MECH_UP:c.a,al*.9,hl+jz);if(PL&&!PF)stack(PL,c.x,c.y,c.t,al*.9,hl+5);dTop();dDrv();if(PF){stackO(PL,c.x,c.y,c.t,al,hl+5);stackO(S.bt[c.ci],c.x+rx,c.y+ry,c.t,al,U(c).lift+hl+jz+bob)}WHITE=0}JX=JY=0;BIGHL=0;if(DEC||OLD)SCL=1;if(SU){SCL=1;if(Math.random()<(OV||OBB||CBB?.15:.5))fx.push({star:1,x:c.x+(Math.random()-.5)*20,y:c.y+(Math.random()-.5)*14,z:6+Math.random()*14,vz:10,s:2,life:.35,L:.35,col:'#ffc21a'});const cy=py-hl-U(c).dl*1.5-26,cx=px;/* 12/13 Han "왕관이 다름": same spinning quarter-view dot crown as the leader/streak crown (was a flat 2D icon) */crownDraw(cx,cy+3,'g')}{const tt=c.sup>0?[c.sup/SUP_T,'#ffc21a']:c.drn>0?[c.drn/DRN_T,'#b6f04a']:null;if(tt&&(c===me||c.isBot||c.sup>0)){const y=py-hl+9;b.fillStyle='#0b0a07';b.fillRect(px-8,y,17,3);b.fillStyle=tt[1];b.fillRect(px-7,y+1,Math.max(1,Math.round(15*Math.min(1,tt[0]))),1)}}
       if(mc){const aim=bullets.some(u=>u.laser&&u.owner===c.id&&u.del>0),q=P(c.x+Math.cos(c.t)*9,c.y+Math.sin(c.t)*9),lz=U(c).lift+hl+jz+bob+1.5;blist.push({y:p[1],f:()=>{const x=RZ(q[0]),y=RZ(q[1]-lz);if(aim){b.globalAlpha=.45+.3*Math.sin(tm*30);b.fillStyle='#ff5d6c';b.fillRect(x-3,y-3,7,7);b.globalAlpha=1;b.fillStyle='#ffffff';b.fillRect(x-1,y-1,3,3)}else{b.globalAlpha=.35+.25*Math.sin(tm*3);b.fillStyle='#ff5d6c';b.fillRect(x-1,y-1,3,3);b.globalAlpha=1}}})}
     if(inR){oval(px,py,10,Math.floor(tm*6)%2?'#bfe6ff':'#ffffff',true);b.fillStyle='rgba(63,143,216,.55)';b.fillRect(px-9,py-1,18,3)}
     if(c.chg>0){const r=5+c.chg*9,fl=c.chg>=.95&&Math.floor(tm*12)%2;oval(px,py-hl,r,fl?'#ffffff':'#ffd23a',true);const mx=Math.round(P(c.x+Math.cos(c.t)*12,c.y+Math.sin(c.t)*12)[0]),my=Math.round(P(c.x+Math.cos(c.t)*12,c.y+Math.sin(c.t)*12)[1])-U(c).lift-hl-2,z=1+Math.round(c.chg*3);b.fillStyle=fl?'#fff':'#ffb020';b.fillRect(mx-z,my-z,z*2+1,z*2+1)}
