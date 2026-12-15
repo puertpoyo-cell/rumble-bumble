@@ -7,3 +7,4 @@ ios/App/build/
 ios/DerivedData/
 *.keystore
 *.jks
+android/keystore.properties
