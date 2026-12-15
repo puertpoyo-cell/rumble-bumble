@@ -620,7 +620,7 @@ body.bi2 #fireBtn.wton em,body.bi2 #fireBtn.lzon em{color:#fffbb0}
         <h2 class="ctr" id="lTitle">대난투 한 판!</h2>
         <p class="ctr" id="lSub">탈것 고르고, 링크로 친구 불러서 쾅!</p>
         <div class="lmenu"><button class="big" id="campGo" type="button" data-nudge data-ng="land"><i>📜</i><b>캠페인</b></button><button class="big" id="soloGo" type="button" data-nudge data-ng="land"><i>🎮</i><b>혼자 하기</b></button><button class="big" id="mpGo" type="button" data-nudge data-ng="land"><i>👥</i><b>같이 하기</b></button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.15-자석버기</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.15-버튼설정</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -768,7 +768,7 @@ body.bi2 #fireBtn.wton em,body.bi2 #fireBtn.lzon em{color:#fffbb0}
           <div class="opts">
             <div id="soloOpts" hidden><button type="button" class="chip cyc" data-sel="botN"><small>상대</small><b></b></button><button type="button" class="chip cyc" data-sel="botLv"><small>난이도</small><b></b></button>
               <select id="botN" hidden aria-label="AI 상대 수"><option value="3">AI 3명</option><option value="5" selected>AI 5명</option><option value="7">AI 7명</option><option value="9">AI 9명</option></select><select id="botLv" hidden aria-label="난이도"><option value="0" selected>일반</option><option value="1">고수</option></select></div>
-            <div class="togs"><input type="checkbox" id="autoF" hidden><label class="chip tog"><input type="checkbox" id="leftyF"><i></i>버튼 왼쪽</label></div>
+            <div class="togs" style="display:none"><!-- 12/15 Han "버튼왼쪽 여기서는 삭제": left/right lives in ⚙ settings; the checkbox stays as the stored value holder --><input type="checkbox" id="autoF" hidden><label class="chip tog"><input type="checkbox" id="leftyF"><i></i>버튼 왼쪽</label></div>
           </div>
           <div class="navr"><button class="ghost" type="button" id="back2">◀ 이전</button><button class="big" type="submit">출동!</button></div>
         </div>
