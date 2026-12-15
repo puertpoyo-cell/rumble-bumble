@@ -34,7 +34,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover,shrink-to-fit=no">
 <script>/* 12/15 app: true inside the iOS / Android app (Capacitor). Room links then point at the public page, not the app's own local address */window.RB_APP=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());window.RB_PUBLIC='https://puertpoyo-cell.github.io/rumble-bumble/';if(RB_APP)document.documentElement.classList.add('rbapp');/* 12/15: keep the raw version tag before the English pass rewrites it, for the update check */document.addEventListener('DOMContentLoaded',()=>{const e=document.getElementById('verTag');if(e)e.dataset.v=e.textContent});document.documentElement.classList.add('rbBoot');</script>
-<style>/* 12/15 Android app: hide the whole page until boot ends (slow phones showed raw Korean menus for seconds) */html.rbBoot body{visibility:hidden!important}html.rbBoot{background:#121a33}</style>
+<script>/* 12/15 app: the splash no longer closes on a timer; the page closes it once the name screen is ready (end of body). Safety net if boot ever fails */setTimeout(()=>{try{Capacitor.Plugins.SplashScreen.hide()}catch(e){}},45000)</script>
+<style>/* 12/15 Android app: hide the whole page until boot ends (slow phones showed raw Korean menus for seconds) */html.rbBoot body{visibility:hidden!important}html.rbBoot{background:#121a33}/* 12/15: long banners (e.g. 스콜 notice) wrap to two lines instead of being cut at the screen edges */#msg{width:max-content;max-width:92vw;white-space:normal!important;text-align:center;word-break:keep-all;text-wrap:balance;line-height:1.25}</style>
 <meta name="theme-color" content="#14130f">
 <meta name="description" content="링크 하나로 바로 대난투 한 판! 설치 없이 친구랑 도트 탱크 배틀">
 <meta property="og:type" content="website">
@@ -606,7 +607,7 @@ body.bi2 #fireBtn.wton em,body.bi2 #fireBtn.lzon em{color:#fffbb0}
         <h2 class="ctr" id="lTitle">대난투 한 판!</h2>
         <p class="ctr" id="lSub">탈것 고르고, 링크로 친구 불러서 쾅!</p>
         <div class="lmenu"><button class="big" id="campGo" type="button" data-nudge data-ng="land"><i>📜</i><b>캠페인</b></button><button class="big" id="soloGo" type="button" data-nudge data-ng="land"><i>🎮</i><b>혼자 하기</b></button><button class="big" id="mpGo" type="button" data-nudge data-ng="land"><i>👥</i><b>같이 하기</b></button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.15-앱버튼3</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.15-앱시작</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -3546,7 +3547,7 @@ const SD={
   horn:(o,t)=>{tn(o,'square',330,330,t,.18,.025);tn(o,'square',415,415,t,.18,.02)}};
 const KC={};const SGAP={laugh_s:.5,dzap:.05,laugh:.5,zap:.11,wallhit:.07,hit:.04,mstep:.05,chop:.05,splash:.05,boom:.06,tap:.05},SLAST={};
 // positional play: falls off with distance from me (or the camera), pans left/right, skips when too many voices
-function SND(k,x,y,o){if(!ac||!VOL||!(SD[k]||SMP[k])||document.hidden)return;const now=ac.currentTime;if(now-(SLAST[k]||-9)<(SGAP[k]||.02))return;let v=(o&&o.v)||1,pan=0,lpf=0;
+function SND(k,x,y,o){if(k==='roar'){let ck=null;try{ck=CRK}catch(e){}if(ck){const rk='roar_'+ck+(o&&o.die?'_die':'');if(SBUF[rk])k=rk}}if(!ac||!VOL||!(SD[k]||SMP[k])||document.hidden)return;const now=ac.currentTime;if(now-(SLAST[k]||-9)<(SGAP[k]||.02))return;let v=(o&&o.v)||1,pan=0,lpf=0;
   if(x!=null){const L=me&&mode==='play'?me:cam,R=(o&&o.R)||380,d=Math.hypot(x-L.x,y-L.y);if(d>R)return;if(d>90)lpf=1200+9000*Math.pow(1-(d-90)/(R-90),1.3);v*=d<70?1:Math.pow(1-(d-70)/(R-70),1.6);if(v<.03)return;try{const a=P(x,y),b2=P(L.x,L.y);pan=Math.max(-.7,Math.min(.7,(a[0]-b2[0])/160))}catch(e){}}
   if(voices>26&&v<.6)return;
   // anti-fatigue: the same sound piling up within .3s gets quieter, past 4 at once it is dropped; far sounds lose their sharp top end
@@ -3555,7 +3556,7 @@ function SND(k,x,y,o){if(!ac||!VOL||!(SD[k]||SMP[k])||document.hidden)return;con
   voices++;setTimeout(()=>voices--,900);try{playK(k,dst,now+.005)}catch(e){}}
 // ---- recorded samples (CC0, see sfx/CREDITS.md) layered over / replacing the synth; one path (playK) so map acoustics apply to everything ----
 // SMP[key] = {f:[files in sfx/], v:gain, r:[rate lo,hi], l:1 keep synth layer too, s:synth layer gain}
-const SMP={"shot_tank":{"f":["tank_shot"],"l":1,"s":0.45,"v":0.52},"shot_full":{"f":["tank_full"],"l":1,"s":0.45,"v":1.08},"shot_big":{"f":["mortar_big"],"l":1,"s":0.4,"v":0.75},"shot_mortar":{"f":["mortar_shot"],"l":1,"s":0.55,"v":0.24},"shot_van":{"f":["van_shot1","van_shot2"],"v":0.81},"shot_shotgun":{"f":["shotgun1","shotgun2"],"v":0.53},"shot_buggy":{"f":["buggy_shot"],"l":1,"s":0.5,"v":0.26},"splash":{"f":["splash1"],"l":1,"s":0.6,"v":0.17},"zap":{"f":["zap1","zap2","zap3"],"v":0.1},"laser":{"f":["laser1","laser2"],"v":0.21},"boom":{"f":["boom1","boom2","boom3"],"l":1,"s":0.5,"v":1.03},"boom_s":{"f":["boom_s"],"l":1,"s":0.35,"v":0.42},"die":{"f":["die"],"l":1,"s":0.4,"v":1.03},"hit":{"f":["hit1","hit2","hit3"],"v":0.19},"hurt":{"f":["hurt1","hurt2"],"v":0.26},"wallhit":{"f":["wallhit1","wallhit2"],"v":0.15},"brk":{"f":["brk"],"v":0.27},"mstep":{"f":["mstep1","mstep2"],"v":0.21},"stomp":{"f":["stomp"],"v":0.82},"slam":{"f":["stomp"],"l":1,"s":0.5,"v":0.88},"wall_up":{"f":["wall_up"],"v":0.16},"wall_down":{"f":["wall_down"],"v":0.1},"shield_on":{"f":["shield_on"],"v":0.14},"shield_break":{"f":["shield_break1","shield_break2"],"v":0.81},"shock":{"f":["shock"],"l":1,"s":0.5,"v":0.1},"reload":{"f":["reload"],"v":0.27},"crate_land":{"f":["crate_land"],"v":0.54},"tap":{"f":["tap"],"v":0.24},"ping":{"f":["ping"],"v":0.45},"tick":{"f":["tick"],"v":0.45},"burrow":{"f":["burrow"],"v":0.18},"burpop":{"f":["burpop"],"v":0.16},"sand":{"f":["sand"],"v":0.33},"flame":{"f":["flame"],"l":1,"s":0.4,"v":0.13},"dash":{"f":["dash"],"l":1,"s":0.5,"v":0.14},"laugh":{"f":["laugh1","laugh2","laugh3","laugh5","laugh8"],"v":0.55,"r":[0.98,1.04]},"rotor":{"f":["rotor"],"v":0.55,"loop":1.0,"r":[1,1]},"drone":{"f":["drone"],"v":0.22,"loop":0.8,"r":[1,1]},"bomber":{"f":["bomber"],"v":0.95,"r":[0.97,1.03]},"dzap":{"f":["dzap"],"v":0.12},"laugh_s":{"f":["laugh4","laugh6","laugh7"],"v":0.55,"r":[0.98,1.04]},"cheer":{"f":["cheer"],"v":0.3,"r":[0.97,1.03]},"clap":{"f":["clap"],"v":0.6,"r":[0.97,1.03]}};let SBUF={},smpOn=new URLSearchParams(location.search).get('sfx')!=='0';
+const SMP={"shot_tank":{"f":["tank_shot"],"l":1,"s":0.45,"v":0.52},"shot_full":{"f":["tank_full"],"l":1,"s":0.45,"v":1.08},"shot_big":{"f":["mortar_big"],"l":1,"s":0.4,"v":0.75},"shot_mortar":{"f":["mortar_shot"],"l":1,"s":0.55,"v":0.24},"shot_van":{"f":["van_shot1","van_shot2"],"v":0.81},"shot_shotgun":{"f":["shotgun1","shotgun2"],"v":0.53},"shot_buggy":{"f":["buggy_shot"],"l":1,"s":0.5,"v":0.26},"splash":{"f":["splash1"],"l":1,"s":0.6,"v":0.17},"zap":{"f":["zap1","zap2","zap3"],"v":0.1},"laser":{"f":["laser1","laser2"],"v":0.21},"boom":{"f":["boom1","boom2","boom3"],"l":1,"s":0.5,"v":1.03},"boom_s":{"f":["boom_s"],"l":1,"s":0.35,"v":0.42},"die":{"f":["die"],"l":1,"s":0.4,"v":1.03},"hit":{"f":["hit1","hit2","hit3"],"v":0.19},"hurt":{"f":["hurt1","hurt2"],"v":0.26},"wallhit":{"f":["wallhit1","wallhit2"],"v":0.15},"brk":{"f":["brk"],"v":0.27},"mstep":{"f":["mstep1","mstep2"],"v":0.21},"stomp":{"f":["stomp"],"v":0.82},"slam":{"f":["stomp"],"l":1,"s":0.5,"v":0.88},"wall_up":{"f":["wall_up"],"v":0.16},"wall_down":{"f":["wall_down"],"v":0.1},"shield_on":{"f":["shield_on"],"v":0.14},"shield_break":{"f":["shield_break1","shield_break2"],"v":0.81},"shock":{"f":["shock"],"l":1,"s":0.5,"v":0.1},"reload":{"f":["reload"],"v":0.27},"crate_land":{"f":["crate_land"],"v":0.54},"tap":{"f":["tap"],"v":0.24},"ping":{"f":["ping"],"v":0.45},"tick":{"f":["tick"],"v":0.45},"burrow":{"f":["burrow"],"v":0.18},"burpop":{"f":["burpop"],"v":0.16},"sand":{"f":["sand"],"v":0.33},"flame":{"f":["flame"],"l":1,"s":0.4,"v":0.13},"dash":{"f":["dash"],"l":1,"s":0.5,"v":0.14},"laugh":{"f":["laugh1","laugh2","laugh3","laugh5","laugh8"],"v":0.55,"r":[0.98,1.04]},"rotor":{"f":["rotor"],"v":0.55,"loop":1.0,"r":[1,1]},"drone":{"f":["drone"],"v":0.22,"loop":0.8,"r":[1,1]},"bomber":{"f":["bomber"],"v":0.95,"r":[0.97,1.03]},"dzap":{"f":["dzap"],"v":0.12},"laugh_s":{"f":["laugh4","laugh6","laugh7"],"v":0.55,"r":[0.98,1.04]},"cheer":{"f":["cheer"],"v":0.3,"r":[0.97,1.03]},"clap":{"f":["clap"],"v":0.6,"r":[0.97,1.03]},"roar_bear":{"f":["roar_bear1","roar_bear2","roar_bear3"],"v":0.6,"r":[0.95,1.05]},"roar_hippo":{"f":["roar_hippo1","roar_hippo2","roar_hippo3"],"v":0.65,"r":[0.95,1.05]},"roar_worm":{"f":["roar_worm1","roar_worm2","roar_worm3"],"v":0.5,"r":[0.95,1.05]},"roar_cub":{"f":["roar_cub1","roar_cub2"],"v":0.45,"r":[0.93,1.08]},"roar_bear_die":{"f":["roar_bear_die"],"v":0.7,"r":[1,1]},"roar_hippo_die":{"f":["roar_hippo_die"],"v":0.7,"r":[1,1]},"roar_worm_die":{"f":["roar_worm_die"],"v":0.6,"r":[1,1]}};let SBUF={},smpOn=new URLSearchParams(location.search).get('sfx')!=='0';
 /* 12/15 Han "iOS 오면서 BGM 효과음 많이 날아감": on iPhone (app WebView) ~60 sound files were fetched + decoded all at once; WebKit drops some of those
    decodes (or a fetch fails) and we never retried, so those sounds/songs stayed silent for the whole session. Now: fetch retries 3x, decodes run 2 at a time, failures are logged (__bgm.errs). */
 const AERR=[];let adN=0;const decQ=[];
@@ -3564,7 +3565,7 @@ function aDecode(b,tag){return new Promise((ok,no)=>{const j={b,tag,ok,no};if(/^
 function decPump(){while(adN<2&&decQ.length){const j=decQ.shift();adN++;const fin=()=>{adN--;decPump()};let tries=0;const go=()=>{tries++;let done=0;const res=x=>{if(done)return;done=1;fin();j.ok(x)},rej=e=>{if(done)return;if(tries<2){setTimeout(go,300);return}done=1;AERR.push(['decode',j.tag,String(e&&e.message||e)]);fin();j.no(e||new Error('decode'))};
   try{const q=ac.decodeAudioData(j.b.slice(0),res,rej);if(q&&q.then)q.then(res,rej)}catch(e){rej(e)}};go()}}
 function smpLoad(){if(!smpOn)return;const fs=new Set();for(const k in SMP)SMP[k].f.forEach(f=>fs.add(f));const cache={};
-  fs.forEach(f=>{cache[f]=aFetch('sfx/'+f+'.mp3?v=8').then(b=>aDecode(b,f)).then(trimLead).catch(()=>null)});
+  fs.forEach(f=>{cache[f]=aFetch('sfx/'+f+'.mp3?v=9').then(b=>aDecode(b,f)).then(trimLead).catch(()=>null)});
   for(const k in SMP)Promise.all(SMP[k].f.map(f=>cache[f])).then(bs=>{bs=bs.filter(Boolean);if(bs.length)SBUF[k]=bs})}
 // AAC adds a little silence at the start: cut it so shots stay snappy
 function trimLead(b){const d=b.getChannelData(0);let i=0;while(i<d.length&&Math.abs(d[i])<.004)i++;i=Math.max(0,i-32);if(i<64)return b;const n=b.length-i,o=ac.createBuffer(b.numberOfChannels,n,b.sampleRate);for(let c=0;c<b.numberOfChannels;c++)o.getChannelData(c).set(b.getChannelData(c).subarray(i));return o}
@@ -3666,7 +3667,7 @@ const ACLOG=[];let acWd=0;
 function acWatch(){if(!ac)return;if(!ac._w){ac._w=1;try{ac.addEventListener('statechange',()=>{ACLOG.push([Math.round(performance.now()/100)/10,ac.state,document.hidden?'h':'v']);if(ACLOG.length>30)ACLOG.shift();acKick()})}catch(e){}}acKick()}
 function acKick(){if(!ac||ac.state==='running'||ac.state==='closed'||document.hidden||!VOL||GP.on)return;const t=performance.now();if(t-acWd<700)return;acWd=t;try{const q=ac.resume();if(q&&q.catch)q.catch(()=>{})}catch(e){}}
 setInterval(acWatch,1000);
-window.__bgm={errs:()=>AERR.slice(),aclog:()=>ACLOG.slice(),acst:()=>ac&&ac.state,st:()=>({...BST}),ij:()=>introJ&&{run:introJ.run,end:introJ.end,now:ac.currentTime},cur:()=>bgmK,scene:()=>bgmScene(),dec:()=>Object.keys(BBUF).filter(k=>BBUF[k]),BGM,n:BGMN,wx:()=>({lp:WXF&&Math.round(WXF.frequency.value),ng:WXN&&+WXN.g.gain.value.toFixed(3),rate:bgmCur&&+bgmCur.src.playbackRate.value.toFixed(4),bliz:BLIZ,night:nightA})};
+window.__bgm={roar:()=>{let c=null;try{c=CRK}catch(e){}return{crk:c,sb:Object.keys(SBUF).filter(k=>/^roar_/.test(k))}},errs:()=>AERR.slice(),aclog:()=>ACLOG.slice(),acst:()=>ac&&ac.state,st:()=>({...BST}),ij:()=>introJ&&{run:introJ.run,end:introJ.end,now:ac.currentTime},cur:()=>bgmK,scene:()=>bgmScene(),dec:()=>Object.keys(BBUF).filter(k=>BBUF[k]),BGM,n:BGMN,wx:()=>({lp:WXF&&Math.round(WXF.frequency.value),ng:WXN&&+WXN.g.gain.value.toFixed(3),rate:bgmCur&&+bgmCur.src.playbackRate.value.toFixed(4),bliz:BLIZ,night:nightA})};
 // zone ambience around me: river rush near water, low city hum near buildings, wind + birds in forests and fields
 let AMB=null,ambK=0,birdT=2;
 function ambInit(){const s=ac.createBufferSource();s.buffer=NOISE;s.loop=true;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=800;const g=ac.createGain();g.gain.value=0;s.connect(f);f.connect(g);g.connect(AMBB);s.start();AMB={f,g}}
@@ -6295,7 +6296,7 @@ function crOnKill(by){if(!CR||CR.dead)return;const o=CR;o.dead=1;o.dT=0;o.hp=0;o
   if(by===myId&&me)me.s=(me.s||0)+CR_PTS;else{const b2=bots.find(b=>b.id===by);if(b2)b2.s=(b2.s||0)+CR_PTS}}
 // death sequence beats, run on every client from the same clock (dT since the synced kill event)
 function crDieStep(o,t0,t1){const hit=tag=>{const t=crDieT(tag);return t0<t&&t1>=t||t0===0&&t===0};const fw=o.dMir?-1:1,K=CRK;
-  if(hit('r')){SND('roar',o.x,o.y,{R:900,v:.75});fx.push({txt:K==='bear'?L2('크허어엉…','GRAAWR…'):K==='hippo'?L2('부오오오…','BWOOOH…'):L2('끼에에에…','SKREEE…'),big:1,x:o.x,y:o.y,z:56,vx:0,vy:-8,life:1.1,L:1.1,col:'#ffffff'});for(let i=0;i<3;i++)fx.push({ring:1,x:o.x,y:o.y,r:10+i*8,R:70+i*20,life:.5+i*.12,col:i%2?'#dfe8f0':'#ffffff'})}
+  if(hit('r')){SND('roar',o.x,o.y,{R:900,v:.75,die:1});fx.push({txt:K==='bear'?L2('크허어엉…','GRAAWR…'):K==='hippo'?L2('부오오오…','BWOOOH…'):L2('끼에에에…','SKREEE…'),big:1,x:o.x,y:o.y,z:56,vx:0,vy:-8,life:1.1,L:1.1,col:'#ffffff'});for(let i=0;i<3;i++)fx.push({ring:1,x:o.x,y:o.y,r:10+i*8,R:70+i*20,life:.5+i*.12,col:i%2?'#dfe8f0':'#ffffff'})}
   if(hit('i')){// the crash: body lands a little toward the fall side (screen x), dust + debris along it
     const q=P(o.x,o.y),dx=fw*(K==='worm'?14:16),gx=o.x+dx*.7,gy=o.y-dx*.7*0;SND('slam',gx,gy,{R:900});SND('stomp',gx,gy,{R:900});shake=Math.max(shake,9);
     const cc=K==='bear'?['#ffffff','#e6eef5','#c9d8e6','#a9bccb']:K==='hippo'?['#8a6a3a','#6a5230','#a8885a','#5a4a2a']:['#e3bd7c','#b8884f','#d6ac6a','#946a34'];
@@ -6355,7 +6356,7 @@ function crBearBrain(dt){const o=CR,cd=o.cd;for(const k in cd)cd[k]-=dt;o.t-=dt;
     if(!(cd.howl>0)&&inCone>=1&&d<110&&da<.7&&Math.random()<dt*1.5){o.st='howl';o.t=1;cd.howl=8;cd.slam=Math.max(cd.slam||0,3.2);crAtk({f:'cone',x:o.x,y:o.y,a:o.a,r:115,h:1.05,t:1,st:2,fx:'howl'});crSay(L2('포효!','HOWL!'),'#9fd8ff');SND('roar',o.x,o.y,{R:600});return}
     const cub=o.parts.find(p=>p.cub&&!p.dead&&!p.fly);
     const far=crTargets().filter(c=>{const dd=Math.hypot(c.x-o.x,c.y-o.y);return dd>90&&dd<280}).sort((a,b2)=>Math.hypot(b2.x-o.x,b2.y-o.y)-Math.hypot(a.x-o.x,a.y-o.y))[0];
-    if(!(cd.thr>0)&&cub&&far){o.st='throw';o.t=.7;cd.thr=6.5;o.a=Math.atan2(far.y-o.y,far.x-o.x);const tx=far.x,ty=far.y;crAtk({f:'circ',x:tx,y:ty,r:26,t:2.1,dmg:2,kb:140,fx:'cub'});cub.fly={sx:o.x+fw[0]*30,sy:o.y+fw[1]*30,tx,ty,t:-.7,T:1.4};crSay(L2('아기곰 던지기!','CUB TOSS!'),'#ffd23a');return}}
+    if(!(cd.thr>0)&&cub&&far){o.st='throw';o.t=.7;SND('roar_cub',o.x,o.y,{R:500});cd.thr=6.5;o.a=Math.atan2(far.y-o.y,far.x-o.x);const tx=far.x,ty=far.y;crAtk({f:'circ',x:tx,y:ty,r:26,t:2.1,dmg:2,kb:140,fx:'cub'});cub.fly={sx:o.x+fw[0]*30,sy:o.y+fw[1]*30,tx,ty,t:-.7,T:1.4};crSay(L2('아기곰 던지기!','CUB TOSS!'),'#ffd23a');return}}
   else{const h=Math.hypot(CRHOME.x-o.x,CRHOME.y-o.y);if(h>40){crGo(o,CRHOME.x,CRHOME.y,22,dt,12)}}
   // cubs: shield in front while she fights, tag along behind otherwise; knocked-out cubs pop back near her
   for(const c of o.parts){if(!c.cub)continue;if(c.dead){c.re-=dt;if(c.re<=0){c.dead=0;c.hp=c.HP;c.x=o.x-fw[0]*28+(c.i?7:-7);c.y=o.y-fw[1]*28;puff(c.x,c.y,'#ffffff')}continue}
@@ -6973,5 +6974,130 @@ html[lang=en] .lmenu .big b{font-size:min(1em,3.9vw);white-space:nowrap;letter-s
 <script>(()=>{function uiZoom(){const w=innerWidth,h=innerHeight;let k=Math.min(w/420,h/720);k=k>=1?Math.min(1.8,k):(w>h&&h<560?Math.max(.62,(h-24)/560):1);k=Math.round(k*20)/20;document.documentElement.style.setProperty('--uiz',k);document.documentElement.classList.toggle('uizb',k>1.05);window.__uiz=k}uiZoom();addEventListener('resize',uiZoom);addEventListener('orientationchange',()=>setTimeout(uiZoom,200))})();</script>
 <script>/* 12/15 iPhone Duo app: WebKit sometimes keeps a stale right inset (~84px, camera side at launch) inside env() on existing elements, pushing fire/skill buttons 100px inward. A fresh probe reads the true value; copy it into --sar/--sal and refresh on resize, rotation and every 2s */(()=>{const d=document.documentElement;let pv='';const m=()=>{const e=document.createElement('div');e.style.cssText='position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)';d.appendChild(e);const c=getComputedStyle(e),l=c.paddingLeft,r=c.paddingRight;e.remove();const pt=innerHeight>innerWidth,v=l+'|'+r+'|'+pt;if(v!==pv){pv=v;d.style.setProperty('--sal',l||'0px');d.style.setProperty('--sar',r||'0px');/* bottom fire/skill/ammo: in portrait a side inset is only the camera hole near the top (iPhone Duo folded: 84px right), so ignore it there */d.style.setProperty('--salb',pt?'0px':(l||'0px'));d.style.setProperty('--sarb',pt?'0px':(r||'0px'))}};m();addEventListener('resize',m);addEventListener('orientationchange',()=>setTimeout(m,300));if(window.visualViewport)visualViewport.addEventListener('resize',m);setInterval(m,2000)})()</script>
 <script>/* 12/15 app: menus stay hidden while the page boots (no 1-2 s flash of the mode menu before the name screen); in the app the native splash covers this time */requestAnimationFrame(()=>requestAnimationFrame(()=>{try{window.rbFixAll&&rbFixAll()}catch(e){}document.documentElement.classList.remove('rbBoot');try{const S=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.SplashScreen;if(S)S.hide({fadeOutDuration:250})}catch(e){}}));</script>
+<!-- 12/15 Han "각 캐릭터 이런식으로 소개페이지": 캐릭터 도감 (drivers / bosses / creatures). Game traits only: no private-life lines for 너구리/민호구 (Han 12/15). -->
+<style>
+#cdx{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;align-items:center;background:rgba(10,10,14,.94);color:#f3ecdf;font-family:"Galmuri11",var(--pxf),sans-serif;padding:calc(8px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));overflow:auto;-webkit-overflow-scrolling:touch}
+#cdx[hidden]{display:none}
+#cdx>*{flex-shrink:0}
+@media (min-width:700px) and (min-height:900px){#cdx>*{zoom:1.35}}
+@media (min-width:1000px) and (min-height:700px) and (max-height:899px){#cdx>*{zoom:1.12}}
+#cdx .cxtop{width:100%;max-width:760px;display:flex;align-items:center;gap:8px;margin-bottom:8px}
+#cdx .cxtop h3{flex:1;margin:0;font-size:18px;letter-spacing:1px}
+#cdx .cxx{min-width:40px;min-height:36px;border:3px solid #000;border-radius:6px;background:#2a2f45;color:#fff;font:700 16px inherit;cursor:pointer}
+#cdx .cxtabs{display:flex;gap:6px;width:100%;max-width:760px;margin-bottom:8px}
+#cdx .cxtabs button{flex:1;min-height:34px;border:3px solid #000;border-radius:6px;background:#1c2134;color:#9aa3bd;font:700 14px "Galmuri11",sans-serif;cursor:pointer}
+#cdx .cxtabs button.on{background:#ff6a55;color:#1a0f0c}
+#cdx .cxrow{display:flex;gap:6px;width:100%;max-width:760px;overflow-x:auto;padding-bottom:4px;margin-bottom:8px;justify-content:center}
+#cdx .cxrow button{flex:0 0 auto;width:64px;padding:3px 0 2px;border:3px solid #000;border-radius:6px;background:#1c2134;color:#cfd6ea;font:700 11px "Galmuri11",sans-serif;cursor:pointer;opacity:.6}
+#cdx .cxrow button.on{opacity:1;border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}
+#cdx .cxrow .th{display:block;width:44px;height:44px;margin:0 auto 2px;overflow:hidden;position:relative;image-rendering:pixelated}
+#cdx .th img,#cdx .cxpf img{image-rendering:pixelated;image-rendering:crisp-edges}
+#cdx .th img.pt{position:absolute;height:100%;left:-16.67%;width:133.34%}
+#cdx .th img.cr{position:absolute;max-width:100%;max-height:100%;left:50%;top:50%;transform:translate(-50%,-50%)}
+#cdx .cxcard{position:relative;width:100%;max-width:440px;background:#17171c;border:3px solid #000;border-radius:8px;overflow:hidden;box-shadow:0 6px 0 #000}
+#cdx .cxhz{height:14px;background:repeating-linear-gradient(-45deg,var(--ac) 0 12px,#17171c 12px 24px)}
+#cdx .cxin{padding:10px 16px 14px}
+#cdx .cxhd{text-align:center;color:var(--ac);font-size:13px;margin:2px 0 8px;letter-spacing:1px}
+#cdx .cxpf{position:relative;width:min(62vw,252px,34vh);aspect-ratio:1;margin:0 auto;border:4px solid var(--ac);outline:3px solid #000;overflow:hidden;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--ac) 45%,#17171c),#101014 75%)}
+#cdx .cxpf img.pt{position:absolute;height:100%;left:-16.67%;width:133.34%;top:0}
+#cdx .cxpf img.cr{position:absolute;left:50%;bottom:10%;transform:translateX(-50%);height:78%}
+#cdx .cxpf img.cr2{position:absolute;right:8%;bottom:8%;height:24%}
+#cdx .cxsoon{position:absolute;right:-30px;top:14px;transform:rotate(35deg);background:var(--ac);color:#1a0f0c;font-size:11px;padding:2px 34px;font-weight:700}
+#cdx .cxrole{text-align:center;color:#9aa3bd;font-size:13px;margin:10px 0 0}
+#cdx .cxnm{text-align:center;font-size:34px;margin:2px 0 8px;letter-spacing:2px;text-shadow:3px 3px 0 #000}
+#cdx .cxint{font-size:14px;line-height:1.55;margin:0 0 10px;word-break:keep-all}
+#cdx dl{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:0 0 10px;font-size:13.5px;line-height:1.45;word-break:keep-all}
+#cdx dt{color:var(--ac)}
+#cdx dd{margin:0;color:#ffd7cf}
+#cdx .cxq{text-align:center;color:#9aa3bd;font-size:13.5px;margin:8px 0 0}
+#cdx .cxnav{display:flex;justify-content:space-between;width:100%;max-width:440px;margin-top:8px}
+#cdx .cxnav button{min-width:70px;min-height:36px;border:3px solid #000;border-radius:6px;background:#2a2f45;color:#fff;font:700 14px "Galmuri11",sans-serif;cursor:pointer}
+@media (min-aspect-ratio:5/4) and (max-height:620px),(min-width:820px) and (min-aspect-ratio:5/4){
+ #cdx .cxcard{max-width:720px}#cdx .cxnav{max-width:720px}
+ #cdx .cxin{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;align-items:start}
+ #cdx .cxhd{grid-column:1/-1}
+ #cdx .cxpf{grid-row:2/span 5;width:min(42vh,240px)}
+ #cdx .cxrole,#cdx .cxnm,#cdx .cxq{text-align:left}
+ #cdx .cxnm{font-size:30px}
+}
+#dPortW{position:relative;display:inline-block;cursor:pointer}
+#dPortW .dpi{position:absolute;right:2px;bottom:2px;border:2px solid #000;border-radius:4px;background:#ff6a55;color:#1a0f0c;font:700 10px "Galmuri11",sans-serif;padding:1px 3px;pointer-events:none}
+img.csp{cursor:pointer}
+</style>
+<div id="cdx" hidden role="dialog" aria-label="캐릭터 도감">
+  <div class="cxtop"><h3 id="cxTitle">📖 캐릭터 도감</h3><button type="button" class="cxx" id="cxX" aria-label="닫기">✕</button></div>
+  <div class="cxtabs" id="cxTabs"></div>
+  <div class="cxrow" id="cxRow"></div>
+  <div class="cxcard" id="cxCard"></div>
+  <div class="cxnav"><button type="button" id="cxP">◀</button><button type="button" id="cxN">▶</button></div>
+</div>
+<script>
+(()=>{
+const EN=()=>typeof LANG!=='undefined'&&LANG==='en',L=(k,e)=>EN()?e:k;
+// one entry per character. p = portrait (media/portraits/<p>.png, 128x96), c = creature sprite (media/cards/<c>.png)
+const CX=[
+ {k:'shield',g:'drv',p:'shield',ac:'#7fd8ff',hd:['운전수 · 탱커','DRIVER · TANK'],role:['어깨 운동 매니아','Shoulder-day fanatic'],nm:['도선생','Coach'],
+  int:['하루도 빠짐없이 어깨만 조지는 운동 매니아. 날아오는 포탄도 어깨로 받는다는 게 신조다.','Trains shoulders and only shoulders. Believes incoming shells are best taken on the shoulder.'],
+  sk:['8초마다 파란 보호막 / 깨지면 0.8초 무적','Blue shield every 8s / 0.8s invincible when it breaks'],wk:['보호막은 딱 한 방. 연타에 약해요','The shield stops one hit. Weak to rapid fire'],
+  at:['모든 모드 · 캠페인 철갑 탱크·박격포','All modes · Tank & Mortar campaigns'],q:['"...어깨."','"...Shoulders."']},
+ {k:'heart',g:'drv',p:'heart',ac:'#ff5c8a',hd:['운전수 · 버티기','DRIVER · ENDURANCE'],role:['부리부리 체력왕 장사','Wide-eyed strongman'],nm:['SNG','SNG'],
+  int:['키 크고 건장한, 눈이 부리부리한 장사. 평양냉면보단 불닭볶음면파. 맞아도 맞아도 다시 차오른다.','Tall, sturdy and wide-eyed. Picks fire noodles over cold noodles. Hit him all you want, he fills right back up.'],
+  sk:['3초마다 하트 1 회복 / 오래 버티는 싸움','1 heart back every 3s / wins long fights'],wk:['한 번에 몰아치는 큰 한 방','One big burst before he heals'],
+  at:['모든 모드 · 캠페인 뚱보 도저','All modes · Dozer campaign'],q:['"역시 평양냉면보단 불닭이지!"','"Fire noodles, every time!"']},
+ {k:'power',g:'drv',p:'power',ac:'#ff7a1a',hd:['운전수 · 딜러','DRIVER · DAMAGE'],role:['초록눈 열정가이','Green-eyed hothead'],nm:['ISAAC','ISAAC'],
+  int:['초록 눈, 노란 머리, 갈색 수염의 작은 열정가. 탈것 주위로 불꽃 셋이 빙글빙글 돌기 시작하면 조심.','Small, blond, bearded and full of fire. When three flames start circling his ride, watch out.'],
+  sk:['불꽃 셋이 모이면 1.5배 불꽃탄 / 격파하면 체력 절반 회복','3 flames = 1.5x fire shot / KO heals half HP'],wk:['불꽃이 도는 동안 10% 느려요','10% slower while the flames spin'],
+  at:['모든 모드 · 캠페인 산탄 픽업','All modes · Shotgun campaign'],q:['"명승지가 영어로 뭐지?"','"What\'s the English word for that?"']},
+ {k:'sand',g:'drv',p:'sand',ac:'#e0c070',hd:['운전수 · 교란','DRIVER · TRICKSTER'],role:['도파민 중독 매드 사이언티스트','Dopamine-hooked mad scientist'],nm:['쫑','JJONG'],
+  int:['뿔테 안경에 늘 과하게 씩 웃는 발명가. 직접 만든 모래 폭탄을 던지고, 맞으면 줄행랑부터 친다.','Horn-rimmed glasses, a grin that is always too big. Throws home-made sand bombs and runs at the first hit.'],
+  sk:['7초마다 눈에 모래 (느리게 + 자동조준 해제) / 맞으면 2배속 줄행랑 / 격파되면 폭탄 조끼 3·2·1 펑!','Sand in the eyes every 7s (slow + no auto-aim) / 2x speed escape when hit / KO = bomb vest 3·2·1 boom!'],
+  wk:['도망칠 때 길을 막으면 끝','Cut off his escape route'],at:['모든 모드 · 캠페인 메카 크랩·버기','All modes · Crab & Buggy campaigns'],q:['"오우~ 역시 내가 짱이야!"','"Ooh~ I\'m the best!"']},
+ {k:'nug',g:'boss',p:'nug',ac:'#ffd23a',hd:['!! 반군 대장 등장 !!','!! REBEL CAPTAIN !!'],role:['반군 대장','Rebel Captain'],nm:['너구리','Nuguri'],
+  int:['무뚝뚝한 얼굴로 반군을 이끄는 대장. 개조한 메카 크랩을 몰고 기지 방어 마지막에 나타난다. 의외로 속은 여린 악당.','Leads the rebels with a straight face and a tuned-up Mecha Crab. Shows up at the very end of Defense. Softer inside than he looks.'],
+  sk:['티켓 폭탄 비 / 하트 탄막 링 / 전력 돌진 / 꼬마 반군 호출','Ticket bomb rain / heart bullet ring / full charge / calls rebel kids'],
+  wk:['돌진 전에 경로가 보여요. 옆으로 피하고 뒤를 노려요','His charge lane shows first. Step aside, hit his back'],at:['연합작전 기지 방어 · 캠페인','Joint Ops Defense · Campaigns'],q:['"흥, 딱히 너 때문에 온 건 아니거든."','"Hmph. Not like I came for you."']},
+ {k:'mhg',g:'boss',p:'mhg',ac:'#ff6a55',soon:1,hd:['!! 대난투 최종보스 !!','!! BRAWL FINAL BOSS !!'],role:['반군 총수','Rebel Overlord'],nm:['민호구','Minhogu'],
+  int:['밤이 되면 올블랙 탱크를 몰고 나타나는 전설의 게임 천재. 턱 괴고 "음..." 하는 순간, 포탄이 쏟아진다.','A legendary gaming genius who rolls out in an all-black tank at night. The moment he rests his chin and goes "hmm...", the shells start falling.'],
+  sk:['순간이동 무빙 / 갈비찜 냄비 폭격 / 갈비뼈 부메랑 / 맵 즉석 개조','Blink moves / stew-pot bombing / rib boomerang / live map editing'],
+  wk:['고민하는 그 3초','The 3 seconds he spends thinking'],at:['대난투 밤 반군 습격 (곧 등장)','Brawl night rebel raid (coming soon)'],q:['"음... 됐다, 이 수로 간다."','"Hmm... yep. That\'s the move."']},
+ {k:'bear',g:'mon',c:'bear',c2:'cub',ac:'#bfe8ff',hd:['!! 설원의 괴수 !!','!! SNOWFIELD BEAST !!'],role:['설원 · 큰 이글루의 주인','Snowfield · lord of the big igloo'],nm:['엄마 북극곰','Mama Polar Bear'],
+  int:['큰 이글루에서 쿨쿨 자다가 깨어나는 설원의 엄마 곰. 아기곰들이 엄마 곁을 지킨다.','Snores in the big igloo until the match heats up. Her cubs never leave her side.'],
+  sk:['내려찍기 (도저 빼고 한 방) / 배 썰매 돌진 / 고드름 비','Ground slam (one-shots all but the Dozer) / belly-slide charge / icicle rain'],
+  wk:['등 뒤가 약점. 아기곰은 방패','Hit her back. The cubs act as shields'],at:['대난투 설원 · 괴수 사냥','Brawl Snowfield · Monster Hunt'],q:['"크와아앙!"','"GRRRAWR!"']},
+ {k:'hippo',g:'mon',c:'hippo',ac:'#8fd16a',hd:['!! 정글의 괴수 !!','!! JUNGLE BEAST !!'],role:['정글 · 강의 주인','Jungle · lord of the river'],nm:['거대 하마','Giant Hippo'],
+  int:['강물이 부글부글 끓어오르면 올라오는 정글의 거대 하마. 한 번 화나면 앞만 보고 달린다.','Surfaces when the river starts to bubble. Once angry, it only knows straight ahead.'],
+  sk:['돌진 / 하품 물기 / 엉덩방아 점프','Charge / yawn-and-chomp / belly-flop jump'],
+  wk:['벽 앞으로 유인! 벽에 박으면 3초 기절','Bait it into a wall: a crash stuns it 3s'],at:['대난투 정글 · 괴수 사냥','Brawl Jungle · Monster Hunt'],q:['"부글부글…"','"Blub… blub…"']},
+ {k:'worm',g:'mon',c:'worm',ac:'#e8a860',hd:['!! 사막의 괴수 !!','!! DESERT BEAST !!'],role:['사막 · 모래 아래의 주인','Desert · lord beneath the sand'],nm:['모래벌레','Sandworm'],
+  int:['모래가 빨려 들어가기 시작하면 솟아오르는 사막의 거대 벌레. 촉수가 사방에서 튀어나온다.','Bursts up when the sand starts sinking. Tentacles pop out all around it.'],
+  sk:['촉수 내려치기 / 머리 포격 / 꿀꺽 삼키기','Tentacle slam / head shelling / big gulp'],
+  wk:['촉수를 끊으면 본체도 깎여요','Cutting a tentacle hurts the body too'],at:['대난투 사막 · 괴수 사냥','Brawl Desert · Monster Hunt'],q:['"꿈틀꿈틀…"','"Rumble…"']}
+].filter(e=>!e.soon);// Han 12/15: 민호구 (soon:1) hidden until he is in the game; drop soon:1 to show him
+const G=[['drv','🚗 운전수','🚗 Drivers'],['boss','👑 보스','👑 Bosses'],['mon','🐾 괴수','🐾 Beasts']];
+let cur=0;const $c=id=>document.getElementById(id);
+const pic=(e,cls)=>e.p?'<img class="pt" alt="" src="media/portraits/'+e.p+'.png?v=7">':'<img class="cr" alt="" src="media/cards/'+e.c+'.png?v=1">'+(e.c2&&cls?'<img class="cr2" alt="" src="media/cards/'+e.c2+'.png?v=1">':'');
+function draw(){const e=CX[cur],T=a=>L(a[0],a[1]);const cx=$c('cdx');cx.style.setProperty('--ac',e.ac);
+ $c('cxTitle').textContent=L('📖 캐릭터 도감','📖 Character Book');
+ $c('cxTabs').innerHTML=G.map(g=>'<button type="button" data-g="'+g[0]+'"'+(g[0]===e.g?' class="on"':'')+'>'+L(g[1],g[2])+'</button>').join('');
+ $c('cxRow').innerHTML=CX.map((x,i)=>x.g!==e.g?'':'<button type="button" data-i="'+i+'" style="--ac:'+x.ac+'"'+(i===cur?' class="on"':'')+'><span class="th">'+pic(x)+'</span>'+T(x.nm)+'</button>').join('');
+ $c('cxCard').innerHTML='<div class="cxhz"></div><div class="cxin"><p class="cxhd">'+T(e.hd)+'</p><div class="cxpf">'+pic(e,1)+(e.soon?'<span class="cxsoon">'+L('곧 등장','SOON')+'</span>':'')+'</div><p class="cxrole">'+T(e.role)+'</p><h2 class="cxnm">'+T(e.nm)+'</h2><p class="cxint">'+T(e.int)+'</p><dl><dt>'+L('주특기','Moves')+'</dt><dd>'+T(e.sk).split(' / ').join('<br>')+'</dd><dt>'+L('약점','Weakness')+'</dt><dd>'+T(e.wk)+'</dd><dt>'+L('출몰','Found in')+'</dt><dd>'+T(e.at)+'</dd></dl><p class="cxq">'+T(e.q)+'</p></div>';
+ for(const b of $c('cxTabs').children)b.onclick=()=>{cur=CX.findIndex(x=>x.g===b.dataset.g);draw()};
+ for(const b of $c('cxRow').children)b.onclick=()=>{cur=+b.dataset.i;draw()};
+}
+function open(k){const i=CX.findIndex(x=>x.k===k);cur=i<0?0:i;draw();$c('cdx').hidden=false;try{SND('pick',0,0,{v:.3})}catch(_){}}
+function close(){$c('cdx').hidden=true}
+window.cdxOpen=open;window.__cdx={CX,open,close};
+$c('cxX').onclick=close;$c('cxP').onclick=()=>{cur=(cur+CX.length-1)%CX.length;draw()};$c('cxN').onclick=()=>{cur=(cur+1)%CX.length;draw()};
+$c('cdx').addEventListener('click',ev=>{if(ev.target.id==='cdx')close()});
+document.addEventListener('keydown',ev=>{if($c('cdx').hidden)return;if(ev.key==='Escape'){close();ev.stopPropagation();ev.preventDefault()}else if(ev.key==='ArrowLeft')$c('cxP').click();else if(ev.key==='ArrowRight')$c('cxN').click()},true);
+// entry 1: 📖 도감 chip on the first menu screen
+const row=document.querySelector('#land .lmods');if(row){const b=document.createElement('button');b.type='button';b.className='chip';b.id='cdxBtn';b.textContent=L('📖 도감','📖 Book');b.onclick=()=>open('shield');row.prepend(b)}
+// entry 2: tap the driver portrait on the driver page (ⓘ badge)
+const dp=$c('dPort');if(dp&&dp.parentNode){const w=document.createElement('span');w.id='dPortW';dp.parentNode.insertBefore(w,dp);w.append(dp);const s=document.createElement('span');s.className='dpi';s.textContent=L('ⓘ 소개','ⓘ Info');w.append(s);w.onclick=()=>open(typeof dpick!=='undefined'&&dpick?dpick:'shield')}
+// entry 3: tap the campaign hero portrait
+document.addEventListener('click',ev=>{const t=ev.target;if(t&&t.classList&&t.classList.contains('csp')){const m=/portraits\/(\w+)\.png/.exec(t.src);if(m)open(m[1])}});
+})();
+</script>
+
 </body>
 </html>
