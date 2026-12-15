@@ -63,3 +63,5 @@ Recorded crowd sounds (Freesound, CC0 1.0 public domain, HQ previews, trimmed/fa
 |---|---|
 | cheer.mp3 | "Crowd Cheer" by FoolBoyMedia, https://freesound.org/s/397434/ (0.8–7.8s) |
 | clap.mp3 | "Small applause", https://freesound.org/s/462362/ |
+
+- roar_bear1-3, roar_bear_die, roar_cub1-2, roar_hippo1-3, roar_hippo_die, roar_worm1-3, roar_worm_die: Suno Sounds (Pro plan, downloaded 2026-12-15 while subscribed, commercial use). Clips: bear 014eb31b-f91d-4d1c-9022-8d8a600ccf6d (bear 1-3, die = slowed 0.82, cub = sped up 1.75-1.9), hippo 57d60d1b-80db-48a7-9993-2c518b4deab2 (die = slowed 0.8), worm 2a8b6d93-369c-4dad-b325-881aecea9845 (die = slowed 0.8). Cut + level-matched in /tmp/sroar/cut.py (copy in /mnt/project-files/sound/roar/).
