@@ -193,20 +193,20 @@ body.playing #hearts{display:flex;align-items:center;position:absolute;top:calc(
 #hearts i{display:block;width:21px;height:18px;background:var(--hp) center/100% 100% no-repeat;image-rendering:pixelated}
 #hearts i.off{filter:grayscale(1) brightness(.45)}#hearts i{position:relative}#hearts i.pt::before{content:'';position:absolute;inset:0;background:inherit;filter:grayscale(1) brightness(.45);clip-path:inset(0 0 0 var(--f))}
 #hearts .bd{font:700 11px var(--pxf);color:#fff;padding:1px 4px;border-radius:2px;margin-right:2px;white-space:nowrap;flex:0 0 auto}
-body.playing #ammoHud{display:flex;align-items:flex-end;gap:3px;position:absolute;left:calc(124px + var(--sal,env(safe-area-inset-left)));bottom:calc(36px + env(safe-area-inset-bottom));pointer-events:none;padding:6px 8px;background:rgba(14,12,8,.72);border:3px solid #0b0a07;box-shadow:inset 0 0 0 2px #3a3527;border-radius:4px}
+body.playing #ammoHud{display:flex;align-items:flex-end;gap:3px;position:absolute;left:calc(124px + var(--salb,env(safe-area-inset-left)));bottom:calc(36px + env(safe-area-inset-bottom));pointer-events:none;padding:6px 8px;background:rgba(14,12,8,.72);border:3px solid #0b0a07;box-shadow:inset 0 0 0 2px #3a3527;border-radius:4px}
 #ammoHud i{display:block;width:9px;height:20px;border-radius:5px 5px 1px 1px;background:#2a261d;box-shadow:inset 0 -5px 0 #1a1710}
 #ammoHud i.on{background:linear-gradient(90deg,#ffe08a 0 3px,#ffb020 3px);box-shadow:inset 0 -5px 0 #b86a10}
 #ammoHud b{font:700 15px var(--pxf);color:#fff;margin-left:4px;text-shadow:2px 2px 0 #000}
-body.auto.playing #ammoHud{left:calc(14px + var(--sal,env(safe-area-inset-left)));bottom:calc(24px + env(safe-area-inset-bottom))}
+body.auto.playing #ammoHud{left:calc(14px + var(--salb,env(safe-area-inset-left)));bottom:calc(24px + env(safe-area-inset-bottom))}
 .rb{display:grid;place-items:center;position:absolute;border-radius:50%;border:3px solid #0b0a07;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .rb span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;color:#fff;font:700 18px/1.15 var(--pxf);text-align:center;text-shadow:2px 2px 0 rgba(0,0,0,.45);padding:4px}
-body.playing #fireBtn{display:grid;left:calc(16px + var(--sal,env(safe-area-inset-left)));bottom:calc(26px + env(safe-area-inset-bottom));width:100px;height:100px;padding:6px;background:conic-gradient(#ffb020 calc(var(--rl,1)*360deg),#2a261d 0)}
+body.playing #fireBtn{display:grid;left:calc(16px + var(--salb,env(safe-area-inset-left)));bottom:calc(26px + env(safe-area-inset-bottom));width:100px;height:100px;padding:6px;background:conic-gradient(#ffb020 calc(var(--rl,1)*360deg),#2a261d 0)}
 #fireBtn span{background:radial-gradient(circle at 35% 30%,#ff8a4a 0 18%,#e0461c 19% 62%,#a8300f 63%);box-shadow:inset 0 -6px 0 rgba(0,0,0,.28),inset 0 4px 0 rgba(255,255,255,.22);font-size:22px}
 #fireBtn.dn span{transform:translateY(3px);box-shadow:inset 0 -2px 0 rgba(0,0,0,.28)}
 #fireBtn.empty span{filter:grayscale(.8) brightness(.7)}
 body.auto #fireBtn{display:none!important}
-body.playing #skBtn{display:grid;left:calc(30px + var(--sal,env(safe-area-inset-left)));bottom:calc(140px + env(safe-area-inset-bottom));width:76px;height:76px;padding:5px;background:conic-gradient(#7fd8ff calc(var(--sp,0)*360deg),#2a261d 0)}
-body.auto.playing #skBtn{left:auto;right:calc(16px + var(--sar,env(safe-area-inset-right)));bottom:calc(24px + env(safe-area-inset-bottom))}
+body.playing #skBtn{display:grid;left:calc(30px + var(--salb,env(safe-area-inset-left)));bottom:calc(140px + env(safe-area-inset-bottom));width:76px;height:76px;padding:5px;background:conic-gradient(#7fd8ff calc(var(--sp,0)*360deg),#2a261d 0)}
+body.auto.playing #skBtn{left:auto;right:calc(16px + var(--sarb,env(safe-area-inset-right)));bottom:calc(24px + env(safe-area-inset-bottom))}
 #skBtn span{background:#26324a;color:#8fa3c9;font-size:12px}
 #skBtn.ready span{background:radial-gradient(circle at 35% 30%,#9fe0ff 0 16%,#3a8fe0 17% 62%,#1f5aa8 63%);color:#fff;animation:glow .6s ease-in-out infinite alternate}
 @keyframes glow{from{box-shadow:0 0 0 0 rgba(127,216,255,.9)}to{box-shadow:0 0 0 8px rgba(127,216,255,0)}}
@@ -322,7 +322,7 @@ input[type=text],select{background:#141b33;border-color:var(--ol);box-shadow:ins
 .rbt{grid-template-columns:1fr 1fr}.rbt .big,.rbt .ghost{font-size:17px}#result ol.rank li.win{background:rgba(255,210,58,.16);border-radius:4px}
 body.wide.playing #mini{height:min(230px,26vh)}body.wide.playing #board{font-size:15px;max-width:30vw;top:calc(34px + min(230px,26vh) + env(safe-area-inset-top))}body.wide.playing #timer{font-size:28px}body.wide #hearts i{width:28px;height:24px}body.playing #hearts{flex-wrap:wrap;justify-content:center;row-gap:2px;max-width:140px}body.wide.playing #hearts{max-width:180px}
 body.wide.playing #fireBtn{width:132px;height:132px;bottom:calc(40px + env(safe-area-inset-bottom))}body.wide.playing #skBtn{width:98px;height:98px;bottom:calc(190px + env(safe-area-inset-bottom))}
-body.wide.playing #fireBtn{right:calc(20px + var(--sar,env(safe-area-inset-right)))}body.wide.playing #skBtn{right:calc(37px + var(--sar,env(safe-area-inset-right)))}body.wide.lefty.playing #skBtn{right:auto;left:calc(37px + var(--sal,env(safe-area-inset-left)))}body.wide.lefty.playing #fireBtn{right:auto;left:calc(20px + var(--sal,env(safe-area-inset-left)))}
+body.wide.playing #fireBtn{right:calc(20px + var(--sarb,env(safe-area-inset-right)))}body.wide.playing #skBtn{right:calc(37px + var(--sarb,env(safe-area-inset-right)))}body.wide.lefty.playing #skBtn{right:auto;left:calc(37px + var(--salb,env(safe-area-inset-left)))}body.wide.lefty.playing #fireBtn{right:auto;left:calc(20px + var(--salb,env(safe-area-inset-left)))}
 .modes{display:grid;grid-template-columns:1fr 1fr auto auto;gap:6px;margin:0 0 10px}#mapRow{grid-template-columns:1fr 1fr 1fr 1fr;margin-top:-4px}.chip.mapc[aria-pressed=true],.chip.mode[aria-pressed=true]{background:#16304a;box-shadow:inset 0 0 0 2px var(--acc);color:#fff}
 .pv,.logo{border-color:var(--ol)}
 #hearts,#ammoHud,body.playing #timer,body.playing #board,body.playing #mini{background:rgba(16,22,42,.8)!important;border-color:var(--ol)!important;box-shadow:inset 0 0 0 2px var(--line)!important}
@@ -343,14 +343,14 @@ body.playing #skBtn{background:conic-gradient(#4fe0b0 calc(var(--sp,0)*360deg),#
 .link{background:#141b33}
 kbd{background:#27325a}
 /* layout: buttons on the right by default, .lefty flips them; scoreboard top-right, hearts under the timer */
-body.playing #fireBtn{left:auto;right:calc(16px + var(--sar,env(safe-area-inset-right)))}
-body.playing #skBtn{left:auto;right:calc(30px + var(--sar,env(safe-area-inset-right)))}
-body.auto.playing #skBtn{right:calc(16px + var(--sar,env(safe-area-inset-right)))}
-body.auto.playing #ammoHud{left:auto;right:calc(14px + var(--sar,env(safe-area-inset-right)));bottom:calc(112px + env(safe-area-inset-bottom))}
-body.lefty.playing #fireBtn{right:auto;left:calc(16px + var(--sal,env(safe-area-inset-left)))}
-body.lefty.playing #skBtn{right:auto;left:calc(30px + var(--sal,env(safe-area-inset-left)))}
-body.lefty.auto.playing #skBtn{left:calc(16px + var(--sal,env(safe-area-inset-left)))}
-body.lefty.auto.playing #ammoHud{right:auto;left:calc(14px + var(--sal,env(safe-area-inset-left)))}
+body.playing #fireBtn{left:auto;right:calc(16px + var(--sarb,env(safe-area-inset-right)))}
+body.playing #skBtn{left:auto;right:calc(30px + var(--sarb,env(safe-area-inset-right)))}
+body.auto.playing #skBtn{right:calc(16px + var(--sarb,env(safe-area-inset-right)))}
+body.auto.playing #ammoHud{left:auto;right:calc(14px + var(--sarb,env(safe-area-inset-right)));bottom:calc(112px + env(safe-area-inset-bottom))}
+body.lefty.playing #fireBtn{right:auto;left:calc(16px + var(--salb,env(safe-area-inset-left)))}
+body.lefty.playing #skBtn{right:auto;left:calc(30px + var(--salb,env(safe-area-inset-left)))}
+body.lefty.auto.playing #skBtn{left:calc(16px + var(--salb,env(safe-area-inset-left)))}
+body.lefty.auto.playing #ammoHud{right:auto;left:calc(14px + var(--salb,env(safe-area-inset-left)))}
 body.playing #board{top:calc(8px + env(safe-area-inset-top))!important;right:calc(8px + var(--sar,env(safe-area-inset-right)))!important;left:auto!important;max-width:40vw}
 body.playing #hearts{right:auto;left:50%;transform:translateX(-50%);top:calc(52px + env(safe-area-inset-top))}
 #tip .tl::before{content:'👆'}#tip .tr::before{content:'💥'}
@@ -604,7 +604,7 @@ body.bi2 #fireBtn.wton em,body.bi2 #fireBtn.lzon em{color:#fffbb0}
         <h2 class="ctr" id="lTitle">대난투 한 판!</h2>
         <p class="ctr" id="lSub">탈것 고르고, 링크로 친구 불러서 쾅!</p>
         <div class="lmenu"><button class="big" id="campGo" type="button" data-nudge data-ng="land"><i>📜</i><b>캠페인</b></button><button class="big" id="soloGo" type="button" data-nudge data-ng="land"><i>🎮</i><b>혼자 하기</b></button><button class="big" id="mpGo" type="button" data-nudge data-ng="land"><i>👥</i><b>같이 하기</b></button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.15-앱화면3</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.15-앱버튼2</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -6961,7 +6961,7 @@ html[lang=en] .lmenu .big b{font-size:min(1em,3.9vw);white-space:nowrap;letter-s
 
 /* 12/15 Han "총알조작버튼이 우측으로 붙어야함" (iPhone app): the iOS web view zoomed the page out to fit something wider than the screen, so the map filled the glass but 발사/스킬 (anchored to the real screen width) sat ~100px in from the edge. No horizontal overflow anywhere + shrink-to-fit=no above. */html{overflow-x:hidden;max-width:100%}body.playing .box{max-width:100vw;overflow:hidden}</style>
 <script>(()=>{function uiZoom(){const w=innerWidth,h=innerHeight;let k=Math.min(w/420,h/720);k=k>=1?Math.min(1.8,k):(w>h&&h<560?Math.max(.62,(h-24)/560):1);k=Math.round(k*20)/20;document.documentElement.style.setProperty('--uiz',k);document.documentElement.classList.toggle('uizb',k>1.05);window.__uiz=k}uiZoom();addEventListener('resize',uiZoom);addEventListener('orientationchange',()=>setTimeout(uiZoom,200))})();</script>
-<script>/* 12/15 iPhone Duo app: WebKit sometimes keeps a stale right inset (~84px, camera side at launch) inside env() on existing elements, pushing fire/skill buttons 100px inward. A fresh probe reads the true value; copy it into --sar/--sal and refresh on resize, rotation and every 2s */(()=>{const d=document.documentElement;let pv='';const m=()=>{const e=document.createElement('div');e.style.cssText='position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)';d.appendChild(e);const c=getComputedStyle(e),l=c.paddingLeft,r=c.paddingRight;e.remove();const v=l+'|'+r;if(v!==pv){pv=v;d.style.setProperty('--sal',l||'0px');d.style.setProperty('--sar',r||'0px')}};m();addEventListener('resize',m);addEventListener('orientationchange',()=>setTimeout(m,300));if(window.visualViewport)visualViewport.addEventListener('resize',m);setInterval(m,2000)})()</script>
+<script>/* 12/15 iPhone Duo app: WebKit sometimes keeps a stale right inset (~84px, camera side at launch) inside env() on existing elements, pushing fire/skill buttons 100px inward. A fresh probe reads the true value; copy it into --sar/--sal and refresh on resize, rotation and every 2s */(()=>{const d=document.documentElement;let pv='';const m=()=>{const e=document.createElement('div');e.style.cssText='position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)';d.appendChild(e);const c=getComputedStyle(e),l=c.paddingLeft,r=c.paddingRight;e.remove();const pt=innerHeight>innerWidth,v=l+'|'+r+'|'+pt;if(v!==pv){pv=v;d.style.setProperty('--sal',l||'0px');d.style.setProperty('--sar',r||'0px');/* bottom fire/skill/ammo: in portrait a side inset is only the camera hole near the top (iPhone Duo folded: 84px right), so ignore it there */d.style.setProperty('--salb',pt?'0px':(l||'0px'));d.style.setProperty('--sarb',pt?'0px':(r||'0px'))}};m();addEventListener('resize',m);addEventListener('orientationchange',()=>setTimeout(m,300));if(window.visualViewport)visualViewport.addEventListener('resize',m);setInterval(m,2000)})()</script>
 <script>/* 12/15 app: menus stay hidden while the page boots (no 1-2 s flash of the mode menu before the name screen); in the app the native splash covers this time */requestAnimationFrame(()=>requestAnimationFrame(()=>{try{window.rbFixAll&&rbFixAll()}catch(e){}document.documentElement.classList.remove('rbBoot');try{const S=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.SplashScreen;if(S)S.hide({fadeOutDuration:250})}catch(e){}}));</script>
 </body>
 </html>
