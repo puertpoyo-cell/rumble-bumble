@@ -603,7 +603,7 @@ body.bi2 #fireBtn.wton em,body.bi2 #fireBtn.lzon em{color:#fffbb0}
         <h2 class="ctr" id="lTitle">대난투 한 판!</h2>
         <p class="ctr" id="lSub">탈것 고르고, 링크로 친구 불러서 쾅!</p>
         <div class="lmenu"><button class="big" id="campGo" type="button" data-nudge data-ng="land"><i>📜</i><b>캠페인</b></button><button class="big" id="soloGo" type="button" data-nudge data-ng="land"><i>🎮</i><b>혼자 하기</b></button><button class="big" id="mpGo" type="button" data-nudge data-ng="land"><i>👥</i><b>같이 하기</b></button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.15-소리복구</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.15-왕관빼기</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -2844,7 +2844,7 @@ function crownSpr(f,k){const key=k+f;if(CRWN[key])return CRWN[key];const P=CRN_P
     for(let j=0;j<5;j++){const a=(j+.5)*1.2566+rot,z=Math.cos(a);if(z<.3)continue;const x=Math.round(cx+R*Math.sin(a)),y=bt+Math.round(z*R*VY)+1;g.fillStyle=k==='g'?(j%2?'#1f5fd8':'#c8102e'):(j%2?'#7a3fd0':'#1f9fd8');g.fillRect(x,y,1,1)}
     const im=g.getImageData(0,0,W,H),D=im.data,O=new Uint8Array(W*H);for(let i=0;i<W*H;i++)O[i]=D[i*4+3]>0?1:0;
     for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(O[i])continue;if((x>0&&O[i-1])||(x<W-1&&O[i+1])||(y>0&&O[i-W])||(y<H-1&&O[i+W])){D[i*4]=k==='g'?34:20;D[i*4+1]=k==='g'?20:22;D[i*4+2]=k==='g'?4:30;D[i*4+3]=255}}g.putImageData(im,0,0)})}
-function crownDraw(x,y,k){const f=Math.floor(tm*12)%CRN_N,c=crownSpr(f,k);b.drawImage(c,x-8,y-7);if(k==='g'&&Math.floor(tm*8)%4===0){const a=tm*5,sx=x+Math.round(Math.cos(a)*9),sy=y-2+Math.round(Math.sin(a)*3);b.fillStyle='#fff6c8';b.fillRect(sx,sy-1,1,3);b.fillRect(sx-1,sy,3,1)}}
+function crownDraw(x,y,k){if(CAMP_MAP[CAMP_Q])return;/* 12/15 Han "미션에서는 왕관일체 빼자": no crowns at all in 캠페인 / 연합 / 괴수 사냥 (streak, leader, star-power, best-score); 대난투·땅따먹기 keep them */const f=Math.floor(tm*12)%CRN_N,c=crownSpr(f,k);b.drawImage(c,x-8,y-7);if(k==='g'&&Math.floor(tm*8)%4===0){const a=tm*5,sx=x+Math.round(Math.cos(a)*9),sy=y-2+Math.round(Math.sin(a)*3);b.fillStyle='#fff6c8';b.fillRect(sx,sy-1,1,3);b.fillRect(sx-1,sy,3,1)}}
 function sfxKill(lead,n,bon,sd){n=Math.min(5,n||1);if(camp){n=1;lead=0;sd=0}/* 12/13 Han "미션때는 펜타킬 트리플킬 의미없음": no streak callouts in campaigns / 연합 작전 */if(n>=2||lead||sd){SFX.lines=SFX_T.lines*(n>=4?1.4:1);vib(n>=5?[60,30,60,30,120]:n>=3?[40,30,90]:[40,30,70]);if(n>=4)shake=Math.max(shake,4+n)}
   if(n>=2){const w=LANG==='en'?KS_EN[n]:KS_KO[n],col=KS_COL[n];if(n<5)fx.push({txt:w+(bon?' +'+bon:''),big:1,x:me.x,y:me.y,z:30,vx:0,vy:-4,life:1.3+.2*n,L:1.3+.2*n,col});if(n>=3)for(let i=0;i<6+4*n;i++){const a=Math.random()*6.283,v=30+Math.random()*40*n/3;fx.push({x:me.x+Math.cos(a)*6,y:me.y+Math.sin(a)*6,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:.5+Math.random()*.3,col:i%2?col:'#fff6c8'})}
     if(n>=5)bigMsg(LANG==='en'?'PENTA KILL!':'펜타 킬!',LANG==='en'?'Unstoppable! +'+bon:'아무도 못 막아! +'+bon,2.2);SND(n>=4?'score_us':'kill')}
