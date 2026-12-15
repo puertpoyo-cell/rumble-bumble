@@ -6840,13 +6840,13 @@ function rbMhgAI(c,dt,t,bd,rage){const A=c.rbAct;
     for(let i=0;i<10;i++)fx.push({x:c.x,y:c.y,vx:(Math.random()-.5)*60,vy:(Math.random()-.5)*40,z:10,vz:30,life:.4,L:.4,col:i%2?'#ff6b5a':'#ffffff'});c.x=nx;c.y=ny;SND('dash',c.x,c.y,{R:520});fx.push({ring:1,x:c.x,y:c.y,r:4,R:30,life:.35,col:'#ff6b5a'});
     const a2=Math.atan2(t.y-c.y,t.x-c.x);rbAtk({f:'lane',x:Math.round(c.x),y:Math.round(c.y),a:Math.round(a2*100)/100,len:240,w:5,t:.6,fx:'aim',w2:1,by:c.id});c.rbAct={k:'snipe',t:.6,a:a2};return true}
   if(c.hp>c.lhp)c.lhp=c.hp;else c.lhp=Math.max(c.hp,c.lhp-dt*.3);
-  if(c.rbCd>0||!t||bd>300)return false;c.mI=(c.mI||0)+1;if(c.mI%2)return false;
+  if(c.rbCd>dt*(rage?1.5:1)||!t||bd>300)return false;c.mI=(c.mI||0)+1;if(c.mI%2)return false;
   const k=['flash','bait','flash','bait'][(c.mJ=(c.mJ||0)+1)%4],a=Math.atan2(t.y-c.y,t.x-c.x);
   if(k==='flash'){rbAtk({f:'cone',x:Math.round(c.x),y:Math.round(c.y),a:Math.round(a*100)/100,r:rage?150:130,h:rage?.8:.55,t:.9,fx:'flash',by:c.id});c.rbAct={k,t:.9,a};c.rbCd=2.8;rbFloat(c,CL('찰칵!','Click!'),'#ffffff');return true}
   let gx=c.x,gy=c.y;for(let i=0;i<10;i++){const aa=Math.random()*6.283,r=90+Math.random()*50,x=c.x+Math.cos(aa)*r,y=c.y+Math.sin(aa)*r;if(!hitWall(x,y,TR*1.6)&&!rbSeaAt(x,y)&&!riverAt(x,y)){gx=x;gy=y;break}}
   rbAtk({f:'circ',fx:'box',x:Math.round(gx),y:Math.round(gy),r:10,t:2.2,by:c.id});c.rbAct={k:'bait',t:2.2,x:gx,y:gy};c.rbCd=3;rbFloat(c,CL('어? 선물?','Ooh, a gift?'),'#ffb0c8');return true}
 // 너구리: 청약 티켓 폭탄 (3 papery circles on the target) and 하트 링 (8 marks round him going off in a spiral); his ram = 사랑꾼 돌진 (heart trail)
-function rbNugAI(c,dt,t,bd,rage){if(c.rbAct)return false;if(c.rbCd>0||!t||bd>300)return false;c.mI=(c.mI||0)+1;if(c.mI%2)return false;
+function rbNugAI(c,dt,t,bd,rage){if(c.rbAct)return false;if(c.rbCd>dt*(rage?1.5:1)||!t||bd>300)return false;c.mI=(c.mI||0)+1;if(c.mI%2)return false;
   if((c.mJ=(c.mJ||0)+1)%2){const n=rage?5:3;for(let i=0;i<n;i++){const r=i?18+Math.random()*30:0,aa=Math.random()*7;rbAtk({f:'circ',x:Math.round(t.x+(t.vx||0)*.5+Math.cos(aa)*r),y:Math.round(t.y+(t.vy||0)*.5+Math.sin(aa)*r),r:20,t:Math.round((1.5+i*.12)*100)/100,fx:'shell',nug:1,dmg:1,w:i?0:1,by:c.id})}c.rbCd=3;c.rbAct={k:'barrage',t:.5};return true}
   for(let i=0;i<8;i++){const a=i*Math.PI/4,r=46;rbAtk({f:'circ',x:Math.round(c.x+Math.cos(a)*r),y:Math.round(c.y+Math.sin(a)*r),r:18,t:Math.round((1.1+i*.12)*100)/100,fx:'shell',nug:1,dmg:1,by:c.id})}c.rbCd=3.2;c.rbAct={k:'barrage',t:.8};return true}
 // 마왕 설이 (12/15, Han "쫑의 형, 더 미친 과학자, 초록"): dopamine gauge drives him. Landing hits fills it; full = "오우~ 내가 짱이야!"
