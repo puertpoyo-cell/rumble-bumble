@@ -5152,7 +5152,7 @@ $('tutExit').onclick=()=>{sessionStorage.setItem('rb.tutRet',sessionStorage.getI
 // Foe roles: turret (stands, fires when in sight), duel (moves and fights), wall (dozer: keeps its blade up towards you, creeps in, lobs),
 // lob (mortar: lobs over walls, no line of sight needed). Foes sleep until you come within agR or hit them.
 const CL=(ko,en)=>LANG==='en'&&en?en:ko;
-const CWHO={shield:['도선생','Coach'],heart:['SNG','SNG'],power:['ISAAC','ISAAC'],sand:['쫑','JJONG'],nug:['너구리','Nuguri']};
+const CWHO={shield:['도선생','Coach'],heart:['SNG','SNG'],power:['ISAAC','ISAAC'],sand:['쫑','JJONG'],nug:['사랑꾼 너구리','Lover Nuguri']};
 const CAMPS={tank:{drv:'shield',ci:1,title:['🏜 사막 마을 탈환','🏜 Retake the Desert Village'],blurb:['쫑이 사막 마을을 차지했어요. 도선생과 철갑 탱크로 되찾아요!','JJONG took the desert village. Win it back with Coach Shoulders and the Iron Tank!'],
   ms:[
   {name:['모래 언덕 포대','Dune Turrets'],key:['흡수 방패','Absorb shield'],par:150,start:[43.5,45.5],
@@ -5282,7 +5282,7 @@ CAMPS.buggy={drv:'sand',ci:2,fci:6,dk:1.1,title:['🌊 물벼락 대소동','�
        {talk:[['sand','남은 건 AI 메가 배터리! 전기에는 전기지!','Only AI Mega Battery left! Fight shocks with shocks!']],
         obj:['AI 메가 배터리 쓰러뜨리기','Defeat AI Mega Battery'],tip:['적시고, 붙고, 찌릿!','Soak, hug, zap!'],sk:7,
         foes:[['shotgun',0,0,'duel',['AI 메가 배터리','AI Mega Battery'],{hp:5,agR:999,boss:1,big:1,dmK:.1,near:1}]]}],
-   post:[['sand','휴... 근데 누가 내 AI들한테 명령을 내리고 있어. 반군 대장 너구리야!','Phew... but someone is giving my AIs orders. Rebel boss Nuguri!'],['shield','내가 찾는다.','I\'ll find him.']]}]};
+   post:[['sand','휴... 근데 누가 내 AI들한테 명령을 내리고 있어. 사랑꾼 너구리야!','Phew... but someone is giving my AIs orders. Lover Nuguri!'],['shield','내가 찾는다.','I\'ll find him.']]}]};
 CAMPS.mortar={drv:'shield',ci:1,fci:6,title:['⛰ 언덕 포병 방어전','⛰ Hill Artillery Defense'],blurb:['AI 군단이 언덕으로 몰려와요. 도선생이 박격포로 벽 너머까지 막아요!','The AI army storms the hill. Coach Shoulders holds it with the mortar, right over the walls!'],
   ms:[
   {name:['언덕을 지켜라','Hold the Hill'],key:['벽 너머 포격','Over-wall shells'],par:150,start:[54.5,43.5],
@@ -5312,8 +5312,8 @@ CAMPS.mortar={drv:'shield',ci:1,fci:6,title:['⛰ 언덕 포병 방어전','⛰ 
        {talk:[['heart','AI 메가 모터다! 엄청 빨라!','AI Mega Motor! It\'s fast!'],['shield','지뢰 위로 온다.','It comes over the mines.']],
         obj:['AI 메가 모터 쓰러뜨리기','Defeat AI Mega Motor'],tip:['거리를 벌리며 쏘고, 붙으면 밀쳐요','Keep distance; kick it off when it closes in'],sk:7,
         foes:[['van',0,0,'duel',['AI 메가 모터','AI Mega Motor'],{hp:5,agR:999,boss:1,big:1,dmK:.12,near:1}]]}],
-   post:[['shield','언덕은 무사하다.','The hill is safe.'],['power','너구리는 정글 요새로 도망갔대요. 제가 갈게요!','Nuguri ran off to the jungle fort. I\'ll go!']]}]};
-CAMPS.shotgun={drv:'power',ci:3,fci:6,dk:1,title:['🔥 정글 최후의 결전','🔥 Final Clash in the Jungle'],blurb:['AI 군단을 가로챈 반군 대장 너구리가 정글 요새에 숨었어요. ISAAC이 산탄으로 끝내요!','Rebel boss Nuguri hijacked the AI army and hides in a jungle fort. ISAAC ends it with the shotgun!'],
+   post:[['shield','언덕은 무사하다.','The hill is safe.'],['power','사랑꾼 너구리는 정글 요새로 도망갔대요. 제가 갈게요!','Lover Nuguri ran off to the jungle fort. I\'ll go!']]}]};
+CAMPS.shotgun={drv:'power',ci:3,fci:6,dk:1,title:['🔥 정글 최후의 결전','🔥 Final Clash in the Jungle'],blurb:['AI 군단을 가로챈 사랑꾼 너구리가 정글 요새에 숨었어요. ISAAC이 산탄으로 끝내요!','Lover Nuguri hijacked the AI army and hides in a jungle fort. ISAAC ends it with the shotgun!'],
   ms:[
   {name:['수풀 매복','Bush Ambush'],key:['수풀 · 근접 사격','Bushes · Point-blank'],par:150,start:[20.5,34.5],
    pre:[['power','정글은 제 무대예요! 근데 정글이 영어로 뭐더라? 아, 정글!','The jungle is my stage! What\'s jungle in English? Oh, jungle!'],
@@ -5333,14 +5333,14 @@ CAMPS.shotgun={drv:'power',ci:3,fci:6,dk:1,title:['🔥 정글 최후의 결전'
         obj:['AI 메가 렌치 쓰러뜨리기','Defeat AI Mega Wrench'],tip:['옆으로 빠르게 돌아 등을 노려요','Circle fast to catch its back'],
         foes:[['tank',0,0,'duel',['AI 메가 렌치','AI Mega Wrench'],{hp:5,agR:999,boss:1,big:1,dmK:.12,near:1}]]}],
    post:[['power','등 뒤가 명승지네요! 아니 명승지가 영어로 뭐지?','The back is the scenic spot! Wait, what\'s scenic spot in English?']]},
-  {name:['너구리의 요새','Nuguri\'s Fort'],key:['땅굴 기습','Burrow ambush'],par:210,start:[28.5,44.5],
+  {name:['사랑꾼 너구리의 요새','Lover Nuguri\'s Fort'],key:['땅굴 기습','Burrow ambush'],par:210,start:[28.5,44.5],
    pre:[['sand','언덕 요새 위에 포대가 빽빽해. 정면은 무리야!','The hill fort is packed with turrets. Not head-on!'],
         ['power','땅굴로 들어가서 포대 바로 옆에서 튀어나올게요!','I\'ll burrow in and pop out right next to them!']],
    ph:[{obj:['요새 포대 기습','Ambush the fort turrets'],tip:['기술로 땅속에 숨고, 포대 옆에서 쏘며 튀어나와요','Skill to burrow, pop out firing beside a turret'],sk:6,
         foes:[['tank',33.5,38.5,'turret',['AI 볼트','AI Bolt'],{hp:3,agR:140,dmK:.25}],['tank',35.5,40.5,'turret',['AI 너트','AI Nut'],{hp:3,agR:140,dmK:.25}],['tank',32.5,41.5,'turret',['AI 기어','AI Gear'],{hp:3,agR:140,dmK:.25}]]},
-       {talk:[['sand','나왔다, 반군 대장 너구리!','There he is, rebel boss Nuguri!'],['power','크면 맞히기 쉽죠!','Bigger is easier to hit!']],
-        obj:['반군 대장 너구리 쓰러뜨리기','Defeat rebel boss Nuguri'],tip:['땅굴로 피하고, 붙어서 불꽃 산탄!','Burrow to dodge, then point-blank fire shells!'],sk:6,
-        foes:[['tank',0,0,'duel',['반군 대장 너구리','Rebel Boss Nuguri'],{hp:6,agR:999,boss:1,big:1,dmK:.12,near:1,nug:1}],['mech',0,0,'duel',['AI 나사','AI Screw'],{hp:2.5,agR:999,tg:0,near:1,dmK:.15}]]}],
+       {talk:[['sand','나왔다, 사랑꾼 너구리!','There he is, Lover Nuguri!'],['power','크면 맞히기 쉽죠!','Bigger is easier to hit!']],
+        obj:['사랑꾼 너구리 쓰러뜨리기','Defeat Lover Nuguri'],tip:['땅굴로 피하고, 붙어서 불꽃 산탄!','Burrow to dodge, then point-blank fire shells!'],sk:6,
+        foes:[['tank',0,0,'duel',['사랑꾼 너구리','Lover Nuguri'],{hp:6,agR:999,boss:1,big:1,dmK:.12,near:1,nug:1}],['mech',0,0,'duel',['AI 나사','AI Screw'],{hp:2.5,agR:999,tg:0,near:1,dmK:.15}]]}],
    post:[['sand','AI 군단이 드디어 멈췄다... 다들 고마워. 진짜로.','The AI army finally stopped... thanks, everyone. Really.'],['heart','좋아, 다 같이 불닭볶음면!','Alright, fire noodles for everyone!'],['shield','...평양냉면.','...Cold noodles.'],['power','그래서 명승지가 영어로 뭐예요?!','So what IS scenic spot in English?!']]}]};
 const CAMP_ORDER=['tank','van','mech','buggy','mortar','shotgun'],CAMP_NEXT={};{const o=CAMP_ORDER;for(let i=0;i<o.length-1;i++)CAMP_NEXT[o[i]]=o[i+1]}const campNextU=()=>CAMP_ORDER.find(k=>!CAMPS[k]);
 const // 12/13 Han "탱크별 싱글플레이 별에 도달 어려운 코랄색 별 2개씩 추가 (철갑은 한 대도 안 맞고 승부, 불도저는 몇 초 만에 클리어 등)": 2 coral challenge stars per mission, picked per ride
@@ -7399,7 +7399,7 @@ html[lang=en] .lmenu .big b{font-size:min(1em,3.9vw);white-space:nowrap;letter-s
 #cdx .cxtabs button{flex:1;min-height:34px;border:3px solid #000;border-radius:6px;background:#1c2134;color:#9aa3bd;font:700 14px "Galmuri11",sans-serif;cursor:pointer}
 #cdx .cxtabs button.on{background:#ff6a55;color:#1a0f0c}
 #cdx .cxrow{display:flex;gap:6px;width:100%;max-width:760px;overflow-x:auto;padding-bottom:4px;margin-bottom:8px;justify-content:center}
-#cdx .cxrow button{flex:0 0 auto;width:64px;padding:3px 0 2px;border:3px solid #000;border-radius:6px;background:#1c2134;color:#cfd6ea;font:700 11px "Galmuri11",sans-serif;cursor:pointer;opacity:.6}
+#cdx .cxrow button{flex:0 0 auto;width:64px;word-break:keep-all;line-height:1.15;padding:3px 0 2px;border:3px solid #000;border-radius:6px;background:#1c2134;color:#cfd6ea;font:700 11px "Galmuri11",sans-serif;cursor:pointer;opacity:.6}
 #cdx .cxrow button.on{opacity:1;border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}
 #cdx .cxrow .th{display:block;width:44px;height:44px;margin:0 auto 2px;overflow:hidden;position:relative;image-rendering:pixelated}
 #cdx .th img,#cdx .cxpf img{image-rendering:pixelated;image-rendering:crisp-edges}
@@ -7411,7 +7411,7 @@ html[lang=en] .lmenu .big b{font-size:min(1em,3.9vw);white-space:nowrap;letter-s
 #cdx .cxhd{text-align:center;color:var(--ac);font-size:13px;margin:2px 0 8px;letter-spacing:1px}
 #cdx .cxpf{position:relative;width:min(62vw,252px,34vh);aspect-ratio:1;margin:0 auto;border:4px solid var(--ac);outline:3px solid #000;overflow:hidden;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--ac) 45%,#17171c),#101014 75%)}
 #cdx .cxpf img.pt{position:absolute;height:100%;left:-16.67%;width:133.34%;top:0}
-#cdx .cxpf img.cr{position:absolute;left:50%;bottom:10%;transform:translateX(-50%);height:78%}
+#cdx .cxpf img.cr{position:absolute;left:50%;bottom:8%;transform:translateX(-50%);width:88%;height:auto;max-height:84%;object-fit:contain}
 #cdx .cxpf img.cr2{position:absolute;right:8%;bottom:8%;height:24%}
 #cdx .cxsoon{position:absolute;right:-30px;top:14px;transform:rotate(35deg);background:var(--ac);color:#1a0f0c;font-size:11px;padding:2px 34px;font-weight:700}
 #cdx .cxrole{text-align:center;color:#9aa3bd;font-size:13px;margin:10px 0 0}
@@ -7463,7 +7463,7 @@ const CX=[
   int:['뿔테 안경에 늘 과하게 씩 웃는 발명가. 직접 만든 모래 폭탄을 던지고, 맞으면 줄행랑부터 친다.','Horn-rimmed glasses, a grin that is always too big. Throws home-made sand bombs and runs at the first hit.'],
   sk:['7초마다 눈에 모래 (느리게 + 자동조준 해제) / 맞으면 2배속 줄행랑 / 격파되면 폭탄 조끼 3·2·1 펑!','Sand in the eyes every 7s (slow + no auto-aim) / 2x speed escape when hit / KO = bomb vest 3·2·1 boom!'],
   wk:['도망칠 때 길을 막으면 끝','Cut off his escape route'],at:['모든 모드 · 캠페인 메카 크랩·버기','All modes · Crab & Buggy campaigns'],q:['"오우~ 역시 내가 짱이야!"','"Ooh~ I\'m the best!"']},
- {k:'nug',g:'boss',p:'nug',ac:'#ffd23a',hd:['!! 반군 대장 등장 !!','!! REBEL CAPTAIN !!'],role:['반군 대장','Rebel Captain'],nm:['너구리','Nuguri'],
+ {k:'nug',g:'boss',p:'nug',ac:'#ffd23a',hd:['!! 반군 대장 등장 !!','!! REBEL CAPTAIN !!'],role:['반군 대장','Rebel Captain'],nm:['사랑꾼 너구리','Lover Nuguri'],
   int:['무뚝뚝한 얼굴로 반군을 이끄는 대장. 개조한 메카 크랩을 몰고 기지 방어 마지막에 나타난다. 의외로 속은 여린 악당.','Leads the rebels with a straight face and a tuned-up Mecha Crab. Shows up at the very end of Defense. Softer inside than he looks.'],
   sk:['티켓 폭탄 비 / 하트 탄막 링 / 전력 돌진 / 꼬마 반군 호출','Ticket bomb rain / heart bullet ring / full charge / calls rebel kids'],
   wk:['돌진 전에 경로가 보여요. 옆으로 피하고 뒤를 노려요','His charge lane shows first. Step aside, hit his back'],at:['연합작전 기지 방어 · 캠페인 · 대난투 밤 반군 습격','Joint Ops Defense · Campaigns · Brawl night raid'],q:['"흥, 딱히 너 때문에 온 건 아니거든."','"Hmph. Not like I came for you."']},
@@ -7475,7 +7475,7 @@ const CX=[
   int:['동생 쫑보다 한 수 위인 원조 도파민 중독 과학자. 도파민 실험 트럭을 몰고 나타나, 실험이 터질 때마다 신이 난다.','The original dopamine-hooked scientist, one level crazier than his little brother JJONG. Rolls in on a dopamine lab truck and cheers every time an experiment blows up.'],
   sk:['도파민 룰렛 / 플라스크 폭격 / 테슬라 체인 / 오우! 함성','Dopamine roulette / flask bombing / tesla chain / OH YEAH! shout'],
   wk:['한동안 못 맞히면 심심해서 3초 멍때림','Dodge him long enough and he gets bored: 3s zone-out'],at:['대난투 밤 반군 습격 (보스 돌아가며 등장)','Brawl night rebel raid (bosses take turns)'],q:['"오우~ 내가 짱이야!"','"Ooh~ I\'m the best!"']},
- {k:'bear',g:'mon',c:'bear',c2:'cub',ac:'#bfe8ff',hd:['!! 설원의 괴수 !!','!! SNOWFIELD BEAST !!'],role:['설원 · 큰 이글루의 주인','Snowfield · lord of the big igloo'],nm:['엄마 북극곰','Mama Polar Bear'],
+ {k:'bear',g:'mon',c:'bear',ac:'#bfe8ff',hd:['!! 설원의 괴수 !!','!! SNOWFIELD BEAST !!'],role:['설원 · 큰 이글루의 주인','Snowfield · lord of the big igloo'],nm:['엄마 북극곰','Mama Polar Bear'],
   int:['큰 이글루에서 쿨쿨 자다가 깨어나는 설원의 엄마 곰. 아기곰들이 엄마 곁을 지킨다.','Snores in the big igloo until the match heats up. Her cubs never leave her side.'],
   sk:['내려찍기 (도저 빼고 한 방) / 배 썰매 돌진 / 고드름 비','Ground slam (one-shots all but the Dozer) / belly-slide charge / icicle rain'],
   wk:['등 뒤가 약점. 아기곰은 방패','Hit her back. The cubs act as shields'],at:['대난투 설원 · 괴수 사냥','Brawl Snowfield · Monster Hunt'],q:['"크와아앙!"','"GRRRAWR!"']},
@@ -7490,7 +7490,7 @@ const CX=[
 ].filter(e=>!e.soon);// Han 12/15: 민호구 (soon:1) hidden until he is in the game; drop soon:1 to show him
 const G=[['drv','🚗 파일럿','🚗 Pilots'],['boss','👑 보스','👑 Bosses'],['mon','🐾 괴수','🐾 Beasts']];
 let cur=0;const $c=id=>document.getElementById(id);
-const pic=(e,cls)=>e.p?'<img class="pt" alt="" src="media/portraits/'+e.p+'.png?v=8">':'<img class="cr" alt="" src="media/cards/'+e.c+'.png?v=1">'+(e.c2&&cls?'<img class="cr2" alt="" src="media/cards/'+e.c2+'.png?v=1">':'');
+const pic=(e,cls)=>e.p?'<img class="pt" alt="" src="media/portraits/'+e.p+'.png?v=8">':'<img class="cr" alt="" src="media/cards/'+e.c+'.png?v=2">'+(e.c2&&cls?'<img class="cr2" alt="" src="media/cards/'+e.c2+'.png?v=1">':'');
 function draw(){const e=CX[cur],T=a=>L(a[0],a[1]);const cx=$c('cdx');cx.style.setProperty('--ac',e.ac);
  $c('cxTitle').textContent=L('📖 캐릭터 도감','📖 Character Book');
  $c('cxTabs').innerHTML=G.map(g=>'<button type="button" data-g="'+g[0]+'"'+(g[0]===e.g?' class="on"':'')+'>'+L(g[1],g[2])+'</button>').join('');
