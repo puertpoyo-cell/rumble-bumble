@@ -6974,5 +6974,130 @@ html[lang=en] .lmenu .big b{font-size:min(1em,3.9vw);white-space:nowrap;letter-s
 <script>(()=>{function uiZoom(){const w=innerWidth,h=innerHeight;let k=Math.min(w/420,h/720);k=k>=1?Math.min(1.8,k):(w>h&&h<560?Math.max(.62,(h-24)/560):1);k=Math.round(k*20)/20;document.documentElement.style.setProperty('--uiz',k);document.documentElement.classList.toggle('uizb',k>1.05);window.__uiz=k}uiZoom();addEventListener('resize',uiZoom);addEventListener('orientationchange',()=>setTimeout(uiZoom,200))})();</script>
 <script>/* 12/15 iPhone Duo app: WebKit sometimes keeps a stale right inset (~84px, camera side at launch) inside env() on existing elements, pushing fire/skill buttons 100px inward. A fresh probe reads the true value; copy it into --sar/--sal and refresh on resize, rotation and every 2s */(()=>{const d=document.documentElement;let pv='';const m=()=>{const e=document.createElement('div');e.style.cssText='position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)';d.appendChild(e);const c=getComputedStyle(e),l=c.paddingLeft,r=c.paddingRight;e.remove();const pt=innerHeight>innerWidth,v=l+'|'+r+'|'+pt;if(v!==pv){pv=v;d.style.setProperty('--sal',l||'0px');d.style.setProperty('--sar',r||'0px');/* bottom fire/skill/ammo: in portrait a side inset is only the camera hole near the top (iPhone Duo folded: 84px right), so ignore it there */d.style.setProperty('--salb',pt?'0px':(l||'0px'));d.style.setProperty('--sarb',pt?'0px':(r||'0px'))}};m();addEventListener('resize',m);addEventListener('orientationchange',()=>setTimeout(m,300));if(window.visualViewport)visualViewport.addEventListener('resize',m);setInterval(m,2000)})()</script>
 <script>/* 12/15 app: menus stay hidden while the page boots (no 1-2 s flash of the mode menu before the name screen); in the app the native splash covers this time */requestAnimationFrame(()=>requestAnimationFrame(()=>{try{window.rbFixAll&&rbFixAll()}catch(e){}document.documentElement.classList.remove('rbBoot');try{const S=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.SplashScreen;if(S)S.hide({fadeOutDuration:250})}catch(e){}}));</script>
+<!-- 12/15 Han "각 캐릭터 이런식으로 소개페이지": 캐릭터 도감 (drivers / bosses / creatures). Game traits only: no private-life lines for 너구리/민호구 (Han 12/15). -->
+<style>
+#cdx{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;align-items:center;background:rgba(10,10,14,.94);color:#f3ecdf;font-family:"Galmuri11",var(--pxf),sans-serif;padding:calc(8px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));overflow:auto;-webkit-overflow-scrolling:touch}
+#cdx[hidden]{display:none}
+#cdx>*{flex-shrink:0}
+@media (min-width:700px) and (min-height:900px){#cdx>*{zoom:1.35}}
+@media (min-width:1000px) and (min-height:700px) and (max-height:899px){#cdx>*{zoom:1.12}}
+#cdx .cxtop{width:100%;max-width:760px;display:flex;align-items:center;gap:8px;margin-bottom:8px}
+#cdx .cxtop h3{flex:1;margin:0;font-size:18px;letter-spacing:1px}
+#cdx .cxx{min-width:40px;min-height:36px;border:3px solid #000;border-radius:6px;background:#2a2f45;color:#fff;font:700 16px inherit;cursor:pointer}
+#cdx .cxtabs{display:flex;gap:6px;width:100%;max-width:760px;margin-bottom:8px}
+#cdx .cxtabs button{flex:1;min-height:34px;border:3px solid #000;border-radius:6px;background:#1c2134;color:#9aa3bd;font:700 14px "Galmuri11",sans-serif;cursor:pointer}
+#cdx .cxtabs button.on{background:#ff6a55;color:#1a0f0c}
+#cdx .cxrow{display:flex;gap:6px;width:100%;max-width:760px;overflow-x:auto;padding-bottom:4px;margin-bottom:8px;justify-content:center}
+#cdx .cxrow button{flex:0 0 auto;width:64px;padding:3px 0 2px;border:3px solid #000;border-radius:6px;background:#1c2134;color:#cfd6ea;font:700 11px "Galmuri11",sans-serif;cursor:pointer;opacity:.6}
+#cdx .cxrow button.on{opacity:1;border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}
+#cdx .cxrow .th{display:block;width:44px;height:44px;margin:0 auto 2px;overflow:hidden;position:relative;image-rendering:pixelated}
+#cdx .th img,#cdx .cxpf img{image-rendering:pixelated;image-rendering:crisp-edges}
+#cdx .th img.pt{position:absolute;height:100%;left:-16.67%;width:133.34%}
+#cdx .th img.cr{position:absolute;max-width:100%;max-height:100%;left:50%;top:50%;transform:translate(-50%,-50%)}
+#cdx .cxcard{position:relative;width:100%;max-width:440px;background:#17171c;border:3px solid #000;border-radius:8px;overflow:hidden;box-shadow:0 6px 0 #000}
+#cdx .cxhz{height:14px;background:repeating-linear-gradient(-45deg,var(--ac) 0 12px,#17171c 12px 24px)}
+#cdx .cxin{padding:10px 16px 14px}
+#cdx .cxhd{text-align:center;color:var(--ac);font-size:13px;margin:2px 0 8px;letter-spacing:1px}
+#cdx .cxpf{position:relative;width:min(62vw,252px,34vh);aspect-ratio:1;margin:0 auto;border:4px solid var(--ac);outline:3px solid #000;overflow:hidden;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--ac) 45%,#17171c),#101014 75%)}
+#cdx .cxpf img.pt{position:absolute;height:100%;left:-16.67%;width:133.34%;top:0}
+#cdx .cxpf img.cr{position:absolute;left:50%;bottom:10%;transform:translateX(-50%);height:78%}
+#cdx .cxpf img.cr2{position:absolute;right:8%;bottom:8%;height:24%}
+#cdx .cxsoon{position:absolute;right:-30px;top:14px;transform:rotate(35deg);background:var(--ac);color:#1a0f0c;font-size:11px;padding:2px 34px;font-weight:700}
+#cdx .cxrole{text-align:center;color:#9aa3bd;font-size:13px;margin:10px 0 0}
+#cdx .cxnm{text-align:center;font-size:34px;margin:2px 0 8px;letter-spacing:2px;text-shadow:3px 3px 0 #000}
+#cdx .cxint{font-size:14px;line-height:1.55;margin:0 0 10px;word-break:keep-all}
+#cdx dl{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:0 0 10px;font-size:13.5px;line-height:1.45;word-break:keep-all}
+#cdx dt{color:var(--ac)}
+#cdx dd{margin:0;color:#ffd7cf}
+#cdx .cxq{text-align:center;color:#9aa3bd;font-size:13.5px;margin:8px 0 0}
+#cdx .cxnav{display:flex;justify-content:space-between;width:100%;max-width:440px;margin-top:8px}
+#cdx .cxnav button{min-width:70px;min-height:36px;border:3px solid #000;border-radius:6px;background:#2a2f45;color:#fff;font:700 14px "Galmuri11",sans-serif;cursor:pointer}
+@media (min-aspect-ratio:5/4) and (max-height:620px),(min-width:820px) and (min-aspect-ratio:5/4){
+ #cdx .cxcard{max-width:720px}#cdx .cxnav{max-width:720px}
+ #cdx .cxin{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;align-items:start}
+ #cdx .cxhd{grid-column:1/-1}
+ #cdx .cxpf{grid-row:2/span 5;width:min(42vh,240px)}
+ #cdx .cxrole,#cdx .cxnm,#cdx .cxq{text-align:left}
+ #cdx .cxnm{font-size:30px}
+}
+#dPortW{position:relative;display:inline-block;cursor:pointer}
+#dPortW .dpi{position:absolute;right:2px;bottom:2px;border:2px solid #000;border-radius:4px;background:#ff6a55;color:#1a0f0c;font:700 10px "Galmuri11",sans-serif;padding:1px 3px;pointer-events:none}
+img.csp{cursor:pointer}
+</style>
+<div id="cdx" hidden role="dialog" aria-label="캐릭터 도감">
+  <div class="cxtop"><h3 id="cxTitle">📖 캐릭터 도감</h3><button type="button" class="cxx" id="cxX" aria-label="닫기">✕</button></div>
+  <div class="cxtabs" id="cxTabs"></div>
+  <div class="cxrow" id="cxRow"></div>
+  <div class="cxcard" id="cxCard"></div>
+  <div class="cxnav"><button type="button" id="cxP">◀</button><button type="button" id="cxN">▶</button></div>
+</div>
+<script>
+(()=>{
+const EN=()=>typeof LANG!=='undefined'&&LANG==='en',L=(k,e)=>EN()?e:k;
+// one entry per character. p = portrait (media/portraits/<p>.png, 128x96), c = creature sprite (media/cards/<c>.png)
+const CX=[
+ {k:'shield',g:'drv',p:'shield',ac:'#7fd8ff',hd:['운전수 · 탱커','DRIVER · TANK'],role:['어깨 운동 매니아','Shoulder-day fanatic'],nm:['도선생','Coach'],
+  int:['하루도 빠짐없이 어깨만 조지는 운동 매니아. 날아오는 포탄도 어깨로 받는다는 게 신조다.','Trains shoulders and only shoulders. Believes incoming shells are best taken on the shoulder.'],
+  sk:['8초마다 파란 보호막 / 깨지면 0.8초 무적','Blue shield every 8s / 0.8s invincible when it breaks'],wk:['보호막은 딱 한 방. 연타에 약해요','The shield stops one hit. Weak to rapid fire'],
+  at:['모든 모드 · 캠페인 철갑 탱크·박격포','All modes · Tank & Mortar campaigns'],q:['"...어깨."','"...Shoulders."']},
+ {k:'heart',g:'drv',p:'heart',ac:'#ff5c8a',hd:['운전수 · 버티기','DRIVER · ENDURANCE'],role:['부리부리 체력왕 장사','Wide-eyed strongman'],nm:['SNG','SNG'],
+  int:['키 크고 건장한, 눈이 부리부리한 장사. 평양냉면보단 불닭볶음면파. 맞아도 맞아도 다시 차오른다.','Tall, sturdy and wide-eyed. Picks fire noodles over cold noodles. Hit him all you want, he fills right back up.'],
+  sk:['3초마다 하트 1 회복 / 오래 버티는 싸움','1 heart back every 3s / wins long fights'],wk:['한 번에 몰아치는 큰 한 방','One big burst before he heals'],
+  at:['모든 모드 · 캠페인 뚱보 도저','All modes · Dozer campaign'],q:['"역시 평양냉면보단 불닭이지!"','"Fire noodles, every time!"']},
+ {k:'power',g:'drv',p:'power',ac:'#ff7a1a',hd:['운전수 · 딜러','DRIVER · DAMAGE'],role:['초록눈 열정가이','Green-eyed hothead'],nm:['ISAAC','ISAAC'],
+  int:['초록 눈, 노란 머리, 갈색 수염의 작은 열정가. 탈것 주위로 불꽃 셋이 빙글빙글 돌기 시작하면 조심.','Small, blond, bearded and full of fire. When three flames start circling his ride, watch out.'],
+  sk:['불꽃 셋이 모이면 1.5배 불꽃탄 / 격파하면 체력 절반 회복','3 flames = 1.5x fire shot / KO heals half HP'],wk:['불꽃이 도는 동안 10% 느려요','10% slower while the flames spin'],
+  at:['모든 모드 · 캠페인 산탄 픽업','All modes · Shotgun campaign'],q:['"명승지가 영어로 뭐지?"','"What\'s the English word for that?"']},
+ {k:'sand',g:'drv',p:'sand',ac:'#e0c070',hd:['운전수 · 교란','DRIVER · TRICKSTER'],role:['도파민 중독 매드 사이언티스트','Dopamine-hooked mad scientist'],nm:['쫑','JJONG'],
+  int:['뿔테 안경에 늘 과하게 씩 웃는 발명가. 직접 만든 모래 폭탄을 던지고, 맞으면 줄행랑부터 친다.','Horn-rimmed glasses, a grin that is always too big. Throws home-made sand bombs and runs at the first hit.'],
+  sk:['7초마다 눈에 모래 (느리게 + 자동조준 해제) / 맞으면 2배속 줄행랑 / 격파되면 폭탄 조끼 3·2·1 펑!','Sand in the eyes every 7s (slow + no auto-aim) / 2x speed escape when hit / KO = bomb vest 3·2·1 boom!'],
+  wk:['도망칠 때 길을 막으면 끝','Cut off his escape route'],at:['모든 모드 · 캠페인 메카 크랩·버기','All modes · Crab & Buggy campaigns'],q:['"오우~ 역시 내가 짱이야!"','"Ooh~ I\'m the best!"']},
+ {k:'nug',g:'boss',p:'nug',ac:'#ffd23a',hd:['!! 반군 대장 등장 !!','!! REBEL CAPTAIN !!'],role:['반군 대장','Rebel Captain'],nm:['너구리','Nuguri'],
+  int:['무뚝뚝한 얼굴로 반군을 이끄는 대장. 개조한 메카 크랩을 몰고 기지 방어 마지막에 나타난다. 의외로 속은 여린 악당.','Leads the rebels with a straight face and a tuned-up Mecha Crab. Shows up at the very end of Defense. Softer inside than he looks.'],
+  sk:['티켓 폭탄 비 / 하트 탄막 링 / 전력 돌진 / 꼬마 반군 호출','Ticket bomb rain / heart bullet ring / full charge / calls rebel kids'],
+  wk:['돌진 전에 경로가 보여요. 옆으로 피하고 뒤를 노려요','His charge lane shows first. Step aside, hit his back'],at:['연합작전 기지 방어 · 캠페인','Joint Ops Defense · Campaigns'],q:['"흥, 딱히 너 때문에 온 건 아니거든."','"Hmph. Not like I came for you."']},
+ {k:'mhg',g:'boss',p:'mhg',ac:'#ff6a55',soon:1,hd:['!! 대난투 최종보스 !!','!! BRAWL FINAL BOSS !!'],role:['반군 총수','Rebel Overlord'],nm:['민호구','Minhogu'],
+  int:['밤이 되면 올블랙 탱크를 몰고 나타나는 전설의 게임 천재. 턱 괴고 "음..." 하는 순간, 포탄이 쏟아진다.','A legendary gaming genius who rolls out in an all-black tank at night. The moment he rests his chin and goes "hmm...", the shells start falling.'],
+  sk:['순간이동 무빙 / 갈비찜 냄비 폭격 / 갈비뼈 부메랑 / 맵 즉석 개조','Blink moves / stew-pot bombing / rib boomerang / live map editing'],
+  wk:['고민하는 그 3초','The 3 seconds he spends thinking'],at:['대난투 밤 반군 습격 (곧 등장)','Brawl night rebel raid (coming soon)'],q:['"음... 됐다, 이 수로 간다."','"Hmm... yep. That\'s the move."']},
+ {k:'bear',g:'mon',c:'bear',c2:'cub',ac:'#bfe8ff',hd:['!! 설원의 괴수 !!','!! SNOWFIELD BEAST !!'],role:['설원 · 큰 이글루의 주인','Snowfield · lord of the big igloo'],nm:['엄마 북극곰','Mama Polar Bear'],
+  int:['큰 이글루에서 쿨쿨 자다가 깨어나는 설원의 엄마 곰. 아기곰들이 엄마 곁을 지킨다.','Snores in the big igloo until the match heats up. Her cubs never leave her side.'],
+  sk:['내려찍기 (도저 빼고 한 방) / 배 썰매 돌진 / 고드름 비','Ground slam (one-shots all but the Dozer) / belly-slide charge / icicle rain'],
+  wk:['등 뒤가 약점. 아기곰은 방패','Hit her back. The cubs act as shields'],at:['대난투 설원 · 괴수 사냥','Brawl Snowfield · Monster Hunt'],q:['"크와아앙!"','"GRRRAWR!"']},
+ {k:'hippo',g:'mon',c:'hippo',ac:'#8fd16a',hd:['!! 정글의 괴수 !!','!! JUNGLE BEAST !!'],role:['정글 · 강의 주인','Jungle · lord of the river'],nm:['거대 하마','Giant Hippo'],
+  int:['강물이 부글부글 끓어오르면 올라오는 정글의 거대 하마. 한 번 화나면 앞만 보고 달린다.','Surfaces when the river starts to bubble. Once angry, it only knows straight ahead.'],
+  sk:['돌진 / 하품 물기 / 엉덩방아 점프','Charge / yawn-and-chomp / belly-flop jump'],
+  wk:['벽 앞으로 유인! 벽에 박으면 3초 기절','Bait it into a wall: a crash stuns it 3s'],at:['대난투 정글 · 괴수 사냥','Brawl Jungle · Monster Hunt'],q:['"부글부글…"','"Blub… blub…"']},
+ {k:'worm',g:'mon',c:'worm',ac:'#e8a860',hd:['!! 사막의 괴수 !!','!! DESERT BEAST !!'],role:['사막 · 모래 아래의 주인','Desert · lord beneath the sand'],nm:['모래벌레','Sandworm'],
+  int:['모래가 빨려 들어가기 시작하면 솟아오르는 사막의 거대 벌레. 촉수가 사방에서 튀어나온다.','Bursts up when the sand starts sinking. Tentacles pop out all around it.'],
+  sk:['촉수 내려치기 / 머리 포격 / 꿀꺽 삼키기','Tentacle slam / head shelling / big gulp'],
+  wk:['촉수를 끊으면 본체도 깎여요','Cutting a tentacle hurts the body too'],at:['대난투 사막 · 괴수 사냥','Brawl Desert · Monster Hunt'],q:['"꿈틀꿈틀…"','"Rumble…"']}
+].filter(e=>!e.soon);// Han 12/15: 민호구 (soon:1) hidden until he is in the game; drop soon:1 to show him
+const G=[['drv','🚗 운전수','🚗 Drivers'],['boss','👑 보스','👑 Bosses'],['mon','🐾 괴수','🐾 Beasts']];
+let cur=0;const $c=id=>document.getElementById(id);
+const pic=(e,cls)=>e.p?'<img class="pt" alt="" src="media/portraits/'+e.p+'.png?v=7">':'<img class="cr" alt="" src="media/cards/'+e.c+'.png?v=1">'+(e.c2&&cls?'<img class="cr2" alt="" src="media/cards/'+e.c2+'.png?v=1">':'');
+function draw(){const e=CX[cur],T=a=>L(a[0],a[1]);const cx=$c('cdx');cx.style.setProperty('--ac',e.ac);
+ $c('cxTitle').textContent=L('📖 캐릭터 도감','📖 Character Book');
+ $c('cxTabs').innerHTML=G.map(g=>'<button type="button" data-g="'+g[0]+'"'+(g[0]===e.g?' class="on"':'')+'>'+L(g[1],g[2])+'</button>').join('');
+ $c('cxRow').innerHTML=CX.map((x,i)=>x.g!==e.g?'':'<button type="button" data-i="'+i+'" style="--ac:'+x.ac+'"'+(i===cur?' class="on"':'')+'><span class="th">'+pic(x)+'</span>'+T(x.nm)+'</button>').join('');
+ $c('cxCard').innerHTML='<div class="cxhz"></div><div class="cxin"><p class="cxhd">'+T(e.hd)+'</p><div class="cxpf">'+pic(e,1)+(e.soon?'<span class="cxsoon">'+L('곧 등장','SOON')+'</span>':'')+'</div><p class="cxrole">'+T(e.role)+'</p><h2 class="cxnm">'+T(e.nm)+'</h2><p class="cxint">'+T(e.int)+'</p><dl><dt>'+L('주특기','Moves')+'</dt><dd>'+T(e.sk).split(' / ').join('<br>')+'</dd><dt>'+L('약점','Weakness')+'</dt><dd>'+T(e.wk)+'</dd><dt>'+L('출몰','Found in')+'</dt><dd>'+T(e.at)+'</dd></dl><p class="cxq">'+T(e.q)+'</p></div>';
+ for(const b of $c('cxTabs').children)b.onclick=()=>{cur=CX.findIndex(x=>x.g===b.dataset.g);draw()};
+ for(const b of $c('cxRow').children)b.onclick=()=>{cur=+b.dataset.i;draw()};
+}
+function open(k){const i=CX.findIndex(x=>x.k===k);cur=i<0?0:i;draw();$c('cdx').hidden=false;try{SND('pick',0,0,{v:.3})}catch(_){}}
+function close(){$c('cdx').hidden=true}
+window.cdxOpen=open;window.__cdx={CX,open,close};
+$c('cxX').onclick=close;$c('cxP').onclick=()=>{cur=(cur+CX.length-1)%CX.length;draw()};$c('cxN').onclick=()=>{cur=(cur+1)%CX.length;draw()};
+$c('cdx').addEventListener('click',ev=>{if(ev.target.id==='cdx')close()});
+document.addEventListener('keydown',ev=>{if($c('cdx').hidden)return;if(ev.key==='Escape'){close();ev.stopPropagation();ev.preventDefault()}else if(ev.key==='ArrowLeft')$c('cxP').click();else if(ev.key==='ArrowRight')$c('cxN').click()},true);
+// entry 1: 📖 도감 chip on the first menu screen
+const row=document.querySelector('#land .lmods');if(row){const b=document.createElement('button');b.type='button';b.className='chip';b.id='cdxBtn';b.textContent=L('📖 도감','📖 Book');b.onclick=()=>open('shield');row.prepend(b)}
+// entry 2: tap the driver portrait on the driver page (ⓘ badge)
+const dp=$c('dPort');if(dp&&dp.parentNode){const w=document.createElement('span');w.id='dPortW';dp.parentNode.insertBefore(w,dp);w.append(dp);const s=document.createElement('span');s.className='dpi';s.textContent=L('ⓘ 소개','ⓘ Info');w.append(s);w.onclick=()=>open(typeof dpick!=='undefined'&&dpick?dpick:'shield')}
+// entry 3: tap the campaign hero portrait
+document.addEventListener('click',ev=>{const t=ev.target;if(t&&t.classList&&t.classList.contains('csp')){const m=/portraits\/(\w+)\.png/.exec(t.src);if(m)open(m[1])}});
+})();
+</script>
+
 </body>
 </html>
