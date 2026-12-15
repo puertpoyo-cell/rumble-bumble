@@ -3564,7 +3564,7 @@ function aDecode(b,tag){return new Promise((ok,no)=>{const j={b,tag,ok,no};if(/^
 function decPump(){while(adN<2&&decQ.length){const j=decQ.shift();adN++;const fin=()=>{adN--;decPump()};let tries=0;const go=()=>{tries++;let done=0;const res=x=>{if(done)return;done=1;fin();j.ok(x)},rej=e=>{if(done)return;if(tries<2){setTimeout(go,300);return}done=1;AERR.push(['decode',j.tag,String(e&&e.message||e)]);fin();j.no(e||new Error('decode'))};
   try{const q=ac.decodeAudioData(j.b.slice(0),res,rej);if(q&&q.then)q.then(res,rej)}catch(e){rej(e)}};go()}}
 function smpLoad(){if(!smpOn)return;const fs=new Set();for(const k in SMP)SMP[k].f.forEach(f=>fs.add(f));const cache={};
-  fs.forEach(f=>{cache[f]=aFetch('sfx/'+f+'.mp3?v=8').then(b=>aDecode(b,f)).then(trimLead).catch(()=>null)});
+  fs.forEach(f=>{cache[f]=aFetch('sfx/'+f+'.mp3?v=9').then(b=>aDecode(b,f)).then(trimLead).catch(()=>null)});
   for(const k in SMP)Promise.all(SMP[k].f.map(f=>cache[f])).then(bs=>{bs=bs.filter(Boolean);if(bs.length)SBUF[k]=bs})}
 // AAC adds a little silence at the start: cut it so shots stay snappy
 function trimLead(b){const d=b.getChannelData(0);let i=0;while(i<d.length&&Math.abs(d[i])<.004)i++;i=Math.max(0,i-32);if(i<64)return b;const n=b.length-i,o=ac.createBuffer(b.numberOfChannels,n,b.sampleRate);for(let c=0;c<b.numberOfChannels;c++)o.getChannelData(c).set(b.getChannelData(c).subarray(i));return o}
