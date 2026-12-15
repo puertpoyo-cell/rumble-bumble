@@ -7104,7 +7104,7 @@ const need=l=>l<5?40+20*l:Math.min(300,150+10*(l-5));
 function lvOf(x){let l=1;while(x>=need(l)){x-=need(l);l++}return{l,x,n:need(l)}}
 // ---- daily challenges (local date seed; same 3 all day) ----
 const day=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
-const RL=['tank','mortar','shotgun','van','mech','buggy'].filter(k=>UNITS[k]),rn=k=>L2(UNITS[k].label,tr(UNITS[k].label));
+const RL=['tank','mortar','shotgun','van','mech','buggy'].filter(k=>UNITS[k]),rn=k=>L2(UNITS[k].label,tr(UNITS[k].label)),ro=w=>{const c=w.charCodeAt(w.length-1)-0xac00;return c>=0&&c<11172&&c%28&&c%28!==8?'으로':'로'};/* 크랩으로, 픽업으로, 탱크로, 레일(ㄹ)로 */
 // ev: kill/ram/zone/skill (in match) or end (match over, with result info). g = goal
 const POOL=[
   {id:'play3',g:3,ko:'아무 모드나 3판 하기',en:'Play 3 matches',ev:'end'},
@@ -7120,8 +7120,8 @@ const POOL=[
   {id:'camp',g:1,ko:'캠페인 작전 1개 깨기',en:'Clear a campaign mission',ev:'end',m:'camp',win:1},
   {id:'op',g:1,ko:'연합 작전 한 판 하기',en:'Play a Joint Ops mission',ev:'end',m:'op'},
   {id:'mon',g:1,ko:'괴수 사냥 한 판 하기',en:'Play a Monster Hunt',ev:'end',m:'mon'},
-  ...RL.map(k=>({id:'ku_'+k,g:3,ko:()=>rn(k)+'로 3번 쓰러뜨리기',en:()=>'3 takedowns with the '+rn(k),ev:'kill',u:k})),
-  ...RL.map(k=>({id:'pu_'+k,g:1,ko:()=>rn(k)+'로 한 판 하기',en:()=>'Play a match with the '+rn(k),ev:'end',u:k,mm:1}))];
+  ...RL.map(k=>({id:'ku_'+k,g:3,ko:()=>rn(k)+ro(rn(k))+' 3번 쓰러뜨리기',en:()=>'3 takedowns with the '+rn(k),ev:'kill',u:k})),
+  ...RL.map(k=>({id:'pu_'+k,g:1,ko:()=>rn(k)+ro(rn(k))+' 한 판 하기',en:()=>'Play a match with the '+rn(k),ev:'end',u:k,mm:1}))];
 function seedR(str){let h=2166136261;for(const ch of str){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return()=>{h=Math.imul(h^h>>>15,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return(h>>>0)/4294967296}}
 function daily(){const d=day();if(S.d&&S.d.day===d)return S.d;const r=seedR('rb'+d),easy=['play3','kany','skill'],pick=[easy[r()*3|0]];
   // one ride challenge, one more from the rest (never two of the same kind)
@@ -7157,8 +7157,13 @@ function draw(o,r){const host=$(o.box);if(!host)return;const card=host.querySele
   const D=daily();if(r.dn.length||r.box)h+='<ul class="pgd">'+r.dn.map(i=>'<li><span>📅 '+cTxt(ch(D.ids[i]))+'</span><span class="new">✔ '+L2('달성!','Done!')+' +40</span></li>').join('')+(r.box?'<li><span>🎁 '+L2('오늘의 도전 상자','Daily challenge box')+'</span><span class="new">+100 XP</span></li>':'')+'</ul>';
   else{const k=D.ids.filter((id,i)=>D.p[i]>=ch(id).g).length;if(k<3)h+='<div class="pgn">📅 '+L2('오늘의 도전 ','Daily challenges ')+k+'/3</div>'}
   el.innerHTML=h;const anchor=o.box==='result'?$('rWait'):$('crEnd');anchor.parentNode.insertBefore(el,anchor);
-  host.classList.add('pgon');
+  host.classList.add('pgon');fitRes(host);setTimeout(()=>fitRes(host),150)
   setTimeout(()=>{const s=el.querySelector('.xpb s'),i=el.querySelector('.xpb i');if(!s)return;if(up){i.style.width='0%';s.style.left='0%';s.style.width=(f1*100)+'%'}else s.style.width=Math.max(0,(f1-f0)*100)+'%'},350)}
+// 12/15 app check: on tablets (menu zoom 1.5) and SE the extra box pushed 한 판 더 / 다른 게임 off screen. Measure and step down until the card fits:
+// 1 = rank list top 3 + me, 2 = smaller podium + no score line, 3 = podium smaller still
+function fitRes(host){const card=host.querySelector('.card');if(!card)return;host.classList.remove('pgf1','pgf2','pgf3');let k=0;const over=()=>card.scrollHeight>card.clientHeight+1||card.getBoundingClientRect().bottom>innerHeight+1;
+  while(k<3&&over()){k++;host.classList.add('pgf'+k)}}
+addEventListener('resize',()=>setTimeout(()=>{for(const id of['result','campRes']){const h=$(id);if(h&&!h.hidden&&h.classList.contains('pgon'))fitRes(h)}},120));/* after uiZoom's own resize handler */
 // ---- landing: Lv badge + title beside the name, daily card above the mode buttons ----
 window.pgLand=()=>{const hi=$('lHi');if(!hi)return;const lv=lvOf(S.xp);let b=$('pgLv');if(!b){b=document.createElement('button');b.type='button';b.id='pgLv';b.className='lv';b.onclick=pan;$('lName').after(b)}b.textContent='Lv.'+lv.l;
   const D=daily();let el=$('pgDay');if(!el){el=document.createElement('div');el.id='pgDay';el.className='pgbox pgday';const m=document.querySelector('#land .lmenu');m.parentNode.insertBefore(el,m)}
@@ -7186,8 +7191,9 @@ button.lv{cursor:pointer;box-shadow:0 2px 0 #9a3a30}
 .pgd{list-style:none;margin:2px 0 0;padding:0}.pgd li{display:flex;justify-content:space-between;gap:6px;padding:1px 0;font-size:12px}.pgd li.ok{color:#7dff8a}.pgd .new{color:#ffd24a;font-weight:bold;white-space:nowrap}
 .pgday{margin:4px 0 8px}
 #pgPan{z-index:60}.pgst li{font-size:13px;padding:2px 0}.pgst b{color:#ffd24a}.pgp{max-height:calc(100dvh - 30px);overflow:auto;text-align:left}.pgp h2{margin:0 0 6px}.pgp .pgh{margin-top:10px}
-@media (max-height:900px){#result.pgon #rList li:nth-child(n+4):not(.me){display:none}}
-@media (max-height:620px){#result.pgon #rCv{max-width:calc(24dvh * 1.6)}#result.pgon .rsub{display:none}#result.pgon #rList{margin:2px 0!important}#result.pgon .pgbox{margin:4px 0}}
+#result.pgf1 #rList li:nth-child(n+4):not(.me){display:none}
+#result.pgf2 #rCv{max-width:calc(26dvh * 1.6)}#result.pgf2 .rsub{display:none}#result.pgf2 #rList{margin:2px 0!important}.pgf2 .pgbox{margin:4px 0}
+#result.pgf3 #rCv{max-width:calc(18dvh * 1.6)}.pgf3 .crl li{padding-top:0;padding-bottom:0}
 `;document.head.append(st);
 window.__pg={S,lvOf,daily,POOL};if(!$('land').hidden)pgLand();
 })();
