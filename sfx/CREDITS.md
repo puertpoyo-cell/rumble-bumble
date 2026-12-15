@@ -63,3 +63,5 @@ Recorded crowd sounds (Freesound, CC0 1.0 public domain, HQ previews, trimmed/fa
 |---|---|
 | cheer.mp3 | "Crowd Cheer" by FoolBoyMedia, https://freesound.org/s/397434/ (0.8–7.8s) |
 | clap.mp3 | "Small applause", https://freesound.org/s/462362/ |
+
+- roar_bear1-3, roar_bear_die, roar_cub1-2, roar_hippo1-3, roar_hippo_die, roar_worm1-3, roar_worm_die: synthesized for this game (procedural voice + formant + noise synthesis, script /mnt/project-files/sound/roar/gen.py), no third-party audio. 2026-12-15.
