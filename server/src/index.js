@@ -32,7 +32,8 @@ export default {
 };
 
 // ---- global ranking (12/12, 연합 작전) ----------------------------------------------------------------
-// GET  /lb/<board>?pid=..            -> {top:[{n,s,u,t}], me:{rank,s}|null, name, ren}
+// GET  /lb/<board>?pid=..&lv=..      -> {top:[{n,s,u,t,l}], me:{rank,s}|null, name, ren}
+// 12/16: lv = the player's account level (shown as a badge in the list); kept per player, refreshed on every call
 // POST /lb/<board> {pid,n,s,u,t}     -> same, after keeping the player's best score on that board
 // POST /lb/<board> {pid,n,rn:1}      -> rename only
 // Stores only a random device id (pid), the ranking name, score, ride and play seconds. The name is set at the
@@ -60,10 +61,11 @@ export class Board extends DurableObject {
     this.sql.exec("CREATE TABLE IF NOT EXISTS pl (pid TEXT PRIMARY KEY, n TEXT, ren INTEGER DEFAULT 0)");
     this.sql.exec("CREATE TABLE IF NOT EXISTS sc (b TEXT, pid TEXT, s INTEGER, u TEXT, t INTEGER, ts INTEGER, PRIMARY KEY (b, pid))");
     this.sql.exec("CREATE INDEX IF NOT EXISTS sc_rank ON sc (b, s DESC)");
+    try { this.sql.exec("ALTER TABLE pl ADD COLUMN lv INTEGER DEFAULT 0") } catch (e) { } // 12/16 level badge (already there after the first run)
     this.hits = new Map();
   }
   view(b, pid) {
-    const top = this.sql.exec("SELECT pl.n AS n, sc.s AS s, sc.u AS u, sc.t AS t FROM sc JOIN pl ON pl.pid = sc.pid WHERE sc.b = ? ORDER BY sc.s DESC, sc.ts ASC LIMIT 50", b).toArray();
+    const top = this.sql.exec("SELECT pl.n AS n, sc.s AS s, sc.u AS u, sc.t AS t, pl.lv AS l FROM sc JOIN pl ON pl.pid = sc.pid WHERE sc.b = ? ORDER BY sc.s DESC, sc.ts ASC LIMIT 50", b).toArray();
     let me = null, name = null, ren = 0;
     if (pid && PID.test(pid)) {
       const p = this.sql.exec("SELECT n, ren FROM pl WHERE pid = ?", pid).toArray()[0];
@@ -76,7 +78,8 @@ export class Board extends DurableObject {
   }
   async fetch(req) {
     const url = new URL(req.url), b = url.pathname.split("/")[2];
-    if (req.method === "GET") return Response.json(this.view(b, url.searchParams.get("pid")));
+    const setLv = (pid, v) => { v = Math.floor(+v); if (PID.test(pid) && v >= 1 && v <= 999) this.sql.exec("UPDATE pl SET lv = ? WHERE pid = ?", v, pid) };
+    if (req.method === "GET") { const gp = url.searchParams.get("pid") || ""; setLv(gp, url.searchParams.get("lv")); return Response.json(this.view(b, gp)) }
     const ip = req.headers.get("x-ip") || "?", now = Date.now(), w = this.hits.get(ip) || [];
     const recent = w.filter((x) => now - x < 60000); recent.push(now); this.hits.set(ip, recent);
     if (recent.length > 20) return Response.json({ err: "slow down" }, { status: 429 });
@@ -87,12 +90,14 @@ export class Board extends DurableObject {
       const p0 = this.sql.exec("SELECT n, ren FROM pl WHERE pid = ?", pid).toArray()[0];
       if (!p0) this.sql.exec("INSERT INTO pl (pid, n, ren) VALUES (?, ?, 0)", pid, n);
       else if (p0.n !== n) this.sql.exec("UPDATE pl SET n = ?, ren = ren + 1 WHERE pid = ?", n, pid);
+      setLv(pid, d.lv);
       return Response.json(this.view(b, pid));
     }
     if (!PID.test(pid) || !n || !(s >= 0 && s <= BOARDS[b]) || !(t >= 10 && t <= 7200)) return Response.json({ err: "invalid" }, { status: 400 });
     const p = this.sql.exec("SELECT n, ren FROM pl WHERE pid = ?", pid).toArray()[0];
     if (!p) this.sql.exec("INSERT INTO pl (pid, n, ren) VALUES (?, ?, 0)", pid, n);
     else if (p.n !== n) this.sql.exec("UPDATE pl SET n = ?, ren = ren + 1 WHERE pid = ?", n, pid);
+    setLv(pid, d.lv);
     const old = this.sql.exec("SELECT s FROM sc WHERE b = ? AND pid = ?", b, pid).toArray()[0];
     if (!old) this.sql.exec("INSERT INTO sc (b, pid, s, u, t, ts) VALUES (?, ?, ?, ?, ?, ?)", b, pid, s, u, t, now);
     else if (s > old.s) this.sql.exec("UPDATE sc SET s = ?, u = ?, t = ?, ts = ? WHERE b = ? AND pid = ?", s, u, t, now, b, pid);
