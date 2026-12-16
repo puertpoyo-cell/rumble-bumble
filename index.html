@@ -621,7 +621,7 @@ body.bi2 #fireBtn.wton em,body.bi2 #fireBtn.lzon em{color:#fffbb0}
         <h2 class="ctr" id="lTitle">대난투 한 판!</h2>
         <p class="ctr" id="lSub">탈것 고르고, 링크로 친구 불러서 쾅!</p>
         <div class="lmenu"><button class="big" id="campGo" type="button" data-nudge data-ng="land"><i>📜</i><b>캠페인</b></button><button class="big" id="soloGo" type="button" data-nudge data-ng="land"><i>🎮</i><b>혼자 하기</b></button><button class="big" id="mpGo" type="button" data-nudge data-ng="land"><i>👥</i><b>같이 하기</b></button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.16-레벨배지</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.16-버기감속</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;opacity:.5"><img src="media/moon.png?v=2" alt="" width="26" height="26" style="image-rendering:pixelated;filter:brightness(.95);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-image:radial-gradient(circle,#000 55%,transparent 75%)"><span class="hint" style="font-size:10px;margin:0">© 2026 hanpark</span></div>
       </div>
     </div>
@@ -2616,7 +2616,7 @@ function move0(c,mx,my,dt){if(c.dead>0)return;if(c.ride>0){const m=Math.hypot(mx
   if(c.u==='mech'){if(m>.1){const ma=Math.atan2(my,mx),w1=Math.atan2(Math.sin(ma-Math.PI/2-c.a),Math.cos(ma-Math.PI/2-c.a)),w2=Math.atan2(Math.sin(ma+Math.PI/2-c.a),Math.cos(ma+Math.PI/2-c.a)),db=Math.abs(w1)<Math.abs(w2)?w1:w2,tb=14*dt;c.a+=Math.max(-tb,Math.min(tb,db));c.mvA=ma;const pul=.65+.7*Math.pow(Math.sin(c.ph||0),2),sp=U(c).speed*Math.min(1,m)*pul*slowM(c)*(c.flee>0?2:(c.boost||0)>0?1.6:c.sup>0?1.3:1)*terrM(c)*wetBoost(c)*(c.dv==='sand'?1.1:1)*(c.pow?.9:1)*((c.lz||0)>0?.5:1)*mechHeatM(c)*rspM(c)*(CTF&&carrying(c)?FLAG_SP:1);tvx=Math.cos(ma)*sp;tvy=Math.sin(ma)*sp}}
   else if(m>.1){let da=Math.atan2(my,mx)-c.a;da=Math.atan2(Math.sin(da),Math.cos(da));const AC=ACCEL[c.u],tr=U(c).turn*dt*(AC?1-AC.tw*(c.rev||0):1)*(c.u==='shotgun'?SG_TURN0+(1-SG_TURN0)*Math.max(0,Math.cos(da)):1);c.a+=Math.max(-tr,Math.min(tr,da));
     if(AC){c.rev=Math.abs(da)<(c.u==='van'?.9:.6)?Math.min(1,(c.rev||0)+dt/AC.t):Math.max(0,(c.rev||0)-dt*AC.dn)}
-    const sp=U(c).speed*Math.min(c.dash>0?3:1,m)*(.3+.7*Math.max(0,Math.cos(da)))*slowM(c)*(c.flee>0?2:(c.boost||0)>0?1.6:c.sup>0?1.3:1)*terrM(c)*wetBoost(c)*(c.dv==='sand'?1.1:1)*(c.pow?.9:1)*(ACCEL[c.u]?ACCEL[c.u].lo+ACCEL[c.u].hi*(c.rev||0):1)*(c.chg>0?.55:1)*(c.vch>0?VD_SP:1)*rspM(c)*(CTF&&carrying(c)?FLAG_SP:1);tvx=Math.cos(c.a)*sp;tvy=Math.sin(c.a)*sp}
+    const sp=U(c).speed*Math.min(c.dash>0?3:1,m)*(.3+.7*Math.max(0,Math.cos(da)))*slowM(c)*(c.flee>0?2:(c.boost||0)>0?1.6:c.sup>0?1.3:1)*terrM(c)*wetBoost(c)*(c.dv==='sand'?1.1:1)*(c.pow?.9:1)*(ACCEL[c.u]?ACCEL[c.u].lo+ACCEL[c.u].hi*(c.rev||0):1)*(c.chg>0?.55:1)*(bchOn(c)?BCH_SLOW:1)*(c.vch>0?VD_SP:1)*rspM(c)*(CTF&&carrying(c)?FLAG_SP:1);tvx=Math.cos(c.a)*sp;tvy=Math.sin(c.a)*sp}
   else if(ACCEL[c.u])c.rev=Math.max(0,(c.rev||0)-dt*2);
   // 12/07 Han "뚱보 도저 가속 극적으로, 박치기 잘 되게": at speed the van locks onto an enemy in a 30deg cone ahead and leans into it
   if(c.u==='van'&&(c.rev||0)>.6&&m>.1){let bt=null,bd=80;for(const v of tanks()){if(v===c||v.dead>0||v.bur>0||v.ride>0||ally(v,c))continue;const d=Math.hypot(v.x-c.x,v.y-c.y);if(d>bd)continue;const ea=Math.atan2(Math.sin(Math.atan2(v.y-c.y,v.x-c.x)-c.a),Math.cos(Math.atan2(v.y-c.y,v.x-c.x)-c.a));if(Math.abs(ea)<.55){bd=d;bt=ea}}if(bt!=null)c.a+=Math.max(-1.8*dt,Math.min(1.8*dt,bt));c.vlk=bt!=null?1:0}else c.vlk=0;
@@ -2932,7 +2932,7 @@ const magR=c=>c&&(c.oc||0)>=1?MAG_ROC:MAG_R;
 // 12/16 Han "U자에서 나가게": bolts and the charge glow come from the top of the upright rear U (MAG_TZ = its screen height)
 // 12/16 Han "번개에맞음 살짝 잠시느려짐효과": a bolt hit slows the target a little for a moment
 const STRK=[],STR_D=.18,STR_R=9,MAG_KEEP=12,MAG_PICK=12,MAG_PSP=.3,ZSL_T=.6,ZSL_M=.8,MAG_TZ=16,magMz=c=>{const a=c.a!=null?c.a:c.t;return[c.x-Math.cos(a)*7,c.y-Math.sin(a)*7]};
-const BCH_T=.7,BCH_OC=1,bchT=c=>(c.oc||0)>=1?BCH_OC:BCH_T;
+const BCH_T=.7,BCH_OC=1,BCH_SLOW=.7,/* 12/16 Han "버기 기모을때는 조금 느려져야": move x.7 while the coil charges (tank charge .55, mech laser .5) */bchOn=c=>MAGB&&c.u==='buggy'&&((c===me?c.bch:c.bwu)||0)>0,bchT=c=>(c.oc||0)>=1?BCH_OC:BCH_T;
 function magAim(c,x,y,hi){const R0=U(c).range*HB(hi==null?tierOf(c):hi);let a=c.t,d=c.haD!=null?c.haD:0;const t=c.aimT;if(c.haD==null&&t&&t.dead<=0){const dd=Math.hypot(t.x-x,t.y-y);if(dd<=R0+10){a=Math.atan2(t.y-y,t.x-x);d=dd}}return[a,Math.max(16,Math.min(R0,d||R0))]}
 function stepStrikes(dt){for(let i=STRK.length-1;i>=0;i--){const k=STRK[i];k.t-=dt;if(k.t>0){if(Math.random()<dt*40)fx.push({dring:1,x:k.x,y:k.y,r:4+10*k.t/STR_D,R:3,life:.08,L:.08,cy:1});continue}STRK.splice(i,1);const{x,y,oc}=k;
   fx.push({bolt:1,ch:0,x,y,x1:x,y1:y,z0:70,z1:0,life:.2,L:.2,seed:Math.random()*1e4|0});fx.push({flash:1,x,y,z:2,r:oc?12:9,life:.12,L:.12,col:'#ffffff'});fx.push({dring:1,x,y,r:3,R:oc?22:16,life:.3,L:.3,cy:1});
