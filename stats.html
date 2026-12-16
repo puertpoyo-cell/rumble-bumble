@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>럼블범블 승률 통계</title>
+<style>
+/* 12/16 Han "대난투나 땅따먹기 결과도 로그에 남겨서 승률 보게하자, 나중에 밸런스 패치에 활용": reads <relay>/st (anonymous match log) */
+:root{color-scheme:dark}
+body{margin:0;background:#121a33;color:#e8eefc;font:14px/1.45 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+main{max-width:860px;margin:0 auto;padding:14px 12px 40px}
+h1{font-size:20px;margin:4px 0 2px}h2{font-size:16px;margin:22px 0 6px}
+.sub{color:#9fb0d6;font-size:12px;margin:0 0 10px}
+.f{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.f b{font-size:12px;color:#9fb0d6;align-self:center;min-width:44px}
+.f button{background:#1c2748;color:#cfe0ff;border:2px solid #2d3d6b;border-radius:6px;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer}
+.f button[aria-pressed=true]{background:#39b6ff;border-color:#39b6ff;color:#08142b;font-weight:bold}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:6px 8px;text-align:right;border-bottom:1px solid #24315a;white-space:nowrap}
+th{font-size:12px;color:#9fb0d6;font-weight:normal;cursor:pointer;user-select:none}th:first-child,td:first-child{text-align:left}
+th.on{color:#ffd24a}
+tr.few td{color:#7584a8}
+.bar{display:inline-block;position:relative;width:70px;height:8px;background:#24315a;border-radius:2px;vertical-align:middle;margin-left:6px}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:#39b6ff;border-radius:2px}.bar s{position:absolute;top:-3px;bottom:-3px;width:2px;background:#ffd24a}
+.up{color:#7dff8a}.dn{color:#ff8a7a}
+.note{color:#9fb0d6;font-size:12px;margin:8px 0 0}
+.empty{padding:18px;text-align:center;color:#9fb0d6;background:#1a2445;border-radius:8px}
+#err{color:#ff8a7a}
+@media(max-width:560px){.bar{display:none}th,td{padding:6px 4px;font-size:13px}th{font-size:11px}td:first-child{white-space:normal}}
+</style>
+</head>
+<body>
+<main>
+<h1>📊 럼블범블 승률 통계</h1>
+<p class="sub" id="meta">불러오는 중…</p>
+<div class="f" id="fDays"><b>기간</b></div>
+<div class="f" id="fMode"><b>모드</b></div>
+<div class="f" id="fMu"><b>판</b></div>
+<div class="f" id="fH"><b>집계</b></div>
+<div class="f" id="fMap"><b>맵</b></div>
+<p id="err"></p>
+<h2>탈것별</h2><div class="wrap" id="tU"></div>
+<h2>파일럿별</h2><div class="wrap" id="tD"></div>
+<h2>탈것 + 파일럿 조합</h2><div class="wrap" id="tUD"></div>
+<h2>맵별 판 수</h2><div class="wrap" id="tM"></div>
+<p class="note">
+승률: 대난투는 1등, 땅따먹기는 팀 승리. 기대 승률: 대난투 1/인원수, 땅따먹기 50% (노란 선). 차이가 +면 센 편, −면 약한 편이에요.<br>
+K/D: 격파 ÷ 격파당함 (목표 1.0 근처). 평균 순위: 0% = 늘 1등, 100% = 늘 꼴찌. 판 수 20 미만은 흐리게 보여요.<br>
+기록: 혼자 하기는 그 사람 기기, 멀티는 방장 기기가 경기 끝날 때 한 번 보내요. 이름이나 기기 ID는 보내지 않아요.
+</p>
+</main>
+<script>
+const API=(new URLSearchParams(location.search).get('api')||'https://rumble-bumble.rumblebumble.workers.dev').replace(/\/$/,'');
+const RIDE={tank:'철갑 탱크',mortar:'박격포 트럭',shotgun:'산탄 픽업',van:'뚱보 도저',mech:'메카 크랩',buggy:'버기'};
+const PILOT={shield:'도선생',heart:'SNG',power:'ISAAC',sand:'쫑'};
+const MAPN={main:'메인',snow:'설원',jungle:'정글',desert:'사막'},MODEN={ffa:'대난투',koth:'땅따먹기',flag:'깃발'};
+const F={days:30,md:'all',mu:'all',h:'1',mp:'all'},SORT={};let DATA=null;
+const pct=v=>(v*100).toFixed(1)+'%',esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+function chips(id,key,opts,reload){const el=document.getElementById(id);el.querySelectorAll('button').forEach(b=>b.remove());
+  for(const[v,l]of opts){const b=document.createElement('button');b.textContent=l;b.setAttribute('aria-pressed',String(F[key])===String(v));b.onclick=()=>{F[key]=v;chips(id,key,opts,reload);reload?load():draw()};el.append(b)}}
+async function load(){document.getElementById('err').textContent='';
+  try{const r=await fetch(API+'/st?days='+F.days);if(!r.ok)throw new Error('HTTP '+r.status);DATA=await r.json()}catch(e){DATA=null;document.getElementById('err').textContent='서버에서 못 불러왔어요 ('+e.message+')'}
+  const maps=[['all','전체'],...[...new Set((DATA?DATA.maps:[]).map(m=>m.mp))].map(k=>[k,MAPN[k]||k])];if(!maps.some(m=>m[0]===F.mp))F.mp='all';chips('fMap','mp',maps);draw()}
+function pass(r){return(F.md==='all'||r.md===F.md)&&(F.mu==='all'||String(r.mu)===F.mu)&&(F.h==='all'||String(r.h)===F.h)&&(F.mp==='all'||r.mp===F.mp)}
+function group(key){const G=new Map();for(const r of DATA.rows){if(!pass(r))continue;const k=key(r);let o=G.get(k);if(!o){o={k,g:0,w:0,ew:0,kk:0,x:0,rp:0};G.set(k,o)}o.g+=r.g;o.w+=r.w;o.ew+=r.ew;o.kk+=r.k;o.x+=r.x;o.rp+=r.rp}
+  return[...G.values()].map(o=>({...o,wr:o.w/o.g,ex:o.ew/o.g,df:(o.w-o.ew)/o.g,kd:o.kk/Math.max(1,o.x),ar:o.rp/o.g}))}
+const COLS=[['k','이름'],['g','판'],['wr','승률'],['df','기대차'],['kd','K/D'],['ar','평균 순위']];
+function table(id,rows,name){const el=document.getElementById(id);if(!rows.length){el.innerHTML='<div class="empty">아직 기록이 없어요</div>';return}
+  const s=SORT[id]||{c:'g',d:-1};rows.sort((a,b)=>s.c==='k'?s.d*String(name(a.k)).localeCompare(name(b.k)):s.d*((a[s.c]||0)-(b[s.c]||0)));
+  el.innerHTML='<table><thead><tr>'+COLS.map(([c,l])=>`<th data-c="${c}" class="${s.c===c?'on':''}">${l}${s.c===c?(s.d<0?' ▼':' ▲'):''}</th>`).join('')+'</tr></thead><tbody>'+
+  rows.map(o=>`<tr class="${o.g<20?'few':''}"><td>${esc(name(o.k))}</td><td>${o.g}</td><td>${pct(o.wr)}<span class="bar"><i style="width:${Math.min(100,o.wr*100)}%"></i><s style="left:${Math.min(100,o.ex*100)}%"></s></span></td>`+
+    `<td class="${o.df>.02?'up':o.df<-.02?'dn':''}">${o.df>=0?'+':'−'}${Math.abs(o.df*100).toFixed(1)}%p</td><td class="${o.kd>1.15?'up':o.kd<.87?'dn':''}">${o.kd.toFixed(2)}</td><td>${pct(o.ar)}</td></tr>`).join('')+'</tbody></table>';
+  el.querySelectorAll('th').forEach(th=>th.onclick=()=>{const c=th.dataset.c;SORT[id]={c,d:s.c===c?-s.d:(c==='k'||c==='ar'?1:-1)};draw()})}
+function draw(){if(!DATA){['tU','tD','tUD','tM'].forEach(i=>document.getElementById(i).innerHTML='');document.getElementById('meta').textContent='';return}
+  const last=DATA.last?new Date(DATA.last).toLocaleString('ko-KR'):'없음';document.getElementById('meta').textContent=`최근 ${DATA.days}일 · 기록된 판 ${DATA.n} · 마지막 기록 ${last}`;
+  const rn=k=>RIDE[k]||k,pn=k=>PILOT[k]||k;
+  table('tU',group(r=>r.u),rn);table('tD',group(r=>r.d),pn);table('tUD',group(r=>r.u+'|'+r.d),k=>{const[a,b]=k.split('|');return rn(a)+' + '+pn(b)});
+  const el=document.getElementById('tM'),ms=DATA.maps.filter(m=>(F.md==='all'||m.md===F.md)&&(F.mu==='all'||String(m.mu)===F.mu)&&(F.mp==='all'||m.mp===F.mp));
+  el.innerHTML=ms.length?'<table><thead><tr><th>모드 · 맵</th><th>판</th><th>평균 인원</th><th>평균 길이</th></tr></thead><tbody>'+ms.sort((a,b)=>b.n-a.n).map(m=>`<tr><td>${esc(MODEN[m.md]||m.md)} · ${esc(MAPN[m.mp]||m.mp)} · ${m.mu?'멀티':'혼자'}</td><td>${m.n}</td><td>${m.pl.toFixed(1)}</td><td>${Math.round(m.du/60*10)/10}분</td></tr>`).join('')+'</tbody></table>':'<div class="empty">아직 기록이 없어요</div>'}
+chips('fDays','days',[[1,'24시간'],[7,'7일'],[30,'30일'],[3650,'전체']],true);
+chips('fMode','md',[['all','전체'],['ffa','대난투'],['koth','땅따먹기']]);
+chips('fMu','mu',[['all','전체'],['1','멀티만'],['0','혼자 하기만']]);
+chips('fH','h',[['1','사람만'],['0','봇만'],['all','사람+봇']]);
+load();
+</script>
+</body>
+</html>
