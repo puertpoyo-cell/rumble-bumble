@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 12/17 QC: Android 12+ system splash shows the icon inside a circle of 2/3 of its canvas;
+     the raw launcher foreground filled the canvas, so the RB letters were cut. Inset keeps it all inside. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@mipmap/ic_launcher_foreground"
+    android:inset="22%" />
