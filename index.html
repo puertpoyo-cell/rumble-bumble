@@ -6298,11 +6298,11 @@ else if(validCode(h))openJoin(h);else{const tq=new URLSearchParams(location.sear
     pickPage({ttl,sub,play,items:[{k,cls,nm,tag,rul,clips:[..]}],go(k,e),back()}) */
  let PK=null,pkSel='';const pkStop=()=>document.querySelectorAll('#mdPick video').forEach(v=>{try{v.pause()}catch(x){}});
  const pkSet=k=>{pkSel=k;$('mpL').classList.toggle('has',!!k);document.querySelectorAll('#mdPick .mpb').forEach(b=>{const on=b.dataset.m===k,v=b.querySelector('video');b.classList.toggle('sel',on);b.setAttribute('aria-pressed',on);
-   if(on){if(!v.dataset.k){const l=JSON.parse(b.dataset.c),c=l[Math.floor(Math.random()*l.length)];v.dataset.k=c;v.poster='media/'+c+'_poster.png?v=7';v.src='media/'+c+'.mp4?v=7'}v.play&&v.play().catch(()=>{})}else{try{v.pause()}catch(e){}}});$('mpPlay').disabled=!k};
+   if(on){if(!v.dataset.k){const l=JSON.parse(b.dataset.c),c=l[Math.floor(Math.random()*l.length)];v.dataset.k=c;v.poster='media/'+c+'_poster.png?v=8';v.src='media/'+c+'.mp4?v=8'}v.play&&v.play().catch(()=>{})}else{try{v.pause()}catch(e){}}});$('mpPlay').disabled=!k};
  window.pickPage=P=>{PK=P;$('mpTtl').textContent=P.ttl;$('mpSub').textContent=P.sub;$('mpPlay').textContent=P.play||CL('▶ 플레이','▶ Play');const L=$('mpL');L.className='mpl n'+P.items.length;L.innerHTML='';
   for(const it of P.items){const b=document.createElement('button');b.type='button';b.className='mpb '+it.cls;b.dataset.m=it.k;b.dataset.c=JSON.stringify(it.clips);
    b.innerHTML='<span class="mpv"><video muted loop playsinline preload="none"></video></span><span class="mpt"><b></b><small class="mptag"></small><small class="mprul"></small></span>';
-   b.querySelector('video').poster='media/'+it.clips[0]+'_poster.png?v=7';b.querySelector('b').textContent=it.nm;b.querySelector('.mptag').textContent=it.tag;b.querySelector('.mprul').textContent=it.rul;b.onclick=()=>pkSet(it.k);L.append(b)}
+   b.querySelector('video').poster='media/'+it.clips[0]+'_poster.png?v=8';b.querySelector('b').textContent=it.nm;b.querySelector('.mptag').textContent=it.tag;b.querySelector('.mprul').textContent=it.rul;b.onclick=()=>pkSet(it.k);L.append(b)}
   pkSet(P.sel||'');show('mdPick')};
  /* 12/14 Han "땅따먹기 누르고 플레이버튼 안눌림": a mode change reloads the page and nothing showed for a few seconds on iPhone -> full-screen loader at once; touchend also fires (once) in case Safari drops the click */
  let pkT=0;const pkGo=e=>{if(!pkSel||!PK||performance.now()-pkT<800)return;pkT=performance.now();pkStop();try{PK.go(pkSel,e)}catch(x){pkT=0;throw x}};
@@ -7523,7 +7523,7 @@ fit();requestAnimationFrame(frame);
   let md=/[?&]m=ctf/.test(location.search)?'ctf':'ffa';const FFA={main:['ffa1','ffa2','ffa3'],snow:['ffa_snow'],desert:['ffa_desert'],jungle:['ffa_jungle']},OD={main:55,snow:15,desert:15,jungle:15};let last='';
   try{last=sessionStorage.getItem('rb.clip.'+md)||''}catch(e){}
   const pick=()=>{let c;for(let t=0;t<8;t++){if(md==='ctf')c='ctf'+(1+Math.floor(Math.random()*3));else{let r=Math.random()*100,k='main';for(const m in OD){if(r<OD[m]){k=m;break}r-=OD[m]}const l=FFA[k];c=l[Math.floor(Math.random()*l.length)]}if(c!==last)break}last=c;try{sessionStorage.setItem('rb.clip.'+md,c)}catch(e){}return c};
-  const play=first=>{const c=pick();if(first)v.poster='media/'+c+'_poster.png?v=7';v.src='media/'+c+'.mp4?v=7';v.play&&v.play().catch(()=>{})};
+  const play=first=>{const c=pick();if(first)v.poster='media/'+c+'_poster.png?v=8';v.src='media/'+c+'.mp4?v=8';v.play&&v.play().catch(()=>{})};
   v.loop=false;v.removeAttribute('loop');v.addEventListener('ended',()=>play(false));v.addEventListener('error',()=>{if(!v._err){v._err=1;play(false)}});
   // 12/09 Han: no blank clip box while a clip loads (first load, refresh, next clip, mode switch): steel loader over the box until the clip shows a frame
   let ld=null;try{const wr=document.createElement('div');wr.className='lwrap';v.parentNode.insertBefore(wr,v);wr.appendChild(v);ld=LOADER(wr)}catch(e){}
