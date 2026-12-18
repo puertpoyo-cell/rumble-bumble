@@ -5808,7 +5808,8 @@ function opTunArrows(s){const T2=FORT.tunnels;if(!camp||!camp.op||!T2||T2.length
   const pa=P(a[0],a[1]),pq=P(q[0],q[1]),ha=hgtAt(a[0],a[1])*HPX;let dx=pq[0]-pa[0],dy=pq[1]-pa[1];const L=Math.hypot(dx,dy)||1;dx/=L;dy/=L;const col=TUPC[(i^1)%TUPC.length].c,al=Math.min(1,(140-d)/40);
   const d8=((Math.round(Math.atan2(dy,dx)/(Math.PI/16))%32)+32)%32,sp=chevSpr(d8,col),u=Math.max(3,Math.round(s*1.4)),w=sp.width*u,ex=dx,ey=dy,bx=pa[0]*s,by=(pa[1]-ha-6)*s;
   ctx.save();ctx.imageSmoothingEnabled=false;
-  const lit=Math.floor(tm*5)%4;for(let k=0;k<3;k++){const r=34*s+k*9*u,im=k===lit?chevSpr(d8,'#ffffff'):sp;ctx.globalAlpha=al*.72;ctx.drawImage(im,Math.round(bx+ex*r-w/2),Math.round(by+ey*r-w/2),w,w)}
+  // Han 12/18 "약간 오퍼시티, 움직이는 효과, 멀어질수록 흐려지는": 4 chevrons flow out from the tunnel toward its partner and fade as they go
+  const fl=(tm*.9)%1;for(let k=0;k<4;k++){const t=(k+fl)/4,r=30*s+t*30*u,fa=t<.12?t/.12:1-(t-.12)/.88,im=sp;ctx.globalAlpha=al*.8*Math.max(0,fa);ctx.drawImage(im,Math.round(bx+ex*r-w/2),Math.round(by+ey*r-w/2),w,w)}
   ctx.restore()}}
 function opHints(s){if(!camp||camp.op!=='def'||!OPS_FORT||!me)return;const L=[];for(const c of bots){if(c.fac&&c.dead<=0&&!c.gone)L.push([c.x,c.y,OP_HINT[c.fac]]);if(c.hq&&!c.cmp&&c.dead<=0)L.push([c.x,c.y,OP_HINT.hq])}(FORT.tunnels||[]).forEach((t2,i)=>{const q=FORT.tunnels[i^1];if(q){const c=FORT.tunN[i^1];L.push([t2[0],t2[1],CL('워프 · 들어가면 '+c+'시 길 옆 터널로','Warp: exits beside the '+c+' o\'clock lane')])}});
   let best=null,bd=150;for(const q of L){const d=Math.hypot(me.x-q[0],me.y-q[1]);if(d<bd){bd=d;best=q}}if(!best)return;const[wx,wy,t]=best;
