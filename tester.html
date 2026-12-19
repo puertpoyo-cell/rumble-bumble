@@ -20,8 +20,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sa
 .top{display:flex;justify-content:space-between;align-items:center;padding:calc(14px + env(safe-area-inset-top)) 18px 14px}
 .badge{background:#ff8a6b;color:#fff;font-weight:900;font-size:15px;padding:7px 14px;border-radius:8px}
 .top img{width:52px;height:52px;border-radius:13px}
-.hero{position:relative;aspect-ratio:4/4.3;background:url(media/tester/hero.jpg) 50% 0/cover}
-.hero:after{content:"";position:absolute;left:0;right:0;bottom:0;height:12%;background:linear-gradient(transparent,#141b2e)}
+.hero{position:relative;aspect-ratio:1/1;background:#141b2e}
+.hero video{display:block;width:100%;height:100%;object-fit:cover}
 h1{font-size:48px;font-weight:900;color:#ffd23f;text-align:center;margin-top:10px;position:relative;text-shadow:0 3px 0 #000;letter-spacing:-1px}
 .sub{text-align:center;font-size:21px;font-weight:800;margin-top:4px}
 .big3{display:flex;gap:10px;padding:22px 18px 0}
@@ -56,7 +56,7 @@ footer a.web{display:block;width:max-content;margin:6px auto 14px;font-size:14px
 </head>
 <body><div class="wrap">
   <div class="top"><div class="badge">갤럭시 테스터 모집</div><img src="media/tester/icon.png" alt="럼블범블 아이콘"></div>
-  <div class="hero" role="img" aria-label="럼블범블 키아트"></div>
+  <div class="hero"><video src="media/intro_loop.mp4?v=7" poster="media/intro_poster.png?v=14" autoplay muted loop playsinline preload="auto" aria-label="럼블범블 키아트"></video></div>
   <h1>럼블범블</h1>
   <div class="sub">도트 탱크 대난투</div>
   <div class="big3"><div><b>10명</b><span>실시간 대전</span></div><div><b>2분</b><span>한 판</span></div><div><b>무료</b><span>광고 없음</span></div></div>
