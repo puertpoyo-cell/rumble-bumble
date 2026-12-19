@@ -3011,7 +3011,7 @@ function stepMags(dt){for(let i=MAGS.length-1;i>=0;i--){const m=MAGS[i];m.t+=dt;
   if(m.life>=MAG_KEEP||!ow&&m.life>.5){puff(m.x,m.y,'#c9ced5');MAGS.splice(i,1)}}}
 // little red horseshoe magnet in dots (silver poles up), black outline; ring while it pulls
 // 12/16 Han "자석던지기도 32방향도트찍어주고": the thrown magnet is the same voxel U as the one on the buggy (upright, poles up), baked in 32 directions; it spins in flight and lands facing the throw
-const magOut=c=>MAGS.some(m=>m.o===c.id),MGO=-6*HDK,bugL=(S,c,w)=>S.nm&&c.u==='buggy'?(w?S.nmsw[w][c.ci]:S.nm[c.ci]):(w?S.sw[w][c.ci]:S.base[c.ci]);
+const magOut=c=>MAGS.some(m=>m.o===c.id),MGO=-6*HDK,bugL=(S,c,w)=>{const nm=S.nm&&c.u==='buggy',L=w&&(nm?S.nmsw:S.sw);return L&&L[w]&&L[w][c.ci]||nm&&S.nm[c.ci]||S.base[c.ci]};// 12/19: colours added after the sway copies were made (연합 army etc.) fall back to the plain model instead of crashing the frame
 let MAG3=null;function magModel(){return hdScale(magModel0(),0)}function magModel0(){const K=hdMats(0),R=4.2,T=1.75,L=3.8,zc=T+R;return{ex:[-2,2,-6.1,6.1,zc+L+.2],f:(x,y,z)=>{const ay=Math.abs(y),v=z-zc,w=x;let d=9,pole=0;if(v<=0)d=Math.hypot(Math.hypot(y,v)-R,w);else if(v<=L){d=Math.hypot(ay-R,w);pole=v>L-1.6}
   if(d<T){if(pole)return v>L-.6||w<-.5?K.WT:K.ST;return w<-.5?K.RL:w>.6?K.RDD:K.RD}return 0}}}
 const MAG_PX=['.WWW...WWW.','.SSS...SSS.','.LRR...RRD.','.LRR...RRD.','.LRR...RRD.','.LRRR.RRRD.','..LRRRRRD..','...DDDDD...'],MAG_PC={W:'#f2f5f8',S:'#a3abb5',L:'#ff6a4a',R:'#d9442e',D:'#8f1a10'};
