@@ -104,7 +104,7 @@ Object.assign(EN,{"감전 연쇄":"Chain shock","두 표적을 적시고, 한 �
 const ENRX=[[/^⏳ (\d+)초 뒤 출발!$/,"⏳ Starting in $1s!"],[/^⏱ (\d+)분$/,"⏱ $1 min"],[/^(\d+)명$/,"$1"],[/^👥 나 \+ AI (\d+)명$/,"👥 Me + $1 AI"],[/^▶ 시작! \((\d+)명\)$/,"▶ Start! ($1)"],[/^버전 (\d+\.\d+)(?:-.*)?$/,"v$1"],[/^AI와 한 판$/,"vs AI"],[/^🔄 탈것·파일럿$/,"🔄 Ride·Pilot"],[/^충전 (\d+)초$/,"Recharge $1s"],[/^([ABC]) 거점 점령!$/,"Zone $1 captured!"],[/^([ABC]) 거점을 뺏겼어요!$/,"Lost zone $1!"],[/^([ABC]) 거점이 흔들려요!$/,"Zone $1 under attack!"],[/^찌릿찌릿! ([\d.]+)초 마비$/,"Zapped! Paralyzed $1s"],[/^흠뻑 젖음 x(\d)$/,"Soaked x$1"],[/^버티는 중… ([\d.]+)$/,"Hold on… $1"],[/^MVP (.+) · (-?\d+)점$/,"MVP $1 · $2 pts"],[/^(.+) 깃발 획득!$/,"$1 grabbed the flag!"],[/^(.+) 팀 득점… (\d+) : (\d+)$/,"Team $1 scores… $2 : $3"],[/^(.+) 팀 승리! (\d+) : (\d+)$/,"Team $1 wins! $2 : $3"],[/^(\d+)명 접속$/,"$1 online"],[/^(\d+)발 부채꼴$/,"$1-shot fan"],[/^★ 기술 · (.+)$/,m=>"★ Skill · "+tr(m[1])],[/^◆ (.+)$/,m=>"◆ "+tr(m[1])],[/^격파 (\d+)$/,"KO $1"],[/^(-?\d+)점$/,"$1 pts"],[/^경기 중 · (\d+)초 남음$/,"In match · $1s left"],[/^득점! (\d+) : (\d+)$/,"Score! $1 : $2"],[/^무승부!? (\d+) : (\d+)$/,"Draw $1 : $2"],[/^방 ([A-Z0-9]+)$/,"Room $1"],[/^방 ([A-Z0-9]+) · 이름만 정하면 바로 들어가요\.$/,"Room $1 · pick a name and you're in."],[/^우리 깃발을 (.+)에게 뺏겼어요!$/,"$1 stole our flag!"],[/^우승: (.+)$/,"Winner: $1"],[/^지금 (\d+)명$/,"$1 now"],[/^혼자 하기 · AI (\d+)명$/,"Solo · $1 AI"],[/^🎉 (.+)팀 승리! (\d+) : (\d+)$/,"🎉 Team $1 wins! $2 : $3"],[/^🎉 (.+) 우승!$/,"🎉 $1 wins!"],[/^🏆 우리 팀 승리! (\d+) : (\d+)$/,"🏆 Our team wins! $1 : $2"],[/^AI (\d+)명$/,"$1 AI"],[/^(\d+)분$/,"$1 min"],[/^상대 AI (\d+)명$/,"$1 AI rivals"],[/^(.+)!$/,m=>{const t=tr(m[1]);return t!==m[1]?t+"!":m[0]}]];
 const EN_ADJ=["Blue","Red","Dreamy","Shiny","Brave","Sleepy","Hungry","Sneaky","Lazy","Plucky","Quiet","Noisy","Squishy","Sturdy","Glowing","Dawn","Midnight","Sweet","Spicy","Fluffy","Swift","Goofy","Jolly","Warm","Chilly","Tiny","Giant","Golden","Silver","Green"];
 const EN_NOUN=["Sunset","Flame","Wind","Cloud","Wave","Bolt","Moon","Comet","Flake","Sprout","Maple","Tiger","Raccoon","Cat","Penguin","Owl","Dolphin","Mole","Hamster","Bear","Potato","Dumpling","Pancake","Jelly","Candy","Hammer","Shield","Rocket","Compass","Balloon"];
-Object.assign(EN,{"👥 멀티플레이":"👥 Multiplayer","👥 같이 하기":"👥 Play together","캠페인":"Campaign","같이 하기":"Together","🏠 방 만들기":"🏠 Create room","🔄 새로고침":"🔄 Refresh","← 뒤로":"← Back","열린 방을 누르면 바로 들어가요":"Tap an open room to join","열린 방은 들어가고, 빈 방은 눌러서 만들어요":"Tap an open room to join, an empty one to create it","빈 방을 눌러 방을 만들고 친구를 불러 보세요!":"Tap an empty room to create it and invite friends!","＋ 눌러서 방 만들기":"＋ Tap to create","빈 방":"Empty","확인 못 함":"Couldn't check","방":"Room","모드 확인 중":"Checking mode","⛔ 가득 참":"⛔ Full","🔴 게임 중":"🔴 In game","🟡 곧 시작":"🟡 Starting","👀 방장 없음":"👀 No host","🟢 대기 중":"🟢 Waiting","🏁 깃발뺏기":"🏁 Flag Grab","❄ 설원 대난투":"❄ Snowfield brawl","🌴 정글 대난투":"🌴 Jungle brawl","🏜 사막 대난투":"🏜 Desert brawl","🌴 정글":"🌴 Jungle","🏜 사막":"🏜 Desert","서버에 연결이 안 돼요. 잠시 뒤 다시 해 보세요.":"Can't reach the server. Try again soon.","열린 방이 없어요. 방을 만들어 친구를 불러 보세요!":"No open rooms. Create one and invite friends!","🔄 새로고침을 누르면 다시 확인해요":"Tap 🔄 Refresh to check again","지금 연결 방식에선 방 목록을 볼 수 없어요. 코드로 들어가세요.":"Room list isn't available on this connection. Join by code."});
+Object.assign(EN,{"초보 환영!":"Beginners welcome!","고수만 와라!":"Pros only!","즐겜 방":"Just for fun","한 판만 더!":"One more round!","친구들 모여라!":"Friends, assemble!","탱크 파티!":"Tank party!","퇴근 후 한 판":"After-work round","점심시간 대난투":"Lunch-break brawl","오늘의 챔피언은?":"Who's the champ today?","쾅쾅 대작전":"Operation Boom","느긋하게 한 판":"Easy-going round","빠르게 한 판":"Quick round","👥 멀티플레이":"👥 Multiplayer","👥 같이 하기":"👥 Play together","캠페인":"Campaign","같이 하기":"Together","🏠 방 만들기":"🏠 Create room","🔄 새로고침":"🔄 Refresh","← 뒤로":"← Back","열린 방을 누르면 바로 들어가요":"Tap an open room to join","열린 방은 들어가고, 빈 방은 눌러서 만들어요":"Tap an open room to join, an empty one to create it","빈 방을 눌러 방을 만들고 친구를 불러 보세요!":"Tap an empty room to create it and invite friends!","＋ 눌러서 방 만들기":"＋ Tap to create","빈 방":"Empty","확인 못 함":"Couldn't check","방":"Room","모드 확인 중":"Checking mode","⛔ 가득 참":"⛔ Full","🔴 게임 중":"🔴 In game","🟡 곧 시작":"🟡 Starting","👀 방장 없음":"👀 No host","🟢 대기 중":"🟢 Waiting","🏁 깃발뺏기":"🏁 Flag Grab","❄ 설원 대난투":"❄ Snowfield brawl","🌴 정글 대난투":"🌴 Jungle brawl","🏜 사막 대난투":"🏜 Desert brawl","🌴 정글":"🌴 Jungle","🏜 사막":"🏜 Desert","서버에 연결이 안 돼요. 잠시 뒤 다시 해 보세요.":"Can't reach the server. Try again soon.","열린 방이 없어요. 방을 만들어 친구를 불러 보세요!":"No open rooms. Create one and invite friends!","🔄 새로고침을 누르면 다시 확인해요":"Tap 🔄 Refresh to check again","지금 연결 방식에선 방 목록을 볼 수 없어요. 코드로 들어가세요.":"Room list isn't available on this connection. Join by code."});
 const TRC=new Map();function tr(s){if(LANG!=='en'||typeof s!=='string'||!/[가-힣]/.test(s))return s;if(TRC.has(s))return TRC.get(s);const r=tr0(s);if(TRC.size<4000)TRC.set(s,r);return r}
 function tr0(s){const t=s.trim();if(EN[t]!=null)return s.replace(t,EN[t]);for(const[r,v]of ENRX){const m=t.match(r);if(m){const o=typeof v==='function'?v(m):t.replace(r,v);if(o!==t)return o}}
   if(t.includes(' · ')){const o=t.split(' · ').map(tr).join(' · ');if(o!==t)return o}return s}
@@ -623,7 +623,7 @@ body.bi2 #fireBtn.wton em,body.bi2 #fireBtn.lzon em{color:#fffbb0}
         <h2 class="ctr" id="lTitle">대난투 한 판!</h2>
         <p class="ctr" id="lSub">탈것 고르고, 링크로 친구 불러서 쾅!</p>
         <div class="lmenu"><button class="big" id="campGo" type="button" data-nudge data-ng="land"><i>📜</i><b>캠페인</b></button><button class="big" id="soloGo" type="button" data-nudge data-ng="land"><i>🎮</i><b>혼자 하기</b></button><button class="big" id="mpGo" type="button" data-nudge data-ng="land"><i>👥</i><b>같이 하기</b></button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.19-영문정리</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.19-방이름선택</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0"><img src="media/moon.png?v=5" alt="" width="24" height="24" style="display:block;flex:none;image-rendering:crisp-edges;image-rendering:pixelated"><span class="hint" style="font-size:10px;line-height:1;margin:0!important;opacity:.5">© 2026 Hanpark Studio</span></div>
       </div>
     </div>
@@ -722,7 +722,7 @@ body.bi2 #fireBtn.wton em,body.bi2 #fireBtn.lzon em{color:#fffbb0}
       <div class="card">
         <h2>방 만들기</h2>
         <label for="hTitle">방 이름</label>
-        <input type="text" id="hTitle" maxlength="20" autocomplete="off" value="대난투 한 판!">
+        <select id="hTitle"><option value="대난투 한 판!">대난투 한 판!</option></select>
         <div class="row"><div><label for="hLen">⏱ 시간</label>
         <select id="hLen"><option value="60">1분</option><option value="120" selected>2분</option><option value="180">3분</option><option value="300">5분</option></select>
         </div><div><label for="hMax">👥 인원</label>
@@ -4370,7 +4370,7 @@ function ui(){const rs=rows(),key=JSON.stringify(rs);if(key!==rankKey){rankKey=k
   if(mode==="host")$('sPhase').textContent=roomState.phase==="play"?`경기 중 · ${left}초 남음`:roomState.phase==="end"?"경기 끝 · 결과 표시 중":"대기 중 · 자유 연습";
   const n=live().length,net=$('net');net.textContent='';
   if(!ch){net.textContent=NET.rt?tr("다시 연결 중…"):mode==="play"?(solo?`혼자 하기 · AI ${bots.length}명`:"혼자 연습 중"):"";return}
-  const bb=document.createElement('b');bb.textContent=`방 ${roomCode}`;const parts=[roomState.title,`${mode==="host"?n:n+1}명 접속`];if(mode==="play"&&!hostSeen)parts.push('방장 없음');net.append(bb,document.createTextNode(' · '+parts.filter(Boolean).join(' · ')))}
+  const bb=document.createElement('b');bb.textContent=`방 ${roomCode}`;const parts=[tr(roomState.title),`${mode==="host"?n:n+1}명 접속`];if(mode==="play"&&!hostSeen)parts.push('방장 없음');net.append(bb,document.createTextNode(' · '+parts.filter(Boolean).join(' · ')))}
 
 /* ---------- network (Supabase Realtime broadcast) ---------- */
 function clean(v,n){return String(v||'').replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁠-⁯﻿]/g,'').slice(0,n)}
@@ -4409,11 +4409,11 @@ function connect(code){roomCode=code;if(!window.supabase){ui();return}
   ch.on('broadcast',{event:'room'},({payload:p})=>{if(!p)return;if(!hostGate(p))return;hostSeen=performance.now();
     if(!HOST&&mode!=='host'&&RM_MD[p.md]&&p.md!==pageMd()){mdFollow(p.md,p.map);return}
     if(!CTF&&!HOST&&mode!=='host'){const pm=MAPS.includes(p.map)?p.map:'main';if(pm!==MAPK){let g={};try{g=JSON.parse(sessionStorage.getItem('rb.mapgo'))||{}}catch(e){}const n=g.pm===pm&&Date.now()-g.t<30000?g.n|0:0;if(n<2){sessionStorage.setItem('rb.mapgo',JSON.stringify({pm,t:Date.now(),n:n+1}));sessionStorage.setItem('rb.resume',JSON.stringify({k:me?'room':'link',t:Date.now()}));/* 12/15: a guest still on the name screen must keep the room hash through the map reload too */const q=new URLSearchParams(location.search);q.set('map',pm);q.delete('r');if($('nick')&&$('nick').value)store.set('dt.n',$('nick').value);location.replace(location.pathname+'?'+q.toString()+'#'+roomCode);return}}}
-    const ph=["lobby","play","end","count"].includes(p.phase)?p.phase:"lobby";roomState={phase:ph,left:Math.max(0,+p.left||0),len:+p.len||120,max:Math.max(2,Math.min(16,p.max|0||8)),title:clean(p.title,20),round:p.round|0,ai:Math.max(0,Math.min(8,p.ai|0))};
+    const ph=["lobby","play","end","count"].includes(p.phase)?p.phase:"lobby";roomState={phase:ph,left:Math.max(0,+p.left||0),len:+p.len||120,max:Math.max(2,Math.min(16,p.max|0||8)),title:rtOK(clean(p.title,20)),round:p.round|0,ai:Math.max(0,Math.min(8,p.ai|0))};
     if(ph==="play")endAt=performance.now()+roomState.left;if(CTF&&Array.isArray(p.ts)&&mode!=='host')TS=KOTH?[+p.ts[0]||0,+p.ts[1]||0]:[p.ts[0]|0,p.ts[1]|0];if(KOTH&&Array.isArray(p.z)&&mode!=='host')p.z.forEach((q,i)=>{const z=ZONES[i];if(!z)return;const[a,o]=String(q).split('/');z.p=Math.max(-1,Math.min(1,+a||0));const no=Math.max(-1,Math.min(1,o|0));if(no!==z.o){const w=z.o;z.o=no;zoneEv(z,w,[])}});
     roomLocal();
     if(mode==="play"&&!fullChecked){fullChecked=true;if(live().length+1>roomState.max)banner={t:5,s:"방이 꽉 찼어요"}}
-    $('jTitle').textContent=roomState.title||"방에 참가하기"});
+    $('jTitle').textContent=tr(roomState.title)||"방에 참가하기"});
   ch.subscribe(st=>{if(ch!==myCh)return;if(st==='SUBSCRIBED'){NET.fails=0;if(myCh.relay)NET.relayFails=0;ch.track({role:mode==="host"||HOST?"host":"player"});ui()}else if(st==='CLOSED'||st==='CHANNEL_ERROR'||st==='TIMED_OUT'){if(myCh.relay&&!myCh.opened)NET.relayFails++;netRetry()}})}
 function roomLocal(){const ph=roomState.phase;
     if(mode==='play'&&ph==='count'&&cntSeen!==roomState.round){cntSeen=roomState.round;cntEnd=performance.now()+(HOST?Math.max(0,cntAt-performance.now()):roomState.left);cntN=-1;lobbyOff=true;if(!$('result').hidden){show(null);RES=null}}
@@ -4598,7 +4598,7 @@ async function rmRefresh(){if(!RELAY_URL||rmBusy)return;rmBusy=1;const my=++rmSe
     b.append(el('span','rmL',r.L));const T=el('span','rmT'),N=el('span','rmN');b.append(T,N);
     if(!busy){b.classList.add('empty');if(r.ok){T.append(el('b','',tr('빈 방')));N.append(el('small','',tr('＋ 눌러서 방 만들기')));b.onclick=()=>rmCreate(r.L)}else{b.disabled=true;T.append(el('b','',tr('확인 못 함')))}}
     else{const md=RM_MD[h.md]?h.md:'',mx=+h.mx||0,full=mx&&r.n>=mx,ph=h.ph||'';
-      T.append(el('b','',clean(h.ti,20)||tr('방')+' '+r.L));T.append(el('small','',md?(md==='ffa'&&RM_MAP[h.mp]&&h.mp!=='main'?tr(RM_MAP[h.mp]+' 대난투'):tr(RM_MD[md])):tr('모드 확인 중')));
+      T.append(el('b','',tr(rtOK(clean(h.ti,20)))||tr('방')+' '+r.L));T.append(el('small','',md?(md==='ffa'&&RM_MAP[h.mp]&&h.mp!=='main'?tr(RM_MAP[h.mp]+' 대난투'):tr(RM_MD[md])):tr('모드 확인 중')));
       N.append(el('b','','👥 '+r.n+(mx?'/'+mx:'')));N.append(el('br'));
       N.append(el('small','',tr(full?'⛔ 가득 참':ph==='play'?'🔴 게임 중':ph==='count'?'🟡 곧 시작':!h.role?'👀 방장 없음':'🟢 대기 중')));
       b.classList.add(ph==='play'?'play':'open');if(full)b.disabled=true;else b.onclick=()=>rmJoin(r.L,md,h.mp)}
@@ -4615,13 +4615,13 @@ $('mpGo').onclick=()=>show('rooms');$('rmBack').onclick=()=>{if(window.mdPick)md
 const ALPH="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",newCode=()=>Array.from({length:5},()=>ALPH[Math.floor(Math.random()*ALPH.length)]).join('');
 const validCode=s=>/^[A-Z0-9]{1,8}$/.test(s),base=()=>window.RB_APP?RB_PUBLIC+location.search:location.href.split('#')[0];
 function startHost(code,cfg){mode="host";setView(true);show(null);cam={x:WW/2,y:WH/2+6};roomState={phase:"lobby",left:0,len:cfg.len,max:cfg.max,title:cfg.title,round:0,...(FIXLEN?{len:FIXLEN}:{}),ai:+(store.get('dt.ai')??6)};$('sAi').value=String(roomState.ai);
-  $('sCode').textContent=code;const link=base()+'#'+code;$('sLink').textContent=link;drawQR(link);$('openPlay').href=link;$('sTitle').textContent=cfg.title||"방장 패널";
+  $('sCode').textContent=code;const link=base()+'#'+code;$('sLink').textContent=link;drawQR(link);$('openPlay').href=link;$('sTitle').textContent=tr(cfg.title)||"방장 패널";
   $('sLen').value=String(cfg.len);$('sMax').value=String(cfg.max);$('help').textContent="방장 화면이에요. 링크를 친구에게 보내고, 모두 들어오면 경기 시작을 누르세요. 방장 주소는 이 기기에서만 방장으로 열려요.";
   location.hash='host-'+code;connect(code)}
-$('mkRoom').onclick=()=>show('hostForm');$('hBack').onclick=()=>{try{sessionStorage.removeItem('rb.pick')}catch(e){}show('rooms')};
+$('mkRoom').onclick=()=>{rtFill();show('hostForm')};$('hBack').onclick=()=>{try{sessionStorage.removeItem('rb.pick')}catch(e){}show('rooms')};
 /* leaving the page drops this tab from the room right away (relay presence), a page restored from the back-forward cache reconnects by reloading */
 addEventListener('pagehide',()=>{try{if(ch&&ch.relay)ch.close()}catch(e){}});addEventListener('pageshow',e=>{if(e.persisted&&roomCode)location.reload()});
-$('hostForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('hostForm').querySelector('.big');if(btn.disabled)return;btn.disabled=true;let code;const pk=rmTakePick();try{code=pk&&RELAY_URL&&!(await probeRoom(pk))?pk:await freeCode()}catch(err){code=newCode()}btn.disabled=false;beginHostPlay(code,{title:clean($('hTitle').value,20)||"대난투 한 판!",len:+$('hLen').value,max:+$('hMax').value})});
+$('hostForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('hostForm').querySelector('.big');if(btn.disabled)return;btn.disabled=true;let code;const pk=rmTakePick();try{code=pk&&RELAY_URL&&!(await probeRoom(pk))?pk:await freeCode()}catch(err){code=newCode()}btn.disabled=false;beginHostPlay(code,{title:rtOK(clean($('hTitle').value,20))||MD_TITLE[pageMd()]||"대난투 한 판!",len:+$('hLen').value,max:+$('hMax').value})});
 $('joinGo').onclick=()=>{const c=$('joinCode').value.trim().toUpperCase();if(validCode(c)){location.hash=c;openJoin(c)}else $('joinCode').focus()};
 let cntAt=0;function beginCount(){if(solo){roomState.phase='count';cntAt=performance.now()+5000;cntEnd=cntAt;cntN=-1;return}if(roomState.phase==='play')return startMatch();roomState.phase='count';cntAt=performance.now()+5000;hostT=0;if(HOST){lobbyOff=true;roomLocal()}}
 function startMatch(){if(window.pgStart)pgStart();if(FIXLEN)roomState.len=FIXLEN;CRATES.length=0;TAKEN.clear();heliSeen=-1;heliLand=-1;if(CTF)resetFlags();roomState.round++;roomState.phase="play";endAt=performance.now()+roomState.len*1000;hostT=0;if(HOST){lobbyOff=false;roomLocal()}}
@@ -4636,7 +4636,7 @@ const NUDGE_SEL='#joinForm button.big:not(.ghost),#hostForm button.big[type=subm
 // data-ng="<group>" (12/10 Han "3개 돌아가면서 발광"): visible buttons of one group take turns, one at a time, every 2.6 s (two pops each)
 setInterval(()=>{const now=performance.now(),G={};for(const b of document.querySelectorAll(NUDGE_SEL)){if(b.offsetParent===null||b.disabled){if(b._nv){b._nv=0;b.classList.remove('nudge')}continue}if(!b._nv)b._nv=now;const on=now-Math.max(b._nv,nudgeIdle)>NUDGE_MS;if(b.dataset.ng){(G[b.dataset.ng]=G[b.dataset.ng]||[]).push([b,on,Math.max(b._nv,nudgeIdle)]);continue}b.classList.toggle('nudge',on)}for(const k in G){const L=G[k],t0=Math.max(...L.map(x=>x[2]))+NUDGE_MS,i=Math.floor(Math.max(0,now-t0)/2600)%L.length;L.forEach(([b,on],j)=>b.classList.toggle('nudge',on&&j===i))}},300);let lbFirst=0,cntSeen=-1,cntEnd=0,cntN=-1;let HOST=false,lobbyOff=true,reSel=false,lobbyK='';const PVIMG={};
 function beginHostPlay(code,cfg){HOST=true;hostSince=Date.now();if(!CTF){const q=new URLSearchParams(location.search);if(q.get('map')!==MAPK||MAPR&&!q.get('rr')){q.set('map',MAPK);if(MAPR)q.set('rr','1');history.replaceState(null,'',location.pathname+'?'+q.toString()+location.hash)}}roomState={phase:"lobby",left:0,len:cfg.len,max:cfg.max,title:cfg.title,round:0,...(FIXLEN?{len:FIXLEN}:{}),ai:+(store.get('dt.ai')??6)};store.set('dt.host.'+code,JSON.stringify(cfg));location.hash='host-'+code;connect(code);hostSeen=performance.now();
-  showInvite();$('jTitle').textContent=cfg.title||'방 만들기';$('jSub').textContent='방장도 같이 뛰어요. 이름 정하고 탈것을 고르면 대기실로 가요.'}
+  showInvite();$('jTitle').textContent=tr(cfg.title)||'방 만들기';$('jSub').textContent='방장도 같이 뛰어요. 이름 정하고 탈것을 고르면 대기실로 가요.'}
 const roomLink=()=>base()+'#'+roomCode;
 // right after opening a room the host sees the invite card first (big QR + share), then picks a ride (Han 12/06)
 function showInvite(){show('invite');$('invCode').textContent=roomCode;drawQR(roomLink(),'invQrCv')}
@@ -4667,12 +4667,16 @@ function lbCountUI(ph){const on=ph==='count';if(!on){if(lbCountUI.k){lbCountUI.k
 // 12/12 Han "멀티플레이 방 다 들어간 이후에도 언제든지 게임종류 바꿀 수 있게 땅따먹기/대난투": the host flips the room's mode in the waiting room.
 // Mode is fixed per page load, so everyone reloads into the same room code in the new mode; picks are kept and the pages are passed automatically.
 // The host keeps its old hostSince across the reload, and guests hold off host takeover for a while, so the same person stays host.
-const MD_TITLE={ffa:'대난투 한 판!',koth:'땅따먹기 한 판!',ctf:'깃발뺏기 한 판!'};let mdHold=0,mdGoing=0;
+const MD_TITLE={ffa:'대난투 한 판!',koth:'땅따먹기 한 판!',ctf:'깃발뺏기 한 판!'};
+/* 12/19 Han (App Review 1.2): no free-text room names; the host picks one of 4 generated names, and only names from this list are ever shown */
+const RT_POOL=['초보 환영!','고수만 와라!','즐겜 방','한 판만 더!','친구들 모여라!','탱크 파티!','퇴근 후 한 판','점심시간 대난투','오늘의 챔피언은?','쾅쾅 대작전','느긋하게 한 판','빠르게 한 판'],RT_ALL=[...Object.values(MD_TITLE),...RT_POOL];
+const rtOK=t=>RT_ALL.includes(t)?t:'';
+function rtFill(){const sel=$('hTitle');if(!sel)return;const d=MD_TITLE[pageMd()],pool=RT_POOL.slice().sort(()=>Math.random()-.5).slice(0,3);sel.innerHTML='';for(const t of [d,...pool]){const o=document.createElement('option');o.value=t;o.textContent=tr(t);sel.append(o)}sel.value=d}let mdHold=0,mdGoing=0;
 function mdURL(md,map){const q=new URLSearchParams(location.search);['m','map','rr','r','rule'].forEach(k=>q.delete(k));if(md==='ffa'){const mp=MAPS.includes(map)?map:rollMap();q.set('map',mp);q.set('rr','1')}else{q.set('m','ctf');if(md==='ctf')q.set('rule','flag')}return location.pathname+'?'+q}
 function mdSave(k){try{const sn=solo?solo.n:0;if($('nick')&&$('nick').value)store.set('dt.n',$('nick').value);else if(me)store.set('dt.n',me.name);sessionStorage.setItem('rb.resume',JSON.stringify({k,auto:1,hs:hostSince,n:sn,t:Date.now()}))}catch(e){}}
 function mdFollow(md,map){if(mdGoing)return;mdGoing=1;mdSave('room');bigMsg(tr(RM_MD[md]),tr('게임 바꾸는 중…'),1.5);try{window.__landLdr&&__landLdr()}catch(e){}setTimeout(()=>location.replace(mdURL(md,map)+'#'+roomCode),250)}
 function mdSwitch(md){if(solo&&!solo.tut&&!mdGoing&&RM_MD[md]&&md!==pageMd()&&roomState.phase!=='play'&&roomState.phase!=='count'){mdGoing=1;mdSave('solo');SND('ping');bigMsg(tr(RM_MD[md]),tr('게임 바꾸는 중…'),1.5);try{window.__landLdr&&__landLdr()}catch(e){}setTimeout(()=>location.replace(mdURL(md,'')),300);return}if(!HOST||solo||mdGoing||!RM_MD[md]||md===pageMd()||roomState.phase==='play'||roomState.phase==='count')return;mdGoing=1;
-  const map=md==='ffa'?rollMap():'';let cfg={};try{cfg=JSON.parse(store.get('dt.host.'+roomCode))||{}}catch(e){}const t=roomState.title||'';cfg={title:Object.values(MD_TITLE).includes(t)||!t?MD_TITLE[md]:t,len:roomState.len,max:roomState.max};roomState.title=cfg.title;store.set('dt.host.'+roomCode,JSON.stringify(cfg));
+  const map=md==='ffa'?rollMap():'';let cfg={};try{cfg=JSON.parse(store.get('dt.host.'+roomCode))||{}}catch(e){}const t=roomState.title||'';cfg={title:Object.values(MD_TITLE).includes(t)||!rtOK(t)?MD_TITLE[md]:t,len:roomState.len,max:roomState.max};roomState.title=cfg.title;store.set('dt.host.'+roomCode,JSON.stringify(cfg));
   mdSave('host');if(ch)ch.send({type:'broadcast',event:'mdgo',payload:{md,map}});SND('ping');bigMsg(tr(RM_MD[md]),tr('게임 바꾸는 중…'),1.5);try{window.__landLdr&&__landLdr()}catch(e){}
   setTimeout(()=>location.replace(mdURL(md,map)+'#host-'+roomCode),450)}
 document.querySelectorAll('#lbMode button').forEach(b=>b.onclick=()=>mdSwitch(b.dataset.md));
@@ -5133,7 +5137,7 @@ let LMODE=MODE,LTXT=null;
 function landMode(m){if(m===LMODE)return;if(!LTXT){const cur=[$('lTitle').textContent,$('lSub').textContent];LTXT={ffa:[tr('대난투 한 판!'),tr('탈것 고르고, 링크로 친구 불러서 쾅!')],ctf:[tr(KOTH||!CTF?'땅따먹기 한 판!':'깃발뺏기 한 판!'),tr(KOTH||!CTF?'거점 3곳을 점령해 점수를 쌓는 팀전!':'두 팀으로 나눠 상대 깃발을 우리 기지로!')]};LTXT[MODE]=cur}LMODE=m;document.querySelectorAll('.chip.mode').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===m));try{window.__landClips&&__landClips(m)}catch(e){}}
 function modeGo(k,x){if(LMODE===MODE)return false;try{sessionStorage.setItem('rb.resume',JSON.stringify({k,mg:1,code:x||'',t:Date.now()}))}catch(e){}try{window.__landLdr&&__landLdr()}catch(e){}const q=new URLSearchParams(location.search);['m','map','rr','r'].forEach(k=>q.delete(k));if(LMODE==='ctf')q.set('m','ctf');const go=location.pathname+(q.toString()?'?'+q:'');requestAnimationFrame(()=>setTimeout(()=>{location.href=go},60));return true}
 document.querySelectorAll('.chip.mode').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.m===MODE);b.onclick=()=>landMode(b.dataset.m)});
-if(CTF){$('hTitle').value=KOTH?'땅따먹기 한 판!':'깃발뺏기 한 판!';document.querySelector('#board h2').textContent='팀전 점수';
+if(CTF){document.querySelector('#board h2').textContent='팀전 점수';
   [...$('botN').options].forEach((o,i)=>o.text=['2 vs 2','3 vs 3','4 vs 4','5 vs 5'][i]);document.querySelector('.cyc[data-sel=botN] small').textContent='팀';cycLbl()}
 $('soloGo').onclick=()=>{P0B='land';solo={n:5,lv:1};$('botLv').value=store.get('dt.lv')==='1'?'1':'0';cycLbl();$('soloOpts').hidden=false;show('joinForm');page(0);$('jTitle').textContent="혼자 하기";$('jSub').textContent="이름만 정하면 바로 시작해요.";};
 $('again').onclick=()=>{
@@ -6353,7 +6357,7 @@ function opSel(){$('campSel').classList.add('opv');const open=campAllClear(),O=O
 
 let h=(location.hash||'').slice(1).toUpperCase();
 {const q=new URLSearchParams(location.search),r=(q.get('r')||'').toUpperCase();if(!h&&validCode(r)){h=r;q.delete('r');const qs=q.toString();history.replaceState(null,'',location.pathname+(qs?'?'+qs:'')+'#'+r)}}
-if(h.startsWith('HOST-')&&validCode(h.slice(5))){const code=h.slice(5);let cfg=null;try{cfg=JSON.parse(store.get('dt.host.'+code))}catch(e){}if(cfg)beginHostPlay(code,cfg);else{location.hash=code;openJoin(code)}}
+if(h.startsWith('HOST-')&&validCode(h.slice(5))){const code=h.slice(5);let cfg=null;try{cfg=JSON.parse(store.get('dt.host.'+code))}catch(e){}if(cfg){cfg.title=rtOK(cfg.title)||'대난투 한 판!';beginHostPlay(code,cfg)}else{location.hash=code;openJoin(code)}}
 else if(validCode(h))openJoin(h);else{const tq=new URLSearchParams(location.search).get('tut');if(UNITS[tq])startTut(tq);else if(CAMP_MAP[CAMP_Q]){if(MONQ&&CAMPS[CAMP_Q])monStart(CAMP_Q,MONQ);else if(OPS[OP_Q]&&CAMPS[CAMP_Q])opStart(CAMP_Q,OP_Q);else campStart(CAMP_Q,+(new URLSearchParams(location.search).get('ms'))||1)}else{show('land');const cs=new URLSearchParams(location.search).get('cs');if(OPS[new URLSearchParams(location.search).get('o')])csOp=new URLSearchParams(location.search).get('o');if(MON[new URLSearchParams(location.search).get('k')])csMon=new URLSearchParams(location.search).get('k');if(cs)campSel(CAMPS[cs]||cs==='ops'||cs==='mon'?cs:'tank')}}
 /* 12/13 Han "두개는 다음단계 선택하게, 중간에 한페이지 만들어서": landing has only 캠페인/혼자 하기/같이 하기; 혼자·같이 open #mdPick (big 대난투 / 땅따먹기 buttons) before the old flow.
    Real taps on #soloGo/#mpGo open the picker; programmatic .click() (resume after a mode reload, tutorial return) still runs the old flow directly. */
