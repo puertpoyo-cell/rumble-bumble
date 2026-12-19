@@ -16,7 +16,8 @@
     "@capacitor/core": "^9.2.0",
     "@capacitor/haptics": "^9.0.0",
     "@capacitor/ios": "^9.2.0",
-    "@capacitor/splash-screen": "^9.0.2"
+    "@capacitor/splash-screen": "^9.0.2",
+    "@capgo/capacitor-updater": "9.1.4"
   },
   "devDependencies": {
     "@capacitor/assets": "^4.0.0",
