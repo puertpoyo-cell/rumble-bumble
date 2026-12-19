@@ -42,11 +42,13 @@ h2{font-size:32px;font-weight:900;color:#ffd23f;margin-bottom:16px;letter-spacin
 .btn:active{transform:scale(.98)}
 .note{background:#2a2230;border-left:5px solid #ff8a6b;border-radius:10px;padding:16px 18px;font-size:17px;line-height:1.8;font-weight:700;margin-top:6px}
 .note b{color:#ff8a6b;margin-right:6px}
-footer{text-align:center;padding:44px 18px 40px}
+footer{text-align:center;padding:44px 18px 90px}
 footer b{display:block;font-size:22px;margin-bottom:6px}
 footer span{font-size:13px;color:#8792ad}
 footer a{color:#8792ad}
 .vid{display:block;width:100%;max-width:300px;margin:0 auto;aspect-ratio:9/16;border-radius:16px;border:3px solid #2c3757;background:#000}
+.snd{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:10;background:#ff8a6b;color:#fff;border:0;border-radius:999px;font-family:inherit;font-size:15px;font-weight:900;line-height:1;padding:13px 18px;box-shadow:0 4px 14px rgba(0,0,0,.45);cursor:pointer}
+.snd.on{background:#222c47;border:2px solid #ffd23f;color:#ffd23f}
 </style>
 </head>
 <body><div class="wrap">
@@ -83,5 +85,19 @@ footer a{color:#8792ad}
   </section>
 
   <footer><b>고마워요!</b><span>Hanpark Studio · <a href="mailto:hanpark.games@gmail.com">hanpark.games@gmail.com</a></span></footer>
+<button class="snd" id="snd" type="button">🔊 소리 켜기</button>
+<script>
+(function(){
+  var b=document.getElementById('snd'),jingle=new Audio('bgm/intro.m4a'),loop=new Audio('bgm/title.m4a'),on=false;
+  jingle.preload='auto';loop.loop=true;loop.volume=.55;
+  jingle.addEventListener('ended',function(){if(on)loop.play().catch(function(){});});
+  b.addEventListener('click',function(){
+    on=!on;
+    if(on){jingle.currentTime=0;jingle.play().catch(function(){});b.textContent='🔇 소리 끄기';b.classList.add('on');}
+    else{jingle.pause();loop.pause();b.textContent='🔊 소리 켜기';b.classList.remove('on');}
+  });
+  document.addEventListener('visibilitychange',function(){if(document.hidden){jingle.pause();loop.pause();}else if(on){(jingle.ended||jingle.currentTime===0?loop:jingle).play().catch(function(){});}});
+})();
+</script>
 </div></body>
 </html>
