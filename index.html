@@ -623,7 +623,7 @@ body.bi2 #fireBtn.wton em,body.bi2 #fireBtn.lzon em{color:#fffbb0}
         <h2 class="ctr" id="lTitle">대난투 한 판!</h2>
         <p class="ctr" id="lSub">탈것 고르고, 링크로 친구 불러서 쾅!</p>
         <div class="lmenu"><button class="big" id="campGo" type="button" data-nudge data-ng="land"><i>📜</i><b>캠페인</b></button><button class="big" id="soloGo" type="button" data-nudge data-ng="land"><i>🎮</i><b>혼자 하기</b></button><button class="big" id="mpGo" type="button" data-nudge data-ng="land"><i>👥</i><b>같이 하기</b></button></div>
-        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.19-채팅정리</p>
+        <p class="hint ctr" id="verTag" style="opacity:.55;font-size:11px;margin:8px 0 0">버전 12.19-폭격수리</p>
         <div id="copyTag" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0"><img src="media/moon.png?v=5" alt="" width="24" height="24" style="display:block;flex:none;image-rendering:crisp-edges;image-rendering:pixelated"><span class="hint" style="font-size:10px;line-height:1;margin:0!important;opacity:.5">© 2026 Hanpark Studio</span></div>
       </div>
     </div>
@@ -2966,7 +2966,7 @@ const magR=c=>c&&(c.oc||0)>=1?MAG_ROC:MAG_R;
 const STRK=[],STR_D=.18,STR_R=9,MAG_KEEP=12,MAG_PICK=12,MAG_PSP=.3,ZSL_T=.6,ZSL_M=.8,MAG_TZ=16,magMz=c=>{const a=c.a!=null?c.a:c.t;return[c.x-Math.cos(a)*7,c.y-Math.sin(a)*7]};
 const BCH_T=.7,BCH_OC=1,BCH_SLOW=.7,/* 12/16 Han "버기 기모을때는 조금 느려져야": move x.7 while the coil charges (tank charge .55, mech laser .5) */bchOn=c=>MAGB&&c.u==='buggy'&&((c===me?c.bch:c.bwu)||0)>0,bchT=c=>(c.oc||0)>=1?BCH_OC:BCH_T;
 function magAim(c,x,y,hi){const R0=U(c).range*HB(hi==null?tierOf(c):hi);let a=c.t,d=c.haD!=null?c.haD:0;const t=c.aimT;if(c.haD==null&&t&&t.dead<=0){const dd=Math.hypot(t.x-x,t.y-y);if(dd<=R0+10){a=Math.atan2(t.y-y,t.x-x);d=dd}}return[a,Math.max(16,Math.min(R0,d||R0))]}
-function stepStrikes(dt){for(let i=STRK.length-1;i>=0;i--){const k=STRK[i];k.t-=dt;if(k.t>0){if(Math.random()<dt*40)fx.push({dring:1,x:k.x,y:k.y,r:4+10*k.t/STR_D,R:3,life:.08,L:.08,cy:1});continue}STRK.splice(i,1);const{x,y,oc}=k;
+function stepBolts(dt){for(let i=STRK.length-1;i>=0;i--){const k=STRK[i];k.t-=dt;if(k.t>0){if(Math.random()<dt*40)fx.push({dring:1,x:k.x,y:k.y,r:4+10*k.t/STR_D,R:3,life:.08,L:.08,cy:1});continue}STRK.splice(i,1);const{x,y,oc}=k;
   fx.push({bolt:1,ch:0,x,y,x1:x,y1:y,z0:70,z1:0,life:.2,L:.2,seed:Math.random()*1e4|0});fx.push({flash:1,x,y,z:2,r:oc?12:9,life:.12,L:.12,col:'#ffffff'});fx.push({dring:1,x,y,r:3,R:oc?22:16,life:.3,L:.3,cy:1});
   for(let j=0;j<(oc?14:9);j++){const a=Math.random()*7,v=40+Math.random()*80;fx.push({x,y,z:3,vz:40,g:1,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.7,life:.3,L:.3,col:j%2?(oc?'#fff36a':'#7fe0ff'):'#ffffff'})}
   SND('shock',x,y,{R:300,v:.7});if(me&&Math.hypot(me.x-x,me.y-y)<60)shake=Math.max(shake,me.id===k.owner?2+(oc?2:0):2);
@@ -3011,7 +3011,7 @@ function stepMags(dt){for(let i=MAGS.length-1;i>=0;i--){const m=MAGS[i];m.t+=dt;
   if(m.life>=MAG_KEEP||!ow&&m.life>.5){puff(m.x,m.y,'#c9ced5');MAGS.splice(i,1)}}}
 // little red horseshoe magnet in dots (silver poles up), black outline; ring while it pulls
 // 12/16 Han "자석던지기도 32방향도트찍어주고": the thrown magnet is the same voxel U as the one on the buggy (upright, poles up), baked in 32 directions; it spins in flight and lands facing the throw
-const magOut=c=>MAGS.some(m=>m.o===c.id),MGO=-6*HDK,bugL=(S,c,w)=>S.nm&&c.u==='buggy'?(w?S.nmsw[w][c.ci]:S.nm[c.ci]):(w?S.sw[w][c.ci]:S.base[c.ci]);
+const magOut=c=>MAGS.some(m=>m.o===c.id),MGO=-6*HDK,bugL=(S,c,w)=>{const nm=S.nm&&c.u==='buggy',L=w&&(nm?S.nmsw:S.sw);return L&&L[w]&&L[w][c.ci]||nm&&S.nm[c.ci]||S.base[c.ci]};// 12/19: colours added after the sway copies were made (연합 army etc.) fall back to the plain model instead of crashing the frame
 let MAG3=null;function magModel(){return hdScale(magModel0(),0)}function magModel0(){const K=hdMats(0),R=4.2,T=1.75,L=3.8,zc=T+R;return{ex:[-2,2,-6.1,6.1,zc+L+.2],f:(x,y,z)=>{const ay=Math.abs(y),v=z-zc,w=x;let d=9,pole=0;if(v<=0)d=Math.hypot(Math.hypot(y,v)-R,w);else if(v<=L){d=Math.hypot(ay-R,w);pole=v>L-1.6}
   if(d<T){if(pole)return v>L-.6||w<-.5?K.WT:K.ST;return w<-.5?K.RL:w>.6?K.RDD:K.RD}return 0}}}
 const MAG_PX=['.WWW...WWW.','.SSS...SSS.','.LRR...RRD.','.LRR...RRD.','.LRR...RRD.','.LRRR.RRRD.','..LRRRRRD..','...DDDDD...'],MAG_PC={W:'#f2f5f8',S:'#a3abb5',L:'#ff6a4a',R:'#d9442e',D:'#8f1a10'};
@@ -3040,7 +3040,7 @@ function stepBugZap(dt){if(me&&me.chT>0)me.chT-=dt;for(const v of[me,...bots]){i
     for(const o of tanks()){if(o.u!=='buggy'||o===u||o===v||o.dead>0||o.ride>0||ally(o,v)||ally(o,u))continue;if(Math.hypot(o.x-u.x,o.y-u.y)<BZ_R+TR||samePud(o,u)){src=o;from=u;cm=BZ_CH;break}}if(src)break}
   if(!src){v.bzT=0;continue}v.bzT=(v.bzT||0)+dt;if(v.bzT<BZ_T)continue;v.bzT-=BZ_T;v.bzA=(v.bzA||0)+BZ_DMG*BZ_M[n]*cm;{const a=from||src;bolt(a.x,a.y,v.x,v.y,from?1:0);for(const p of PUDDLES)if(Math.hypot(p.x-a.x,p.y-a.y)<p.r&&Math.hypot(p.x-v.x,p.y-v.y)<p.r)pudFlash(p,.3)}if(from&&src===me&&tut)tutEv('chain',{c:v});if(from&&v===me&&!(v.chT>0)){v.chT=2;banner={t:.8,s:LANG==='en'?'Chain shock!':'감전 연쇄!'}}
   if(v.bzA>=.2-1e-6){const ap=Math.floor(v.bzA*5+1e-6)/5;v.bzA=Math.round((v.bzA-ap)*100)/100;TSRC='ezap';damage(v,src===me?myId:src.id,ap);TSRC='';SND('zap',v.x,v.y,{v:.5})}}}
-function stepSkills(dt){stepMags(dt);stepStrikes(dt);if(!MAGB)stepBugZap(dt);for(const c of tanks()){c.dash=Math.max(0,(c.dash||0)-dt);if(c.isBot||c===me){const was=c.bur>0;c.bur=Math.max(0,(c.bur||0)-dt);if(was&&!c.bur&&c.dead<=0)burPop(c);if(c.dead<=0)c.sp=Math.min(1,(c.sp||0)+dt/(c.u==='mech'?MECH_HOP:c.u==='mortar'?16:c.u==='tank'?42:c.u==='van'?35:25))}
+function stepSkills(dt){stepMags(dt);stepBolts(dt);if(!MAGB)stepBugZap(dt);for(const c of tanks()){c.dash=Math.max(0,(c.dash||0)-dt);if(c.isBot||c===me){const was=c.bur>0;c.bur=Math.max(0,(c.bur||0)-dt);if(was&&!c.bur&&c.dead<=0)burPop(c);if(c.dead<=0)c.sp=Math.min(1,(c.sp||0)+dt/(c.u==='mech'?MECH_HOP:c.u==='mortar'?16:c.u==='tank'?42:c.u==='van'?35:25))}
   c.ramT=Math.max(0,(c.ramT||0)-dt);if(c.rcT>0)c.rcT-=dt;const AR=ACCEL[c.u],ram=AR&&c.dead<=0&&!(c.dash>0)&&c.ramT<=0&&((c.rev||0)>(AR.on||.85)||c.rv);
   // 12/12 Han "도저 미는 효과 나오면 도저도 조금 밀리게, 벽에 연속으로 미는 게 사기": my own dozer bounces back off whoever it rams
   if(ram&&c.u==='van'&&(c===me||c.isBot)&&!(c.rcT>0))for(const v of tanks()){if(v===c||v.dead>0||v.bur>0||v.ride>0||ally(v,c))continue;const dx=v.x-c.x,dy=v.y-c.y;if(Math.hypot(dx,dy)>=AR.r)continue;const ka=Math.atan2(dy,dx);if(Math.abs(Math.atan2(Math.sin(ka-c.a),Math.cos(ka-c.a)))>=RAM_FRONT)continue;
