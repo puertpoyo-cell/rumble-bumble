@@ -104,12 +104,12 @@ section{margin-top:18px}
 h2{font-size:18px;font-weight:900;color:var(--gold);letter-spacing:-.3px;line-height:1.25}
 .sec-hint{font-size:11.5px;font-weight:800;color:var(--sky);white-space:nowrap}
 
-/* 4 Mode Summary Cards (Home 1st screen) */
-.mode-grid{display:grid;grid-template-columns:1fr;gap:8px}
+/* 4 Mode Summary Cards (Home 1st screen — packed with live auto-loop clips) */
+.mode-grid{display:grid;grid-template-columns:1fr;gap:10px}
 .mcard{
-  display:flex;align-items:center;gap:11px;width:100%;text-align:left;
-  background:var(--card);border:1.5px solid var(--line);border-radius:13px;
-  padding:12px 12px;color:#fff;font-family:inherit;cursor:pointer;
+  display:flex;flex-direction:column;gap:9px;width:100%;text-align:left;
+  background:var(--card);border:1.5px solid var(--line);border-radius:14px;
+  padding:11px 11px 11px;color:#fff;font-family:inherit;cursor:pointer;
   transition:border-color .15s,background .15s,transform .1s;
 }
 .mcard:hover{background:var(--card-hi);border-color:var(--sky)}
@@ -117,26 +117,55 @@ h2{font-size:18px;font-weight:900;color:var(--gold);letter-spacing:-.3px;line-he
 .mcard.coral:hover{border-color:var(--coral)}
 .mcard.gold:hover{border-color:var(--gold)}
 .mcard.mint:hover{border-color:var(--mint)}
+.mcard-top{display:flex;align-items:center;gap:10px;width:100%}
 .mico{
-  flex:0 0 40px;height:40px;border-radius:10px;
+  flex:0 0 38px;height:38px;border-radius:10px;
   display:flex;align-items:center;justify-content:center;
   background:var(--bg-deep);border:2px solid var(--sky);
 }
 .mcard.coral .mico{border-color:var(--coral)}
 .mcard.gold .mico{border-color:var(--gold)}
 .mcard.mint .mico{border-color:var(--mint)}
-.mico svg{width:22px;height:22px;display:block}
+.mico svg{width:20px;height:20px;display:block}
 .mtxt{flex:1;min-width:0}
-.mtxt h3{font-size:15.5px;font-weight:900;line-height:1.25;color:#fff}
-.mtxt p{margin-top:3px;font-size:12.5px;line-height:1.38;color:var(--sub)}
+.mtxt h3{font-size:15.5px;font-weight:900;line-height:1.22;color:#fff}
+.mtxt p{margin-top:2px;font-size:12px;line-height:1.35;color:var(--sub)}
 .mgo{
   flex:0 0 auto;display:inline-flex;align-items:center;gap:2px;
-  font-size:12px;font-weight:900;color:var(--sky);
+  font-size:11.5px;font-weight:900;color:var(--sky);
   background:var(--sky-bg);border-radius:7px;padding:5px 8px;white-space:nowrap;
 }
 .mcard.coral .mgo{color:#ffb39e;background:var(--coral-bg)}
 .mcard.gold .mgo{color:var(--gold);background:#362c12}
 .mcard.mint .mgo{color:var(--mint);background:var(--mint-bg)}
+.mclips{
+  display:grid;grid-template-columns:1fr 1fr;gap:7px;width:100%;
+  pointer-events:none;
+}
+.mclip{
+  position:relative;width:100%;border-radius:9px;overflow:hidden;
+  background:#090e1c;border:1.5px solid var(--line);
+  aspect-ratio:4 / 5;pointer-events:none;
+}
+.mclip.land{aspect-ratio:16 / 10}
+.mclip video{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;object-position:center 44%;display:block;
+  pointer-events:none;
+}
+.mclip.fit-contain video{object-fit:contain;object-position:center;background:#090e1c}
+.mclip-tag{
+  position:absolute;left:5px;right:5px;bottom:5px;
+  display:inline-flex;align-items:center;max-width:calc(100% - 10px);width:fit-content;
+  padding:3px 7px;border-radius:6px;
+  background:rgba(9,14,28,.84);border:1px solid rgba(76,194,255,.42);
+  color:#f4f8ff;font-size:11px;font-weight:900;line-height:1.25;letter-spacing:-.2px;
+  text-shadow:0 1px 2px rgba(0,0,0,.9);
+  pointer-events:none;
+}
+.mcard.coral .mclip-tag{border-color:rgba(255,138,107,.5)}
+.mcard.gold .mclip-tag{border-color:rgba(255,210,63,.5)}
+.mcard.mint .mclip-tag{border-color:rgba(99,230,160,.5)}
 
 /* Device Auto-Detect Invite Section (Right below modes) */
 .tabs{
@@ -412,44 +441,92 @@ footer a{color:#9fd0ff;text-decoration:underline;text-underline-offset:3px}
 
     <section id="modes">
       <div class="sec-head">
-        <h2 data-ko="모드별 2.2 핵심 변화" data-en="What's New by Mode">모드별 2.2 핵심 변화</h2>
-        <span class="sec-hint" data-ko="누르면 상세 보기" data-en="Tap for details">누르면 상세 보기</span>
+        <h2 data-ko="모드별 2.2 실게임 미리보기" data-en="2.2 Live Gameplay Preview">모드별 2.2 실게임 미리보기</h2>
+        <span class="sec-hint" data-ko="카드 탭 → 4클립 상세" data-en="Tap card → 4 clips">카드 탭 → 4클립 상세</span>
       </div>
       <div class="mode-grid">
         <button class="mcard" type="button" data-open="ops">
-          <div class="mico"><svg viewBox="0 0 24 24" fill="none" stroke="#4cc2ff" stroke-width="2" stroke-linecap="square"><path d="M3 17h18M5 13h10l3-4H8l-3 4zM7 17v2M17 17v2M10 9V6h4v3"/></svg></div>
-          <div class="mtxt">
-            <h3 data-ko="연합작전" data-en="Joint Ops">연합작전</h3>
-            <p data-ko="방어·돌격 10장 신맵 · 보급 열차·탈출선 · 동료 3그룹" data-en="10 revamped maps · Supply train &amp; rescue boat · 3 ally stances">방어·돌격 10장 신맵 · 보급 열차·탈출선 · 동료 3그룹</p>
+          <div class="mcard-top">
+            <div class="mico"><svg viewBox="0 0 24 24" fill="none" stroke="#4cc2ff" stroke-width="2" stroke-linecap="square"><path d="M3 17h18M5 13h10l3-4H8l-3 4zM7 17v2M17 17v2M10 9V6h4v3"/></svg></div>
+            <div class="mtxt">
+              <h3 data-ko="연합작전" data-en="Joint Ops">연합작전</h3>
+              <p data-ko="방어·돌격 10장 신맵 · 보급 열차 · 보스 영입" data-en="10 new maps · Supply train · Boss recruit">방어·돌격 10장 신맵 · 보급 열차 · 보스 영입</p>
+            </div>
+            <span class="mgo" data-ko="자세히 ›" data-en="Details ›">자세히 ›</span>
           </div>
-          <span class="mgo" data-ko="자세히 ›" data-en="Details ›">자세히 ›</span>
+          <div class="mclips">
+            <div class="mclip">
+              <video class="home-clip" src="clips/ops_train.mp4" poster="clips/ops_train.jpg" autoplay muted loop playsinline webkit-playsinline preload="metadata"></video>
+              <span class="mclip-tag" data-ko="사막 보급 열차" data-en="Desert Supply Train">사막 보급 열차</span>
+            </div>
+            <div class="mclip">
+              <video class="home-clip" src="clips/ops_boss_vulcan.mp4" poster="clips/ops_boss_vulcan.jpg" autoplay muted loop playsinline webkit-playsinline preload="metadata"></video>
+              <span class="mclip-tag" data-ko="보스 영입 · 민호구" data-en="Recruit Minhogu">보스 영입 · 민호구</span>
+            </div>
+          </div>
         </button>
 
         <button class="mcard coral" type="button" data-open="mon">
-          <div class="mico"><svg viewBox="0 0 24 24" fill="none" stroke="#ff8a6b" stroke-width="2" stroke-linecap="square"><path d="M5 18l2-9 5-4 5 4 2 9H5zM9 12h1M14 12h1M9 16h6"/></svg></div>
-          <div class="mtxt">
-            <h3 data-ko="괴수 사냥" data-en="Monster Hunt">괴수 사냥</h3>
-            <p data-ko="곰·하마·모래벌레 3단계 무대 · 하드 명예의 전당" data-en="Bear, Hippo &amp; Sandworm Phase 3 arenas · Hard Hall of Fame">곰·하마·모래벌레 3단계 무대 · 하드 명예의 전당</p>
+          <div class="mcard-top">
+            <div class="mico"><svg viewBox="0 0 24 24" fill="none" stroke="#ff8a6b" stroke-width="2" stroke-linecap="square"><path d="M5 18l2-9 5-4 5 4 2 9H5zM9 12h1M14 12h1M9 16h6"/></svg></div>
+            <div class="mtxt">
+              <h3 data-ko="괴수 사냥" data-en="Monster Hunt">괴수 사냥</h3>
+              <p data-ko="곰·하마·모래벌레 3단계 무대 · 하드 명예의 전당" data-en="Bear, Hippo &amp; Sandworm Phase 3 · Hard HoF">곰·하마·모래벌레 3단계 무대 · 하드 명예의 전당</p>
+            </div>
+            <span class="mgo" data-ko="자세히 ›" data-en="Details ›">자세히 ›</span>
           </div>
-          <span class="mgo" data-ko="자세히 ›" data-en="Details ›">자세히 ›</span>
+          <div class="mclips">
+            <div class="mclip">
+              <video class="home-clip" src="clips/mon_bear_cave.mp4" poster="clips/mon_bear_cave.jpg" autoplay muted loop playsinline webkit-playsinline preload="metadata"></video>
+              <span class="mclip-tag" data-ko="북극곰 3단계 얼음 굴" data-en="Polar Bear Phase 3">북극곰 3단계 얼음 굴</span>
+            </div>
+            <div class="mclip">
+              <video class="home-clip" src="clips/mon_bear_kill.mp4" poster="clips/mon_bear_kill.jpg" autoplay muted loop playsinline webkit-playsinline preload="metadata"></video>
+              <span class="mclip-tag" data-ko="결정타 6연쇄 폭발" data-en="6-Chain Finisher">결정타 6연쇄 폭발</span>
+            </div>
+          </div>
         </button>
 
         <button class="mcard gold" type="button" data-open="pvp">
-          <div class="mico"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd23f" stroke-width="2" stroke-linecap="square"><path d="M12 3l2.5 5.5L20 9.5l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-1L12 3z"/></svg></div>
-          <div class="mtxt">
-            <h3 data-ko="대난투 · 땅따먹기" data-en="Brawl · Territory">대난투 · 땅따먹기</h3>
-            <p data-ko="12칸 온라인 대기실 · 야간 시상대 · 도트 전투 이펙트" data-en="12-slot online lobby · Night podium · Pixel combat VFX">12칸 온라인 대기실 · 야간 시상대 · 도트 전투 이펙트</p>
+          <div class="mcard-top">
+            <div class="mico"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd23f" stroke-width="2" stroke-linecap="square"><path d="M12 3l2.5 5.5L20 9.5l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-1L12 3z"/></svg></div>
+            <div class="mtxt">
+              <h3 data-ko="대난투 · 땅따먹기" data-en="Brawl · Territory">대난투 · 땅따먹기</h3>
+              <p data-ko="12칸 온라인 대기실 · 야간 시상대 · 도트 이펙트" data-en="12-slot lobby · Night podium · Pixel VFX">12칸 온라인 대기실 · 야간 시상대 · 도트 이펙트</p>
+            </div>
+            <span class="mgo" data-ko="자세히 ›" data-en="Details ›">자세히 ›</span>
           </div>
-          <span class="mgo" data-ko="자세히 ›" data-en="Details ›">자세히 ›</span>
+          <div class="mclips">
+            <div class="mclip land">
+              <video class="home-clip" src="clips/pvp_vfx.mp4" poster="clips/pvp_vfx.jpg" autoplay muted loop playsinline webkit-playsinline preload="metadata"></video>
+              <span class="mclip-tag" data-ko="도트 전투 이펙트" data-en="Pixel Combat VFX">도트 전투 이펙트</span>
+            </div>
+            <div class="mclip land">
+              <video class="home-clip" src="clips/pvp_podium.mp4" poster="clips/pvp_podium.jpg" autoplay muted loop playsinline webkit-playsinline preload="metadata"></video>
+              <span class="mclip-tag" data-ko="야간 결과 시상대" data-en="Night Podium">야간 결과 시상대</span>
+            </div>
+          </div>
         </button>
 
         <button class="mcard mint" type="button" data-open="sys">
-          <div class="mico"><svg viewBox="0 0 24 24" fill="none" stroke="#63e6a0" stroke-width="2" stroke-linecap="square"><path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z"/></svg></div>
-          <div class="mtxt">
-            <h3 data-ko="정비소 · 시스템" data-en="Hangar · Systems">정비소 · 시스템</h3>
-            <p data-ko="메탈슬러그 정비소 · 역광 출격 · 코인·연료 · 계정 연동 · 로딩 최적화" data-en="Arcade hangar · Backlit sortie · Coins &amp; fuel · Account sync · Speed">메탈슬러그 정비소 · 역광 출격 · 코인·연료 · 계정 연동 · 로딩 최적화</p>
+          <div class="mcard-top">
+            <div class="mico"><svg viewBox="0 0 24 24" fill="none" stroke="#63e6a0" stroke-width="2" stroke-linecap="square"><path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z"/></svg></div>
+            <div class="mtxt">
+              <h3 data-ko="정비소 · 시스템" data-en="Hangar · Systems">정비소 · 시스템</h3>
+              <p data-ko="중전차 6종 파츠 · 역광 출격 · 코인·계정 · 최적화" data-en="6 heavy tanks · Backlit sortie · Coins &amp; sync">중전차 6종 파츠 · 역광 출격 · 코인·계정 · 최적화</p>
+            </div>
+            <span class="mgo" data-ko="자세히 ›" data-en="Details ›">자세히 ›</span>
           </div>
-          <span class="mgo" data-ko="자세히 ›" data-en="Details ›">자세히 ›</span>
+          <div class="mclips">
+            <div class="mclip land">
+              <video class="home-clip" src="clips/sys_parts6.mp4" poster="clips/sys_parts6.jpg" autoplay muted loop playsinline webkit-playsinline preload="metadata"></video>
+              <span class="mclip-tag" data-ko="1.5배 중전차 6종" data-en="1.5x Heavy Tanks">1.5배 중전차 6종</span>
+            </div>
+            <div class="mclip land fit-contain">
+              <video class="home-clip" src="clips/sys_coin.mp4" poster="clips/sys_coin.jpg" autoplay muted loop playsinline webkit-playsinline preload="metadata"></video>
+              <span class="mclip-tag" data-ko="3D 금·은 코인 회전" data-en="3D Coin Spin">3D 금·은 코인 회전</span>
+            </div>
+          </div>
         </button>
       </div>
     </section>
@@ -892,6 +969,58 @@ footer a{color:#9fd0ff;text-decoration:underline;text-underline-offset:3px}
     }
   }
 
+  var homeVideos = Array.prototype.slice.call(document.querySelectorAll('#homeView video.home-clip'));
+  var homeVisSet = new Set();
+  var homeObserver = null;
+
+  function safePlay(v){
+    v.muted = true;
+    v.playsInline = true;
+    v.setAttribute('playsinline', '');
+    v.setAttribute('webkit-playsinline', '');
+    if (v.preload === 'none') v.preload = 'metadata';
+    var p = v.play();
+    if (p && p.catch) p.catch(function(){});
+  }
+
+  function pauseHomeClips(){
+    homeVideos.forEach(function(v){
+      try { v.pause(); } catch (e) {}
+    });
+  }
+
+  function syncHomeClips(){
+    if (currentView !== null) { pauseHomeClips(); return; }
+    homeVideos.forEach(function(v){
+      if (homeObserver) {
+        if (homeVisSet.has(v)) safePlay(v);
+        else { try { v.pause(); } catch (e) {} }
+      } else {
+        safePlay(v);
+      }
+    });
+  }
+
+  function initHomeClipObserver(){
+    if (!('IntersectionObserver' in window)) {
+      syncHomeClips();
+      return;
+    }
+    homeObserver = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        var v = entry.target;
+        if (entry.isIntersecting) {
+          homeVisSet.add(v);
+          if (currentView === null) safePlay(v);
+        } else {
+          homeVisSet.delete(v);
+          try { v.pause(); } catch (e) {}
+        }
+      });
+    }, { rootMargin: '60px 0px', threshold: 0.1 });
+    homeVideos.forEach(function(v){ homeObserver.observe(v); });
+  }
+
   function pauseDetailClips(){
     detailClips.querySelectorAll('video').forEach(function(v){
       try { v.pause(); } catch (e) {}
@@ -911,13 +1040,11 @@ footer a{color:#9fd0ff;text-decoration:underline;text-underline-offset:3px}
     clipCount.textContent = (lang === 'en' ? clips.length + ' Clips · Auto-Loop' : '실게임 클립 ' + clips.length + '종');
     detailClips.innerHTML = clips.map(function(c){
       var cardCls = c.cls === 'port' ? 'clip-card' : 'clip-card wide';
-      return '<figure class="' + cardCls + '"><div class="clip-box ' + c.cls + '"><video src="clips/' + c.id + '.mp4" poster="clips/' + c.id + '.jpg" autoplay muted loop playsinline preload="none"></video></div><figcaption class="clip-cap">' + c.cap[lang] + '</figcaption></figure>';
+      return '<figure class="' + cardCls + '"><div class="clip-box ' + c.cls + '"><video src="clips/' + c.id + '.mp4" poster="clips/' + c.id + '.jpg" autoplay muted loop playsinline webkit-playsinline preload="none"></video></div><figcaption class="clip-cap">' + c.cap[lang] + '</figcaption></figure>';
     }).join('');
     detailClips.querySelectorAll('video').forEach(function(v){
-      v.muted = true;
       v.preload = 'auto';
-      var p = v.play();
-      if (p && p.catch) p.catch(function(){});
+      safePlay(v);
     });
     detailList.innerHTML = m.items.map(function(it){
       return '<article class="ditem"><span class="dnum px">' + it.n + '</span><h3>' + it.t[lang] + '</h3><p>' + it.p[lang] + '</p></article>';
@@ -930,6 +1057,7 @@ footer a{color:#9fd0ff;text-decoration:underline;text-underline-offset:3px}
   function openDetail(key, pushHash){
     if (!MODES[key]) return;
     currentView = key;
+    pauseHomeClips();
     renderDetail(key);
     homeView.hidden = true;
     detailView.hidden = false;
@@ -954,6 +1082,7 @@ footer a{color:#9fd0ff;text-decoration:underline;text-underline-offset:3px}
     } else {
       window.scrollTo(0, 0);
     }
+    requestAnimationFrame(syncHomeClips);
   }
 
   document.querySelectorAll('[data-open]').forEach(function(btn){
@@ -981,6 +1110,7 @@ footer a{color:#9fd0ff;text-decoration:underline;text-underline-offset:3px}
   var initView = (params.get('view') || (location.hash || '').replace('#', '')).toLowerCase();
   applyLang();
   applyOsView();
+  initHomeClipObserver();
   if (MODES[initView]) openDetail(initView, false);
 })();
 </script>
