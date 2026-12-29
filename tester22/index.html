@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>럼블범블 2.2 전면 작전 — 테스터 업데이트 · 초대 안내</title>
+<meta name="description" content="럼블범블 2.2 전면 작전(2.0→2.2) 모드별 핵심 요약과 아이폰(TestFlight)·안드로이드(Google Play) 기기별 자동 초대 안내.">
+<meta property="og:title" content="럼블범블 2.2 전면 작전 — 테스터 업데이트 · 초대 안내">
+<meta property="og:description" content="2.2 전면 작전 핵심 변경을 한눈에 보고, 내 기기(iPhone / Android)에 맞는 업데이트·설치 안내를 바로 확인하세요.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#141b2e">
+<link rel="icon" href="assets/icon.png">
+<style>
+@font-face{font-family:"Galmuri11";src:url(assets/Galmuri11-Bold.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{
+  --bg:#141b2e;
+  --bg-deep:#0d1323;
+  --card:#1d2742;
+  --card-hi:#253358;
+  --line:#2f3e66;
+  --gold:#ffd23f;
+  --sky:#4cc2ff;
+  --sky-bg:#14304f;
+  --coral:#ff8a6b;
+  --coral-bg:#382230;
+  --mint:#63e6a0;
+  --mint-bg:#14382c;
+  --btn:#1b73e8;
+  --txt:#ffffff;
+  --sub:#cbd5ec;
+  --mute:#8b98b8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg);scroll-behavior:smooth}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+  color:var(--txt);
+  background:radial-gradient(120% 45% at 50% 0%,#1f2d52 0%,var(--bg) 52%);
+  -webkit-text-size-adjust:100%;
+  word-break:keep-all;
+  overflow-wrap:break-word;
+  overflow-x:hidden;
+}
+.px{font-family:"Galmuri11",monospace;-webkit-font-smoothing:none;font-smooth:never}
+.wrap{max-width:480px;margin:0 auto;padding:0 15px calc(36px + env(safe-area-inset-bottom))}
+[hidden]{display:none !important}
+
+/* Top bar */
+.top{
+  display:flex;align-items:center;gap:10px;
+  padding:calc(12px + env(safe-area-inset-top)) 0 10px;
+}
+.brand-ico{width:42px;height:42px;border-radius:11px;border:2px solid var(--line);image-rendering:pixelated;flex:0 0 42px}
+.top-meta{min-width:0}
+.top-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--coral);color:#fff;font-weight:900;font-size:12.5px;
+  padding:5px 10px;border-radius:7px;letter-spacing:-.2px;
+}
+.lang-btn{
+  margin-left:auto;background:var(--card);color:var(--sub);
+  border:2px solid var(--line);border-radius:8px;padding:6px 11px;
+  font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;
+}
+.lang-btn:hover{border-color:var(--sky);color:#fff}
+
+/* Compact Hero */
+.hero{
+  background:linear-gradient(180deg,#1e2a4a 0%,#162039 100%);
+  border:2px solid var(--line);border-radius:16px;padding:16px 15px 14px;
+  position:relative;overflow:hidden;
+}
+.hero::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(rgba(76,194,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(76,194,255,.04) 1px,transparent 1px);
+  background-size:18px 18px;
+}
+.hero>*{position:relative}
+.hero-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ver-pill{
+  display:inline-flex;align-items:center;gap:7px;
+  background:var(--bg-deep);border:2px solid var(--gold);border-radius:8px;
+  padding:4px 10px;color:var(--gold);font-size:16px;line-height:1.1;
+  text-shadow:2px 2px 0 #000;
+}
+.ver-pill small{font-family:inherit;font-size:11.5px;color:var(--sky);text-shadow:none;font-weight:800}
+.detect-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--sky-bg);border:1.5px solid var(--sky);border-radius:999px;
+  padding:4px 10px;font-size:11.5px;font-weight:900;color:#dff3ff;
+}
+.detect-pill.and{background:var(--mint-bg);border-color:var(--mint);color:#d7ffea}
+.detect-dot{width:7px;height:7px;border-radius:2px;background:currentColor;flex:0 0 7px}
+h1{
+  margin-top:10px;font-size:25px;font-weight:900;line-height:1.25;letter-spacing:-.5px;
+  text-shadow:0 2px 0 #090e1c;
+}
+h1 .y{color:var(--gold)}
+.hero-sub{margin-top:5px;font-size:13px;line-height:1.45;color:var(--sub)}
+
+/* Section headers */
+section{margin-top:18px}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:9px}
+h2{font-size:18px;font-weight:900;color:var(--gold);letter-spacing:-.3px;line-height:1.25}
+.sec-hint{font-size:11.5px;font-weight:800;color:var(--sky);white-space:nowrap}
+
+/* 4 Mode Summary Cards (Home 1st screen) */
+.mode-grid{display:grid;grid-template-columns:1fr;gap:8px}
+.mcard{
+  display:flex;align-items:center;gap:11px;width:100%;text-align:left;
+  background:var(--card);border:1.5px solid var(--line);border-radius:13px;
+  padding:12px 12px;color:#fff;font-family:inherit;cursor:pointer;
+  transition:border-color .15s,background .15s,transform .1s;
+}
+.mcard:hover{background:var(--card-hi);border-color:var(--sky)}
+.mcard:active{transform:scale(.99)}
+.mcard.coral:hover{border-color:var(--coral)}
+.mcard.gold:hover{border-color:var(--gold)}
+.mcard.mint:hover{border-color:var(--mint)}
+.mico{
+  flex:0 0 40px;height:40px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--bg-deep);border:2px solid var(--sky);
+}
+.mcard.coral .mico{border-color:var(--coral)}
+.mcard.gold .mico{border-color:var(--gold)}
+.mcard.mint .mico{border-color:var(--mint)}
+.mico svg{width:22px;height:22px;display:block}
+.mtxt{flex:1;min-width:0}
+.mtxt h3{font-size:15.5px;font-weight:900;line-height:1.25;color:#fff}
+.mtxt p{margin-top:3px;font-size:12.5px;line-height:1.38;color:var(--sub)}
+.mgo{
+  flex:0 0 auto;display:inline-flex;align-items:center;gap:2px;
+  font-size:12px;font-weight:900;color:var(--sky);
+  background:var(--sky-bg);border-radius:7px;padding:5px 8px;white-space:nowrap;
+}
+.mcard.coral .mgo{color:#ffb39e;background:var(--coral-bg)}
+.mcard.gold .mgo{color:var(--gold);background:#362c12}
+.mcard.mint .mgo{color:var(--mint);background:var(--mint-bg)}
+
+/* Device Auto-Detect Invite Section (Right below modes) */
+.tabs{
+  display:grid;grid-template-columns:1fr 1fr;gap:6px;
+  background:var(--bg-deep);border:2px solid var(--line);border-radius:12px;padding:5px;
+  margin-bottom:10px;
+}
+.tab-btn{
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  background:transparent;color:var(--mute);border:2px solid transparent;
+  border-radius:8px;padding:9px 6px;font-family:inherit;font-size:13.5px;font-weight:900;
+  cursor:pointer;
+}
+.tab-btn svg{width:16px;height:16px;flex:0 0 16px}
+.tab-btn.active{background:var(--card-hi);color:#fff;border-color:var(--sky)}
+.tab-btn.active.and{border-color:var(--mint)}
+.tab-btn .rec{
+  font-size:10px;padding:2px 5px;border-radius:4px;font-weight:900;
+  background:var(--sky);color:#0b1324;display:none;
+}
+.tab-btn.and .rec{background:var(--mint)}
+.tab-btn.detected .rec{display:inline-block}
+
+.os-grid{display:grid;grid-template-columns:1fr;gap:12px}
+.os-panel{
+  background:var(--card);border:2px solid var(--line);border-radius:15px;padding:14px 13px;
+  display:none;
+}
+.os-panel.show{display:block}
+.os-panel.highlight{border-color:var(--sky);box-shadow:0 0 0 2px rgba(76,194,255,.16)}
+.os-panel.and.highlight{border-color:var(--mint);box-shadow:0 0 0 2px rgba(99,230,160,.16)}
+
+.os-head{display:flex;align-items:center;gap:9px;margin-bottom:10px;padding-bottom:9px;border-bottom:1.5px solid var(--line)}
+.os-icon{width:34px;height:34px;border-radius:9px;overflow:hidden;flex:0 0 34px;display:flex;align-items:center;justify-content:center;background:#1b73e8}
+.os-icon.and{background:#183a2c;border:2px solid var(--mint)}
+.os-head h3{font-size:16.5px;font-weight:900;line-height:1.2}
+.os-head small{display:block;font-size:11.5px;color:var(--sub);margin-top:2px}
+
+.quick-box{
+  background:var(--bg-deep);border:1.5px solid var(--gold);border-radius:11px;
+  padding:11px 12px;
+}
+.quick-box .qtag{
+  display:inline-block;background:var(--gold);color:#11192e;font-size:11px;font-weight:900;
+  padding:2px 7px;border-radius:5px;margin-bottom:5px;
+}
+.quick-box p{font-size:13px;line-height:1.5;color:#fff}
+.quick-box b{color:var(--gold)}
+
+.btn{
+  display:block;margin-top:9px;background:var(--btn);color:#fff;text-decoration:none;
+  text-align:center;font-size:14px;font-weight:900;padding:10px 12px;border-radius:9px;
+}
+.btn.sec{background:#233357;border:1.5px solid var(--sky);color:#dff3ff}
+.btn.mint{background:#1c7a4e;color:#fff}
+.btn:active{transform:scale(.99)}
+
+/* Collapsible first-time install steps */
+details.first-box{
+  margin-top:10px;background:var(--card-hi);border:1.5px solid var(--line);
+  border-radius:11px;overflow:hidden;
+}
+details.first-box>summary{
+  list-style:none;cursor:pointer;padding:11px 12px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  font-size:13.5px;font-weight:900;color:#dff3ff;
+}
+details.first-box>summary::-webkit-details-marker{display:none}
+details.first-box>summary .chev{
+  font-size:11px;color:var(--gold);transition:transform .15s;flex:0 0 auto;
+}
+details.first-box[open]>summary .chev{transform:rotate(180deg)}
+.first-inner{padding:0 11px 11px;border-top:1px solid var(--line)}
+
+.step{
+  display:flex;gap:10px;align-items:flex-start;
+  background:var(--bg-deep);border:1.5px solid var(--line);border-radius:10px;
+  padding:10px;margin-top:8px;
+}
+.num{
+  flex:0 0 26px;height:26px;border-radius:7px;background:var(--gold);color:#11192e;
+  font-weight:900;font-size:14px;display:flex;align-items:center;justify-content:center;
+}
+.st{flex:1;min-width:0}
+.st h4{font-size:14px;font-weight:900;line-height:1.3}
+.st p{margin-top:3px;font-size:12.5px;line-height:1.48;color:var(--sub)}
+.st p b{color:var(--gold)}
+.tip{margin-top:5px;font-size:11.5px;line-height:1.45;color:var(--mute)}
+.chip-inline{
+  display:inline-block;background:#fff;color:#1b73e8;border:1px solid #c9d2e6;
+  border-radius:4px;padding:0 5px;font-size:11.5px;font-weight:800;
+}
+.mock{
+  margin-top:7px;border-radius:9px;overflow:hidden;border:1.5px solid var(--line);
+  background:#111;color:#fff;padding:7px;
+}
+.mock.lt{background:#f2f2f7;color:#111}
+.mrow{display:flex;align-items:center;gap:8px;background:#1c1c1e;border-radius:7px;padding:7px}
+.mock.lt .mrow{background:#fff}
+.mico-sm{flex:0 0 32px;height:32px;border-radius:7px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#1b73e8}
+.mico-sm img{width:100%;height:100%;display:block;image-rendering:pixelated}
+.mrt{flex:1;min-width:0}
+.mrt b{display:block;font-size:12px;line-height:1.28}
+.mrt small{display:block;font-size:10.5px;color:#8e8e93}
+.mpill{flex:0 0 auto;background:#0a84ff;color:#fff;font-size:11px;font-weight:800;border-radius:999px;padding:3px 10px}
+.mock.lt .mpill{background:#e5e5ea;color:#0a84ff}
+.msrc{display:flex;align-items:center;gap:5px;background:#2c2c2e;border-radius:6px;padding:4px 7px;font-size:11.5px;color:#e5e5ea;margin-bottom:6px}
+.shot-img{margin-top:7px;border-radius:9px;overflow:hidden;border:1.5px solid var(--line);background:#0b1020}
+.shot-img img{display:block;width:100%;height:auto}
+.note{
+  margin-top:9px;background:var(--coral-bg);border-left:4px solid var(--coral);
+  border-radius:7px;padding:9px 10px;font-size:12px;line-height:1.55;color:#ffe4dc;font-weight:700;
+}
+.note b{color:var(--coral)}
+
+/* 2nd Page: Detail View */
+.detail-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-bottom:10px;
+}
+.back-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--card-hi);color:#fff;border:2px solid var(--sky);
+  border-radius:9px;padding:8px 12px;font-family:inherit;font-size:13.5px;font-weight:900;
+  cursor:pointer;
+}
+.back-btn:hover{background:#2d406e}
+.detail-pos{font-size:12px;font-weight:800;color:var(--mute)}
+
+.mode-pills{
+  display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;
+}
+.mpill-btn{
+  background:var(--card);color:var(--sub);border:1.5px solid var(--line);
+  border-radius:8px;padding:6px 10px;font-family:inherit;font-size:12px;font-weight:800;
+  cursor:pointer;
+}
+.mpill-btn.on{background:var(--sky-bg);border-color:var(--sky);color:#fff}
+.mpill-btn.coral.on{background:var(--coral-bg);border-color:var(--coral)}
+.mpill-btn.gold.on{background:#362c12;border-color:var(--gold);color:var(--gold)}
+.mpill-btn.mint.on{background:var(--mint-bg);border-color:var(--mint);color:var(--mint)}
+
+.detail-hero{
+  background:linear-gradient(180deg,#1f2d52 0%,#18223d 100%);
+  border:2px solid var(--sky);border-radius:15px;padding:15px 14px;
+  margin-bottom:12px;
+}
+.detail-hero.coral{border-color:var(--coral)}
+.detail-hero.gold{border-color:var(--gold)}
+.detail-hero.mint{border-color:var(--mint)}
+.detail-kicker{
+  display:inline-block;font-size:11px;font-weight:900;padding:3px 8px;border-radius:6px;
+  background:var(--sky-bg);color:var(--sky);margin-bottom:6px;
+}
+.detail-hero.coral .detail-kicker{background:var(--coral-bg);color:#ffb39e}
+.detail-hero.gold .detail-kicker{background:#362c12;color:var(--gold)}
+.detail-hero.mint .detail-kicker{background:var(--mint-bg);color:var(--mint)}
+.detail-hero h2{font-size:22px;color:#fff;margin-bottom:4px}
+.detail-hero p{font-size:13px;line-height:1.5;color:var(--sub)}
+
+.dlist{display:grid;grid-template-columns:1fr;gap:9px}
+.ditem{
+  background:var(--card);border:1.5px solid var(--line);border-radius:13px;padding:13px 13px;
+}
+.ditem .dnum{
+  display:inline-block;font-size:11px;font-weight:900;color:var(--gold);
+  background:var(--bg-deep);border:1px solid var(--line);border-radius:5px;
+  padding:2px 7px;margin-bottom:5px;
+}
+.ditem h3{font-size:15.5px;font-weight:900;line-height:1.3;color:#fff}
+.ditem p{margin-top:5px;font-size:13px;line-height:1.55;color:var(--sub)}
+.ditem p b{color:var(--gold)}
+
+/* Detail Page In-Game Video Gallery */
+.clip-sec{margin-bottom:13px}
+.clip-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
+.clip-head h3{font-size:15px;font-weight:900;color:var(--gold)}
+.clip-head span{font-size:11.5px;font-weight:800;color:var(--sky)}
+.clip-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.clip-card{
+  background:var(--bg-deep);border:1.5px solid var(--line);border-radius:12px;
+  overflow:hidden;display:flex;flex-direction:column;
+}
+.clip-card.wide{grid-column:1 / -1}
+.clip-box{position:relative;width:100%;background:#090e1c;overflow:hidden}
+.clip-box.port{aspect-ratio:9 / 16}
+.clip-box.wide{aspect-ratio:16 / 9}
+.clip-box.wide43{aspect-ratio:4 / 3}
+.clip-box.wide21{aspect-ratio:20 / 9}
+.clip-box video{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;
+}
+.clip-cap{
+  padding:7px 8px 8px;font-size:11.5px;font-weight:800;line-height:1.35;color:#e7eefc;
+  background:var(--card);border-top:1px solid var(--line);flex:1;
+}
+
+.detail-foot{
+  display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;
+}
+.df-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  border-radius:10px;padding:12px 10px;font-family:inherit;font-size:13.5px;font-weight:900;
+  cursor:pointer;text-decoration:none;border:2px solid var(--line);
+  background:var(--card-hi);color:#fff;
+}
+.df-btn.go{background:var(--gold);border-color:var(--gold);color:#11192e}
+
+/* Compact FAQ & Footer */
+details.faq-acc{
+  margin-top:16px;background:var(--card);border:1.5px solid var(--line);border-radius:12px;overflow:hidden;
+}
+details.faq-acc>summary{
+  list-style:none;cursor:pointer;padding:11px 13px;
+  display:flex;align-items:center;justify-content:space-between;
+  font-size:13.5px;font-weight:900;color:var(--gold);
+}
+details.faq-acc>summary::-webkit-details-marker{display:none}
+.faq-body{padding:0 13px 11px;border-top:1px solid var(--line)}
+.faq-item{padding:9px 0;border-top:1px solid var(--line)}
+.faq-item:first-child{border-top:0}
+.faq-item b{display:block;font-size:13px;color:#fff;margin-bottom:2px}
+.faq-item p{font-size:12.5px;line-height:1.5;color:var(--sub);overflow-wrap:anywhere}
+.faq-item a{color:#9fd0ff}
+
+footer{text-align:center;padding:22px 0 6px}
+footer .links{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;font-size:12.5px}
+footer a{color:#9fd0ff;text-decoration:underline;text-underline-offset:3px}
+.studio{
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  margin-top:12px;font-size:12px;color:var(--mute);font-weight:700;
+}
+.studio img{width:24px;height:24px;border-radius:6px;image-rendering:pixelated}
+
+/* Desktop responsive */
+@media (min-width:860px){
+  .wrap{max-width:940px;padding:0 24px 48px}
+  .hero{padding:20px 24px 18px}
+  h1{font-size:32px}
+  .mode-grid{grid-template-columns:1fr 1fr;gap:10px}
+  .dlist{grid-template-columns:1fr 1fr;gap:10px}
+  .clip-grid{grid-template-columns:repeat(4,1fr);gap:10px}
+  .clip-card.wide{grid-column:span 2}
+  body.mode-desktop .os-grid{grid-template-columns:1fr 1fr;align-items:start}
+  body.mode-desktop .os-panel{display:block}
+  body.mode-desktop .tabs{max-width:440px;margin-left:auto;margin-right:auto}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <img class="brand-ico" src="assets/icon.png" alt="럼블범블 아이콘">
+    <div class="top-meta">
+      <span class="top-badge" data-ko="2.2 전면 작전" data-en="2.2 Full Assault">2.2 전면 작전</span>
+    </div>
+    <button class="lang-btn" id="langBtn" type="button" aria-label="Switch language">EN</button>
+  </header>
+
+  <!-- ==================== 1 PAGE: COMPACT HOME ==================== -->
+  <main id="homeView">
+    <div class="hero">
+      <div class="hero-top">
+        <div class="ver-pill px">2.2 <small data-ko="전면 작전" data-en="Full Assault">전면 작전</small></div>
+        <div class="detect-pill" id="detectPill">
+          <span class="detect-dot" aria-hidden="true"></span>
+          <span id="detectShort">기기 확인 중</span>
+        </div>
+      </div>
+      <h1 data-ko='럼블범블 <span class="y">2.2 전면 작전</span><br>테스터 업데이트 · 초대' data-en='Rumble Bumble <span class="y">2.2 Full Assault</span><br>Tester Update &amp; Invite'>럼블범블 <span class="y">2.2 전면 작전</span><br>테스터 업데이트 · 초대</h1>
+      <p class="hero-sub" data-ko="아래 모드를 누르면 2.0 → 2.2 상세 변경을 볼 수 있고, 바로 밑에서 내 기기 업데이트 방법을 확인할 수 있어요." data-en="Tap any mode for 2.0 → 2.2 details, or jump straight to your device's update guide right below.">아래 모드를 누르면 2.0 → 2.2 상세 변경을 볼 수 있고, 바로 밑에서 내 기기 업데이트 방법을 확인할 수 있어요.</p>
+    </div>
+
+    <section id="modes">
+      <div class="sec-head">
+        <h2 data-ko="모드별 2.2 핵심 변화" data-en="What's New by Mode">모드별 2.2 핵심 변화</h2>
+        <span class="sec-hint" data-ko="누르면 상세 보기" data-en="Tap for details">누르면 상세 보기</span>
+      </div>
+      <div class="mode-grid">
+        <button class="mcard" type="button" data-open="ops">
+          <div class="mico"><svg viewBox="0 0 24 24" fill="none" stroke="#4cc2ff" stroke-width="2" stroke-linecap="square"><path d="M3 17h18M5 13h10l3-4H8l-3 4zM7 17v2M17 17v2M10 9V6h4v3"/></svg></div>
+          <div class="mtxt">
+            <h3 data-ko="연합작전" data-en="Joint Ops">연합작전</h3>
+            <p data-ko="방어·돌격 10장 신맵 · 보급 열차·탈출선 · 동료 3그룹" data-en="10 revamped maps · Supply train &amp; rescue boat · 3 ally stances">방어·돌격 10장 신맵 · 보급 열차·탈출선 · 동료 3그룹</p>
+          </div>
+          <span class="mgo" data-ko="자세히 ›" data-en="Details ›">자세히 ›</span>
+        </button>
+
+        <button class="mcard coral" type="button" data-open="mon">
+          <div class="mico"><svg viewBox="0 0 24 24" fill="none" stroke="#ff8a6b" stroke-width="2" stroke-linecap="square"><path d="M5 18l2-9 5-4 5 4 2 9H5zM9 12h1M14 12h1M9 16h6"/></svg></div>
+          <div class="mtxt">
+            <h3 data-ko="괴수 사냥" data-en="Monster Hunt">괴수 사냥</h3>
+            <p data-ko="곰·하마·모래벌레 3단계 무대 · 하드 명예의 전당" data-en="Bear, Hippo &amp; Sandworm Phase 3 arenas · Hard Hall of Fame">곰·하마·모래벌레 3단계 무대 · 하드 명예의 전당</p>
+          </div>
+          <span class="mgo" data-ko="자세히 ›" data-en="Details ›">자세히 ›</span>
+        </button>
+
+        <button class="mcard gold" type="button" data-open="pvp">
+          <div class="mico"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd23f" stroke-width="2" stroke-linecap="square"><path d="M12 3l2.5 5.5L20 9.5l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-1L12 3z"/></svg></div>
+          <div class="mtxt">
+            <h3 data-ko="대난투 · 땅따먹기" data-en="Brawl · Territory">대난투 · 땅따먹기</h3>
+            <p data-ko="12칸 온라인 대기실 · 야간 시상대 · 도트 전투 이펙트" data-en="12-slot online lobby · Night podium · Pixel combat VFX">12칸 온라인 대기실 · 야간 시상대 · 도트 전투 이펙트</p>
+          </div>
+          <span class="mgo" data-ko="자세히 ›" data-en="Details ›">자세히 ›</span>
+        </button>
+
+        <button class="mcard mint" type="button" data-open="sys">
+          <div class="mico"><svg viewBox="0 0 24 24" fill="none" stroke="#63e6a0" stroke-width="2" stroke-linecap="square"><path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z"/></svg></div>
+          <div class="mtxt">
+            <h3 data-ko="정비소 · 시스템" data-en="Hangar · Systems">정비소 · 시스템</h3>
+            <p data-ko="메탈슬러그 정비소 · 역광 출격 · 코인·연료 · 계정 연동 · 로딩 최적화" data-en="Arcade hangar · Backlit sortie · Coins &amp; fuel · Account sync · Speed">메탈슬러그 정비소 · 역광 출격 · 코인·연료 · 계정 연동 · 로딩 최적화</p>
+          </div>
+          <span class="mgo" data-ko="자세히 ›" data-en="Details ›">자세히 ›</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Auto-detect device invite & update guide right below -->
+    <section id="invite">
+      <div class="sec-head">
+        <h2 data-ko="내 기기 업데이트 · 초대 안내" data-en="Update &amp; Invite Guide">내 기기 업데이트 · 초대 안내</h2>
+        <span class="sec-hint" id="modeBadge" data-ko="자동 감지" data-en="Auto-Detect">자동 감지</span>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Platform selector">
+        <button class="tab-btn ios" id="tabIos" type="button" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.5 12.6c0-2.1 1.7-3.1 1.8-3.2-1-1.4-2.5-1.6-3-1.7-1.3-.1-2.5.8-3.1.8-.6 0-1.6-.7-2.7-.7-1.4 0-2.7.8-3.4 2-1.5 2.6-.4 6.4 1 8.5.7 1 1.5 2.2 2.6 2.1 1 0 1.4-.7 2.7-.7s1.6.7 2.7.7c1.1 0 1.9-1 2.5-2 .8-1.2 1.1-2.3 1.1-2.4-.1 0-2.2-.9-2.2-3.4zM14.4 6.2c.6-.7 1-1.7.9-2.7-.9 0-1.9.6-2.5 1.3-.5.6-1 1.6-.9 2.6 1 .1 2-.5 2.5-1.2z"/></svg>
+          <span>iPhone</span>
+          <span class="rec" data-ko="내 기기" data-en="Yours">내 기기</span>
+        </button>
+        <button class="tab-btn and" id="tabAnd" type="button" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.6 9.5l1.6-2.8a.5.5 0 00-.9-.5l-1.6 2.9a9.6 9.6 0 00-9.4 0L5.7 6.2a.5.5 0 00-.9.5l1.6 2.8A8.5 8.5 0 003 16.5h18a8.5 8.5 0 00-3.4-7zM8.5 14a1 1 0 110-2 1 1 0 010 2zm7 0a1 1 0 110-2 1 1 0 010 2z"/></svg>
+          <span>Android</span>
+          <span class="rec" data-ko="내 기기" data-en="Yours">내 기기</span>
+        </button>
+      </div>
+
+      <div class="os-grid">
+        <!-- iOS Panel (Internal TestFlight ONLY — NO public TF link) -->
+        <div class="os-panel ios" id="panelIos" role="tabpanel">
+          <div class="os-head">
+            <div class="os-icon">
+              <svg viewBox="0 0 46 46" width="34" height="34" aria-hidden="true"><defs><linearGradient id="tfg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b9bff"/><stop offset="1" stop-color="#1f62e6"/></linearGradient></defs><rect width="46" height="46" fill="url(#tfg)"/><circle cx="23" cy="24" r="15" fill="#9cc8ff" fill-opacity=".35"/><g fill="#fff" fill-opacity=".95"><path id="tfp" d="M23 24C20.6 18.5 20.6 12 23 7.5C25.4 12 25.4 18.5 23 24Z"/><use href="#tfp" transform="rotate(120 23 24)"/><use href="#tfp" transform="rotate(240 23 24)"/></g></svg>
+            </div>
+            <div>
+              <h3 data-ko="iPhone · iPad (TestFlight)" data-en="iPhone · iPad (TestFlight)">iPhone · iPad (TestFlight)</h3>
+              <small data-ko="내부 테스터 전용 · 메일 초대 방식" data-en="Internal Testers · Email Invite Only">내부 테스터 전용 · 메일 초대 방식</small>
+            </div>
+          </div>
+
+          <div class="quick-box">
+            <span class="qtag" data-ko="이미 설치한 테스터" data-en="Existing Testers">이미 설치한 테스터</span>
+            <p data-ko="아이폰에서 <b>TestFlight 앱</b>을 열고 럼블범블 옆 <b>「업데이트」</b>만 누르세요. 기존 기록은 그대로 유지돼요." data-en="Open <b>TestFlight</b> on iPhone and tap <b>Update</b> next to Rumble Bumble. Your progress stays.">아이폰에서 <b>TestFlight 앱</b>을 열고 럼블범블 옆 <b>「업데이트」</b>만 누르세요. 기존 기록은 그대로 유지돼요.</p>
+            <a class="btn" href="https://apps.apple.com/app/testflight/id899247664" target="_blank" rel="noopener" data-ko="TestFlight 앱 열기 · 받기 →" data-en="Open / Get TestFlight App →">TestFlight 앱 열기 · 받기 →</a>
+          </div>
+
+          <details class="first-box" id="iosSteps">
+            <summary><span data-ko="처음 초대받은 분 — 내부 메일 설치 4단계 보기" data-en="First-Time Invite — View 4 Install Steps">처음 초대받은 분 — 내부 메일 설치 4단계 보기</span><span class="chev">▼</span></summary>
+            <div class="first-inner">
+              <div class="step">
+                <div class="num">1</div>
+                <div class="st">
+                  <h4 data-ko="TestFlight 앱 먼저 받기" data-en="Install TestFlight first">TestFlight 앱 먼저 받기</h4>
+                  <p data-ko="App Store에서 Apple 공식 무료 테스트 앱을 설치해요." data-en="Install Apple's free official testing app from the App Store.">App Store에서 Apple 공식 무료 테스트 앱을 설치해요.</p>
+                </div>
+              </div>
+              <div class="step">
+                <div class="num">2</div>
+                <div class="st">
+                  <h4 data-ko="메일함에서 testflight 검색" data-en="Search Mail for testflight">메일함에서 testflight 검색</h4>
+                  <p data-ko="초대받은 Apple ID 메일함에서 <b>testflight</b>를 검색하세요." data-en="Search your invited Apple ID inbox for <b>testflight</b>.">초대받은 Apple ID 메일함에서 <b>testflight</b>를 검색하세요.</p>
+                  <div class="mock">
+                    <div class="msrc"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="#8e8e93" stroke-width="2"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><span>testflight</span></div>
+                    <div class="mrow"><div class="mrt"><small>TestFlight</small><b>JONGHAN PARK has invited you to test 럼블범블: 도트 탱크 대난투.</b></div></div>
+                  </div>
+                </div>
+              </div>
+              <div class="step">
+                <div class="num">3</div>
+                <div class="st">
+                  <h4 data-ko="파란 「View in TestFlight」 버튼 탭" data-en="Tap “View in TestFlight”">파란 「View in TestFlight」 버튼 탭</h4>
+                  <p data-ko="아이폰에서 메일을 열고 가운데 파란 버튼을 누르면 초대가 수락돼요." data-en="Open the email on iPhone and tap the blue button to accept.">아이폰에서 메일을 열고 가운데 파란 버튼을 누르면 초대가 수락돼요.</p>
+                  <div class="shot-img"><img src="assets/mail_button.jpg" alt="View in TestFlight button" width="600" height="331"></div>
+                </div>
+              </div>
+              <div class="step">
+                <div class="num">4</div>
+                <div class="st">
+                  <h4 data-ko="TestFlight에서 「설치」" data-en="Tap “Install” in TestFlight">TestFlight에서 「설치」</h4>
+                  <p data-ko="럼블범블 옆 설치 버튼을 누르면 완료!" data-en="Tap Install next to Rumble Bumble and you're set!">럼블범블 옆 설치 버튼을 누르면 완료!</p>
+                  <div class="mock"><div class="mrow"><div class="mico-sm"><img src="assets/icon.png" alt=""></div><div class="mrt"><b>럼블범블: 도트 탱크 대난투</b><small>TestFlight · 2.2</small></div><span class="mpill" data-ko="설치" data-en="Install">설치</span></div></div>
+                </div>
+              </div>
+              <div class="note" data-ko="<b>안내:</b> iPhone은 외부 공개 링크 없이 등록된 내부 메일 초대로만 운영돼요. 메일이 안 오면 스팸함 확인 후 Apple ID 이메일을 아래로 보내 주세요." data-en="<b>Note:</b> iPhone testing uses internal email invites only (no public TestFlight link). If missing, check spam or email your Apple ID below."><b>안내:</b> iPhone은 외부 공개 링크 없이 등록된 내부 메일 초대로만 운영돼요. 메일이 안 오면 스팸함 확인 후 Apple ID 이메일을 아래로 보내 주세요.</div>
+            </div>
+          </details>
+        </div>
+
+        <!-- Android Panel (Google Play Closed Alpha + Internal Test) -->
+        <div class="os-panel and" id="panelAnd" role="tabpanel">
+          <div class="os-head">
+            <div class="os-icon and">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="#63e6a0" aria-hidden="true"><path d="M5 3.6v16.8c0 .7.8 1.1 1.4.7l13.2-8.4c.6-.4.6-1.1 0-1.5L6.4 2.9C5.8 2.5 5 2.9 5 3.6z"/></svg>
+            </div>
+            <div>
+              <h3 data-ko="갤럭시 · Android (Google Play)" data-en="Galaxy · Android (Google Play)">갤럭시 · Android (Google Play)</h3>
+              <small data-ko="비공개 테스트(Alpha) · 내부 테스트 지원" data-en="Closed Test (Alpha) &amp; Internal Test">비공개 테스트(Alpha) · 내부 테스트 지원</small>
+            </div>
+          </div>
+
+          <div class="quick-box">
+            <span class="qtag" data-ko="기존 1.0/2.0 테스터" data-en="Existing 1.0/2.0 Testers">기존 1.0/2.0 테스터</span>
+            <p data-ko="이미 참여 중이라면 <b>Google Play 스토어</b>에서 「럼블범블」을 열어 <b>「업데이트」</b>만 누르세요." data-en="Already opted in? Open <b>Google Play</b> and tap <b>Update</b> on Rumble Bumble.">이미 참여 중이라면 <b>Google Play 스토어</b>에서 「럼블범블」을 열어 <b>「업데이트」</b>만 누르세요.</p>
+            <a class="btn mint" href="https://play.google.com/apps/testing/com.puertpoyo.rumblebumble" target="_blank" rel="noopener" data-ko="Google Play 테스터 · 업데이트 열기 →" data-en="Open Google Play Tester / Update →">Google Play 테스터 · 업데이트 열기 →</a>
+          </div>
+
+          <details class="first-box" id="andSteps">
+            <summary><span data-ko="처음 참여하는 분 — 비공개 Alpha · 내부 테스트 3단계 보기" data-en="First-Time Setup — View 3 Join Steps">처음 참여하는 분 — 비공개 Alpha · 내부 테스트 3단계 보기</span><span class="chev">▼</span></summary>
+            <div class="first-inner">
+              <div class="step">
+                <div class="num">1</div>
+                <div class="st">
+                  <h4 data-ko="테스터 구글 그룹 가입" data-en="Join the Tester Google Group">테스터 구글 그룹 가입</h4>
+                  <p data-ko='오른쪽 위 <span class="chip-inline">그룹 참여</span> 를 먼저 눌러 주세요.' data-en='Tap <span class="chip-inline">Join group</span> at the top right first.'>오른쪽 위 <span class="chip-inline">그룹 참여</span> 를 먼저 눌러 주세요.</p>
+                  <a class="btn" href="https://groups.google.com/g/hanparkstudiotesters" target="_blank" rel="noopener" data-ko="1. 구글 그룹 가입하기 →" data-en="1. Join Google Group →">1. 구글 그룹 가입하기 →</a>
+                </div>
+              </div>
+              <div class="step">
+                <div class="num">2</div>
+                <div class="st">
+                  <h4 data-ko="테스터 수락 &amp; Play 설치" data-en="Opt In &amp; Install on Play">테스터 수락 &amp; Play 설치</h4>
+                  <p data-ko='"You are a tester" 확인 후 <b>"download it on Google Play"</b>로 설치하세요.' data-en='After seeing "You are a tester", tap <b>"download it on Google Play"</b>.'>"You are a tester" 확인 후 <b>"download it on Google Play"</b>로 설치하세요.</p>
+                  <a class="btn" href="https://play.google.com/apps/testing/com.puertpoyo.rumblebumble" target="_blank" rel="noopener" data-ko="2. 테스터 되기 · Play 설치 →" data-en="2. Become a Tester &amp; Install →">2. 테스터 되기 · Play 설치 →</a>
+                  <p class="tip" data-ko='"항목을 찾을 수 없음"이 뜨면 카톡 말고 <b>Chrome</b>으로 열고, Play 스토어와 <b>같은 Google 계정</b>인지 확인!' data-en='If "Item not found" appears, open in <b>Chrome</b> with the <b>same Google account</b> as Play Store.'>"항목을 찾을 수 없음"이 뜨면 카톡 말고 <b>Chrome</b>으로 열고, Play 스토어와 <b>같은 Google 계정</b>인지 확인!</p>
+                </div>
+              </div>
+              <div class="step">
+                <div class="num">3</div>
+                <div class="st">
+                  <h4 data-ko="내부 테스트 트랙 초대자 (선택)" data-en="Internal Test Track (Optional)">내부 테스트 트랙 초대자 (선택)</h4>
+                  <p data-ko="내부 테스터 목록에 등록된 분은 아래 링크로 가장 먼저 받을 수 있어요." data-en="If added to the Internal Test list, use this direct link for earliest builds.">내부 테스터 목록에 등록된 분은 아래 링크로 가장 먼저 받을 수 있어요.</p>
+                  <a class="btn sec" href="https://play.google.com/apps/internaltest/4701751450880765031" target="_blank" rel="noopener" data-ko="내부 테스트 참여 링크 열기 →" data-en="Open Internal Test Link →">내부 테스트 참여 링크 열기 →</a>
+                </div>
+              </div>
+              <div class="note" data-ko="<b>꼭 확인:</b> ① 그룹 가입 먼저 → ② 테스터 수락 나중 · 폰의 Google Play와 같은 계정 사용." data-en="<b>Remember:</b> Step 1 (Group) first, then Step 2 (Opt-in), with your Play Store Google account."><b>꼭 확인:</b> ① 그룹 가입 먼저 → ② 테스터 수락 나중 · 폰의 Google Play와 같은 계정 사용.</div>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <details class="faq-acc">
+      <summary><span data-ko="자주 묻는 질문 (기록 유지 · 초대 문의 · 버그 제보)" data-en="Quick FAQ (Save Data · Invite Help · Bug Reports)">자주 묻는 질문 (기록 유지 · 초대 문의 · 버그 제보)</span><span class="chev">▼</span></summary>
+      <div class="faq-body">
+        <div class="faq-item">
+          <b data-ko="기존 1.0/2.0 기록은 유지되나요?" data-en="Will my existing progress stay?">기존 1.0/2.0 기록은 유지되나요?</b>
+          <p data-ko="네, 덮어 업데이트하면 그대로 유지됩니다. 2.2에서는 설정 > 계정에서 Game Center·Play 게임즈 백업도 지원해요." data-en="Yes! Updating keeps your progress, and 2.2 adds optional Game Center / Play Games backup in Settings > Account.">네, 덮어 업데이트하면 그대로 유지됩니다. 2.2에서는 설정 &gt; 계정에서 Game Center·Play 게임즈 백업도 지원해요.</p>
+        </div>
+        <div class="faq-item">
+          <b data-ko="초대 메일이 안 왔거나 링크가 안 열려요" data-en="Missing invite or link error?">초대 메일이 안 왔거나 링크가 안 열려요</b>
+          <p data-ko='iPhone은 스팸함 확인 후 Apple ID 메일을, Android는 Chrome·Play 동일 계정 확인 후 안 되면 <a href="mailto:hanpark.games@gmail.com">hanpark.games@gmail.com</a>으로 보내 주세요.' data-en='Check spam on iPhone or retry in Chrome on Android. Still stuck? Email <a href="mailto:hanpark.games@gmail.com">hanpark.games@gmail.com</a>.'>iPhone은 스팸함 확인 후 Apple ID 메일을, Android는 Chrome·Play 동일 계정 확인 후 안 되면 <a href="mailto:hanpark.games@gmail.com">hanpark.games@gmail.com</a>으로 보내 주세요.</p>
+        </div>
+        <div class="faq-item">
+          <b data-ko="버그나 의견 제보" data-en="Bug reports &amp; feedback">버그나 의견 제보</b>
+          <p data-ko="iPhone은 TestFlight 스크린샷 피드백으로, Android는 메신저 답장이나 이메일로 편하게 보내 주세요." data-en="Send a TestFlight screenshot on iPhone, or reply via messenger / email on Android.">iPhone은 TestFlight 스크린샷 피드백으로, Android는 메신저 답장이나 이메일로 편하게 보내 주세요.</p>
+        </div>
+      </div>
+    </details>
+  </main>
+
+  <!-- ==================== 2 PAGE: MODE DETAIL VIEW ==================== -->
+  <main id="detailView" hidden>
+    <div class="detail-bar">
+      <button class="back-btn" id="backBtn" type="button" data-ko="← 전체 목록으로" data-en="← Back to Overview">← 전체 목록으로</button>
+      <span class="detail-pos px" id="detailPos">01 / 04</span>
+    </div>
+
+    <div class="mode-pills" id="modePills" role="tablist" aria-label="Switch mode details">
+      <button class="mpill-btn" type="button" data-open="ops" data-ko="연합작전" data-en="Joint Ops">연합작전</button>
+      <button class="mpill-btn coral" type="button" data-open="mon" data-ko="괴수 사냥" data-en="Monster Hunt">괴수 사냥</button>
+      <button class="mpill-btn gold" type="button" data-open="pvp" data-ko="대난투 · 땅따먹기" data-en="Brawl · Territory">대난투 · 땅따먹기</button>
+      <button class="mpill-btn mint" type="button" data-open="sys" data-ko="정비소 · 시스템" data-en="Hangar · Systems">정비소 · 시스템</button>
+    </div>
+
+    <div class="detail-hero" id="detailHero">
+      <span class="detail-kicker" id="detailKicker"></span>
+      <h2 id="detailTitle"></h2>
+      <p id="detailSub"></p>
+    </div>
+
+    <div class="clip-sec" id="clipSec">
+      <div class="clip-head">
+        <h3 data-ko="인게임 실플레이 클립" data-en="In-Game Gameplay Clips">인게임 실플레이 클립</h3>
+        <span id="clipCount">4 CLIPS</span>
+      </div>
+      <div class="clip-grid" id="detailClips"></div>
+    </div>
+
+    <div class="dlist" id="detailList"></div>
+
+    <div class="detail-foot">
+      <button class="df-btn" id="footBack" type="button" data-ko="← 전체 목록" data-en="← Overview">← 전체 목록</button>
+      <button class="df-btn go" id="footInvite" type="button" data-ko="업데이트 · 설치 안내 ↓" data-en="Update Guide ↓">업데이트 · 설치 안내 ↓</button>
+    </div>
+  </main>
+
+  <footer>
+    <div class="links">
+      <a href="https://puertpoyo-cell.github.io/rumble-bumble/" target="_blank" rel="noopener" data-ko="웹에서 바로 플레이 →" data-en="Play in Browser →">웹에서 바로 플레이 →</a>
+      <a href="mailto:hanpark.games@gmail.com">hanpark.games@gmail.com</a>
+    </div>
+    <div class="studio"><img src="assets/moon.png" alt="">© 2026 Hanpark Studio</div>
+  </footer>
+</div>
+
+<script>
+(function(){
+  var MODES = {
+    ops: {
+      idx: '01 / 04', theme: '',
+      kicker: { ko: 'MODE 01 · 연합작전 전면 개편', en: 'MODE 01 · JOINT OPS OVERHAUL' },
+      title:  { ko: '연합작전 (기지 방어 · 적진 돌격)', en: 'Joint Ops (Base Defense & Storm)' },
+      sub:    { ko: '10개 레벨 지형을 전부 새로 짜고, 레벨마다 다른 미션 규칙과 동료 무전 스탠스를 더했어요.', en: '10 newly built maps with distinct mission rules per level plus ally radio stances.' },
+      clips: [
+        { id: 'ops_train',          cls: 'port',   cap: { ko: 'Lv.2 사막 보급 열차 추격 · 트레일러 폭파', en: 'Lv.2 Desert Supply Train Intercept' } },
+        { id: 'ops_stances',        cls: 'port',   cap: { ko: '동료 3그룹 스탠스 전환 · 파일럿 특수능력', en: '3 Ally Stances & Pilot Specials' } },
+        { id: 'ops_boss_vulcan',    cls: 'port',   cap: { ko: '보스 영입 ① 민호구 발칸 탄막 폭주', en: 'Recruit Boss ① Minhogu Vulcan Burst' } },
+        { id: 'ops_boss_lightning', cls: 'port',   cap: { ko: '보스 영입 ② 마왕 설이 6연쇄 도파민 번개', en: 'Recruit Boss ② Seoli 6x Lightning' } }
+      ],
+      items: [
+        {
+          n: '01',
+          t: { ko: '방어 5장 · 돌격 5장, 총 10장 신맵', en: '10 Revamped Maps (5 Defense + 5 Assault)' },
+          p: { ko: '초원·설원 협곡·사막 유정·정글 강·야간 도시까지 <b>10개 레벨 지형을 전면 리모델링</b>해 매 판 동선과 엄폐가 달라집니다.', en: 'Meadow, snow canyon, desert oil rig, jungle river, and night city — <b>all 10 maps rebuilt</b> with fresh tactical lanes.' }
+        },
+        {
+          n: '02',
+          t: { ko: '돌격 레벨별 고유 미션 규칙', en: 'Unique Mission Rules per Assault Level' },
+          p: { ko: 'Lv.2 <b>사막 보급 열차 저지</b>(기관차 파괴 시 속도 −40% · 트레일러 3칸 폭파), Lv.3 <b>정글 난민 탈출선 출항</b>, Lv.4 <b>설원 정상 30초 점령</b> 등 고유 목표를 돌파하세요.', en: 'Lv.2 <b>Desert Supply Train</b> (wreck locomotive for -40% slow, blast 3 trailers), Lv.3 <b>Jungle Rescue Boat</b>, and Lv.4 <b>30s Snow Peak Hold</b>.' }
+        },
+        {
+          n: '03',
+          t: { ko: '연합 동료 3그룹 스탠스 · 파일럿 특수능력', en: '3 Ally Stance Groups & Pilot Specials' },
+          p: { ko: '우측 <b>무전기 패널</b>에서 포격·돌격·엄호 스탠스를 실시간 전환하고, 게이지가 차면 탭해 파일럿별 특수능력 4종을 발동합니다.', en: 'Switch <b>Fire, Assault, and Guard</b> stances on the radio panel and tap to unleash 4 pilot-specific specials.' }
+        },
+        {
+          n: '04',
+          t: { ko: '전설 금코인 「보스 영입」 3인방 합류', en: 'Recruit All 3 Bosses as Allies' },
+          p: { ko: '<b>호구 민호구</b>(발칸 탄막 28발), <b>마왕 설이</b>(6체 연쇄 번개), <b>너구리 크랩</b>(도약 충격파+방벽)을 내 파트너로 영입할 수 있어요.', en: 'Recruit <b>Minhogu</b> (28-round Vulcan), <b>Seoli</b> (6-target lightning), or <b>Raccoon Crab</b> (leap shockwave + barrier).' }
+        },
+        {
+          n: '05',
+          t: { ko: '연속 원정 & 연합 명예의 전당', en: 'Expedition Runs & Ops Hall of Fame' },
+          p: { ko: '연속 원정 완주 시 연료 +5 및 첫 완주 충전권을 받고, 최고 점수로 <b>연합 명예의 전당</b>에 이름을 올립니다.', en: 'Clear full expedition runs for bonus fuel + refill pass and climb the <b>Joint Ops Hall of Fame</b>.' }
+        }
+      ]
+    },
+    mon: {
+      idx: '02 / 04', theme: 'coral',
+      kicker: { ko: 'MODE 02 · 괴수 사냥 3단계 & 하드', en: 'MODE 02 · MONSTER HUNT PHASE 3' },
+      title:  { ko: '괴수 사냥 (곰 · 하마 · 모래벌레)', en: 'Monster Hunt (Bear · Hippo · Sandworm)' },
+      sub:    { ko: '체력 후반부 전용 3단계 무대와 시네마틱 컷인, 하드 모드 명예의 전당이 들어갔어요.', en: 'Dedicated Phase 3 arenas, cinematic cut-ins, and Hard Mode Hall of Fame rankings.' },
+      clips: [
+        { id: 'mon_bear_cave', cls: 'port', cap: { ko: '엄마 북극곰 3단계 얼음 굴 · 기둥 엄폐 · 파괴', en: 'Polar Bear Phase 3 — Breakable Ice Pillars' } },
+        { id: 'mon_bear_kill', cls: 'port', cap: { ko: '결정타! 6연쇄 대폭발 · 괴수 격파', en: 'Critical Finish — 6-Chain Explosion' } },
+        { id: 'mon_worm',      cls: 'port', cap: { ko: '거대 모래벌레 · 거대 촉수 & 오징어 촉수', en: 'Giant Sandworm — Tentacle Assault' } },
+        { id: 'mon_hippo',     cls: 'port', cap: { ko: '거대 하마 · 물속 습격 & 뱃속 3단계', en: 'Giant Hippo — Swamp & Belly Phase 3' } }
+      ],
+      items: [
+        {
+          n: '01',
+          t: { ko: '엄마 북극곰 — 32방향 · 얼음 굴 3단계', en: 'Polar Bear — 32-Dir Art & Dark Ice Den' },
+          p: { ko: '32방향 큰 걸음과 설원 눈보라 발자국 추가. 체력 절반이 되면 <b>어두운 얼음 굴</b>로 끌려가 부서지는 기둥 4개 뒤에 숨어 충격파를 버팁니다.', en: 'New 32-direction art & snow trails. At half HP she drags you into the <b>dark Ice Den</b> to dodge shockwaves behind breakable pillars.' }
+        },
+        {
+          n: '02',
+          t: { ko: '거대 하마 — 1.4배 대형화 · 턱→뱃속 2단 무대', en: 'Giant Hippo — 1.4x Scale & Jaws-to-Belly' },
+          p: { ko: '1.4배 커진 박력과 물줄기·돌진 패턴. 3단계에서는 <b>입안(턱)</b>에서 목젖을 공략한 뒤 꿀꺽 삼켜져 <b>뱃속 핵</b>을 깨고 탈출합니다.', en: 'Scaled up 1.4x with water blasts. In Phase 3, hit the uvula inside the <b>Jaws</b>, get swallowed, and shatter the <b>Belly Core</b>.' }
+        },
+        {
+          n: '03',
+          t: { ko: '거대 모래벌레 — 오징어 촉수 · 모래 동굴', en: 'Giant Sandworm — Tentacles & Hive Cavern' },
+          p: { ko: '야외에서 모래를 뚫는 촉수를 잘라내고, 3단계 <b>모래 동굴</b>에서 몸 마디 4개를 부순 뒤 중앙 머리를 집중 공략하세요.', en: 'Cut through sand-bursting tentacles outdoors, then descend into the <b>Hive Cavern</b> to break 4 segments before the head.' }
+        },
+        {
+          n: '04',
+          t: { ko: '3단계 컷인 · 결정타 폭발 & 하드 명예의 전당', en: 'Phase 3 Cut-Ins & Hard Hall of Fame' },
+          p: { ko: '진입 3.1초 포효 컷인과 <b>결정타 6연쇄 대폭발</b> 연출, 그리고 1:1 하드 모드를 깬 유저들이 경쟁하는 <b>괴수 하드 명예의 전당</b>을 추가했어요.', en: '3.1s roar cut-ins, <b>6-chain Critical Finish explosions</b>, and solo 1v1 <b>Hard Mode Hall of Fame</b> leaderboards.' }
+        }
+      ]
+    },
+    pvp: {
+      idx: '03 / 04', theme: 'gold',
+      kicker: { ko: 'MODE 03 · 12인 멀티 & 전투 연출', en: 'MODE 03 · 12-PLAYER ARENA & VFX' },
+      title:  { ko: '대난투 · 땅따먹기 · 온라인 대기실', en: 'Brawl · Territory · Online Lobby' },
+      sub:    { ko: '12인 대전에 맞춘 12칸 대기실, 힘겨루기 빔, 야간 시상대와 도트 전투 이펙트로 손맛을 키웠어요.', en: '12-slot online lobby, tug-of-war territory beams, night podium, and crisp pixel combat VFX.' },
+      clips: [
+        { id: 'pvp_vfx',      cls: 'wide', cap: { ko: '도트 전투 이펙트 4종 · 피격 실루엣 플래시', en: '4 Pixel Combat VFX & White Hit Flash' } },
+        { id: 'pvp_podium',   cls: 'wide', cap: { ko: '경기 종료 1~3위 야간 결과 시상대 연출', en: 'Post-Match Top-3 Night Result Podium' } },
+        { id: 'pvp_koth',     cls: 'port', cap: { ko: '땅따먹기 거점 힘겨루기 빔 대결', en: 'Territory Tug-of-War Capture Beam' } },
+        { id: 'pvp_bullseye', cls: 'port', cap: { ko: '6종 탈것 매뉴얼 정조준(+25%) 손맛', en: 'Manual Bullseye (+25%) Precision Shot' } }
+      ],
+      items: [
+        {
+          n: '01',
+          t: { ko: '12칸 온라인 대기실 & QR 친구 초대', en: '12-Slot Online Lobby & QR Invite' },
+          p: { ko: '12인 실시간 대전에 맞춘 <b>12칸 고정 슬롯 대기실</b>, QR 코드 초대 팝업, 2단계 빠른 대화 버튼으로 친구들과 바로 방을 열 수 있어요.', en: '<b>12 fixed-slot online lobby</b> built for 12-player matches, plus QR invite popup and 2-step quick chat.' }
+        },
+        {
+          n: '02',
+          t: { ko: '땅따먹기 힘겨루기 빔 · 왕 탱크 · 도시 붕괴', en: 'Territory Tug-of-War Beam & Destructible City' },
+          p: { ko: '거점 점령 시 <b>힘겨루기 빔</b>과 지킴이·왕관 버프가 작동하고, 주변 도시 건물이 포격에 금 가며 무너집니다.', en: 'Live <b>tug-of-war capture beams</b>, Guardian/King buffs, and city buildings that crack and collapse under fire.' }
+        },
+        {
+          n: '03',
+          t: { ko: '도트 전투 이펙트 4종 · 매뉴얼 정조준 보너스', en: '4 Pixel Combat VFX Sets & Manual Bullseye' },
+          p: { ko: '피격 순백 실루엣 플래시와 도트 폭발·연기 4종을 통합하고, 6종 탈것 모두 <b>매뉴얼 정조준(+25%)</b> 타격 보너스를 더했어요.', en: 'Pure-white hit flashes, unified pixel explosions & smoke, plus <b>Manual Bullseye (+25%)</b> bonuses across all 6 rides.' }
+        },
+        {
+          n: '04',
+          t: { ko: '대난투 180초 리듬 & 야간 결과 시상대', en: '180s Brawl Pace & Night Result Podium' },
+          p: { ko: '180초 템포와 워프 패드를 정비하고, 경기 종료 후 1~3위 탈것이 올라서는 <b>결과 시상대</b> 연출을 추가했습니다.', en: 'Refined 180s pacing, unified warp pads, and a <b>top-3 result podium</b> showcase after every match.' }
+        }
+      ]
+    },
+    sys: {
+      idx: '04 / 04', theme: 'mint',
+      kicker: { ko: 'MODE 04 · 정비소 · 성장 · 계정 · 최적화', en: 'MODE 04 · HANGAR · SYNC · SPEED' },
+      title:  { ko: '정비소 · 코인·연료 · 계정 연동 · 최적화', en: 'Hangar · Coins & Fuel · Account Sync · Speed' },
+      sub:    { ko: '출격 전 정비소 경험부터 계정 백업, 300여 종 사전 굽기 로딩 최적화까지 바탕을 탄탄히 다졌어요.', en: 'From arcade hangar prep to optional account backup and pre-baked fast loading.' },
+      clips: [
+        { id: 'sys_sortie',   cls: 'port',   cap: { ko: '영화적 역광 출격 준비 연출 (전 모드)', en: 'Cinematic Backlit Sortie Prep' } },
+        { id: 'sys_fuel_mon', cls: 'wide43', cap: { ko: '메탈슬러그 정비소 · 새 기름 주유 모니터', en: 'Arcade Hangar · New Fuel Monitor' } },
+        { id: 'sys_parts6',   cls: 'wide',   cap: { ko: '1.5배 대형 중전차 6종 · 4F 파츠 애니메이션', en: '1.5x Heavy Tanks (6 Rides) · 4F Parts Anim' } },
+        { id: 'sys_coin',     cls: 'wide21', cap: { ko: '전설 금코인 · 방어 코인 3D 도트 회전', en: 'Legendary Gold & Defense Coin Spin' } }
+      ],
+      items: [
+        {
+          n: '01',
+          t: { ko: '1.5배 대형 중전차·파츠 애니메이션 & 영화적 역광 출격', en: '1.5x Heavy Tank Parts Animation & Cinematic Backlit Sortie' },
+          p: { ko: '전 6종 탈것을 <b>1.5배 대형 중전차 비율 + 4F 파츠 애니메이션</b>으로 키우고, 메탈슬러그 감성 정비소와 <b>영화적 역광 출격</b> 연출을 전 모드에 적용했어요.', en: 'All 6 rides upgraded to <b>1.5x heavy tank scale with 4F parts animation</b>, paired with the arcade hangar and <b>cinematic backlit sortie</b>.' }
+        },
+        {
+          n: '02',
+          t: { ko: '코인 덱빌딩 · 무료 연료 & 충전권', en: 'Coin Deckbuilding & Free Fuel Loop' },
+          p: { ko: '전설 금코인·방어 코인 조합으로 매 판 빌드를 바꾸고, 오늘의 도전과 업데이트 보상으로 <b>무료 연료·충전권</b>을 받습니다 (결제·광고 없음).', en: 'Mix legendary Gold & Defense Coins each run and earn <b>free fuel & refill passes</b> from challenges (zero IAP, zero ads).' }
+        },
+        {
+          n: '03',
+          t: { ko: '계정 연동 (Game Center · Play 게임즈)', en: 'Optional Account Sync (Game Center · Play Games)' },
+          p: { ko: '<b>설정 &gt; 계정</b>에서 원할 때만 연결해 레벨·연료·기록을 자동 보관하세요. 기기·서버 기록이 둘 다 있으면 직접 선택하며 이전 기록은 1회 백업됩니다.', en: 'Optionally link in <b>Settings &gt; Account</b> to back up levels, fuel, and records. If two saves exist, you choose which to keep (other backed up once).' }
+        },
+        {
+          n: '04',
+          t: { ko: '300여 종 에셋 사전 굽기 · 로딩 & 성능 최적화', en: '300+ Pre-Baked Assets & Faster Loading' },
+          p: { ko: '건물·거점·지형 300여 종을 미리 구운 PNG로 전환해 판 진입 로딩을 대폭 줄였고, 설정에서 <b>저사양 / 고사양</b> 그래픽을 자유롭게 고를 수 있어요.', en: 'Over 300 buildings and props pre-baked to PNG for noticeably faster loading, plus <b>Low / High</b> graphics toggle in Settings.' }
+        }
+      ]
+    }
+  };
+
+  var params = new URLSearchParams(location.search);
+  var ua = navigator.userAgent || '';
+  var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var isAnd = /Android/i.test(ua);
+
+  var qOs = (params.get('os') || '').toLowerCase();
+  var detected = 'desktop';
+  if (qOs === 'ios') detected = 'ios';
+  else if (qOs === 'android') detected = 'android';
+  else if (isIOS) detected = 'ios';
+  else if (isAnd) detected = 'android';
+
+  var lang = (params.get('lang') || '').toLowerCase() === 'en' ? 'en' : 'ko';
+  var activeTab = detected === 'android' ? 'android' : 'ios';
+  var manualPicked = false;
+  var currentView = null; // null = home, or 'ops'|'mon'|'pvp'|'sys'
+
+  var homeView = document.getElementById('homeView');
+  var detailView = document.getElementById('detailView');
+  var tabIos = document.getElementById('tabIos');
+  var tabAnd = document.getElementById('tabAnd');
+  var panelIos = document.getElementById('panelIos');
+  var panelAnd = document.getElementById('panelAnd');
+  var detectPill = document.getElementById('detectPill');
+  var detectShort = document.getElementById('detectShort');
+  var modeBadge = document.getElementById('modeBadge');
+  var langBtn = document.getElementById('langBtn');
+
+  var detailPos = document.getElementById('detailPos');
+  var detailHero = document.getElementById('detailHero');
+  var detailKicker = document.getElementById('detailKicker');
+  var detailTitle = document.getElementById('detailTitle');
+  var detailSub = document.getElementById('detailSub');
+  var detailClips = document.getElementById('detailClips');
+  var clipCount = document.getElementById('clipCount');
+  var detailList = document.getElementById('detailList');
+
+  function updateDetectLabels(){
+    detectPill.classList.toggle('and', detected === 'android');
+    if (detected === 'ios') {
+      detectShort.textContent = lang === 'en' ? 'iPhone Auto' : 'iPhone 자동 감지';
+      modeBadge.textContent = lang === 'en' ? 'iPhone Selected' : 'iPhone 자동 선택';
+    } else if (detected === 'android') {
+      detectShort.textContent = lang === 'en' ? 'Android Auto' : 'Android 자동 감지';
+      modeBadge.textContent = lang === 'en' ? 'Android Selected' : 'Android 자동 선택';
+    } else {
+      detectShort.textContent = lang === 'en' ? 'Desktop View' : 'PC 접속 중';
+      modeBadge.textContent = lang === 'en' ? 'iPhone · Android' : 'iPhone · Android';
+    }
+  }
+
+  function applyLang(){
+    document.documentElement.lang = lang;
+    document.title = lang === 'en'
+      ? 'Rumble Bumble 2.2 Full Assault — Tester Update & Invite'
+      : '럼블범블 2.2 전면 작전 — 테스터 업데이트 · 초대 안내';
+    langBtn.textContent = lang === 'en' ? '한국어' : 'EN';
+    document.querySelectorAll('[data-ko]').forEach(function(el){
+      var val = el.getAttribute(lang === 'en' ? 'data-en' : 'data-ko');
+      if (val != null) el.innerHTML = val;
+    });
+    updateDetectLabels();
+    if (currentView) renderDetail(currentView);
+  }
+
+  function applyOsView(){
+    tabIos.classList.toggle('detected', detected === 'ios');
+    tabAnd.classList.toggle('detected', detected === 'android');
+
+    var desktopBoth = (detected === 'desktop' && !manualPicked && window.innerWidth >= 860);
+    document.body.classList.toggle('mode-desktop', desktopBoth);
+
+    if (desktopBoth) {
+      tabIos.classList.add('active');
+      tabAnd.classList.add('active');
+      tabIos.setAttribute('aria-selected', 'true');
+      tabAnd.setAttribute('aria-selected', 'true');
+      panelIos.classList.add('show');
+      panelAnd.classList.add('show');
+      panelIos.classList.remove('highlight');
+      panelAnd.classList.remove('highlight');
+    } else {
+      var iosOn = activeTab === 'ios';
+      tabIos.classList.toggle('active', iosOn);
+      tabAnd.classList.toggle('active', !iosOn);
+      tabIos.setAttribute('aria-selected', iosOn ? 'true' : 'false');
+      tabAnd.setAttribute('aria-selected', !iosOn ? 'true' : 'false');
+      panelIos.classList.toggle('show', iosOn);
+      panelAnd.classList.toggle('show', !iosOn);
+      panelIos.classList.toggle('highlight', iosOn);
+      panelAnd.classList.toggle('highlight', !iosOn);
+    }
+  }
+
+  function pauseDetailClips(){
+    detailClips.querySelectorAll('video').forEach(function(v){
+      try { v.pause(); } catch (e) {}
+    });
+  }
+
+  function renderDetail(key){
+    var m = MODES[key];
+    if (!m) return;
+    pauseDetailClips();
+    detailPos.textContent = m.idx;
+    detailHero.className = 'detail-hero' + (m.theme ? ' ' + m.theme : '');
+    detailKicker.textContent = m.kicker[lang];
+    detailTitle.textContent = m.title[lang];
+    detailSub.textContent = m.sub[lang];
+    var clips = m.clips || [];
+    clipCount.textContent = (lang === 'en' ? clips.length + ' Clips · Auto-Loop' : '실게임 클립 ' + clips.length + '종');
+    detailClips.innerHTML = clips.map(function(c){
+      var cardCls = c.cls === 'port' ? 'clip-card' : 'clip-card wide';
+      return '<figure class="' + cardCls + '"><div class="clip-box ' + c.cls + '"><video src="clips/' + c.id + '.mp4" poster="clips/' + c.id + '.jpg" autoplay muted loop playsinline preload="none"></video></div><figcaption class="clip-cap">' + c.cap[lang] + '</figcaption></figure>';
+    }).join('');
+    detailClips.querySelectorAll('video').forEach(function(v){
+      v.muted = true;
+      v.preload = 'auto';
+      var p = v.play();
+      if (p && p.catch) p.catch(function(){});
+    });
+    detailList.innerHTML = m.items.map(function(it){
+      return '<article class="ditem"><span class="dnum px">' + it.n + '</span><h3>' + it.t[lang] + '</h3><p>' + it.p[lang] + '</p></article>';
+    }).join('');
+    document.querySelectorAll('#modePills .mpill-btn').forEach(function(b){
+      b.classList.toggle('on', b.getAttribute('data-open') === key);
+    });
+  }
+
+  function openDetail(key, pushHash){
+    if (!MODES[key]) return;
+    currentView = key;
+    renderDetail(key);
+    homeView.hidden = true;
+    detailView.hidden = false;
+    window.scrollTo(0, 0);
+    if (pushHash) {
+      try { history.pushState({ view: key }, '', '#' + key); } catch (e) { location.hash = key; }
+    }
+  }
+
+  function showHome(scrollToInvite, pushHash){
+    currentView = null;
+    pauseDetailClips();
+    detailClips.innerHTML = '';
+    detailView.hidden = true;
+    homeView.hidden = false;
+    if (pushHash) {
+      try { history.pushState({ view: null }, '', location.pathname + location.search); } catch (e) { location.hash = ''; }
+    }
+    if (scrollToInvite) {
+      var inv = document.getElementById('invite');
+      if (inv) inv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      window.scrollTo(0, 0);
+    }
+  }
+
+  document.querySelectorAll('[data-open]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      openDetail(btn.getAttribute('data-open'), true);
+    });
+  });
+
+  document.getElementById('backBtn').addEventListener('click', function(){ showHome(false, true); });
+  document.getElementById('footBack').addEventListener('click', function(){ showHome(false, true); });
+  document.getElementById('footInvite').addEventListener('click', function(){ showHome(true, true); });
+
+  tabIos.addEventListener('click', function(){ manualPicked = true; activeTab = 'ios'; applyOsView(); });
+  tabAnd.addEventListener('click', function(){ manualPicked = true; activeTab = 'android'; applyOsView(); });
+  langBtn.addEventListener('click', function(){ lang = lang === 'ko' ? 'en' : 'ko'; applyLang(); });
+  window.addEventListener('resize', applyOsView);
+
+  window.addEventListener('popstate', function(){
+    var h = (location.hash || '').replace('#', '').toLowerCase();
+    if (MODES[h]) openDetail(h, false);
+    else showHome(false, false);
+  });
+
+  // Initial route (?view=ops|mon|pvp|sys or #ops|mon|pvp|sys)
+  var initView = (params.get('view') || (location.hash || '').replace('#', '')).toLowerCase();
+  applyLang();
+  applyOsView();
+  if (MODES[initView]) openDetail(initView, false);
+})();
+</script>
+</body>
+</html>
