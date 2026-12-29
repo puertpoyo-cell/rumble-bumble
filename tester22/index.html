@@ -223,6 +223,45 @@ h2{font-size:18px;font-weight:900;color:var(--gold);letter-spacing:-.3px;line-he
 .btn.mint{background:#1c7a4e;color:#fff}
 .btn:active{transform:scale(.99)}
 
+/* iOS Tester Invite Request Card (.req-box) */
+.req-box{
+  margin-top:10px;background:var(--bg-deep);border:1.5px solid var(--sky);
+  border-radius:11px;padding:11px 12px;
+}
+.req-box .rtag{
+  display:inline-block;background:var(--sky);color:#0b1324;font-size:11px;font-weight:900;
+  padding:2px 7px;border-radius:5px;margin-bottom:5px;
+}
+.req-box .rdesc{font-size:12.5px;line-height:1.48;color:var(--sub)}
+.req-input{
+  display:block;width:100%;margin-top:8px;
+  background:#111b33;color:#fff;border:1.5px solid var(--line);border-radius:9px;
+  padding:10px 11px;font-family:inherit;font-size:14px;font-weight:700;
+  outline:none;transition:border-color .15s,box-shadow .15s;
+}
+.req-input::placeholder{color:var(--mute);font-weight:600}
+.req-input:focus{border-color:var(--sky);box-shadow:0 0 0 2px rgba(76,194,255,.22)}
+.req-input.err{border-color:var(--coral);box-shadow:0 0 0 2px rgba(255,138,107,.24)}
+.req-tip{margin-top:5px;font-size:11.5px;line-height:1.42;color:var(--mute)}
+.req-btns{display:grid;grid-template-columns:1fr;gap:7px;margin-top:9px}
+.rbtn{
+  display:flex;align-items:center;justify-content:center;gap:7px;width:100%;
+  border-radius:9px;padding:10px 12px;font-family:inherit;font-size:13.5px;font-weight:900;
+  cursor:pointer;border:1.5px solid transparent;transition:transform .1s,filter .12s;
+}
+.rbtn svg{width:17px;height:17px;flex:0 0 17px}
+.rbtn:active{transform:scale(.99)}
+.rbtn.mail{background:#1b73e8;border-color:#4cc2ff;color:#fff}
+.rbtn.mail:hover{filter:brightness(1.07)}
+.rbtn.kakao{background:#fee500;border-color:#f2d600;color:#191600}
+.rbtn.kakao:hover{filter:brightness(1.03)}
+.req-msg{
+  margin-top:7px;min-height:0;font-size:12px;font-weight:800;line-height:1.45;
+  color:var(--mint);display:none;
+}
+.req-msg.show{display:block}
+.req-msg.err{color:#ffb39e}
+
 /* Collapsible first-time install steps */
 details.first-box{
   margin-top:10px;background:var(--card-hi);border:1.5px solid var(--line);
@@ -568,6 +607,24 @@ footer a{color:#9fd0ff;text-decoration:underline;text-underline-offset:3px}
             <span class="qtag" data-ko="이미 설치한 테스터" data-en="Existing Testers">이미 설치한 테스터</span>
             <p data-ko="아이폰에서 <b>TestFlight 앱</b>을 열고 럼블범블 옆 <b>「업데이트」</b>만 누르세요. 기존 기록은 그대로 유지돼요." data-en="Open <b>TestFlight</b> on iPhone and tap <b>Update</b> next to Rumble Bumble. Your progress stays.">아이폰에서 <b>TestFlight 앱</b>을 열고 럼블범블 옆 <b>「업데이트」</b>만 누르세요. 기존 기록은 그대로 유지돼요.</p>
             <a class="btn" href="https://apps.apple.com/app/testflight/id899247664" target="_blank" rel="noopener" data-ko="TestFlight 앱 열기 · 받기 →" data-en="Open / Get TestFlight App →">TestFlight 앱 열기 · 받기 →</a>
+          </div>
+
+          <div class="req-box" id="iosReqBox">
+            <span class="rtag" data-ko="아직 초대받지 못한 분" data-en="Need an Invite?">아직 초대받지 못한 분</span>
+            <p class="rdesc" data-ko="내 Apple ID 이메일을 입력하고 요청하시면 내부 TestFlight 초대 메일을 보내드려요." data-en="Enter your Apple ID email below to request an internal TestFlight invite.">내 Apple ID 이메일을 입력하고 요청하시면 내부 TestFlight 초대 메일을 보내드려요.</p>
+            <input id="appleIdInput" class="req-input" type="email" name="email" autocomplete="email" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="내 Apple ID 이메일 (예: name@icloud.com)" data-ph-ko="내 Apple ID 이메일 (예: name@icloud.com)" data-ph-en="Your Apple ID email (e.g. name@icloud.com)" aria-label="Apple ID email">
+            <p class="req-tip" data-ko="키보드 위 이메일 자동완성을 누르면 내 Apple ID가 바로 입력돼요." data-en="Tap your keyboard's email AutoFill to enter your Apple ID in one tap.">키보드 위 이메일 자동완성을 누르면 내 Apple ID가 바로 입력돼요.</p>
+            <div class="req-btns">
+              <button class="rbtn mail" id="reqMailBtn" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M4 7l8 6 8-6"/></svg>
+                <span data-ko="Han Park에게 테스터 요청하기" data-en="Request Invite from Han Park">Han Park에게 테스터 요청하기</span>
+              </button>
+              <button class="rbtn kakao" id="reqKakaoBtn" type="button">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 4C7.03 4 3 7.13 3 11c0 2.48 1.65 4.66 4.13 5.91l-.85 3.17a.4.4 0 00.61.44l3.66-2.43c.47.06.96.09 1.45.09 4.97 0 9-3.13 9-7s-4.03-7-9-7z"/></svg>
+                <span data-ko="종한한테 카톡 보내기" data-en="Share / Copy for Han Park">종한한테 카톡 보내기</span>
+              </button>
+            </div>
+            <p class="req-msg" id="reqStatus" role="status" aria-live="polite"></p>
           </div>
 
           <details class="first-box" id="iosSteps">
@@ -936,6 +993,10 @@ footer a{color:#9fd0ff;text-decoration:underline;text-underline-offset:3px}
       var val = el.getAttribute(lang === 'en' ? 'data-en' : 'data-ko');
       if (val != null) el.innerHTML = val;
     });
+    document.querySelectorAll('[data-ph-ko]').forEach(function(el){
+      var ph = el.getAttribute(lang === 'en' ? 'data-ph-en' : 'data-ph-ko');
+      if (ph != null) el.setAttribute('placeholder', ph);
+    });
     updateDetectLabels();
     if (currentView) renderDetail(currentView);
   }
@@ -1099,6 +1160,159 @@ footer a{color:#9fd0ff;text-decoration:underline;text-underline-offset:3px}
   tabAnd.addEventListener('click', function(){ manualPicked = true; activeTab = 'android'; applyOsView(); });
   langBtn.addEventListener('click', function(){ lang = lang === 'ko' ? 'en' : 'ko'; applyLang(); });
   window.addEventListener('resize', applyOsView);
+
+  // iOS Tester Invite Request (Apple ID AutoFill + localStorage + ?appleid= + mailto + Kakao share/copy)
+  var LS_APPLE = 'rb_tester_apple_id';
+  var appleIdInput = document.getElementById('appleIdInput');
+  var reqMailBtn = document.getElementById('reqMailBtn');
+  var reqKakaoBtn = document.getElementById('reqKakaoBtn');
+  var reqStatus = document.getElementById('reqStatus');
+  var reqTimer = null;
+
+  function showReqMsg(text, isErr, ttl){
+    if (!reqStatus) return;
+    clearTimeout(reqTimer);
+    reqStatus.textContent = text;
+    reqStatus.className = 'req-msg show' + (isErr ? ' err' : '');
+    if (ttl) {
+      reqTimer = setTimeout(function(){ reqStatus.className = 'req-msg'; }, ttl);
+    }
+  }
+
+  function loadAppleId(){
+    if (!appleIdInput) return;
+    var fromUrl = (params.get('appleid') || '').trim();
+    var saved = '';
+    try { saved = (localStorage.getItem(LS_APPLE) || '').trim(); } catch (e) {}
+    var initVal = fromUrl || saved;
+    if (initVal) {
+      appleIdInput.value = initVal;
+      if (fromUrl) {
+        try { localStorage.setItem(LS_APPLE, fromUrl); } catch (e) {}
+      }
+    }
+  }
+
+  function validateAppleId(){
+    var v = (appleIdInput ? appleIdInput.value : '').trim();
+    if (!v || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) {
+      if (appleIdInput) {
+        appleIdInput.classList.add('err');
+        appleIdInput.focus();
+      }
+      showReqMsg(
+        !v
+          ? (lang === 'en' ? 'Please enter your Apple ID email first.' : 'Apple ID 이메일을 먼저 입력해 주세요.')
+          : (lang === 'en' ? 'Please enter a valid Apple ID email address.' : '올바른 Apple ID 이메일 형식으로 입력해 주세요.'),
+        true,
+        3500
+      );
+      return '';
+    }
+    if (appleIdInput) appleIdInput.classList.remove('err');
+    try { localStorage.setItem(LS_APPLE, v); } catch (e) {}
+    return v;
+  }
+
+  function copyTextFallback(txt){
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(txt).catch(function(){
+        var ta = document.createElement('textarea');
+        ta.value = txt;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+      });
+    }
+    return new Promise(function(resolve){
+      var ta = document.createElement('textarea');
+      ta.value = txt;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      resolve();
+    });
+  }
+
+  if (appleIdInput) {
+    loadAppleId();
+    appleIdInput.addEventListener('input', function(){
+      appleIdInput.classList.remove('err');
+      var v = appleIdInput.value.trim();
+      try {
+        if (v) localStorage.setItem(LS_APPLE, v);
+        else localStorage.removeItem(LS_APPLE);
+      } catch (e) {}
+    });
+  }
+
+  if (reqMailBtn) {
+    reqMailBtn.addEventListener('click', function(){
+      var email = validateAppleId();
+      if (!email) return;
+      var subj = lang === 'en'
+        ? '[Rumble Bumble 2.2] iOS TestFlight Tester Invite Request'
+        : '[럼블범블 2.2] iOS TestFlight 테스터 초대 요청';
+      var body = lang === 'en'
+        ? 'Hi Han Park!\nI\'d like to request an internal iOS TestFlight tester invite for Rumble Bumble 2.2.\n\n- My Apple ID Email: ' + email
+        : '안녕하세요 Han Park님!\n럼블범블 2.2 iOS TestFlight 내부 테스터 초대 요청드립니다.\n\n- 내 Apple ID 이메일: ' + email;
+      var href = 'mailto:hanpark.games@gmail.com?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(body);
+      reqMailBtn.dataset.lastMailto = href;
+      showReqMsg(
+        lang === 'en'
+          ? 'Opening Mail with your Apple ID pre-filled!'
+          : 'Apple ID가 기재된 메일 작성 창을 열었어요!',
+        false,
+        3500
+      );
+      var a = document.createElement('a');
+      a.href = href;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    });
+  }
+
+  if (reqKakaoBtn) {
+    reqKakaoBtn.addEventListener('click', function(){
+      var email = validateAppleId();
+      if (!email) return;
+      var title = lang === 'en'
+        ? 'Rumble Bumble 2.2 iOS Tester Request'
+        : '럼블범블 2.2 iOS 테스터 요청';
+      var msg = lang === 'en'
+        ? 'Requesting a Rumble Bumble 2.2 iOS TestFlight invite!\nApple ID: ' + email
+        : '럼블범블 2.2 iOS 테스터 초대 요청해요!\nApple ID: ' + email;
+      reqKakaoBtn.dataset.lastShareText = msg;
+      var copiedMsg = lang === 'en'
+        ? 'Request copied! Paste and send it to Han Park in KakaoTalk or your messenger.'
+        : '요청 문구가 복사됐어요! 카카오톡에서 종한님께 붙여넣어 보내 주세요.';
+      copyTextFallback(msg).then(function(){
+        if ((isIOS || isAnd || /Mobile/i.test(ua)) && typeof navigator.share === 'function') {
+          navigator.share({ title: title, text: msg }).then(function(){
+            showReqMsg(
+              lang === 'en' ? 'Shared! (Also copied to clipboard.)' : '공유를 마쳤어요! (클립보드에도 복사됨)',
+              false,
+              3500
+            );
+          }).catch(function(){
+            showReqMsg(copiedMsg, false, 3500);
+          });
+        } else {
+          showReqMsg(copiedMsg, false, 3500);
+        }
+      });
+    });
+  }
 
   window.addEventListener('popstate', function(){
     var h = (location.hash || '').replace('#', '').toLowerCase();
